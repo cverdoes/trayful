@@ -4,8 +4,8 @@ import type { Mode } from '../route';
 import { Icon, type IconName } from './Icon';
 
 const MODES: readonly { mode: Mode; label: string; icon: IconName; hint: string }[] = [
-  { mode: 'design', label: 'Design', icon: 'palette', hint: 'Design the components' },
-  { mode: 'play', label: 'Play', icon: 'dice', hint: 'Play with them on the table' },
+  { mode: 'design', label: 'Design', icon: 'palette', hint: 'Design the components (M)' },
+  { mode: 'play', label: 'Play', icon: 'dice', hint: 'Play with them on the table (M)' },
 ];
 
 /** Two buttons, the mode shown pressed; pressing the other switches to it. A narrow window shows only their icons. */

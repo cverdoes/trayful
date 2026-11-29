@@ -3,7 +3,7 @@ import { route, showDesignPage, showTypeInAddress, type DesignPage } from '../ro
 import { useStore } from '../store';
 import { migrateProject } from './api';
 import { Mark } from '../Mark';
-import { openPlay } from '../modes';
+import { openPlay, usePlayKey } from '../modes';
 import { Button } from '../ui/Button';
 import { ModeSwitch } from '../ui/ModeSwitch';
 import { PageHeader } from '../ui/PageHeader';
@@ -37,6 +37,7 @@ export function Designer() {
   const newTypeOpen = useDesign((s) => s.newTypeOpen);
   const [page, setPage] = useState(() => route().page);
   useFollowProject();
+  usePlayKey();
   const shown = useDesign((s) => s.draft?.id);
   useEffect(() => {
     // Until a type is open the address keeps the one it asks for.

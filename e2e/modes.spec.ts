@@ -92,3 +92,25 @@ test('the host switches between play and design without a reload, and finds both
   await expect.poll(async () => (await seen(page)).selection).toContain('deck:cards');
   expect(await stillMarked(page)).toBe(true);
 });
+
+test('M switches modes, but is only a letter while the host types', async ({ page }) => {
+  await page.goto(`/?project=${PROJECT}`);
+  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+  await page.keyboard.press('m');
+  const inspector = page.getByRole('complementary', { name: 'Inspector' });
+  await expect(inspector.getByLabel('Id')).toBeVisible();
+
+  // Typed into a box, M stays a letter.
+  const name = inspector.getByLabel('Name', { exact: true }).first();
+  const before = await name.inputValue();
+  await name.fill('');
+  await name.pressSequentially('Mm');
+  await expect(name).toHaveValue('Mm');
+  await expect(inspector).toBeVisible();
+  // The other tests find the component under its own name.
+  await name.fill(before);
+
+  await name.blur();
+  await page.keyboard.press('m');
+  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+});
