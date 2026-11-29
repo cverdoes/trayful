@@ -124,7 +124,11 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # A Docker build gives Node much less memory than a CI runner does, so the package
+      # is built with a small heap here: bundling it takes about 250 MB.
       - run: pnpm package
+        env:
+          NODE_OPTIONS: --max-old-space-size=1024
       - name: Pack the package
         working-directory: packages/cli/dist
         run: |

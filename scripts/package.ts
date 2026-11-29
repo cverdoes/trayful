@@ -7,14 +7,14 @@
  * Run it through `pnpm package`, which builds the browser app first.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chmod, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESOURCE_SOURCES } from '@trayful/server';
 import { build, type Metafile } from 'esbuild';
-import { rollup, type Plugin } from 'rollup';
+import { rollup } from 'rollup';
 import { dts } from 'rollup-plugin-dts';
 import ts from 'typescript';
 
@@ -141,13 +141,17 @@ function declareEngineClient(): void {
 async function declareServer(): Promise<Record<string, string>> {
   const dependencies = readJson(path.join(root, 'packages/server/package.json'))
     .dependencies as Record<string, string>;
-  const external = Object.keys(dependencies).filter((name) => !name.startsWith('@trayful/'));
+  const workspace = Object.keys(dependencies).filter((name) => name.startsWith('@trayful/'));
+  const external = Object.keys(dependencies).filter((name) => !workspace.includes(name));
   const bundled = await rollup({
     input: serverApi,
     external: (id) => external.some((name) => id === name || id.startsWith(`${name}/`)),
     plugins: [
-      realPaths(),
-      dts({ tsconfig: path.join(root, 'tsconfig.json'), respectExternal: true }),
+      dts({
+        tsconfig: path.join(root, 'tsconfig.json'),
+        compilerOptions: { paths: sourcePaths(workspace) },
+        respectExternal: true,
+      }),
     ],
     logLevel: 'silent',
   });
@@ -165,21 +169,23 @@ async function declareServer(): Promise<Record<string, string>> {
 }
 
 /**
- * Names each module by its real path. The server reaches core and formats through
- * workspace links in its node_modules, while TypeScript knows their files by real
- * path; without this the dts plugin makes a whole TypeScript program for each linked
- * file (over 4 GB of heap, more than a Docker build has) and declares some types twice.
+ * TypeScript paths from each workspace package's exports straight to its source.
+ * Reached through the links in node_modules, TypeScript counts core and formats as
+ * external libraries, and the dts plugin then builds a whole TypeScript program for
+ * each of their files: over 4 GB of heap, more than a Docker build has, and some
+ * types declared twice. With these paths it is one program (about 250 MB).
  */
-function realPaths(): Plugin {
-  return {
-    name: 'real-paths',
-    async resolveId(source, importer, options) {
-      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
-      return resolved && !resolved.external
-        ? { ...resolved, id: realpathSync(resolved.id) }
-        : resolved;
-    },
-  };
+function sourcePaths(packages: string[]): Record<string, string[]> {
+  return Object.fromEntries(
+    packages.flatMap((name) => {
+      const dir = path.join(root, 'packages', name.replace('@trayful/', ''));
+      const exports = readJson(path.join(dir, 'package.json')).exports as Record<string, string>;
+      return Object.entries(exports).map(([entry, file]) => [
+        path.posix.join(name, entry),
+        [path.join(dir, file)],
+      ]);
+    }),
+  );
 }
 
 /** The version of one of the server's dependencies that the bundle was built with. */
