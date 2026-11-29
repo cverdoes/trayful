@@ -106,6 +106,13 @@ export function showTypeInAddress(id: string): void {
   history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
 }
 
+/** Changes the address's parameters without reloading, such as the print page's choices. */
+export function replaceQuery(update: (params: URLSearchParams) => void): void {
+  const params = new URLSearchParams(location.search);
+  update(params);
+  history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
+}
+
 /** Drops `?join` from the address once the player has joined, so a reload goes straight in. */
 export function forgetJoin(): void {
   const params = new URLSearchParams(location.search);

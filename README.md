@@ -24,7 +24,7 @@ Describe your components (cards, boards, tokens, meeples, dice, counters) in pla
 - **Components as files.** Libraries, inventory, card data and setups are plain YAML and CSV that diff like code, and the table updates as you save. Or build them in the browser with the designer.
 - **Playtest with others.** Send an invite link over your network or through a tunnel; every player has a private hand.
 - **AI agents over MCP.** Claude and other MCP clients can play on the table and build components with you, and you see their moves live.
-- **Print and play.** Print every component at real size.
+- **Print and play.** Print your components at real size, on A4, Letter or other paper, all of them or just the ones you changed.
 
 ## Getting started
 

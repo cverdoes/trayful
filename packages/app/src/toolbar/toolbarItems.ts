@@ -65,9 +65,9 @@ export function moreItems(view: ProjectView | undefined, host: boolean): MenuIte
     const at = { project: view.project, table: view.table };
     items.push(
       {
-        label: 'Print and play',
+        label: 'Print and export',
         icon: 'printer',
-        hint: 'Every component at real size, to print',
+        hint: 'Components at real size, on the paper of your choice',
         onSelect: () => go({ ...at, print: true }),
       },
       {
