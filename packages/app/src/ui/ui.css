@@ -4,7 +4,7 @@
   flex: none;
 }
 
-/* Buttons. One height by default, a taller one for the main action. */
+/* Buttons. Every variant is one height, so buttons side by side line up; the main action stands out by colour, weight and width. */
 .ui-button,
 .ui-icon-button {
   display: inline-flex;
@@ -51,7 +51,6 @@
 }
 
 .ui-button-primary {
-  height: var(--tf-control-lg);
   padding: 0 var(--tf-space-4);
   border-color: var(--tf-primary);
   background: var(--tf-primary);
@@ -438,11 +437,6 @@
   gap: var(--tf-space-2);
   padding: var(--tf-space-3) var(--tf-space-5);
   border-top: 1px solid var(--tf-outline);
-}
-
-/* Side by side, the main action is as tall as the others. */
-.ui-dialog-actions .ui-button {
-  height: var(--tf-control-md);
 }
 
 /* A notice: an icon and a few lines, with a stripe in the colour of how it reads. */
