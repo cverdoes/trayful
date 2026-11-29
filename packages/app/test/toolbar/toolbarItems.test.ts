@@ -31,7 +31,7 @@ describe('moreItems', () => {
   it('lets the host print and invite, with starting over set apart at the end', () => {
     const items = moreItems(view, true);
     expect(items.map((i) => [i.label, i.separated ?? false])).toEqual([
-      ['Print and play', false],
+      ['Print and export', false],
       ['Invite players…', false],
       ['Start over…', true],
     ]);

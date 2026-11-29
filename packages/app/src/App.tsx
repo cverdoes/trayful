@@ -9,7 +9,7 @@ import { Activity, ErrorToast, Problems } from './Notices';
 import { InviteDialog } from './toolbar/Invite';
 import { Designer } from './design/Designer';
 import { ClosedScreen, ExpiredInviteScreen, HandTray, JoinScreen } from './Players';
-import { Print } from './Print';
+import { PrintPage } from './print/PrintPage';
 import { ConflictBanner } from './repository/ConflictBanner';
 import { ConnectScreen } from './repository/ConnectScreen';
 import { Prompts } from './Prompts';
@@ -43,7 +43,7 @@ export function App() {
 function Page() {
   useAddress();
   const { print, design } = route();
-  if (print) return <Print />;
+  if (print) return <PrintPage />;
   if (design) return <Designer />;
   return <TableApp />;
 }

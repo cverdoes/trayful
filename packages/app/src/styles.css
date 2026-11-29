@@ -498,10 +498,91 @@ body.printing #root {
   font-size: var(--tf-text-sm);
 }
 
+/* The choices span the whole bar, under the title and the buttons. */
+.print-settings {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--tf-space-3);
+}
+
+.print-settings .design-number {
+  width: 80px;
+}
+
+.print-body {
+  display: flex;
+  align-items: flex-start;
+}
+
+.print-choose {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 280px;
+  gap: var(--tf-space-2);
+  max-height: 100vh;
+  overflow: auto;
+  padding: var(--tf-space-3) var(--tf-space-4);
+  background: var(--tf-surface-raised);
+  border-right: 1px solid var(--tf-outline);
+  font-size: var(--tf-text-sm);
+}
+
+.print-search {
+  height: var(--tf-control-md);
+  padding: 0 var(--tf-space-2);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-sunken);
+  color: var(--tf-text);
+  font: inherit;
+}
+
+.print-choose-all,
+.print-component-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tf-space-2);
+}
+
+.print-component-row .design-check {
+  flex: 1;
+  min-width: 0;
+}
+
+.print-designs {
+  margin: var(--tf-space-1) 0 0;
+  padding-left: var(--tf-space-5);
+  list-style: none;
+}
+
+.print-sheets {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+@media (width <= 720px) {
+  .print-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .print-choose {
+    position: static;
+    flex-basis: auto;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--tf-outline);
+  }
+}
+
+/* Its size comes from the paper chosen, and so does the page's @page rule. */
 .sheet {
   position: relative;
-  width: 210mm;
-  height: 297mm;
   margin: 16px auto;
   background: var(--tf-paper);
   box-shadow: 0 2px 8px var(--tf-shade);
@@ -514,18 +595,18 @@ body.printing #root {
   outline: 0.1mm dashed var(--tf-cut-line);
 }
 
-@page {
-  size: A4;
-  margin: 0;
-}
-
 @media print {
   body.printing,
   body.printing #root {
     background: var(--tf-paper);
   }
-  .print-bar {
+  .print-bar,
+  .print-choose {
     display: none;
+  }
+
+  .print-sheets {
+    overflow: visible;
   }
   .sheet {
     margin: 0;
