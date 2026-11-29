@@ -759,7 +759,15 @@ body.printing #root {
   accent-color: var(--tf-primary);
 }
 
-/* The modes, as one control with the mode shown underlined. */
+/*
+ * In the designer the Design | Play switch and the pages follow the name, so the
+ * switch sits where it does on the table's toolbar.
+ */
+.designer > .toolbar .title {
+  margin-right: 0;
+}
+
+/* The designer's pages, as one control with the page shown underlined. */
 .design-tabs {
   display: flex;
   gap: 4px;

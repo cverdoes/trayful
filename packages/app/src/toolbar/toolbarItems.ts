@@ -58,18 +58,12 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
   return all.filter((button) => button.onClick);
 }
 
-/** The things done now and then, for the More menu. Only the host designs, prints and invites. */
+/** The things done now and then, for the More menu. Only the host prints and invites. */
 export function moreItems(view: ProjectView | undefined, host: boolean): MenuItem[] {
   const items: MenuItem[] = [];
   if (host && view) {
     const at = { project: view.project, table: view.table };
     items.push(
-      {
-        label: 'Design components',
-        icon: 'palette',
-        hint: 'Design the components: types, fields and faces',
-        onSelect: () => go({ ...at, design: true }),
-      },
       {
         label: 'Print and play',
         icon: 'printer',

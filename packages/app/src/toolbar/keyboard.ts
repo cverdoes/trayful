@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { keyActions, type Actions } from './actions';
+import { isModeKey, openDesign } from '../modes';
 import { toggleHandTray } from '../table/hand';
 import { closeMagnifier, spaceKey } from '../table/magnify';
 import { useStore } from '../store';
@@ -81,6 +82,10 @@ export function useKeyboard(): void {
       }
       if (e.type !== 'keydown') return;
       if (isFocusKey(e) && focusNumber(Number(e.key))) return e.preventDefault();
+      if (isModeKey(e) && useStore.getState().me?.host) {
+        e.preventDefault();
+        return openDesign();
+      }
       const shortcut = shortcutFor(e);
       if (shortcut && perform(shortcut)) e.preventDefault();
     };

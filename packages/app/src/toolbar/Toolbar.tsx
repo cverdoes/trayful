@@ -1,5 +1,6 @@
 import { selectionActions } from './actions';
 import { Mark } from '../Mark';
+import { openDesign } from '../modes';
 import { PlayerList } from '../Players';
 import { useStore } from '../store';
 import { RepositoryChip } from '../repository/RepositoryChip';
@@ -10,11 +11,12 @@ import { fitWindow } from '../table/viewport';
 import { IconButton } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Menu } from '../ui/Menu';
+import { ModeSwitch } from '../ui/ModeSwitch';
 
 /**
- * The bar along the top. From left to right: the table and who is at it, what
- * can be done with the selected pieces, then undo, fit, help and a menu for
- * the less frequent things.
+ * The bar along the top. From left to right: the table, the switch to the designer
+ * (for the host) and who is at it, what can be done with the selected pieces, then
+ * undo, fit, help and a menu for the less frequent things.
  */
 export function Toolbar() {
   const name = useStore((s) => s.view?.name);
@@ -26,6 +28,7 @@ export function Toolbar() {
         <Mark size={30} />
         <strong>{name ?? 'Trayful'}</strong>
         <TableMenu />
+        {host && <ModeSwitch mode="play" onSwitch={openDesign} />}
         {host && <RepositoryChip />}
         <span
           className={`status status-${status}`}
@@ -127,7 +130,7 @@ function SendTo() {
   );
 }
 
-/** The things done now and then: design, print, invite and start over. */
+/** The things done now and then: print, invite and start over. */
 function MoreActions() {
   const view = useStore((s) => s.view);
   const host = useStore((s) => s.me?.host ?? false);

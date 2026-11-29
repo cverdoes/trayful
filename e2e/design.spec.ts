@@ -19,8 +19,7 @@ test('a person builds a card type in the designer and deals it onto the table', 
   baseURL,
 }) => {
   await page.goto(`/?project=${PROJECT}`);
-  await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Design components' }).click();
+  await page.getByRole('group', { name: 'Mode' }).getByRole('button', { name: 'Design' }).click();
   await expect(page.getByRole('navigation', { name: 'Component list' })).toBeVisible();
 
   await newComponent(page, 'Season card', 'Poker card');
@@ -64,7 +63,7 @@ test('a person builds a card type in the designer and deals it onto the table', 
   // The other tests play on the example's table.
   await claude.call('open_table', { project: 'harvest-moon', table: 'table-1' });
   await claude.client.close();
-  await page.getByRole('button', { name: 'Table' }).click();
+  await page.getByRole('group', { name: 'Mode' }).getByRole('button', { name: 'Play' }).click();
   await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
   // The table arrives a moment after the connection does, so it may not be there at first.
   await expect

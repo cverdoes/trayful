@@ -25,6 +25,7 @@ const SHORTCUTS: [string, string][] = [
     'Show the piece under the pointer large, with what lies on it; a quick tap keeps it open',
   ],
   ['H', 'Shrink your hand to a bubble in the corner, or open it again'],
+  ['M', 'Switch to the designer, and back again (the host only)'],
   ['F', 'Flip'],
   ['Q / E', 'Rotate left / right'],
   ['D', 'Draw the top card of the selected pile'],

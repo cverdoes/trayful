@@ -1,3 +1,5 @@
+import { useSyncExternalStore } from 'react';
+
 /** The designer's pages: how components look, how many are in the box, and the images they use. */
 export type DesignPage = 'components' | 'tray' | 'assets';
 
@@ -41,18 +43,51 @@ export function tableQuery(): string {
   return query ? `?${query}` : '';
 }
 
-/** Opens another table (or its print sheets, or design mode) in this window. */
-export function go(to: {
-  project: string;
-  table?: string;
-  print?: boolean;
-  design?: boolean;
-}): void {
+/** Opens another table (or its print sheets) in this window. */
+export function go(to: { project: string; table?: string; print?: boolean }): void {
   const params = new URLSearchParams({ project: to.project });
   if (to.table) params.set('table', to.table);
   if (to.print) params.set('print', '');
-  if (to.design) params.set('design', '');
   location.search = params.toString();
+}
+
+/** What the host does with a project: adjust its components, or play with them on the table. */
+export type Mode = 'design' | 'play';
+
+/** Who to tell when the address changes without a reload. */
+const listeners = new Set<() => void>();
+
+function addressChanged(): void {
+  for (const listener of listeners) listener();
+}
+
+function listen(listener: () => void): () => void {
+  if (listeners.size === 0) window.addEventListener('popstate', addressChanged);
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) window.removeEventListener('popstate', addressChanged);
+  };
+}
+
+/** The address's query string, re-rendering when a mode switch or Back changes it. */
+export function useAddress(): string {
+  return useSyncExternalStore(listen, () => location.search);
+}
+
+/**
+ * Switches between design and play without reloading, so the connection, the table
+ * and the designer's state carry over; Back switches back. The designer's page and
+ * type stay in the address while playing, so switching back returns to them; `type`
+ * shows another type.
+ */
+export function showMode(mode: Mode, type?: string): void {
+  const params = new URLSearchParams(location.search);
+  if (mode === 'design') params.set('design', '');
+  else params.delete('design');
+  if (type) params.set('type', type);
+  history.pushState(null, '', `${location.pathname}?${params.toString()}`);
+  addressChanged();
 }
 
 /** Puts the design page shown in the address, without reloading. */
