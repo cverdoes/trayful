@@ -141,11 +141,18 @@ function declareEngineClient(): void {
 async function declareServer(): Promise<Record<string, string>> {
   const dependencies = readJson(path.join(root, 'packages/server/package.json'))
     .dependencies as Record<string, string>;
-  const external = Object.keys(dependencies).filter((name) => !name.startsWith('@trayful/'));
+  const workspace = Object.keys(dependencies).filter((name) => name.startsWith('@trayful/'));
+  const external = Object.keys(dependencies).filter((name) => !workspace.includes(name));
   const bundled = await rollup({
     input: serverApi,
     external: (id) => external.some((name) => id === name || id.startsWith(`${name}/`)),
-    plugins: [dts({ tsconfig: path.join(root, 'tsconfig.json'), respectExternal: true })],
+    plugins: [
+      dts({
+        tsconfig: path.join(root, 'tsconfig.json'),
+        compilerOptions: { paths: sourcePaths(workspace) },
+        respectExternal: true,
+      }),
+    ],
     logLevel: 'silent',
   });
   const { output } = await bundled.write({
@@ -158,6 +165,26 @@ async function declareServer(): Promise<Record<string, string>> {
     external
       .filter((name) => imported.some((id) => id === name || id.startsWith(`${name}/`)))
       .map((name) => [name, `^${installedVersion(name)}`]),
+  );
+}
+
+/**
+ * TypeScript paths from each workspace package's exports straight to its source.
+ * Reached through the links in node_modules, TypeScript counts core and formats as
+ * external libraries, and the dts plugin then builds a whole TypeScript program for
+ * each of their files: over 4 GB of heap, more than a Docker build has, and some
+ * types declared twice. With these paths it is one program (about 250 MB).
+ */
+function sourcePaths(packages: string[]): Record<string, string[]> {
+  return Object.fromEntries(
+    packages.flatMap((name) => {
+      const dir = path.join(root, 'packages', name.replace('@trayful/', ''));
+      const exports = readJson(path.join(dir, 'package.json')).exports as Record<string, string>;
+      return Object.entries(exports).map(([entry, file]) => [
+        path.posix.join(name, entry),
+        [path.join(dir, file)],
+      ]);
+    }),
   );
 }
 
