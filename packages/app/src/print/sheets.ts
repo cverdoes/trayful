@@ -2,11 +2,12 @@
 import { sidesOf, type ComponentType } from '@trayful/formats/browser';
 import { sizeOf } from '../render/geometry';
 import { backsFor, layOut, oriented, type Placed } from './layout';
-import { paperSize, type PrintOptions } from './options';
+import { cropMarks, type Line } from './marks';
+import { guidesFor, paperSize, type Guides, type PrintOptions } from './options';
 import { PAPERS, type PaperSize } from './paper';
 import type { Spec } from './selection';
 
-interface PrintItem {
+export interface PrintItem {
   spec: Spec;
   type: ComponentType;
 }
@@ -15,6 +16,8 @@ interface PrintItem {
 export interface PrintPage {
   face: 'up' | 'down';
   items: Placed<PrintItem>[];
+  /** Crop marks, when they are the cut guides. */
+  marks: Line[];
 }
 
 export interface PrintSheets {
@@ -25,6 +28,8 @@ export interface PrintSheets {
   pages: PrintPage[];
   /** How many components were shrunk to fit the paper. */
   shrunk: number;
+  /** The cut guides drawn. */
+  guides: Guides;
 }
 
 /** Components with their types, kept together by type and then by deck, so a deck prints together. */
@@ -48,7 +53,13 @@ function printItems(
 function frontsOn(items: readonly PrintItem[], options: PrintOptions, landscape: boolean) {
   const size = oriented(paperSize(options), landscape);
   const printables = items.map((item) => ({ item, size: sizeOf(item.type) }));
-  return { size, landscape, fronts: layOut(printables, { size, margin: options.margin }) };
+  const sheet = {
+    size,
+    margin: options.margin,
+    bleed: options.bleed,
+    marks: guidesFor(options) === 'marks',
+  };
+  return { size, landscape, fronts: layOut(printables, sheet) };
 }
 
 /**
@@ -69,8 +80,14 @@ function inPrintOrder(
       options.flip,
     ),
   );
-  const up = (items: Placed<PrintItem>[]): PrintPage => ({ face: 'up', items });
-  const down = (items: Placed<PrintItem>[]): PrintPage => ({ face: 'down', items });
+  const marked = guidesFor(options) === 'marks';
+  const page = (face: PrintPage['face']) => (items: Placed<PrintItem>[]) => ({
+    face,
+    items,
+    marks: marked ? cropMarks(items, size, options.bleed) : [],
+  });
+  const up = page('up');
+  const down = page('down');
   if (options.sides === 'backs') return backs.filter((items) => items.length > 0).map(down);
   const oneSided = backs.every((items) => items.length === 0);
   if (options.sides === 'fronts' || oneSided) return fronts.map(up);
@@ -99,6 +116,7 @@ export function printSheets(
     landscape: best.landscape,
     pages: inPrintOrder(best.fronts, best.size, options),
     shrunk: best.fronts.flat().filter((placed) => placed.scale < 1).length,
+    guides: guidesFor(options),
   };
 }
 
