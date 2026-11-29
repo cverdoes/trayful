@@ -82,6 +82,8 @@ export function PrintPage() {
               key={`${page.face}${i}`}
               page={page}
               size={sheets.size}
+              bleed={options.bleed}
+              guides={sheets.guides}
               assets={view.assets}
             />
           ))}

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { defaultOptions, loadOptions, readOptions, writeOptions } from '../../src/print/options';
+import {
+  defaultOptions,
+  guidesFor,
+  loadOptions,
+  readOptions,
+  writeOptions,
+} from '../../src/print/options';
 
 const defaults = defaultOptions(['sv-SE']);
 
@@ -58,6 +64,20 @@ describe('print options in the address', () => {
       'project=harvest-moon&print=&paper=200x280&copies=designs&only=coin',
     );
     expect(readOptions(params, defaults)).toEqual(options);
+  });
+});
+
+describe('bleed and cut guides', () => {
+  it('reads bleed in millimetres and the cut guides from the address', () => {
+    const options = readOptions(new URLSearchParams('bleed=3.175&guides=none'), defaults);
+    expect(options).toMatchObject({ bleed: 3.175, guides: 'none' });
+    expect(readOptions(new URLSearchParams('bleed=20'), defaults).bleed).toBe(0);
+  });
+
+  it('draws crop marks instead of an outline when there is bleed', () => {
+    expect(guidesFor({ bleed: 0, guides: 'outline' })).toBe('outline');
+    expect(guidesFor({ bleed: 3, guides: 'outline' })).toBe('marks');
+    expect(guidesFor({ bleed: 3, guides: 'none' })).toBe('none');
   });
 });
 

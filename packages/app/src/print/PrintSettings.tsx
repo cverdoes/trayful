@@ -3,9 +3,12 @@ import { NumberInput, Select } from '../design/panel/controls';
 import { Field } from '../ui/Field';
 import {
   CUSTOM_PAPER,
+  guidesFor,
+  MAX_BLEED,
   MAX_MARGIN,
   type Copies,
   type FlipEdge,
+  type Guides,
   type Orientation,
   type PrintOptions,
   type Sides,
@@ -34,9 +37,19 @@ const SIDES_LABELS: Record<Sides, string> = {
   fronts: 'Fronts only',
   backs: 'Backs only',
 };
+const GUIDE_LABELS: Record<Guides, string> = {
+  outline: 'Dashed outline',
+  marks: 'Crop marks',
+  none: 'None',
+};
+/** With bleed, an outline would print over the pictures. */
+const BLEED_GUIDE_LABELS: Record<Exclude<Guides, 'outline'>, string> = {
+  marks: GUIDE_LABELS.marks,
+  none: GUIDE_LABELS.none,
+};
 const FLIP_LABELS: Record<FlipEdge, string> = { long: 'Long edge', short: 'Short edge' };
 
-const keys = <T extends string>(labels: Record<T, string>) => Object.keys(labels) as T[];
+const keys = <T extends string>(labels: Partial<Record<T, string>>) => Object.keys(labels) as T[];
 
 /** A drop-down of fixed choices that always has a value. */
 function Choice<T extends string>({
@@ -44,7 +57,12 @@ function Choice<T extends string>({
   value,
   labels,
   onChange,
-}: Readonly<{ label: string; value: T; labels: Record<T, string>; onChange: (value: T) => void }>) {
+}: Readonly<{
+  label: string;
+  value: T;
+  labels: Partial<Record<T, string>>;
+  onChange: (value: T) => void;
+}>) {
   return (
     <Field label={label}>
       <Select
@@ -81,14 +99,11 @@ function Millimetres({
   );
 }
 
-export function PrintSettings({
-  options,
-  onChange,
-}: Readonly<{ options: PrintOptions; onChange: (options: PrintOptions) => void }>) {
-  const set = (change: Partial<PrintOptions>) => onChange({ ...options, ...change });
+/** The paper, how it is turned, and the blank edge around it. */
+function PaperSettings({ options, set }: Readonly<SettingsProps>) {
   const [width, height] = options.custom;
   return (
-    <div className="print-settings">
+    <>
       <Choice
         label="Paper"
         value={options.paper}
@@ -126,6 +141,36 @@ export function PrintSettings({
         max={MAX_MARGIN}
         onChange={(margin) => set({ margin })}
       />
+    </>
+  );
+}
+
+/** How far pictures run past the cut, and what shows where to cut. */
+function CutSettings({ options, set }: Readonly<SettingsProps>) {
+  const guides = guidesFor(options);
+  return (
+    <>
+      <Millimetres
+        label="Bleed"
+        value={options.bleed}
+        min={0}
+        max={MAX_BLEED}
+        onChange={(bleed) => set({ bleed })}
+      />
+      <Choice
+        label="Cut guides"
+        value={guides}
+        labels={options.bleed > 0 ? BLEED_GUIDE_LABELS : GUIDE_LABELS}
+        onChange={(g) => set({ guides: g })}
+      />
+    </>
+  );
+}
+
+/** Which copies and sides to print, and how the printer turns the paper for the backs. */
+function ContentSettings({ options, set }: Readonly<SettingsProps>) {
+  return (
+    <>
       <Choice
         label="Copies"
         value={options.copies}
@@ -146,6 +191,25 @@ export function PrintSettings({
           onChange={(flip) => set({ flip })}
         />
       )}
+    </>
+  );
+}
+
+interface SettingsProps {
+  options: PrintOptions;
+  set: (change: Partial<PrintOptions>) => void;
+}
+
+export function PrintSettings({
+  options,
+  onChange,
+}: Readonly<{ options: PrintOptions; onChange: (options: PrintOptions) => void }>) {
+  const set = (change: Partial<PrintOptions>) => onChange({ ...options, ...change });
+  return (
+    <div className="print-settings">
+      <PaperSettings options={options} set={set} />
+      <CutSettings options={options} set={set} />
+      <ContentSettings options={options} set={set} />
     </div>
   );
 }

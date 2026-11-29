@@ -592,7 +592,22 @@ body.printing #root {
 
 .sheet-item {
   position: absolute;
+}
+
+.sheet-item-outlined {
   outline: 0.1mm dashed var(--tf-cut-line);
+}
+
+/* Crop marks, drawn over the whole sheet in millimetres. */
+.sheet-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sheet-marks line {
+  stroke: var(--tf-crop-mark);
+  stroke-width: 0.25;
 }
 
 @media print {

@@ -8,6 +8,8 @@ export type FlipEdge = 'long' | 'short';
 /** Every copy in the box, or one of each design. */
 export type Copies = 'every' | 'designs';
 export type Sides = 'both' | 'fronts' | 'backs';
+/** What shows where to cut: a dashed line round each component, crop marks in the margins, or nothing. */
+export type Guides = 'outline' | 'marks' | 'none';
 
 export interface PrintOptions {
   paper: PaperName;
@@ -19,6 +21,10 @@ export interface PrintOptions {
   flip: FlipEdge;
   copies: Copies;
   sides: Sides;
+  /** How far each picture runs past its cut, in millimetres. */
+  bleed: number;
+  /** A dashed outline is not drawn with bleed, where it would print over the picture; see `guidesFor`. */
+  guides: Guides;
   /** Design ids, component ids and deck names to print; everything when absent. */
   only?: string[];
 }
@@ -27,12 +33,15 @@ const ORIENTATIONS: readonly Orientation[] = ['auto', 'portrait', 'landscape'];
 const FLIPS: readonly FlipEdge[] = ['long', 'short'];
 const COPIES: readonly Copies[] = ['every', 'designs'];
 const SIDES: readonly Sides[] = ['both', 'fronts', 'backs'];
+const GUIDES: readonly Guides[] = ['outline', 'marks', 'none'];
 const PAPER_NAMES = Object.keys(PAPERS) as Exclude<PaperName, 'custom'>[];
 
 /** Within what home printers reach, and enough for crop marks. */
 const DEFAULT_MARGIN = 6;
 /** Wider than this leaves little room on any paper. */
 export const MAX_MARGIN = 50;
+/** More bleed than this is paper wasted; print shops ask for 2 to 5 mm. */
+export const MAX_BLEED = 10;
 /** The smallest and largest custom paper side, in millimetres. */
 export const CUSTOM_PAPER: readonly [number, number] = [20, 2000];
 
@@ -45,12 +54,19 @@ export function defaultOptions(languages: readonly string[]): PrintOptions {
     flip: 'long',
     copies: 'every',
     sides: 'both',
+    bleed: 0,
+    guides: 'outline',
   };
 }
 
 /** The paper's width and height in millimetres, portrait. */
 export function paperSize(options: Pick<PrintOptions, 'paper' | 'custom'>): PaperSize {
   return options.paper === 'custom' ? options.custom : PAPERS[options.paper].size;
+}
+
+/** The cut guides drawn: crop marks instead of an outline when there is bleed. */
+export function guidesFor(options: Pick<PrintOptions, 'bleed' | 'guides'>): Guides {
+  return options.bleed > 0 && options.guides === 'outline' ? 'marks' : options.guides;
 }
 
 function oneOf<T extends string>(choices: readonly T[], value: string | null): T | undefined {
@@ -69,9 +85,10 @@ function readPaper(value: string | null): Pick<PrintOptions, 'paper' | 'custom'>
     : undefined;
 }
 
-function readMargin(value: string | null): number | undefined {
-  const margin = value === null || value === '' ? Number.NaN : Number(value);
-  return margin >= 0 && margin <= MAX_MARGIN ? margin : undefined;
+/** A length in millimetres from 0 to `max`. */
+function readLength(value: string | null, max: number): number | undefined {
+  const length = value === null || value === '' ? Number.NaN : Number(value);
+  return length >= 0 && length <= max ? length : undefined;
 }
 
 /**
@@ -84,10 +101,12 @@ export function readOptions(params: URLSearchParams, fallback: PrintOptions): Pr
     ...fallback,
     ...readPaper(params.get('paper')),
     orientation: oneOf(ORIENTATIONS, params.get('orientation')) ?? fallback.orientation,
-    margin: readMargin(params.get('margin')) ?? fallback.margin,
+    margin: readLength(params.get('margin'), MAX_MARGIN) ?? fallback.margin,
     flip: oneOf(FLIPS, params.get('flip')) ?? fallback.flip,
     copies: oneOf(COPIES, params.get('copies')) ?? fallback.copies,
     sides: oneOf(SIDES, params.get('sides')) ?? fallback.sides,
+    bleed: readLength(params.get('bleed'), MAX_BLEED) ?? fallback.bleed,
+    guides: oneOf(GUIDES, params.get('guides')) ?? fallback.guides,
     only: only === null ? fallback.only : only.split(',').filter(Boolean),
   };
 }
@@ -106,6 +125,8 @@ export function writeOptions(
     ['flip', options.flip, defaults.flip],
     ['copies', options.copies, defaults.copies],
     ['sides', options.sides, defaults.sides],
+    ['bleed', String(options.bleed), String(defaults.bleed)],
+    ['guides', options.guides, defaults.guides],
     ['only', options.only?.join(',') ?? '', ''],
   ];
   for (const [key, value, byDefault] of values) {

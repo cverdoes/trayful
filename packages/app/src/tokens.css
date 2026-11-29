@@ -68,6 +68,7 @@
   --tf-paper: #fff;
   --tf-print-desk: #525659;
   --tf-cut-line: #bbb;
+  --tf-crop-mark: #000;
 
   /* The checks behind a transparent colour. */
   --tf-checker-dark: #888;

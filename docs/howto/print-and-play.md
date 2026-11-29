@@ -19,6 +19,24 @@ Sizes are millimetres throughout, so a 63 × 88 mm card prints at 63 × 88 mm. M
 
 Components of the same size sit in a grid with no gap between them, so neighbours share a cut line: cut each line once, right across the sheet. Each size starts on a row of its own. Anything larger than the paper, such as a big board, is shrunk to fit a sheet of its own, and the page says so; print it larger at a copy shop if you need it full size.
 
+## Bleed and crop marks
+
+A cut is rarely exactly on the line. With **Bleed** set to a few millimetres, each component's picture runs on past its cut, so a cut a little off shows more picture rather than a white edge. Print shops usually ask for 3 mm (⅛ in, or 3.175 mm, in the US).
+
+- Rectangles carry on their edges as a mirror image, so colours, patterns and pictures run on as they were. Their corners print square; round them off with a corner punch after cutting.
+- Round and other shapes get a slightly larger copy of themselves behind them.
+- Components with bleed sit apart, their bleeds meeting halfway between two cuts, so each needs its own cut.
+
+**Cut guides** show where to cut:
+
+| Choice         | What it prints                                                                                                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Dashed outline | A faint line round each component. Not offered with bleed, where it would print over the picture.                                                                       |
+| Crop marks     | Short lines in the margins, in line with every cut, around each grid. Line a ruler up with a pair of marks and cut right across the sheet. The usual choice with bleed. |
+| None           | Nothing, for a print shop that adds its own.                                                                                                                            |
+
+Crop marks need a little room in the margin; with a very small margin they get shorter, or are left out.
+
 ## What to print
 
 The list beside the sheets has every component in the box. Tick or untick a component to print it or not, or open its designs to tick single cards. The search box finds components by name or by their text, so reprinting the three cards you just changed is a search and a few ticks.

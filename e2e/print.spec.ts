@@ -37,6 +37,19 @@ test('the print page prints the chosen designs on the chosen paper', async ({ pa
   await expect(page.getByRole('button', { name: 'Print', exact: true })).toBeDisabled();
 });
 
+test('the print page adds bleed around each card and crop marks in the margins', async ({
+  page,
+}) => {
+  await page.goto('/?project=harvest-moon&print&bleed=3&sides=fronts&only=action-card');
+  const card = page.locator('.sheet-item').first();
+  await expect(card).toBeVisible();
+  // The picture is 3 mm larger on every side than the 63 × 88 mm card.
+  expect((await card.boundingBox())!.width).toBeCloseTo(69 * MM, 0);
+  await expect(page.locator('.sheet-marks line').first()).toBeAttached();
+  await expect(page.locator('.sheet-item-outlined')).toHaveCount(0);
+  await expect(page.getByLabel('Cut guides')).toHaveValue('marks');
+});
+
 test('the print page follows each sheet of fronts with its backs', async ({ page }) => {
   await page.goto('/?project=harvest-moon&print&paper=a4&orientation=portrait');
   const faces = await page
