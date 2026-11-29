@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 
 const MM = 96 / 25.4;
@@ -57,4 +58,34 @@ test('the print page follows each sheet of fronts with its backs', async ({ page
     .evaluateAll((sheets) => sheets.map((s) => (s as HTMLElement).dataset.face));
   expect(faces.length % 2).toBe(0);
   expect(faces.filter((face, i) => face !== (i % 2 ? 'down' : 'up'))).toEqual([]);
+});
+
+/** The file names in a ZIP archive, read from its central directory. */
+function zipNames(archive: Buffer): string[] {
+  const end = archive.length - 22;
+  const count = archive.readUInt16LE(end + 10);
+  let at = archive.readUInt32LE(end + 16);
+  const names: string[] = [];
+  for (let i = 0; i < count; i++) {
+    const length = archive.readUInt16LE(at + 28);
+    names.push(archive.toString('utf8', at + 46, at + 46 + length));
+    at += 46 + length;
+  }
+  return names;
+}
+
+test('the print page exports a picture of each chosen design in a ZIP', async ({ page }) => {
+  await page.goto('/?project=harvest-moon&print&only=action-card,coins&dpi=150');
+  await page.getByRole('button', { name: 'Export images…' }).click();
+  await expect(page.getByText('11 pictures in a ZIP file')).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('harvest-moon-images.zip');
+  const names = zipNames(await readFile(await file.path()));
+  // Five action card designs share one back; coins are one-sided.
+  expect(names).toContain('action-card/action-card.harvest-front.png');
+  expect(names).toContain('action-card/back.png');
+  expect(names).toContain('coins/coins.png');
+  expect(names).toHaveLength(7);
 });

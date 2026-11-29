@@ -50,6 +50,17 @@ The list beside the sheets has every component in the box. Tick or untick a comp
 
 With fronts and backs, each sheet of fronts is followed by a sheet of their backs, placed so that each back lands behind its front when the printer prints on both sides. Tell the page which edge your printer turns the paper over, as its print dialog calls it: **long edge** (the usual one) or **short edge**. A sheet with nothing two-sided on it is followed by an empty page, to keep fronts and backs in step.
 
+## Exporting pictures
+
+**Export images…** saves a picture of each chosen design, for a print shop that wants one file per card, a web page, or another program. It uses the same choices as the sheets: the ticked components and designs, the sides, and the bleed. Each design is drawn once, whatever the copies say.
+
+Pick a resolution, 150, 300 (what print shops usually ask for) or 600 dpi, and press **Export**. The page draws the pictures one by one and downloads a ZIP file named after the project, with a folder for each component:
+
+- `action-card/action-card.harvest.png` for a component with one side, or `action-card/action-card.harvest-front.png` and `action-card/action-card.harvest-back.png` for one with two.
+- `action-card/back.png` once, instead of a back for every design, when all its backs look the same.
+
+The pictures are PNGs at the component's size plus its bleed, so a 63 × 88 mm card with 3 mm bleed at 300 dpi is about 815 × 1110 pixels, with a transparent background outside round and other shapes.
+
 ## Sharing a ready page
 
 The page keeps your choices in its address, so a bookmark or a link opens it ready to print, for instance `?project=my-game&print&paper=letter&copies=designs&only=event-card`. Your browser also remembers the paper and the other choices for each project, but not what to print. The page shows what is in the box when you open it, including changes you saved since opening the table.

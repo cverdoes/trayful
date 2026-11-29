@@ -10,6 +10,9 @@ export type Copies = 'every' | 'designs';
 export type Sides = 'both' | 'fronts' | 'backs';
 /** What shows where to cut: a dashed line round each component, crop marks in the margins, or nothing. */
 export type Guides = 'outline' | 'marks' | 'none';
+/** Resolutions offered for exported pictures: for the screen, for printing, and for print shops that ask for more. */
+export const DPIS = [150, 300, 600] as const;
+export type Dpi = (typeof DPIS)[number];
 
 export interface PrintOptions {
   paper: PaperName;
@@ -25,6 +28,8 @@ export interface PrintOptions {
   bleed: number;
   /** A dashed outline is not drawn with bleed, where it would print over the picture; see `guidesFor`. */
   guides: Guides;
+  /** Dots per inch of exported pictures. */
+  dpi: Dpi;
   /** Design ids, component ids and deck names to print; everything when absent. */
   only?: string[];
 }
@@ -56,6 +61,7 @@ export function defaultOptions(languages: readonly string[]): PrintOptions {
     sides: 'both',
     bleed: 0,
     guides: 'outline',
+    dpi: 300,
   };
 }
 
@@ -107,6 +113,7 @@ export function readOptions(params: URLSearchParams, fallback: PrintOptions): Pr
     sides: oneOf(SIDES, params.get('sides')) ?? fallback.sides,
     bleed: readLength(params.get('bleed'), MAX_BLEED) ?? fallback.bleed,
     guides: oneOf(GUIDES, params.get('guides')) ?? fallback.guides,
+    dpi: DPIS.find((dpi) => String(dpi) === params.get('dpi')) ?? fallback.dpi,
     only: only === null ? fallback.only : only.split(',').filter(Boolean),
   };
 }
@@ -127,6 +134,7 @@ export function writeOptions(
     ['sides', options.sides, defaults.sides],
     ['bleed', String(options.bleed), String(defaults.bleed)],
     ['guides', options.guides, defaults.guides],
+    ['dpi', String(options.dpi), String(defaults.dpi)],
     ['only', options.only?.join(',') ?? '', ''],
   ];
   for (const [key, value, byDefault] of values) {

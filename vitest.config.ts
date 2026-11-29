@@ -39,7 +39,7 @@ export default defineConfig({
         'packages/owner/src/**': { statements: 90, branches: 77, functions: 93, lines: 93 },
         'packages/cli/src/**': { statements: 92, branches: 88, functions: 87, lines: 94 },
         'packages/engine-client/src/**': { statements: 92, branches: 88, functions: 91, lines: 95 },
-        'packages/app/src/**': { statements: 81, branches: 80, functions: 81, lines: 82 },
+        'packages/app/src/**': { statements: 82, branches: 80, functions: 82, lines: 83 },
       },
     },
   },
