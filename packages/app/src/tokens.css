@@ -96,7 +96,7 @@
   --tf-radius-md: 8px;
   --tf-radius-lg: 12px;
 
-  /* How tall a control is: in a grid, by default, and for the main action. */
+  /* How tall a control is: in a grid, by default (every button), and large (the icon in a page header). */
   --tf-control-sm: 28px;
   --tf-control-md: 32px;
   --tf-control-lg: 40px;
