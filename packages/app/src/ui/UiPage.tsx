@@ -1,6 +1,7 @@
 // The page at `?ui`: every shared component in every state on one screen, for
 // judging how they look apart from the views that use them. Nothing links to it.
 import { useState, type ReactNode } from 'react';
+import type { Mode } from '../route';
 import { Badge, Chip } from './Badge';
 import { Button, IconButton, type ButtonVariant } from './Button';
 import { Card } from './Card';
@@ -9,6 +10,7 @@ import { EmptyState } from './EmptyState';
 import { Field } from './Field';
 import { Icon, ICON_NAMES } from './Icon';
 import { Menu, type MenuItem } from './Menu';
+import { ModeSwitch } from './ModeSwitch';
 import { Notice } from './Notice';
 import { PageHeader } from './PageHeader';
 import { Status } from './Status';
@@ -56,6 +58,7 @@ export function UiPage() {
         <IconButton icon="undo" label="Undo" />
         <IconButton icon="redo" label="Redo" disabled />
       </Section>
+      <ModeSection />
       <Section title="Menus">
         <Menu
           label="Add"
@@ -174,6 +177,15 @@ function DialogSection() {
         Ask for a name
       </Button>
       <output aria-label="Answer">{answer}</output>
+    </Section>
+  );
+}
+
+function ModeSection() {
+  const [mode, setMode] = useState<Mode>('design');
+  return (
+    <Section title="Mode switch">
+      <ModeSwitch mode={mode} onSwitch={setMode} />
     </Section>
   );
 }

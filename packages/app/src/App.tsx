@@ -14,7 +14,7 @@ import { ConflictBanner } from './repository/ConflictBanner';
 import { ConnectScreen } from './repository/ConnectScreen';
 import { Prompts } from './Prompts';
 import { RenderJob } from './render/Preview';
-import { route } from './route';
+import { route, useAddress } from './route';
 import { useStore } from './store';
 import { Table } from './table/Table';
 import { pageOf } from './table/viewport';
@@ -36,8 +36,12 @@ export function App() {
   return <Page />;
 }
 
-/** The page the address asks for: the print sheets, design mode, or the table. */
+/**
+ * The page the address asks for: the print sheets, design mode, or the table.
+ * Switching between design and play changes the address without a reload.
+ */
 function Page() {
+  useAddress();
   const { print, design } = route();
   if (print) return <Print />;
   if (design) return <Designer />;

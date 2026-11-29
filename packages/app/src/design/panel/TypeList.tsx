@@ -80,7 +80,7 @@ function TypeRow({
 }
 
 /** Shows another type, saving the one shown first, or asking before dropping its changes. */
-async function switchTo(type: ComponentType): Promise<void> {
+export async function switchTo(type: ComponentType): Promise<void> {
   const { draft } = useDesign.getState();
   if (type.id === draft?.id) return;
   const kept = await settle();

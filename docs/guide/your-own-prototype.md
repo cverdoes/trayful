@@ -20,7 +20,7 @@ npx trayful new my-game --name "My Game"
 npx trayful play my-game
 ```
 
-To build components without writing YAML, pick **Design components** in the toolbar's **More** menu: the [designer](../howto/design-components.md) switches behaviours on and off and lays out fields and faces with a live preview, lets you drag labels, layers and board drop areas into place, drop in pictures and rename components everywhere they are used, and saves each change to your library files, keeping your comments.
+To build components without writing YAML, press **Design** in the **Design | Play** switch at the top of the table, and **Play** to try them out: the [designer](../howto/design-components.md) switches behaviours on and off and lays out fields and faces with a live preview, lets you drag labels, layers and board drop areas into place, drop in pictures and rename components everywhere they are used, and saves each change to your library files, keeping your comments.
 
 Keep the table open while you edit: every time you save a file, the table updates (new cards appear, changed text redraws, and the change is one step you can undo). If a file has a mistake, a bar on the table names the file, line and column, and the table keeps the last version that worked. `npx trayful validate my-game` checks a project from the command line.
 

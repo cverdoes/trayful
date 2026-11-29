@@ -28,15 +28,14 @@ describe('selectionButtons', () => {
 });
 
 describe('moreItems', () => {
-  it('lets the host design, print and invite, with starting over set apart at the end', () => {
+  it('lets the host print and invite, with starting over set apart at the end', () => {
     const items = moreItems(view, true);
     expect(items.map((i) => [i.label, i.separated ?? false])).toEqual([
-      ['Design components', false],
       ['Print and play', false],
       ['Invite players…', false],
       ['Start over…', true],
     ]);
-    items[2]!.onSelect();
+    items[1]!.onSelect();
     expect(useStore.getState().inviteOpen).toBe(true);
   });
 

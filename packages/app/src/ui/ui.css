@@ -769,3 +769,51 @@
   color: var(--tf-text-muted);
   font-size: var(--tf-text-xs);
 }
+
+/* The Design | Play switch: one control, the mode shown filled in the main action's colour. */
+.ui-mode-switch {
+  display: inline-flex;
+  flex: none;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--tf-outline-strong);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-sunken);
+}
+
+.ui-mode-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tf-space-1);
+  height: var(--tf-control-sm);
+  padding: 0 var(--tf-space-3);
+  border: none;
+  border-radius: var(--tf-radius-sm);
+  background: transparent;
+  color: var(--tf-text-muted);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ui-mode-switch button:hover {
+  background: var(--tf-hover);
+  color: var(--tf-text);
+}
+
+.ui-mode-switch button[aria-pressed='true'] {
+  background: var(--tf-primary);
+  color: var(--tf-on-primary);
+  cursor: default;
+}
+
+.ui-mode-switch button:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 1px;
+}
+
+@media (max-width: 900px) {
+  .ui-mode-switch .ui-mode-label {
+    display: none;
+  }
+}
