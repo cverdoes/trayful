@@ -60,10 +60,12 @@ test('the host switches between play and design without a reload, and finds both
     store.getState().select(['deck:cards']);
   }, zoomed);
 
-  // Design opens on the component of the piece picked.
+  // Design opens on the component of the piece picked, with the switch where it was.
+  const onTable = await modeButton(page, 'Design').boundingBox();
   await modeButton(page, 'Design').click();
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
   await expect(inspector.getByLabel('Id')).toHaveValue('card');
+  expect(await modeButton(page, 'Design').boundingBox()).toEqual(onTable);
   await expect(page).toHaveURL(/[?&]design(&|=|$)/);
   await expect(page).toHaveURL(/type=card/);
 

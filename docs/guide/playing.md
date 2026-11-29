@@ -6,7 +6,7 @@ Drag a piece to move it. While you drag, the board spots it may go to light up, 
 
 ## Tables
 
-A new table starts from the setup named in `trayful.yaml` (Harvest Moon's puts the board in the middle, deals the market and lines up the workers). The table is saved to `tables/table-1.json` inside the project folder as you play, and reopens where you left off. **Start over** in the toolbar's **More** menu sets the table up again from the project files (you can undo it). The menu next to the game's name switches tables: make a **new table** for another playtest, **duplicate** one to try two moves from the same position, or delete one. **Print and play** in **More** opens [print-and-play](../howto/print-and-play.md) sheets with every component at real size.
+A new table starts from the setup named in `trayful.yaml` (Harvest Moon's puts the board in the middle, deals the market and lines up the workers). The table is saved to `tables/table-1.json` inside the project folder as you play, and reopens where you left off. **Start over** in the toolbar's **More** menu sets the table up again from the project files (you can undo it). The table menu at the top switches tables: make a **new table** for another playtest, **duplicate** one to try two moves from the same position, or delete one. **Print and play** in **More** opens [print-and-play](../howto/print-and-play.md) sheets with every component at real size.
 
 ## Surfaces
 

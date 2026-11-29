@@ -42,7 +42,7 @@ body,
   height: 56px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   padding: 0 12px;
   background: var(--tf-surface-sunken);
   border-bottom: 1px solid var(--tf-outline);
@@ -50,20 +50,26 @@ body,
   z-index: 10;
 }
 
-.toolbar .title {
+/*
+ * The mark, the name and the Design | Play switch start the bar in both modes.
+ * They never shrink, and a long name is cut short, so the switch keeps its place.
+ */
+.mode-title {
   display: flex;
-  align-items: baseline;
+  flex: none;
+  align-items: center;
   gap: 8px;
-  margin-right: auto;
   white-space: nowrap;
 }
 
-.toolbar .title .mark {
+.mode-title .mark {
   flex: none;
-  align-self: center;
 }
 
-.toolbar .title strong {
+.mode-title strong {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--tf-font-heading);
   font-size: var(--tf-text-lg);
 }
@@ -75,24 +81,21 @@ body,
 }
 
 /*
- * On the table the title takes what it needs, the selected pieces' actions
- * take the rest, and the groups on the right never shrink, so the menu stays
- * in reach. A narrow window scrolls the actions rather than the whole bar.
+ * On the table the table and its players take what they need, the selected
+ * pieces' actions take the rest, and the groups on the right never shrink, so
+ * the menu stays in reach. A narrow window scrolls the actions rather than the
+ * whole bar.
  */
 .table-toolbar {
-  gap: 12px;
   overflow: visible;
 }
 
-.table-toolbar .title {
+.table-toolbar .table-and-players {
+  display: flex;
+  flex: none;
   align-items: center;
-  min-width: 0;
-  margin-right: 0;
-}
-
-.table-toolbar .title strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .table-toolbar .selection {
@@ -133,12 +136,12 @@ body,
 }
 
 @media (max-width: 640px) {
-  .table-toolbar .title strong,
+  .mode-title strong,
   .table-toolbar .selection .hint {
     display: none;
   }
 
-  .table-toolbar .title select {
+  .table-toolbar .table-and-players select {
     max-width: 120px;
   }
 }
@@ -757,14 +760,6 @@ body.printing #root {
 /* Tick boxes and radio buttons take the main action's colour. */
 .designer {
   accent-color: var(--tf-primary);
-}
-
-/*
- * In the designer the Design | Play switch and the pages follow the name, so the
- * switch sits where it does on the table's toolbar.
- */
-.designer > .toolbar .title {
-  margin-right: 0;
 }
 
 /* The designer's pages, as one control with the page shown underlined. */

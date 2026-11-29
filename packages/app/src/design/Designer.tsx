@@ -2,10 +2,9 @@ import { useEffect, useState } from 'react';
 import { route, showDesignPage, showTypeInAddress, type DesignPage } from '../route';
 import { useStore } from '../store';
 import { migrateProject } from './api';
-import { Mark } from '../Mark';
+import { ModeTitle } from '../ModeTitle';
 import { openPlay, usePlayKey } from '../modes';
 import { Button } from '../ui/Button';
-import { ModeSwitch } from '../ui/ModeSwitch';
 import { PageHeader } from '../ui/PageHeader';
 import { Status, type StatusTone } from '../ui/Status';
 import { AssetsPage } from './assets/AssetsPage';
@@ -63,11 +62,7 @@ export function Designer() {
   return (
     <div className={`designer ${page}`}>
       <header className="toolbar">
-        <div className="title">
-          <Mark size={30} />
-          <strong>{view.name}</strong>
-        </div>
-        <ModeSwitch mode="design" onSwitch={() => openPlay()} />
+        <ModeTitle mode="design" />
         <nav className="design-tabs" aria-label="Pages">
           {tab('Components', page === 'components', () => show('components'))}
           {tab('Tray', page === 'tray', () => show('tray'))}
