@@ -7,14 +7,14 @@
  * Run it through `pnpm package`, which builds the browser app first.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { chmod, cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { RESOURCE_SOURCES } from '@trayful/server';
 import { build, type Metafile } from 'esbuild';
-import { rollup } from 'rollup';
+import { rollup, type Plugin } from 'rollup';
 import { dts } from 'rollup-plugin-dts';
 import ts from 'typescript';
 
@@ -145,7 +145,10 @@ async function declareServer(): Promise<Record<string, string>> {
   const bundled = await rollup({
     input: serverApi,
     external: (id) => external.some((name) => id === name || id.startsWith(`${name}/`)),
-    plugins: [dts({ tsconfig: path.join(root, 'tsconfig.json'), respectExternal: true })],
+    plugins: [
+      realPaths(),
+      dts({ tsconfig: path.join(root, 'tsconfig.json'), respectExternal: true }),
+    ],
     logLevel: 'silent',
   });
   const { output } = await bundled.write({
@@ -159,6 +162,24 @@ async function declareServer(): Promise<Record<string, string>> {
       .filter((name) => imported.some((id) => id === name || id.startsWith(`${name}/`)))
       .map((name) => [name, `^${installedVersion(name)}`]),
   );
+}
+
+/**
+ * Names each module by its real path. The server reaches core and formats through
+ * workspace links in its node_modules, while TypeScript knows their files by real
+ * path; without this the dts plugin makes a whole TypeScript program for each linked
+ * file (over 4 GB of heap, more than a Docker build has) and declares some types twice.
+ */
+function realPaths(): Plugin {
+  return {
+    name: 'real-paths',
+    async resolveId(source, importer, options) {
+      const resolved = await this.resolve(source, importer, { ...options, skipSelf: true });
+      return resolved && !resolved.external
+        ? { ...resolved, id: realpathSync(resolved.id) }
+        : resolved;
+    },
+  };
 }
 
 /** The version of one of the server's dependencies that the bundle was built with. */
