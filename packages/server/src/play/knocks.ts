@@ -72,7 +72,8 @@ export class Knocks {
   /**
    * Asks the host whether someone on a browser Trayful does not know is a guest coming
    * back, such as after the table's address changed, and waits for their answer. Only the
-   * host can tell, since anyone holding the invite link could type a guest's name.
+   * host can tell, since anyone holding the invite link could type a guest's name. `from`
+   * tells one asker from another, as an engine's address does for a knock.
    */
   async comeBack(session: TableSession, guest: Player, from: string): Promise<ComeBackOutcome> {
     if (guest.role !== 'guest') throw new PlayerError(`No guest "${guest.id}".`);

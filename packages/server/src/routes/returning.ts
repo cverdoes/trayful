@@ -42,7 +42,9 @@ function registerComeBack({ app, spaceOf, target }: RouteContext): void {
       }
       const session = await space.workspace.table(project, table, { create: false });
       try {
-        const outcome = await space.knocks.comeBack(session, guest, request.ip);
+        // Through a tunnel every guest comes from the same address, so asks are told apart
+        // by whom they claim: two guests coming back at once both get asked about.
+        const outcome = await space.knocks.comeBack(session, guest, `guest:${guest.id}`);
         if (outcome.status === 'denied') {
           return await reply.code(403).send({ error: 'The host did not let you in as them.' });
         }
