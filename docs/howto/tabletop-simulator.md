@@ -30,3 +30,5 @@ The files are named after the deck in your inventory (`deck: actions`), or after
 3. When Tabletop Simulator asks, upload the pictures to the Steam Cloud. Pictures left on your own computer show only for you, not for the other players.
 
 To change a card later, export again and load the new sheets in place of the old ones.
+
+An agent can make the same sheets with the `export_components` MCP tool, `kind: sheets`. They are saved in the project's `exports/sheets` folder, drawn by the table open in your browser; see [Let an agent play](../guide/agents.md).

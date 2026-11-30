@@ -1,5 +1,5 @@
 import type { ServerMessage } from '@trayful/core';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PictureRequests, SnapshotError } from '../../src/play/pictures.js';
 
 /** Picture requests to `watchers` browsers, with the requests sent kept in `sent`. */
@@ -56,5 +56,40 @@ describe('PictureRequests', () => {
     const picture = pictures.request((id) => ({ type: 'snapshot-request', id }), 1000);
     pictures.cancelAll('The table closed.');
     await expect(picture).rejects.toThrow('The table closed.');
+  });
+
+  it("gives an export minutes once the host's browser says it has started", async () => {
+    vi.useFakeTimers();
+    try {
+      const { sent, pictures } = requests(1);
+      const exported = pictures.requestExport({ kind: 'sheets' });
+      const id = idOf(sent[0]);
+      pictures.hear({ type: 'export-started', id });
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(pictures.deliver(id, Buffer.from('zip'))).toBe(true);
+      expect((await exported).toString()).toBe('zip');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("gives up on an export no browser on the host's computer takes", async () => {
+    vi.useFakeTimers();
+    try {
+      const { pictures } = requests(1);
+      const exported = pictures.requestExport({ kind: 'images' });
+      const failed = expect(exported).rejects.toThrow("No browser on the host's computer");
+      await vi.advanceTimersByTimeAsync(20_000);
+      await failed;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('takes an export only as an upload, not as a picture any browser sends', async () => {
+    const { sent, pictures } = requests(1);
+    const exported = pictures.requestExport({ kind: 'images' });
+    pictures.answer(idOf(sent[0]), Buffer.from('not from the host').toString('base64'));
+    await expect(exported).rejects.toThrow(SnapshotError);
   });
 });

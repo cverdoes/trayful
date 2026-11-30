@@ -60,6 +60,7 @@ describe('MCP tools', () => {
         'delete_table',
         'describe_table',
         'draw',
+        'export_components',
         'duplicate_table',
         'edit_surface',
         'erase',

@@ -3,7 +3,7 @@ import type { Assets } from '@trayful/formats/browser';
 import { Select } from '../design/panel/controls';
 import { Field } from '../ui/Field';
 import { pngOf } from './DrawPictures';
-import { ExportDialog } from './ExportDialog';
+import { ExportDialog, type ExportRun } from './ExportDialog';
 import { archiveFiles, type ImageJob } from './exportImages';
 import { DPIS, type Dpi, type PrintOptions } from './options';
 
@@ -12,6 +12,21 @@ const DPI_LABELS: Record<Dpi, string> = {
   300: '300 dpi, for printing',
   600: '600 dpi, for print shops',
 };
+
+/** Drawing each job's picture, at `dpi` with `bleed` millimetres around it, into the archive's files. */
+export function imagesRun(jobs: readonly ImageJob[], dpi: Dpi, bleed: number): ExportRun {
+  const pixelRatio = dpi / 96;
+  return {
+    pictures: jobs.map((job) => ({ ...job, label: job.name, pixelRatio })),
+    bleed,
+    files: async (canvases) => {
+      const drawn = await Promise.all(
+        jobs.map(async (job, i) => ({ job, data: await pngOf(canvases[i]!) })),
+      );
+      return archiveFiles(drawn);
+    },
+  };
+}
 
 /** The Export images button, and the dialog that draws and downloads the pictures. */
 export function ExportImages({
@@ -28,19 +43,7 @@ export function ExportImages({
   onDpi: (dpi: Dpi) => void;
 }>) {
   const bleed = options.bleed ? ` with ${options.bleed} mm bleed` : '';
-  const start = () => {
-    const pixelRatio = options.dpi / 96;
-    return {
-      pictures: jobs.map((job) => ({ ...job, label: job.name, pixelRatio })),
-      bleed: options.bleed,
-      files: async (canvases: HTMLCanvasElement[]) => {
-        const drawn = await Promise.all(
-          jobs.map(async (job, i) => ({ job, data: await pngOf(canvases[i]!) })),
-        );
-        return archiveFiles(drawn);
-      },
-    };
-  };
+  const start = () => imagesRun(jobs, options.dpi, options.bleed);
   return (
     <ExportDialog
       label="Export images…"

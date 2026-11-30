@@ -97,7 +97,7 @@ describe('Repository', () => {
     );
   });
 
-  it('commits and pushes changes made here, leaving saved tables out', async () => {
+  it('commits and pushes changes made here, leaving saved tables and exports out', async () => {
     const remote = await makeRemote();
     const repository = await connected(remote);
     await writeFile(
@@ -106,6 +106,9 @@ describe('Repository', () => {
     );
     await mkdir(path.join(repository.projectRoot, 'tables'), { recursive: true });
     await writeFile(path.join(repository.projectRoot, 'tables', 'table-1.json'), '{}');
+    const exports = path.join(path.dirname(manifest(repository)), 'exports', 'images');
+    await mkdir(exports, { recursive: true });
+    await writeFile(path.join(exports, 'coin.png'), 'png');
     expect((await repository.status()).changed).toEqual(['prototype/trayful.yaml']);
     const result = await repository.sync('Trayful: edit the manifest');
     expect(result).toMatchObject({ committed: true, pushed: true, pulled: false });
@@ -114,6 +117,7 @@ describe('Repository', () => {
       '# edited',
     );
     expect(existsSync(path.join(remote.laptop, 'prototype', 'tables', 'table-1.json'))).toBe(false);
+    expect(existsSync(path.join(remote.laptop, 'prototype', 'exports'))).toBe(false);
   });
 
   it('takes in commits pushed elsewhere and says the files changed', async () => {

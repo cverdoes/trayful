@@ -20,6 +20,8 @@ export type ClientMessage =
   | { type: 'reset'; seed?: number; setup?: string | false }
   /** Answer to a `snapshot-request`: the whole table as a base64 PNG, or why it failed. */
   | { type: 'snapshot'; id: string; png?: string; error?: string }
+  /** The host's browser has started drawing an export, which may take minutes. */
+  | { type: 'export-started'; id: string }
   /** A player's answer to a prompt they were shown. */
   | { type: 'answer'; prompt: string; answer: PromptAnswer }
   /**
@@ -69,6 +71,12 @@ export type ServerMessage =
    * message, so an agent designing a type can see it.
    */
   | { type: 'render-request'; id: string; component: RenderRequest }
+  /**
+   * Asks the host's browser to draw an export of the box and upload it as a ZIP file
+   * to `/api/exports`; any other browser answers with a `snapshot` message saying why
+   * it cannot.
+   */
+  | { type: 'export-request'; id: string; export: ExportRequest }
   /** The project files changed and loaded cleanly: redraw with these definitions. */
   | { type: 'project'; view: ProjectView }
   /** The project files changed but have errors; the table keeps the last good version. */
@@ -94,6 +102,19 @@ export interface RenderRequest {
   data?: Record<string, string | number | boolean>;
   /** Both sides side by side (default), or just one. */
   face?: 'up' | 'down' | 'both';
+}
+
+/** What to draw for `export-request`: pictures of the chosen designs, or Tabletop Simulator deck sheets. */
+export interface ExportRequest {
+  kind: 'images' | 'sheets';
+  /** Design ids, component ids and deck names to export; everything when absent. */
+  only?: string[];
+  /** For images: both sides, fronts or backs. Default both. */
+  sides?: 'both' | 'fronts' | 'backs';
+  /** For images: millimetres of bleed around each picture. Default 0. */
+  bleed?: number;
+  /** For images: dots per inch. Default 300. */
+  dpi?: 150 | 300 | 600;
 }
 
 export interface Activity {

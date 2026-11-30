@@ -4,6 +4,7 @@ import {
   type ClientMessage,
   type PlayerInfo,
   type PlayerPrompt,
+  type ExportRequest,
   type RenderRequest,
   type Command,
   type ProjectView,
@@ -95,6 +96,8 @@ interface TrayfulStore {
   fatal?: string;
   /** A component an agent asked to see, waiting to be drawn. */
   renderJob?: { id: string; component: RenderRequest };
+  /** An export an agent asked for, waiting to be drawn by the host's browser. */
+  exportJob?: { id: string; export: ExportRequest };
   /** Errors in the project files after an edit; the table keeps the last good version meanwhile. */
   problems?: string[];
   /** The latest change someone else made, shown briefly to people watching. */
