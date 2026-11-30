@@ -5,6 +5,8 @@ import { go, replaceQuery, route } from '../route';
 import { useStore } from '../store';
 import { Button } from '../ui/Button';
 import { ChooseComponents } from './ChooseComponents';
+import { ExportImages } from './ExportImages';
+import { imageJobs } from './exportImages';
 import {
   defaultOptions,
   loadOptions,
@@ -67,6 +69,13 @@ export function PrintPage() {
         >
           Print
         </Button>
+        <ExportImages
+          project={project}
+          jobs={imageJobs(designs, view.types, options.only, options.sides)}
+          options={options}
+          assets={view.assets}
+          onDpi={(dpi) => change({ ...options, dpi })}
+        />
         <PrintSettings options={options} onChange={change} />
       </header>
       <div className="print-body">

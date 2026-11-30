@@ -74,6 +74,11 @@ describe('bleed and cut guides', () => {
     expect(readOptions(new URLSearchParams('bleed=20'), defaults).bleed).toBe(0);
   });
 
+  it('reads the resolution of exported pictures, from the ones offered', () => {
+    expect(readOptions(new URLSearchParams('dpi=600'), defaults).dpi).toBe(600);
+    expect(readOptions(new URLSearchParams('dpi=72'), defaults).dpi).toBe(300);
+  });
+
   it('draws crop marks instead of an outline when there is bleed', () => {
     expect(guidesFor({ bleed: 0, guides: 'outline' })).toBe('outline');
     expect(guidesFor({ bleed: 3, guides: 'outline' })).toBe('marks');

@@ -580,6 +580,17 @@ body.printing #root {
   }
 }
 
+.print-progress {
+  width: 100%;
+}
+
+/* Where exported pictures are drawn: on the page, so the browser draws them, but out of sight. */
+.print-offscreen {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+}
+
 /* Its size comes from the paper chosen, and so does the page's @page rule. */
 .sheet {
   position: relative;
