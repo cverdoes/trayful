@@ -157,10 +157,7 @@ export function isLocalRequest(request: FastifyRequest): boolean {
  */
 export function isHostRequest(request: FastifyRequest): boolean {
   const { access } = request.server;
-  return (
-    (access.fromHostComputer(request) && isLocalOrigin(request.headers.origin)) ||
-    access.signedIn(request)
-  );
+  return (access.fromHostComputer(request) && isOwnLocalPage(request)) || access.signedIn(request);
 }
 
 export function isLocalOrigin(origin: string | undefined): boolean {
@@ -174,13 +171,32 @@ export function isLocalOrigin(origin: string | undefined): boolean {
 }
 
 /**
+ * A request from a page this server served on this computer, or from no page at all,
+ * such as an agent's. The page's origin must be the address the request went to, port
+ * and all: a page on another local port, such as some other program's development
+ * server, is another website. The Vite development server passes, since it proxies
+ * to Trayful without changing the address.
+ */
+function isOwnLocalPage(request: FastifyRequest): boolean {
+  const { origin, host } = request.headers;
+  if (!origin) return true;
+  if (!isLocalOrigin(origin)) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Whether a browser request comes from a Trayful page rather than another website:
- * a page on this computer, or one served by this server under the address the
- * guest used (the host header, the address a tunnel forwarded, or a shared address).
+ * this server's own page on this computer, or one served by this server under the
+ * address the guest used (the host header, the address a tunnel forwarded, or a
+ * shared address).
  */
 export function isTrustedOrigin(request: FastifyRequest, shared: readonly string[] = []): boolean {
   const origin = request.headers.origin;
-  if (isLocalOrigin(origin)) return true;
+  if (isOwnLocalPage(request)) return true;
   if (isLocalRequest(request)) return false;
   let host: string;
   try {
