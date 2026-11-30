@@ -15,6 +15,7 @@ Short guides for the things you do most when building a prototype. Each one star
 | [Let an agent build components](agent-builds-components.md)   | Design cards together with an AI agent, live on the table        |
 | [Use Trayful from your game's repository](game-repository.md) | Keep the prototype next to your rules and let your agent use it  |
 | [Print and play](print-and-play.md)                           | Print your components at real size to cut out                    |
+| [Export decks for Tabletop Simulator](tabletop-simulator.md)  | Lay your cards out on deck sheets that Tabletop Simulator loads  |
 | [Play with others](play-with-others.md)                       | Let playtesters join from their own computers, with hidden hands |
 | [Run your game with an engine](game-engine.md)                | Write a program that runs the game and asks players questions    |
 | [Host your own Trayful](host-your-own.md)                     | Run it on a server of your own and use it from anywhere          |

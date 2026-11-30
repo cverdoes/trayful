@@ -9,7 +9,7 @@ import { WithBleed } from './Bleed';
 import type { Spec } from './selection';
 
 /** CSS pixels per millimetre: browsers print 96 px to the inch. */
-const PX = 96 / 25.4;
+export const PX = 96 / 25.4;
 
 /** A component's picture on its own canvas, `bleed` millimetres larger than the component on every side. */
 export function ComponentPicture({

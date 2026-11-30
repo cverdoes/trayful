@@ -61,6 +61,8 @@ Pick a resolution, 150, 300 (what print shops usually ask for) or 600 dpi, and p
 
 The pictures are PNGs at the component's size plus its bleed, so a 63 × 88 mm card with 3 mm bleed at 300 dpi is about 815 × 1110 pixels, with a transparent background outside round and other shapes.
 
+For Tabletop Simulator, **Export deck sheets…** lays the chosen cards out on the grid pictures it loads as decks; see [Export decks for Tabletop Simulator](tabletop-simulator.md).
+
 ## Sharing a ready page
 
 The page keeps your choices in its address, so a bookmark or a link opens it ready to print, for instance `?project=my-game&print&paper=letter&copies=designs&only=event-card`. Your browser also remembers the paper and the other choices for each project, but not what to print. The page shows what is in the box when you open it, including changes you saved since opening the table.
