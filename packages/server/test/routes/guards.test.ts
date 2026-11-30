@@ -74,4 +74,39 @@ describe('the access guards', () => {
     expect(await socketStatus('/w%73?table=other', headers)).toBe(403);
     expect(await socketStatus('/w%73?table=new-one', headers)).toBe(403);
   });
+
+  // Another program's page on this computer, such as a development server on its own port.
+  it('treat a page on another local port as another website', async () => {
+    const own = new URL(server.url);
+    const asked = (origin: string, extra: Record<string, string> = {}) =>
+      server.app.inject({
+        method: 'POST',
+        url: '/api/tables',
+        headers: { origin, host: own.host, ...extra },
+        payload: { name: `from-${new URL(origin).port}` },
+      });
+    expect((await asked('http://localhost:9999')).statusCode).toBe(403);
+    expect((await asked(`http://${own.host}`)).statusCode).toBe(200);
+    // The Vite development server proxies without changing the address, so it passes.
+    const vite = await asked('http://localhost:5173', { host: 'localhost:5173' });
+    expect(vite.statusCode).toBe(200);
+
+    const components = await server.app.inject({
+      url: '/api/components',
+      headers: { origin: 'http://localhost:9999', host: own.host },
+    });
+    expect(components.statusCode).toBe(403);
+    const mcp = await server.app.inject({
+      method: 'POST',
+      url: '/mcp',
+      headers: { origin: 'http://localhost:9999', host: own.host },
+      payload: {},
+    });
+    expect(mcp.statusCode).toBe(403);
+    const socket = new WebSocket(`${server.url.replace('http', 'ws')}/ws`, {
+      origin: 'http://localhost:9999',
+    });
+    const code = await new Promise<number>((resolve) => socket.once('close', resolve));
+    expect(code).toBe(1008);
+  });
 });
