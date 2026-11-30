@@ -2024,3 +2024,143 @@ ol.design-layers {
   margin: 0;
   font: 700 var(--tf-text-lg) var(--tf-font-heading);
 }
+
+/* The Playtests page: the list of playtests, or one of them, under the toolbar. */
+.playtests-page {
+  position: fixed;
+  inset: 56px 0 0 0;
+  overflow-y: auto;
+  padding: var(--tf-space-5) var(--tf-space-6) var(--tf-space-6);
+  background: var(--tf-surface);
+}
+
+.playtests-page h3 {
+  margin: var(--tf-space-5) 0 var(--tf-space-3);
+  font-family: var(--tf-font-heading);
+  font-size: var(--tf-text-lg);
+}
+
+.playtest-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-table th,
+.playtest-table td {
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border-bottom: 1px solid var(--tf-outline);
+  text-align: left;
+  font-weight: normal;
+}
+
+.playtest-table thead th {
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-xs);
+}
+
+.playtest-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tf-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.playtest-version {
+  color: var(--tf-text-muted);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-text-xs);
+}
+
+.playtest-recording {
+  color: var(--tf-danger);
+}
+
+.playtest-actions {
+  display: flex;
+  gap: var(--tf-space-2);
+}
+
+.playtest-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--tf-space-1) var(--tf-space-4);
+  margin: 0;
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-facts dt {
+  color: var(--tf-text-muted);
+}
+
+.playtest-facts dd {
+  margin: 0;
+}
+
+/* What happened, a moment a line; who came and went, and new components, stand apart from the moves. */
+.playtest-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-timeline li {
+  display: flex;
+  gap: var(--tf-space-3);
+  padding: var(--tf-space-1) 0;
+}
+
+.playtest-timeline time {
+  flex: none;
+  color: var(--tf-text-muted);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-text-xs);
+  font-style: normal;
+  line-height: 20px;
+}
+
+.playtest-timeline li:not(.playtest-change) {
+  color: var(--tf-text-muted);
+  font-style: italic;
+}
+
+.playtest-timeline .playtest-project-changed {
+  color: var(--tf-warning);
+}
+
+/* The toolbar's sign that a playtest is being recorded: a red dot that breathes. */
+.playtest-chip .ui-button::before,
+.playtest-chip-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tf-danger);
+  animation: playtest-breathe 2s ease-in-out infinite;
+}
+
+.playtest-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tf-space-2);
+  font-size: var(--tf-text-sm);
+}
+
+@keyframes playtest-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playtest-chip .ui-button::before,
+  .playtest-chip-label::before {
+    animation: none;
+  }
+}

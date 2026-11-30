@@ -6,9 +6,15 @@ import { Icon, type IconName } from './Icon';
 const MODES: readonly { mode: Mode; label: string; icon: IconName; hint: string }[] = [
   { mode: 'design', label: 'Design', icon: 'palette', hint: 'Design the components (M)' },
   { mode: 'play', label: 'Play', icon: 'dice', hint: 'Play with them on the table (M)' },
+  {
+    mode: 'playtests',
+    label: 'Playtests',
+    icon: 'clipboard',
+    hint: 'Look back at the playtests recorded at the tables',
+  },
 ];
 
-/** Two buttons, the mode shown pressed; pressing the other switches to it. A narrow window shows only their icons. */
+/** A button for each mode, the mode shown pressed; pressing the other switches to it. A narrow window shows only their icons. */
 export function ModeSwitch({
   mode,
   onSwitch,

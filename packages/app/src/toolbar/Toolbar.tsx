@@ -1,6 +1,7 @@
 import { selectionActions } from './actions';
 import { ModeTitle } from '../ModeTitle';
 import { PlayerList } from '../Players';
+import { PlaytestChip } from '../playtests/PlaytestChip';
 import { useStore } from '../store';
 import { RepositoryChip } from '../repository/RepositoryChip';
 import { TableMenu } from './TableMenu';
@@ -25,6 +26,7 @@ export function Toolbar() {
       <div className="table-and-players">
         <TableMenu />
         {host && <RepositoryChip />}
+        <PlaytestChip />
         <span
           className={`status status-${status}`}
           title={`Connection: ${status}`}
@@ -125,12 +127,17 @@ function SendTo() {
   );
 }
 
-/** The things done now and then: print, invite and start over. */
+/** The things done now and then: print, invite, playtest and start over. */
 function MoreActions() {
   const view = useStore((s) => s.view);
   const host = useStore((s) => s.me?.host ?? false);
+  const recording = useStore((s) => !!s.playtest);
   return (
-    <Menu label="More" button={{ kind: 'icon', icon: 'more' }} items={moreItems(view, host)} />
+    <Menu
+      label="More"
+      button={{ kind: 'icon', icon: 'more' }}
+      items={moreItems(view, host, recording)}
+    />
   );
 }
 

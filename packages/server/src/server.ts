@@ -12,6 +12,7 @@ import { registerFileRoutes } from './routes/files.js';
 import { registerGuards } from './routes/guards.js';
 import { registerMcp } from './routes/mcp.js';
 import { registerPlayerRoutes } from './routes/players.js';
+import { registerPlaytestRoutes } from './routes/playtests.js';
 import { registerReturning } from './routes/returning.js';
 import { registerSocket, SOCKET_LIMITS } from './routes/socket.js';
 import { registerTableRoutes } from './routes/tables.js';
@@ -148,6 +149,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   registerReturning(ctx);
   registerEngineRoutes(ctx);
   registerTableRoutes(ctx);
+  registerPlaytestRoutes(ctx);
   registerAuthoringRoutes(ctx);
   registerTrayRoutes(ctx);
   registerAssetRoutes(ctx);

@@ -5,6 +5,7 @@ import { FreshError } from '../git/repository.js';
 import { AuthoringError, ConflictError } from '../projects/authoring.js';
 import { LimitError } from '../play/limits.js';
 import { PlayerError } from '../play/players.js';
+import { PlaytestError } from '../play/playtestFiles.js';
 import { ProjectLoadError } from '../play/session.js';
 import { WEBHOOK_ROUTE } from './repository.js';
 import { NOT_INVITED, routeOf, type RouteContext, type TableQuery } from './context.js';
@@ -80,6 +81,7 @@ function statusFor(err: Error): number {
     err instanceof SetupError ||
     err instanceof PlayerError ||
     err instanceof AuthoringError ||
-    err instanceof GitError;
+    err instanceof GitError ||
+    err instanceof PlaytestError;
   return known ? 400 : 500;
 }

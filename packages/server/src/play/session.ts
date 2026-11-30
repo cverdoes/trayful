@@ -98,7 +98,7 @@ export class TableSession {
   private readonly saveDelayMs: number;
   private version: number;
   /** Records playtests at this table. */
-  readonly playtests: PlaytestRecorder = new PlaytestRecorder(this);
+  readonly playtests = new PlaytestRecorder(this, (message) => this.broadcast(message));
 
   private constructor(
     private current: ResolvedProject,

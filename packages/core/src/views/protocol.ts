@@ -83,10 +83,21 @@ export type ServerMessage =
   /** An engine's prompt was asked, as the players it is for are shown it. */
   | { type: 'asked'; prompt: PlayerPrompt; to: string[]; requestId?: string }
   /**
+   * The playtest being recorded at the table, if any. Sent on connect while one runs,
+   * and whenever one starts or ends; left out when none is running.
+   */
+  | { type: 'playtest'; playtest?: PlaytestStatus }
+  /**
    * For an engine following the table: what happened, and the `next` to pass as `since`
    * when it reconnects. `missed` says older events were dropped before it caught up.
    */
   | { type: 'events'; events: TableEvent[]; next: number; missed?: boolean };
+
+/** A playtest being recorded: its log's id, and when it started. */
+export interface PlaytestStatus {
+  id: string;
+  started: string;
+}
 
 /** What to draw for `render-request`: a type, with field values for its `{{field}}` placeholders. */
 export interface RenderRequest {

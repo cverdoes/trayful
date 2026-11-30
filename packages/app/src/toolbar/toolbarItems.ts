@@ -1,5 +1,6 @@
 import type { ProjectView } from '@trayful/core';
 import type { Actions } from './actions';
+import { startRecording } from '../playtests/PlaytestChip';
 import { go } from '../route';
 import { useStore } from '../store';
 import { confirm } from '../ui/dialogs';
@@ -58,8 +59,15 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
   return all.filter((button) => button.onClick);
 }
 
-/** The things done now and then, for the More menu. Only the host prints and invites. */
-export function moreItems(view: ProjectView | undefined, host: boolean): MenuItem[] {
+/**
+ * The things done now and then, for the More menu. Only the host prints, invites and
+ * starts a playtest, which `recording` says is running already.
+ */
+export function moreItems(
+  view: ProjectView | undefined,
+  host: boolean,
+  recording = false,
+): MenuItem[] {
   const items: MenuItem[] = [];
   if (host && view) {
     const at = { project: view.project, table: view.table };
@@ -75,6 +83,15 @@ export function moreItems(view: ProjectView | undefined, host: boolean): MenuIte
         icon: 'userPlus',
         hint: 'Invite players to this table',
         onSelect: () => useStore.setState({ inviteOpen: true }),
+      },
+      {
+        label: 'Start playtest',
+        icon: 'record',
+        hint: recording
+          ? 'A playtest is being recorded at this table'
+          : 'Record every move at this table, who comes and goes, and which components are played',
+        disabled: recording,
+        onSelect: () => startRecording(at),
       },
     );
   }

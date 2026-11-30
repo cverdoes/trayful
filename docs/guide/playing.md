@@ -8,6 +8,12 @@ Drag a piece to move it. While you drag, the board spots it may go to light up, 
 
 A new table starts from the setup named in `trayful.yaml` (Harvest Moon's puts the board in the middle, deals the market and lines up the workers). The table is saved to `tables/table-1.json` inside the project folder as you play, and reopens where you left off. **Start over** in the toolbar's **More** menu sets the table up again from the project files (you can undo it). The table menu at the top switches tables: make a **new table** for another playtest, **duplicate** one to try two moves from the same position, or delete one. **Print and export** in **More** opens [print-and-play](../howto/print-and-play.md) sheets with your components at real size, on A4, Letter or other paper.
 
+## Playtests
+
+To keep a record of a game, pick **Start playtest** in **More**. Trayful writes everything that happens at the table to the project's `playtests/` folder: every move, who came and went, and which version of the components was played (the `version` label in `trayful.yaml`, a fingerprint of the project files and, on a git-backed Trayful, the commit). Edit a component during the game and the record notes the new version from that moment. While it runs, everyone at the table sees **Recording** in the toolbar, so tell your playtesters; click it to **End playtest**. A playtest still running when Trayful stops goes on when the table opens again.
+
+**Playtests**, beside **Design** and **Play** at the top, lists every playtest of the project: when, at which table, who played, how long and on which version. Open one to read what happened, a line for each moment, and **Copy as Markdown** to paste it into your notes. The page shows only what everyone at the table could see, so it never names the cards in someone's hand. An agent can start, end and read playtests as well (see [Working with agents](agents.md#recording-a-playtest)).
+
 ## Surfaces
 
 A table can also have [surfaces](../reference/surfaces.md): separate play spaces such as a farm for each player, each in a tile of its own with its own pan and zoom. The chips under the toolbar switch tiles on and off, or show just yours and the Centre; drag pieces from tile to tile or drop them on a chip. Harvest Moon's `2-player-farms` setup gives each player a farm (`--setup 2-player-farms`).

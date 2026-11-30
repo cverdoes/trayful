@@ -5,6 +5,8 @@ import {
   toTableFile,
   type HistoryStep,
   type PlayerInfo,
+  type PlaytestStatus,
+  type ServerMessage,
   type TableEvent,
   type TableState,
 } from '@trayful/core';
@@ -76,6 +78,7 @@ export class Playtest {
   private failure: Error | undefined;
   private file = '';
   private logId = '';
+  private startedAt = '';
   private changes = 0;
   private fingerprint = '';
   private components: Record<string, ComponentType> = {};
@@ -91,6 +94,7 @@ export class Playtest {
     const at = now();
     const state = toTableFile(table.engine.state);
     const players = table.roster().map(({ id, name }) => ({ id, name }));
+    playtest.startedAt = at;
     playtest.queue(async () => {
       const { project, tableName } = table;
       const dir = playtestsDir(project.dir);
@@ -149,6 +153,11 @@ export class Playtest {
   /** The log's id, once its first line is written. */
   get id(): string {
     return this.logId;
+  }
+
+  /** The log's id and when the playtest started, for people at the table. */
+  get status(): PlaytestStatus {
+    return { id: this.logId, started: this.startedAt };
   }
 
   /** Records a change to the table, as people watching saw it. */
@@ -223,6 +232,7 @@ export class Playtest {
   /** Takes over where a log left off: its count of changes and its latest components. */
   private catchUp(lines: readonly PlaytestLine[]): void {
     for (const line of lines) {
+      if (line.kind === 'start') this.startedAt = line.at;
       if (line.kind === 'change') this.changes++;
       if (line.kind === 'start' || line.kind === 'project-changed') {
         const removed = new Set(line.kind === 'project-changed' ? line.removed : []);
@@ -273,16 +283,26 @@ function now(): string {
 export class PlaytestRecorder {
   private recording: Playtest | undefined;
 
-  constructor(private readonly table: PlaytestTable) {}
+  /** `announce` tells everyone at the table when a playtest starts or ends. */
+  constructor(
+    private readonly table: PlaytestTable,
+    private readonly announce: (message: ServerMessage) => void = () => undefined,
+  ) {}
 
   /** The playtest running now, if any. */
   get current(): Playtest | undefined {
     return this.recording;
   }
 
+  /** What people at the table are told about the playtest running now. */
+  get message(): ServerMessage {
+    return { type: 'playtest', ...(this.recording ? { playtest: this.recording.status } : {}) };
+  }
+
   /** Picks up the playtest that was running when the server stopped, if there was one. */
   async resume(): Promise<void> {
     this.recording = await Playtest.resume(this.table);
+    if (this.recording) this.announce(this.message);
   }
 
   /** Starts recording. Throws if a playtest is running already, or its log cannot be written. */
@@ -298,6 +318,7 @@ export class PlaytestRecorder {
       this.recording = undefined;
       throw err;
     }
+    this.announce(this.message);
     return playtest;
   }
 
@@ -306,6 +327,7 @@ export class PlaytestRecorder {
     const playtest = this.recording;
     if (!playtest) throw new PlaytestError('No playtest is running at this table.');
     this.recording = undefined;
+    this.announce(this.message);
     return playtest.end(by);
   }
 

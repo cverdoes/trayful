@@ -9,6 +9,7 @@ import { Activity, ErrorToast, Problems } from './Notices';
 import { InviteDialog } from './toolbar/Invite';
 import { Designer } from './design/Designer';
 import { ClosedScreen, ExpiredInviteScreen, HandTray, JoinScreen } from './Players';
+import { PlaytestsPage } from './playtests/PlaytestsPage';
 import { PrintPage } from './print/PrintPage';
 import { ConflictBanner } from './repository/ConflictBanner';
 import { ConnectScreen } from './repository/ConnectScreen';
@@ -37,14 +38,15 @@ export function App() {
 }
 
 /**
- * The page the address asks for: the print sheets, design mode, or the table.
- * Switching between design and play changes the address without a reload.
+ * The page the address asks for: the print sheets, design mode, the playtests, or
+ * the table. Switching between the modes changes the address without a reload.
  */
 function Page() {
   useAddress();
-  const { print, design } = route();
+  const { print, design, playtests } = route();
   if (print) return <PrintPage />;
   if (design) return <Designer />;
+  if (playtests) return <PlaytestsPage />;
   return <TableApp />;
 }
 

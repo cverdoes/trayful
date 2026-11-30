@@ -12,6 +12,9 @@ export function route(): {
   design: boolean;
   page: DesignPage;
   type?: string;
+  /** The Playtests page, on one playtest when `playtest` names it. */
+  playtests: boolean;
+  playtest?: string;
   join: boolean;
   /** Set when an invite link that no longer works was followed. */
   expiredInvite: boolean;
@@ -26,6 +29,8 @@ export function route(): {
     design: params.has('design'),
     page: (['assets', 'tray'] as const).find((page) => params.has(page)) ?? 'components',
     type: params.get('type') ?? undefined,
+    playtests: params.has('playtests'),
+    playtest: params.get('playtest') ?? undefined,
     // Set by an invite link: ask for a name even on the host's computer.
     join: params.has('join'),
     expiredInvite: params.get('invite') === 'expired',
@@ -51,8 +56,11 @@ export function go(to: { project: string; table?: string; print?: boolean }): vo
   location.search = params.toString();
 }
 
-/** What the host does with a project: adjust its components, or play with them on the table. */
-export type Mode = 'design' | 'play';
+/**
+ * What the host does with a project: adjust its components, play with them on the
+ * table, or look back at the playtests recorded with them.
+ */
+export type Mode = 'design' | 'play' | 'playtests';
 
 /** Who to tell when the address changes without a reload. */
 const listeners = new Set<() => void>();
@@ -76,16 +84,27 @@ export function useAddress(): string {
 }
 
 /**
- * Switches between design and play without reloading, so the connection, the table
- * and the designer's state carry over; Back switches back. The designer's page and
- * type stay in the address while playing, so switching back returns to them; `type`
- * shows another type.
+ * Switches between the modes without reloading, so the connection, the table and the
+ * designer's state carry over; Back switches back. The designer's page and type stay
+ * in the address in the other modes, so switching back returns to them; `type` shows
+ * another type.
  */
 export function showMode(mode: Mode, type?: string): void {
   const params = new URLSearchParams(location.search);
-  if (mode === 'design') params.set('design', '');
-  else params.delete('design');
+  params.delete('design');
+  params.delete('playtests');
+  params.delete('playtest');
+  if (mode !== 'play') params.set(mode, '');
   if (type) params.set('type', type);
+  history.pushState(null, '', `${location.pathname}?${params.toString()}`);
+  addressChanged();
+}
+
+/** On the Playtests page: shows one playtest, or the list again; Back goes back. */
+export function showPlaytest(id?: string): void {
+  const params = new URLSearchParams(location.search);
+  if (id) params.set('playtest', id);
+  else params.delete('playtest');
   history.pushState(null, '', `${location.pathname}?${params.toString()}`);
   addressChanged();
 }
