@@ -13,7 +13,7 @@ import { registerGuards } from './routes/guards.js';
 import { registerMcp } from './routes/mcp.js';
 import { registerPlayerRoutes } from './routes/players.js';
 import { registerReturning } from './routes/returning.js';
-import { registerSocket } from './routes/socket.js';
+import { registerSocket, SOCKET_LIMITS } from './routes/socket.js';
 import { registerTableRoutes } from './routes/tables.js';
 import type { TableSession } from './play/session.js';
 import { Workspace } from './projects/workspace.js';
@@ -135,7 +135,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const space = openSpace(workspace, git, (own) => limitsWith(extensions, own));
   const app = Fastify({ logger: options.logger ?? false });
   app.decorate('access', access);
-  await app.register(fastifyWebsocket);
+  await app.register(fastifyWebsocket, { options: SOCKET_LIMITS });
 
   const ctx = routeContext(app, spacesWith(extensions, space));
   registerGuards(

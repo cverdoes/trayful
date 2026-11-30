@@ -29,6 +29,7 @@ export interface RouteContext {
   spaceOf: SpaceResolver;
   /** The table a request names, or the one agents are playing on, in the request's space. */
   target: (request: FastifyRequest, query: TableQuery) => { project: string; table: string };
+  /** The table a request names, opened. Only the host's request makes one that does not exist. */
   sessionFor: (request: FastifyRequest, query: TableQuery) => Promise<TableSession>;
   /** Who a request is from. Requests from this computer without a cookie are the host. */
   identify: (request: FastifyRequest) => Promise<{ who: Caller; player: Player | undefined }>;
@@ -54,7 +55,7 @@ export function routeContext(app: FastifyInstance, spaceOf: SpaceResolver): Rout
     target,
     sessionFor: (request, query) => {
       const { project, table } = target(request, query);
-      return spaceOf(request).workspace.table(project, table);
+      return spaceOf(request).workspace.table(project, table, { create: isHostRequest(request) });
     },
     identify: async (request) => {
       const { players } = spaceOf(request);
