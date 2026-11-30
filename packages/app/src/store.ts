@@ -51,6 +51,8 @@ export interface Me {
   host: boolean;
   invited: boolean;
   joined: boolean;
+  /** Guests who played here before and are away, whom this browser may ask to come back as. */
+  returning?: Omit<PlayerInfo, 'online'>[];
 }
 
 interface TrayfulStore {

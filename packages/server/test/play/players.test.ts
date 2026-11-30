@@ -75,4 +75,40 @@ describe('Players', () => {
     expect(players.byToken(invite.token)).toStrictEqual(invite);
     expect(await store.load()).not.toHaveProperty('invite');
   });
+
+  it('keeps a guest signed in on their last five browsers', async () => {
+    const players = await Players.open(new MemoryPlayerStore());
+    const { secret: first } = await players.join('Anna', 'guest');
+    const later = [];
+    for (let i = 0; i < 4; i++) later.push(await players.welcomeBack('anna'));
+    expect(players.authenticate('anna', first)?.id).toBe('anna');
+    const newest = await players.welcomeBack('anna');
+    expect(players.authenticate('anna', first)).toBeUndefined();
+    expect([...later, newest].every((s) => players.authenticate('anna', s))).toBe(true);
+    await expect(players.welcomeBack(AGENT_PLAYER)).rejects.toThrow('No guest "claude"');
+  });
+
+  it('lists the guests invited to a table', async () => {
+    const players = await Players.open(new MemoryPlayerStore());
+    await players.host();
+    await players.join('Anna', 'guest');
+    await players.join('Bo', 'guest');
+    await players.grant('anna', ['game/table-1']);
+    await players.grant('bo', ['game/table-2']);
+    expect(players.guestsOf(new Set(['game/table-1'])).map((p) => p.id)).toEqual(['anna']);
+  });
+
+  it('opens a file written when each player had one secret', async () => {
+    const store = new MemoryPlayerStore();
+    const fresh = await Players.open(store);
+    const { secret } = await fresh.join('Bob', 'guest');
+    const data = (await store.load())!;
+    const bob = data.players.find((p) => p.id === 'bob')!;
+    const { secretHashes, ...rest } = bob;
+    const old = { ...data, players: [{ ...rest, secretHash: secretHashes[0] }] };
+    await store.save(old as unknown as PlayersData);
+    const players = await Players.open(store);
+    expect(players.authenticate('bob', secret)?.name).toBe('Bob');
+    expect(JSON.stringify(await store.load())).not.toContain('"secretHash"');
+  });
 });

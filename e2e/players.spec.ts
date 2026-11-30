@@ -2,6 +2,9 @@ import { expect, test, type Page } from '@playwright/test';
 import type { Stack } from '@trayful/core';
 import { DECK, freshTable, inviteGuest, screen, table } from './helpers.js';
 
+/** The header a tunnel adds: a browser sending it is elsewhere, not on the host's computer. */
+const THROUGH_A_TUNNEL = { 'x-forwarded-for': '203.0.113.9' };
+
 test.beforeEach(async ({ baseURL }) => freshTable(baseURL!));
 
 /** What the page knows about the table: hand counts and the pieces it was sent. */
@@ -123,4 +126,38 @@ test('an invite link that no longer works says so in a page of its own', async (
   await page.goto('/join/not-a-real-invite');
   await expect(page).toHaveURL(/invite=expired/);
   await expect(page.getByRole('heading', { name: 'This invite link has expired' })).toBeVisible();
+});
+
+test('a guest on a new browser gets their hand back once the host recognises them', async ({
+  page,
+  browser,
+}) => {
+  await page.goto('/');
+  await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
+  const first = await inviteGuest(page, browser, 'Anna', THROUGH_A_TUNNEL);
+  const deck = (await table(page)).objects[DECK] as Stack;
+  await dragToHand(first.guest, deck.pos);
+  await expect(first.guest.locator('.hand-card')).toHaveCount(1);
+  // Anna leaves; next time the table is at another address, so her browser has no cookie for it.
+  await first.context.close();
+
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    extraHTTPHeaders: THROUGH_A_TUNNEL,
+  });
+  const anna = await context.newPage();
+  await anna.goto(`/join/${first.invite}`);
+  await anna.screenshot({ path: 'test-results/played-here-before.png' });
+  await anna.getByRole('button', { name: "I'm Anna" }).click();
+  await expect(anna.getByText('Asking the host to let you in as Anna')).toBeVisible();
+
+  const ask = page.getByRole('dialog', { name: 'Someone is back' });
+  await expect(ask).toContainText('says they are Anna');
+  await page.screenshot({ path: 'test-results/someone-is-back.png' });
+  await ask.getByRole('button', { name: "Yes, it's Anna" }).click();
+
+  await anna.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
+  await expect(anna.locator('.hand-card')).toHaveCount(1);
+  expect((await seen(anna)).me).toBe('anna');
+  await context.close();
 });

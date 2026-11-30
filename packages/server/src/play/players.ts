@@ -19,7 +19,13 @@ export interface Player {
 }
 
 interface StoredPlayer extends Player {
-  secretHash: string;
+  /**
+   * Fingerprints of the secrets that prove this player, one per browser they signed in
+   * from, newest last. Coming back on a new address adds one rather than replacing them.
+   */
+  secretHashes: string[];
+  /** A return link the host made: a one-time way back in to one table. */
+  comeBack?: { hash: string; project: string; table: string };
   /** Tables a guest was invited to, or an engine let into, as `project/table`. */
   tables?: string[];
   /** Tables where an engine was let see everything, every hand included. */
@@ -113,6 +119,10 @@ const COLORS = [
 const MAX_NAME = 40;
 /** Engines are drawn in a quiet grey, apart from the people's colours. */
 const ENGINE_COLOR = '#8d99ae';
+/** How many browsers a player stays signed in on; coming back on one more forgets the oldest. */
+const MAX_SECRETS = 5;
+/** Splits a player id from the secret in a return link; ids and secrets never hold one. */
+const RETURN_SEPARATOR = '.';
 
 export class PlayerError extends Error {}
 
@@ -135,6 +145,7 @@ export class Players {
     const data: PlayersData = { invites: [], players: [], ...(await store.load()) };
     // Before invites were per table there was one for every table; it no longer works.
     delete (data as { invite?: string }).invite;
+    for (const player of data.players) fromOneSecret(player);
     const players = new Players(data, store, hostName);
     if (!players.get(AGENT_PLAYER)) {
       data.players.push({
@@ -143,7 +154,7 @@ export class Players {
         color: '#d97757',
         kind: 'agent',
         role: 'agent',
-        secretHash: '',
+        secretHashes: [],
       });
     }
     await store.save(data);
@@ -179,6 +190,53 @@ export class Players {
   /** The tables a player was invited to, as `project/table`. */
   tablesOf(id: string): string[] {
     return this.data.players.find((p) => p.id === id)?.tables ?? [];
+  }
+
+  /** The guests invited to any of these tables, as `project/table`, who may come back as themselves. */
+  guestsOf(tables: ReadonlySet<string>): Player[] {
+    return this.data.players
+      .filter((p) => p.role === 'guest' && p.tables?.some((t) => tables.has(t)))
+      .map(publicPlayer);
+  }
+
+  /**
+   * Signs a guest in on one more browser, such as when they come back on a new address,
+   * and returns the secret it proves them with. Their other browsers stay signed in.
+   */
+  async welcomeBack(id: string): Promise<string> {
+    const player = this.data.players.find((p) => p.id === id);
+    if (player?.role !== 'guest') throw new PlayerError(`No guest "${id}".`);
+    const key = secret(24);
+    player.secretHashes = [...player.secretHashes, hash(key)].slice(-MAX_SECRETS);
+    await this.store.save(this.data);
+    return key;
+  }
+
+  /** Makes a one-time link token that signs a guest back in to a table. A newer one replaces it. */
+  async returnToken(id: string, project: string, table: string): Promise<string> {
+    const player = this.data.players.find((p) => p.id === id);
+    if (player?.role !== 'guest') throw new PlayerError(`No guest "${id}".`);
+    const key = secret(24);
+    player.comeBack = { hash: hash(key), project, table };
+    await this.store.save(this.data);
+    return `${id}${RETURN_SEPARATOR}${key}`;
+  }
+
+  /**
+   * Uses up a return link token: the guest it belongs to, signed in on this browser with
+   * a new secret, and the table it leads to. Nothing when it was used or replaced.
+   */
+  async useReturnToken(
+    token: string,
+  ): Promise<{ player: Player; secret: string; project: string; table: string } | undefined> {
+    const at = token.indexOf(RETURN_SEPARATOR);
+    const player = this.data.players.find((p) => p.id === token.slice(0, at));
+    const comeBack = player?.comeBack;
+    if (at < 0 || !comeBack || !sameHash(comeBack.hash, token.slice(at + 1))) return undefined;
+    delete player.comeBack;
+    const key = await this.welcomeBack(player.id);
+    const { project, table } = comeBack;
+    return { player: publicPlayer(player), secret: key, project, table };
   }
 
   list(): Player[] {
@@ -224,7 +282,7 @@ export class Players {
 
   private async add(
     name: string,
-    details: Omit<StoredPlayer, 'id' | 'name' | 'secretHash'>,
+    details: Omit<StoredPlayer, 'id' | 'name' | 'secretHashes'>,
   ): Promise<{ player: Player; secret: string }> {
     const clean = cleanName(name);
     const base = slug(clean) || details.role;
@@ -235,7 +293,7 @@ export class Players {
       n++;
     }
     const key = secret(24);
-    const stored: StoredPlayer = { id, name: clean, ...details, secretHash: hash(key) };
+    const stored: StoredPlayer = { id, name: clean, ...details, secretHashes: [hash(key)] };
     this.data.players.push(stored);
     await this.store.save(this.data);
     return { player: publicPlayer(stored), secret: key };
@@ -256,10 +314,8 @@ export class Players {
   /** The player a secret belongs to, or nothing. */
   authenticate(id: string, key: string): Player | undefined {
     const player = this.data.players.find((p) => p.id === id);
-    if (!player?.secretHash || !key) return undefined;
-    const a = Buffer.from(player.secretHash, 'hex');
-    const b = Buffer.from(hash(key), 'hex');
-    return a.length === b.length && timingSafeEqual(a, b) ? publicPlayer(player) : undefined;
+    if (!player || !key) return undefined;
+    return player.secretHashes.some((h) => sameHash(h, key)) ? publicPlayer(player) : undefined;
   }
 
   async rename(id: string, name: string): Promise<Player> {
@@ -307,12 +363,27 @@ function slug(name: string): string {
 }
 
 function publicPlayer({
-  secretHash: _secret,
+  secretHashes: _secrets,
   tables: _tables,
   fullView: _full,
+  comeBack: _comeBack,
   ...player
 }: StoredPlayer): Player {
   return player;
+}
+
+/** Files written before players could sign in on several browsers keep one `secretHash`. */
+function fromOneSecret(player: StoredPlayer & { secretHash?: string }): void {
+  if (player.secretHash === undefined) return;
+  player.secretHashes = player.secretHash ? [player.secretHash] : [];
+  delete player.secretHash;
+}
+
+/** Whether a secret matches a fingerprint, in time that does not depend on how much matched. */
+function sameHash(fingerprint: string, key: string): boolean {
+  const a = Buffer.from(fingerprint, 'hex');
+  const b = Buffer.from(hash(key), 'hex');
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 function secret(bytes: number): string {

@@ -2,6 +2,7 @@ import { checkLimits } from '../play/limits.js';
 import { addToken, caller, cookie, INVITE_COOKIE, PLAYER_COOKIE } from '../play/access.js';
 import { tableKey } from '../play/players.js';
 import { NOT_INVITED, type RouteContext, type TableQuery } from './context.js';
+import { returningGuests } from './returning.js';
 
 /** Joining, renaming and invites. */
 export function registerPlayerRoutes(ctx: RouteContext): void {
@@ -13,7 +14,14 @@ export function registerPlayerRoutes(ctx: RouteContext): void {
 function registerMe({ app, spaceOf, identify }: RouteContext): void {
   app.get('/api/me', async (request) => {
     const { who, player } = await identify(request);
-    return { player, host: who.local, invited: who.invited, joined: who.player !== undefined };
+    return {
+      player,
+      host: who.local,
+      invited: who.invited,
+      joined: who.player !== undefined,
+      // Whom a guest on a browser Trayful does not know may say they are, to come back.
+      returning: returningGuests(spaceOf(request), who),
+    };
   });
   app.post<{ Body: { name?: string } | undefined }>('/api/me', async (request, reply) => {
     const { player } = await identify(request);
@@ -67,7 +75,7 @@ function registerInvites({ app, spaceOf, target, hostOnly, linksFor }: RouteCont
       await workspace.table(project, table, { create: false });
       await checkLimits(workspace.limits, { kind: 'invite', project, table });
       const invite = await players.invite(project, table, request.body?.renew === true);
-      return { project, table, links: linksFor(request, invite) };
+      return { project, table, links: linksFor(request, `/join/${invite.token}`) };
     },
   );
 }
