@@ -107,6 +107,11 @@ export type Growth =
       table: string;
     }
   | {
+      kind: 'playtest';
+      project: string;
+      table: string;
+    }
+  | {
       kind: 'file';
       project: string;
       bytes: number;
@@ -219,6 +224,7 @@ export declare class Repository {
   switchBranch(name: string): Promise<RepositorySettings>;
   includeProject(id: string): Promise<void>;
   snapshotTables(message?: string): Promise<boolean>;
+  version(projectId: string): Promise<GitVersion | undefined>;
   status(): Promise<RepositoryStatus>;
 }
 ```
@@ -348,6 +354,7 @@ export declare class Workspace {
   tables(projectId: string): Promise<string[]>;
   duplicateTable(projectId: string, from: string, to: string): Promise<TableSession>;
   deleteTable(projectId: string, name: string): Promise<void>;
+  startPlaytest(session: TableSession, by?: string): Promise<Playtest>;
   createProject(name: string): Promise<ProjectEntry>;
   reload(projectId: string): Promise<string[]>;
   saveAll(): Promise<void>;
@@ -372,5 +379,6 @@ export interface WorkspaceOptions {
   playerStore?: PlayerStore;
   hostName?: string;
   beforeNewProject?: (id: string) => Promise<void>;
+  gitVersion?: (projectId: string) => Promise<GitVersion | undefined>;
 }
 ```

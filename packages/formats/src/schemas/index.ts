@@ -1,6 +1,7 @@
 import { AssetsFile } from './assets.js';
 import { LibraryFile } from './library.js';
 import { InventoryFile, ManifestFile, SetupFile } from './project.js';
+import { PlaytestLine } from './playtest.js';
 import { TableFile } from './table.js';
 
 /**
@@ -16,6 +17,7 @@ export * from './assets.js';
 export * from './legacy.js';
 export * from './project.js';
 export * from './table.js';
+export * from './playtest.js';
 
 /**
  * Every file kind with its schema, in the order the reference lists them. Typed by
@@ -28,6 +30,7 @@ export const FILE_KINDS: {
   readonly inventory: typeof InventoryFile;
   readonly setup: typeof SetupFile;
   readonly table: typeof TableFile;
+  readonly playtest: typeof PlaytestLine;
 } = {
   manifest: ManifestFile,
   library: LibraryFile,
@@ -35,5 +38,6 @@ export const FILE_KINDS: {
   inventory: InventoryFile,
   setup: SetupFile,
   table: TableFile,
+  playtest: PlaytestLine,
 } as const;
 export type FileKind = keyof typeof FILE_KINDS;

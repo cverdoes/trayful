@@ -11,6 +11,7 @@ The technical reference for every Trayful file kind. Each page lists every key w
 | [Inventory](inventory.md) | The inventory lists what is in the box. |
 | [Setup](setup.md) | Setups are scripted starting layouts in `setups/*.yaml`. |
 | [Table state](table.md) | Tables are saved as JSON in `tables/`. |
+| [Playtest log](playtest.md) | A playtest log records one sitting at a table, from Start to End: every change, who came and went, and which version of the components was played. |
 
 How things work across file kinds:
 

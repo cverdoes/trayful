@@ -49,6 +49,7 @@ export class GitLink {
       ...options,
       playerStore,
       beforeNewProject: (id: string) => repository.includeProject(id),
+      gitVersion: (id: string) => repository.version(id),
     };
     const workspace = repository.settings
       ? await Workspace.open(repository.projectRoot, firstProject(repository, opened))

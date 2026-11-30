@@ -1,0 +1,139 @@
+// Playtest logs, which Trayful writes one line at a time while people play.
+import { z } from 'zod';
+import { ComponentType } from './library.js';
+import { TableFile } from './table.js';
+
+/** Format of playtest logs, named on their first line. */
+export const PLAYTEST_FORMAT = 'trayful-playtest/1';
+
+const At = z.string().describe('When it happened, as an ISO 8601 time in UTC.');
+const Player = z.string().describe('Id of the player.');
+const PlayerName = z.string().describe('Name of the player, as people saw it at the time.');
+
+const ComponentCopy = z
+  .record(z.string(), ComponentType)
+  .describe('The components by id, as they were defined at that moment.');
+
+export const PlaytestStart = z
+  .strictObject({
+    kind: z.literal('start').describe('The first line of every log.'),
+    format: z.literal(PLAYTEST_FORMAT).describe(`Log format version, \`${PLAYTEST_FORMAT}\`.`),
+    at: At,
+    project: z
+      .strictObject({
+        id: z.string().describe('Name of the project folder.'),
+        name: z.string().describe('Name of the prototype, from the manifest.'),
+        version: z.string().optional().describe('The `version` label from the manifest.'),
+      })
+      .describe('The prototype that was played.'),
+    table: z.string().describe('Name of the table.'),
+    by: Player.optional().describe('Who started the playtest.'),
+    fingerprint: z
+      .string()
+      .describe(
+        'SHA-256 of the project files (saved tables and playtests left out). Two logs with the same fingerprint were played with the same components.',
+      ),
+    git: z
+      .strictObject({
+        commit: z.string().describe('The commit the project files were at.'),
+        changed: z.boolean().describe('Whether the project had changes not committed yet.'),
+      })
+      .optional()
+      .describe('On a git-backed Trayful: where the repository stood.'),
+    players: z
+      .array(z.strictObject({ id: Player, name: PlayerName }))
+      .describe('Who was at the table when it started.'),
+    state: TableFile.describe('The table as it was when the playtest started.'),
+    components: ComponentCopy,
+  })
+  .meta({ id: 'PlaytestStart', description: 'What was played, by whom, and with which version.' });
+
+export const PlaytestChange = z
+  .strictObject({
+    kind: z.literal('change').describe('Something changed on the table.'),
+    at: At,
+    change: z
+      .enum(['apply', 'undo', 'redo'])
+      .describe('`apply` for a move, `undo` and `redo` when someone stepped back or forward.'),
+    player: Player.optional().describe("Who made the change; left out for the table's own."),
+    name: PlayerName.optional(),
+    text: z.string().describe('What people watching saw, such as "drew 1 piece".'),
+    command: z
+      .looseObject({ type: z.string() })
+      .optional()
+      .describe(
+        'With `apply`: the command exactly as Trayful applied it. Its shape is internal to Trayful and may change between releases.',
+      ),
+    state: TableFile.optional().describe(
+      'With a whole-table replacement (command `replace`), such as starting over: the new table.',
+    ),
+  })
+  .meta({ id: 'PlaytestChange', description: 'One change to the table, in the order made.' });
+
+export const PlaytestPresence = z
+  .strictObject({
+    kind: z.enum(['joined', 'left']).describe('A player came to the table, or left it.'),
+    at: At,
+    player: Player,
+    name: PlayerName,
+  })
+  .meta({ id: 'PlaytestPresence', description: 'A player joining or leaving.' });
+
+export const PlaytestProjectChanged = z
+  .strictObject({
+    kind: z
+      .literal('project-changed')
+      .describe('The project files were edited during the playtest.'),
+    at: At,
+    fingerprint: z.string().describe('The new fingerprint of the project files.'),
+    components: ComponentCopy.describe(
+      'The components that changed or were added, as they are now.',
+    ),
+    removed: z.array(z.string()).optional().describe('Ids of components that were removed.'),
+  })
+  .meta({
+    id: 'PlaytestProjectChanged',
+    description: 'A new version of the components; later changes were played with it.',
+  });
+
+export const PlaytestResumed = z
+  .strictObject({
+    kind: z
+      .literal('resumed')
+      .describe('Trayful was stopped during the playtest and started again.'),
+    at: At,
+  })
+  .meta({
+    id: 'PlaytestResumed',
+    description: 'A gap: nothing was recorded since the line before.',
+  });
+
+export const PlaytestEnd = z
+  .strictObject({
+    kind: z.literal('end').describe('The last line of a finished log.'),
+    at: At,
+    by: Player.optional().describe('Who ended the playtest.'),
+    changes: z.int().describe('How many changes were made to the table.'),
+  })
+  .meta({ id: 'PlaytestEnd', description: 'The playtest ended.' });
+
+export const PlaytestLine = z
+  .discriminatedUnion('kind', [
+    PlaytestStart,
+    PlaytestChange,
+    PlaytestPresence,
+    PlaytestProjectChanged,
+    PlaytestResumed,
+    PlaytestEnd,
+  ])
+  .meta({
+    id: 'Playtest',
+    title: 'Trayful playtest log',
+    description:
+      'One line of a playtest log. Written by Trayful, one JSON object per line; not meant to be edited by hand.',
+  });
+
+export type PlaytestStart = z.infer<typeof PlaytestStart>;
+export type PlaytestChange = z.infer<typeof PlaytestChange>;
+export type PlaytestProjectChanged = z.infer<typeof PlaytestProjectChanged>;
+export type PlaytestLine = z.infer<typeof PlaytestLine>;

@@ -12,6 +12,8 @@ export type Growth =
   | { kind: 'table'; project: string }
   /** A new invite link, or a renewed one. */
   | { kind: 'invite'; project: string; table: string }
+  /** Recording a playtest, which writes a log to the project. */
+  | { kind: 'playtest'; project: string; table: string }
   /** A file added to a project: an image, a CSV or another asset. */
   | { kind: 'file'; project: string; bytes: number }
   /** Connecting a repository. */

@@ -14,6 +14,8 @@ import { packagedVersion, resourceDir } from '../shipped/resources.js';
 import { adoptPlayers, markBase, projectDirs, resolveBase } from './base.js';
 import { FilePlayerStore, Players, type Player, type PlayerStore } from '../play/players.js';
 import { checkTableName, ProjectLoadError, TableSession, tableFile } from '../play/session.js';
+import { notDefinition } from '../play/projectFiles.js';
+import type { GitVersion, Playtest } from '../play/playtest.js';
 import { promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
 import { checkLimits, noLimits, type Limits } from '../play/limits.js';
 
@@ -49,6 +51,8 @@ export interface WorkspaceOptions {
    * git-backed Trayful to check the folder out.
    */
   beforeNewProject?: (id: string) => Promise<void>;
+  /** Where a project's files stand in git, for a git-backed Trayful to stamp playtests. */
+  gitVersion?: (projectId: string) => Promise<GitVersion | undefined>;
 }
 
 /** Which project and table to open first, and how to make the table if it is new. */
@@ -65,16 +69,9 @@ export function starterDir(): string {
 }
 
 const DEFAULT_TABLE = 'table-1';
-/**
- * Path parts whose files do not affect the project definition: saved tables, installed
- * dependencies, and anything whose name starts with a dot. That covers folders such as
- * `.git` and `.vscode` and files such as `.DS_Store`, which tools write on their own.
- */
-const IGNORED_PART = /(?:^|[\\/])(?:tables|node_modules|\.[^\\/]*)(?:[\\/]|$)/;
-
 /** Whether a change to `file` can be skipped. `.tmp` files are editors' half-written saves. */
 function ignored(file: string): boolean {
-  return IGNORED_PART.test(file) || file.endsWith('.tmp');
+  return notDefinition(file) || file.endsWith('.tmp');
 }
 
 /**
@@ -257,7 +254,7 @@ export class Workspace {
       }
       await checkLimits(this.limits, { kind: 'table', project: projectId });
     }
-    return TableSession.create(project, name, {
+    const session = await TableSession.create(project, name, {
       seed: options.seed,
       setup: options.setup,
       saveDelayMs: this.options.saveDelayMs,
@@ -265,6 +262,9 @@ export class Workspace {
       version: this.entry(projectId).version,
       players: this.players,
     });
+    // A playtest that was running when the server stopped goes on.
+    await session.playtests.resume();
+    return session;
   }
 
   /** Saved and open tables of a project, sorted by name. */
@@ -321,11 +321,20 @@ export class Workspace {
       throw new ProjectLoadError(`Project "${projectId}" has no table "${name}".`);
     }
     if (session) {
+      // A playtest's log stays, finished, when its table goes.
+      if (session.playtests.current) await session.playtests.end();
       await session.close();
       this.sessions.delete(key);
     }
     await rm(tableFile(project, name), { force: true });
     await rm(promptsFile(project, name), { force: true });
+  }
+
+  /** Starts recording a playtest at an open table, if the limits allow it. */
+  async startPlaytest(session: TableSession, by?: string): Promise<Playtest> {
+    const { projectId, tableName } = session;
+    await checkLimits(this.limits, { kind: 'playtest', project: projectId, table: tableName });
+    return session.playtests.start({ by, git: await this.options.gitVersion?.(projectId) });
   }
 
   /** Makes a new project from the starter template, in a new folder of the base. */

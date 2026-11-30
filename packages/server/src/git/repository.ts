@@ -3,6 +3,7 @@ import { appendFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { slugify } from '@trayful/formats';
 import { projectDirs } from '../projects/base.js';
+import type { GitVersion } from '../play/playtest.js';
 import { createProjectFolder } from '../projects/workspace.js';
 import { addToCone, baseIn, projectFolders, setCone } from './cone.js';
 import { git, GitError, writeAskpass, type GitAuthor, type GitOptions } from './git.js';
@@ -279,6 +280,24 @@ export class Repository {
       if (committed) await this.sync1(settings, message);
       return committed;
     });
+  }
+
+  /**
+   * The commit a project's files are at, and whether they changed since (playtest logs
+   * left out). Nothing before a repository is connected or has a commit.
+   */
+  async version(projectId: string): Promise<GitVersion | undefined> {
+    const settings = this.settingsNow;
+    const commit = settings && (await commitOf(this.run, 'HEAD'));
+    if (!settings || !commit) return undefined;
+    const folder = projectPath(settings, projectId);
+    const porcelain = await this.run([
+      'status',
+      '--porcelain',
+      ...pathspec(folder),
+      ':(exclude,glob)**/playtests/**',
+    ]);
+    return { commit, changed: porcelain.stdout.trim() !== '' };
   }
 
   async status(): Promise<RepositoryStatus> {
