@@ -31,7 +31,7 @@ import * as activities from './activity.js';
 import { errorReply } from './errors.js';
 import { EventFeed } from './feed.js';
 import { PictureRequests, SnapshotError } from './pictures.js';
-import { AGENT_PLAYER, tableKey, type PlayerDirectory } from './players.js';
+import { AGENT_PLAYER, isHost, tableKey, type PlayerDirectory } from './players.js';
 import { componentsOf, PlaytestRecorder } from './playtest.js';
 import { PromptBoard } from './prompts.js';
 import { rosterOf } from './roster.js';
@@ -79,9 +79,9 @@ export class TableSession {
   private activity: Activity | undefined;
   /** Holds the agent back until people watching have seen its latest change. */
   readonly pace: AgentPace;
-  private pictures = new PictureRequests(
-    (message) => this.broadcast(message),
-    () => this.listeners.size,
+  // Only the host's own browsers draw for the agent; see `PictureRequests`.
+  private pictures = new PictureRequests(() =>
+    [...this.listeners].filter(([, v]) => isHost(this.players, v)).map(([listener]) => listener),
   );
   /** What happens at this table, for whatever runs the game to follow. */
   readonly events = new EventFeed();
@@ -409,7 +409,9 @@ export class TableSession {
           );
           return undefined;
         case 'snapshot':
-          this.pictures.answer(message.id, message.png, message.error);
+          // Only the host's answers reach the agent; see `PictureRequests`.
+          if (isHost(this.players, player))
+            this.pictures.answer(message.id, message.png, message.error);
           return undefined;
         case 'answer':
           if (!player) throw new PromptError('Join the table to answer.');

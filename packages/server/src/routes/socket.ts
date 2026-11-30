@@ -35,7 +35,7 @@ export function registerSocket({ app, spaceOf, sessionFor, identify }: RouteCont
             return;
           }
           // Watching needs only an invite; playing needs a name.
-          if (!viewer && message?.type !== 'snapshot') {
+          if (!viewer) {
             send({ type: 'error', message: 'Join the table to play.' });
             return;
           }

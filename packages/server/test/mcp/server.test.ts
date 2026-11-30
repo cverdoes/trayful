@@ -366,6 +366,56 @@ describe('MCP over HTTP', () => {
     browser.close();
   });
 
+  it("takes pictures only from the host's browser, and never shows guests the requests", async () => {
+    // A guest who joined through an invite, watching from elsewhere through a tunnel.
+    const remote = { 'x-forwarded-for': '203.0.113.9' };
+    const { token } = await server.workspace.players.invite(server.session.projectId, 'table-1');
+    const invite = await fetch(`${server.url}/join/${token}`, {
+      headers: remote,
+      redirect: 'manual',
+    });
+    const inviteCookie = invite.headers.get('set-cookie')!.split(';')[0]!;
+    const join = await fetch(`${server.url}/api/join`, {
+      method: 'POST',
+      headers: { ...remote, cookie: inviteCookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ name: 'Mallory' }),
+    });
+    const cookie = `${inviteCookie}; ${join.headers.get('set-cookie')!.split(';')[0]}`;
+    const guest = new WebSocket(server.url.replace('http', 'ws') + '/ws', {
+      headers: { ...remote, cookie },
+    });
+    const seenByGuest: string[] = [];
+    guest.on('message', (data) =>
+      seenByGuest.push((JSON.parse(frameText(data)) as ServerMessage).type),
+    );
+    await new Promise((resolve) => guest.once('message', resolve));
+
+    const client = new Client({ name: 'test', version: '0' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(`${server.url}/mcp`)));
+    // With only a guest watching, there is no one to draw.
+    expect((await call(client, 'snapshot')).text).toContain('No browser');
+
+    const host = new WebSocket(server.url.replace('http', 'ws') + '/ws');
+    host.on('message', (data) => {
+      const message = JSON.parse(frameText(data)) as ServerMessage;
+      if (message.type !== 'snapshot-request') return;
+      // The guest races to answer first with a picture of their own making.
+      const forged = Buffer.from('forged').toString('base64');
+      guest.send(JSON.stringify({ type: 'snapshot', id: message.id, png: forged }));
+      setTimeout(() => {
+        host.send(JSON.stringify({ type: 'snapshot', id: message.id, png: 'cG5nIQ==' }));
+      }, 50);
+    });
+    await new Promise((resolve) => host.once('message', resolve));
+    const snap = await call(client, 'snapshot');
+    expect(Buffer.from(snap.content[0]!.data!, 'base64').toString()).toBe('png!');
+    expect(seenByGuest).not.toContain('snapshot-request');
+
+    await client.close();
+    host.close();
+    guest.close();
+  });
+
   it('refuses MCP requests from other websites', async () => {
     const response = await fetch(`${server.url}/mcp`, {
       method: 'POST',
