@@ -1,4 +1,4 @@
-import { cp, mkdtemp } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -30,10 +30,14 @@ beforeEach(async () => {
     recursive: true,
     filter: (src) => path.basename(src) !== 'tables',
   });
+  // A stand-in for the built browser app, so its page is served as it is for real.
+  const appDir = path.join(dir, '..', 'app');
+  await mkdir(appDir);
+  await writeFile(path.join(appDir, 'index.html'), '<!doctype html><title>Trayful</title>');
   server = await startServer({
     projectDir: dir,
     port: 0,
-    appDir: path.join(dir, 'no-app'),
+    appDir,
     extensions: [ownerMode(SECRET)],
   });
 });
@@ -154,9 +158,11 @@ async function connectAgent(auth: AgentAuth): Promise<Client> {
 
 describe('owner mode', () => {
   it('asks people without a way in to sign in, and lets the owner be the host', async () => {
-    const anonymous = await fromBrowser('/');
-    expect(anonymous.status).toBe(302);
-    expect(anonymous.headers.get('location')).toBe('/sign-in');
+    for (const page of ['/', '/?table=t', '/index.html', '/%69ndex.html']) {
+      const anonymous = await fromBrowser(page);
+      expect(anonymous.status).toBe(302);
+      expect(anonymous.headers.get('location')).toBe('/sign-in');
+    }
     expect(await isHost(await fromBrowser('/api/me'))).toBe(false);
 
     const cookie = await signIn();
