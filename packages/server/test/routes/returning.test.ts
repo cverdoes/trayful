@@ -125,6 +125,19 @@ describe('guests coming back', () => {
     expect(asHost.status).toBe(400);
     const uninvited = await post('/api/rejoin', { player: 'anna' });
     expect(uninvited.status).toBe(403);
+    // Spelled another way, the route is still the same route to the guards.
+    const spelled = await post('/api/rejoi%6E', { player: 'anna' });
+    expect(spelled.status).toBe(403);
+    // A guest of one table cannot be claimed through an invite to another.
+    await server.workspace.duplicateTable(server.session.projectId, 'table-1', 'table-2');
+    const other = await server.workspace.players.invite(server.session.projectId, 'table-2');
+    const elsewhere = await fetch(`${server.url}/join/${other.token}`, {
+      headers: REMOTE,
+      redirect: 'manual',
+    });
+    const otherCookie = elsewhere.headers.get('set-cookie')!.split(';')[0]!;
+    const fromTable2 = await post('/api/rejoin', { player: 'anna', table: 'table-2' }, otherCookie);
+    expect(fromTable2.status).toBe(400);
     playing.socket.close();
   });
 

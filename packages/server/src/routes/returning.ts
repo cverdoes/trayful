@@ -36,8 +36,12 @@ function registerComeBack({ app, spaceOf, target }: RouteContext): void {
       const space = spaceOf(request);
       const who = caller(request, space.players);
       const { project, table } = target(request, request.body ?? {});
-      const guest = returningGuests(space, who).find((p) => p.id === request.body?.player);
-      if (!who.tables.has(tableKey(project, table)) || !guest) {
+      // Only a guest of the very table named, which this browser was invited to.
+      const key = tableKey(project, table);
+      const guest = returningGuests(space, who).find(
+        (p) => p.id === request.body?.player && space.players.tablesOf(p.id).includes(key),
+      );
+      if (!who.tables.has(key) || !guest) {
         return reply.code(400).send({ error: 'Pick one of the players who played here before.' });
       }
       const session = await space.workspace.table(project, table, { create: false });
@@ -73,8 +77,10 @@ function registerReturnLinks({ app, spaceOf, target, hostOnly, linksFor }: Route
     '/api/players/:id/return-link',
     async (request, reply) => {
       if (hostOnly(request, reply)) return;
+      const { workspace, players } = spaceOf(request);
       const { project, table } = target(request, request.body ?? {});
-      const token = await spaceOf(request).players.returnToken(request.params.id, project, table);
+      await workspace.table(project, table, { create: false });
+      const token = await players.returnToken(request.params.id, project, table);
       return { links: linksFor(request, `/back/${token}`) };
     },
   );
