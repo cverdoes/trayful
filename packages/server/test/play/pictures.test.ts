@@ -2,16 +2,13 @@ import type { ServerMessage } from '@trayful/core';
 import { describe, expect, it } from 'vitest';
 import { PictureRequests, SnapshotError } from '../../src/play/pictures.js';
 
-/** Picture requests to `watchers` browsers, with the requests sent kept in `sent`. */
-function requests(watchers: number) {
+/** Picture requests to `drawers` browsers, with the requests sent to the first kept in `sent`. */
+function requests(drawers: number) {
   const sent: ServerMessage[] = [];
-  return {
-    sent,
-    pictures: new PictureRequests(
-      (m) => sent.push(m),
-      () => watchers,
-    ),
-  };
+  const browsers = Array.from({ length: drawers }, (_, i) => (m: ServerMessage) => {
+    if (i === 0) sent.push(m);
+  });
+  return { sent, pictures: new PictureRequests(() => browsers) };
 }
 
 const idOf = (message: ServerMessage | undefined) => (message as { id: string }).id;

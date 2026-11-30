@@ -46,6 +46,12 @@ export interface PlayerDirectory {
   seesEverything?(id: string, table: string): boolean;
 }
 
+/** Whether a player is the host. A table without a player directory has no guests. */
+export function isHost(players: PlayerDirectory | undefined, player: string | undefined): boolean {
+  if (!players) return true;
+  return player !== undefined && players.get(player)?.role === 'host';
+}
+
 /** Everything the registry keeps between runs. */
 export interface PlayersData {
   invites: Invite[];

@@ -17,22 +17,24 @@ interface Waiting {
  * to send one. A browser that cannot draw it, such as one not showing the surface
  * asked for, says why; the request fails only when every browser has said so. The
  * table session sends the requests and passes the answers back here.
+ *
+ * Only the host's own browsers draw: only they are shown what the agent asks to see,
+ * and the session passes on only their answers, so a guest can neither watch over the
+ * agent's shoulder nor hand it a picture of their making.
  */
 export class PictureRequests {
   private waiting = new Map<string, Waiting>();
 
-  constructor(
-    private readonly broadcast: (message: ServerMessage) => void,
-    private readonly watchers: () => number,
-  ) {}
+  /** `drawers`: the browsers that may draw, as the session's listeners. */
+  constructor(private readonly drawers: () => ((message: ServerMessage) => void)[]) {}
 
-  /** Sends a request to every watching browser, and resolves with the first PNG back. */
+  /** Sends a request to every browser that may draw, and resolves with the first PNG back. */
   request(message: (id: string) => ServerMessage, timeoutMs: number): Promise<Buffer> {
-    const watchers = this.watchers();
-    if (watchers === 0) {
+    const drawers = this.drawers();
+    if (drawers.length === 0) {
       return Promise.reject(
         new SnapshotError(
-          'No browser has the table open, so there is nothing to draw the picture with. Open the table in a browser first.',
+          "No browser has the table open as the host, so there is nothing to draw the picture with. Open the table in the host's browser first.",
         ),
       );
     }
@@ -42,8 +44,8 @@ export class PictureRequests {
         this.waiting.delete(id);
         reject(new SnapshotError('The browser did not send the picture in time.'));
       }, timeoutMs);
-      this.waiting.set(id, { resolve, reject, timer, pending: watchers });
-      this.broadcast(message(id));
+      this.waiting.set(id, { resolve, reject, timer, pending: drawers.length });
+      for (const drawer of drawers) drawer(message(id));
     });
   }
 
