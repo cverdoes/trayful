@@ -90,7 +90,7 @@ export async function openTable(page: Page) {
 }
 
 /** The host makes the invite link to the table open on their page, and gets its token. */
-export async function inviteToken(host: Page): Promise<string> {
+async function inviteToken(host: Page): Promise<string> {
   await host.getByRole('button', { name: 'More' }).click();
   await host.getByRole('menuitem', { name: 'Invite players…' }).click();
   await expect(host.getByRole('dialog', { name: 'Invite players' })).toContainText(
