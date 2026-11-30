@@ -13,6 +13,16 @@ export interface TableQuery {
 
 export const NOT_INVITED = 'Ask the host for an invite link to join this table.';
 
+/**
+ * The route a request was matched to, such as `/project-files/:project/*`, for deciding
+ * who may reach it. Never the raw address: Fastify decodes it before matching, so
+ * `/w%73` reaches `/ws` and a check of the address as sent would miss it. Requests no
+ * route matched fall back to their path.
+ */
+export function routeOf(request: FastifyRequest): string {
+  return request.routeOptions.url ?? request.url.split('?')[0]!;
+}
+
 export interface RouteContext {
   app: FastifyInstance;
   /** The space a request is for. Routes look it up for every request, never once. */

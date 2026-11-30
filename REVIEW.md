@@ -45,3 +45,55 @@ Skip anything the linters already catch, and skip pure formatting.
 - New behaviour has a test at the lowest level that can show it: core logic in unit tests,
   user flows in the e2e suite.
 - Tests describe behaviour, not implementation details, and their names read as sentences.
+
+## Security pass
+
+A second, separate read of the diff, done after the review above, for every change to
+`packages/server`, `packages/owner`, `packages/formats` loading, or how the app shows what
+the server sends. Read it as someone trying to get in, not as its author. Security findings
+are **Blocking** unless they need an unlikely setup, then **Should fix**.
+
+Trayful's callers, from most to least trusted: the **host** (this computer, or the owner
+signed in), the host's **agents** over MCP, **engines** the host let in, **guests** invited to
+one table, **anyone else** who has the tunnel or server address, and **other websites** open in
+the host's browser. Project files are untrusted too: kits come from other people, and a
+git-backed Trayful takes in whatever is pushed.
+
+**Access**
+
+- Each new route, socket message and MCP tool says who may use it, and the check is there:
+  `hostOnly`, `allowed` for one table, or listed as open in `routes/guards.ts` on purpose.
+- Access decisions use the matched route (`routeOf`), never the raw `request.url`: Fastify
+  decodes `%xx` before it matches, so `/w%73` is `/ws`.
+- A guest's request names its table; check the table they name, not the one they were invited to.
+- Reading never creates: a GET or a socket opened by a guest does not make tables, files or players.
+- State changes from a browser pass the origin check; nothing new is added to the token-only routes
+  without a token or signature check of its own.
+
+**Hidden information**
+
+- Everything sent to one player goes through `viewFor` and the aliases; nothing new is broadcast
+  to every listener when only the host or one player should see it.
+- Answers meant for the host or its agent (pictures, prompts) are taken only from them.
+
+**Untrusted input**
+
+- Every path from a request, a kit or a repository goes through `inside()` with its realpath check,
+  including paths a project file names.
+- No shell; git gets `--` before anything a person typed, and names pass `checkBranch` or similar.
+- Text a guest or a kit sets (names, rules, images) can reach an agent: treat it as data, and never
+  let it pick which tool runs or where something is sent.
+- No `innerHTML`; images from projects keep their CSP and `nosniff`.
+
+**Limits and secrets**
+
+- Anything a guest can send has a size limit (body, socket message), and anything they can make
+  has a count limit.
+- Tokens and secrets are never logged, written to the project or the repository, or sent to a host
+  they were not meant for.
+
+**Tests**
+
+- Every access rule the change adds has a test as a caller who should be turned away: a guest of
+  another table and someone with no invite, both from a remote address (`x-forwarded-for`), and with
+  the route spelled another way (`%xx`) where the guard matches on it.
