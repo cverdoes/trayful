@@ -1,22 +1,26 @@
 // The print page: the box laid out on sheets of paper at real size, and the choices of what and how.
+import type { Assets, ComponentType } from '@trayful/formats/browser';
 import Konva from 'konva';
 import { useEffect, useMemo, useState } from 'react';
 import { go, replaceQuery, route } from '../route';
 import { useStore } from '../store';
 import { Button } from '../ui/Button';
 import { ChooseComponents } from './ChooseComponents';
+import { decksOf } from './deckSheets';
 import { ExportImages } from './ExportImages';
+import { ExportSheets } from './ExportSheets';
 import { imageJobs } from './exportImages';
 import {
   defaultOptions,
   loadOptions,
   saveOptions,
   writeOptions,
+  type Dpi,
   type PrintOptions,
 } from './options';
 import { PrintSettings } from './PrintSettings';
 import { PrintSheet } from './PrintSheet';
-import { chosenComponents, designsOf, type Spec } from './selection';
+import { chosenComponents, designsOf, type Design, type Spec } from './selection';
 import { printSheets, sheetsSummary } from './sheets';
 
 /** Print-and-play sheets: the chosen components at real size, each sheet of fronts followed by its backs. */
@@ -69,11 +73,12 @@ export function PrintPage() {
         >
           Print
         </Button>
-        <ExportImages
+        <Exports
           project={project}
-          jobs={imageJobs(designs, view.types, options.only, options.sides)}
-          options={options}
+          designs={designs}
+          types={view.types}
           assets={view.assets}
+          options={options}
           onDpi={(dpi) => change({ ...options, dpi })}
         />
         <PrintSettings options={options} onChange={change} />
@@ -99,5 +104,39 @@ export function PrintPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+/** The export buttons, for the chosen designs. */
+function Exports({
+  project,
+  designs,
+  types,
+  assets,
+  options,
+  onDpi,
+}: Readonly<{
+  project: string;
+  designs: readonly Design[];
+  types: Readonly<Record<string, ComponentType>>;
+  assets: Assets;
+  options: PrintOptions;
+  onDpi: (dpi: Dpi) => void;
+}>) {
+  return (
+    <>
+      <ExportImages
+        project={project}
+        jobs={imageJobs(designs, types, options.only, options.sides)}
+        options={options}
+        assets={assets}
+        onDpi={onDpi}
+      />
+      <ExportSheets
+        project={project}
+        decks={decksOf(designs, types, options.only)}
+        assets={assets}
+      />
+    </>
   );
 }

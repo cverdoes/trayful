@@ -60,20 +60,6 @@ test('the print page follows each sheet of fronts with its backs', async ({ page
   expect(faces.filter((face, i) => face !== (i % 2 ? 'down' : 'up'))).toEqual([]);
 });
 
-/** The file names in a ZIP archive, read from its central directory. */
-function zipNames(archive: Buffer): string[] {
-  const end = archive.length - 22;
-  const count = archive.readUInt16LE(end + 10);
-  let at = archive.readUInt32LE(end + 16);
-  const names: string[] = [];
-  for (let i = 0; i < count; i++) {
-    const length = archive.readUInt16LE(at + 28);
-    names.push(archive.toString('utf8', at + 46, at + 46 + length));
-    at += 46 + length;
-  }
-  return names;
-}
-
 test('the print page exports a picture of each chosen design in a ZIP', async ({ page }) => {
   await page.goto('/?project=harvest-moon&print&only=action-card,coins&dpi=150');
   await page.getByRole('button', { name: 'Export images…' }).click();
@@ -82,10 +68,56 @@ test('the print page exports a picture of each chosen design in a ZIP', async ({
   await page.getByRole('button', { name: 'Export', exact: true }).click();
   const file = await download;
   expect(file.suggestedFilename()).toBe('harvest-moon-images.zip');
-  const names = zipNames(await readFile(await file.path()));
+  const names = [...zipFiles(await readFile(await file.path())).keys()];
   // Five action card designs share one back; coins are one-sided.
   expect(names).toContain('action-card/action-card.harvest-front.png');
   expect(names).toContain('action-card/back.png');
   expect(names).toContain('coins/coins.png');
   expect(names).toHaveLength(7);
 });
+
+test('the print page exports the chosen cards as Tabletop Simulator deck sheets', async ({
+  page,
+}) => {
+  await page.goto('/?project=harvest-moon&print&only=action-card');
+  await page.getByRole('button', { name: 'Export deck sheets…' }).click();
+  await expect(
+    page.getByText('10 cards of the chosen components in 1 deck, on 1 sheet'),
+  ).toBeVisible();
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Export', exact: true }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe('harvest-moon-deck-sheets.zip');
+  const files = zipFiles(await readFile(await file.path()));
+  expect([...files.keys()]).toEqual(['actions.png', 'actions-back.png', 'Tabletop Simulator.txt']);
+  // Ten cards and the hidden one, 10 across and 2 down, each cell as large as 4096 pixels allow.
+  expect(pngSize(files.get('actions.png')!)).toEqual([4090, 1144]);
+  expect(files.get('Tabletop Simulator.txt')!.toString()).toContain(
+    'Width: 10\n  Height: 2\n  Number: 10',
+  );
+});
+
+/** The files in a ZIP archive whose files are stored as they are, read from its central directory. */
+function zipFiles(archive: Buffer): Map<string, Buffer> {
+  const end = archive.length - 22;
+  const count = archive.readUInt16LE(end + 10);
+  let at = archive.readUInt32LE(end + 16);
+  const files = new Map<string, Buffer>();
+  for (let i = 0; i < count; i++) {
+    const size = archive.readUInt32LE(at + 20);
+    const length = archive.readUInt16LE(at + 28);
+    const local = archive.readUInt32LE(at + 42);
+    const start = local + 30 + archive.readUInt16LE(local + 26) + archive.readUInt16LE(local + 28);
+    files.set(
+      archive.toString('utf8', at + 46, at + 46 + length),
+      archive.subarray(start, start + size),
+    );
+    at += 46 + length;
+  }
+  return files;
+}
+
+/** A PNG's width and height, from its header. */
+function pngSize(png: Buffer): [number, number] {
+  return [png.readUInt32BE(16), png.readUInt32BE(20)];
+}
