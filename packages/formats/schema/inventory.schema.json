@@ -67,7 +67,8 @@
         },
         "from": {
           "description": "CSV file with one row per design. The header row names the fields; a `count` column is allowed.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "each": {
           "description": "Make one design per combination of these field values, e.g. `{ color: [red, blue] }`.",

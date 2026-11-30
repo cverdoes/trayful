@@ -1,12 +1,12 @@
 // The assets file: named images, which may be cut into tiles, and named colours.
 import { z } from 'zod';
-import { Slug } from './common.js';
+import { ProjectPath, Slug } from './common.js';
 
 export const ImageAsset = z
   .union([
-    z.string().min(1).describe('Path to the image, relative to the project folder.'),
+    ProjectPath.describe('Path to the image, relative to the project folder.'),
     z.strictObject({
-      file: z.string().min(1).describe('Path to the image, relative to the project folder.'),
+      file: ProjectPath.describe('Path to the image, relative to the project folder.'),
       rows: z
         .int()
         .positive()

@@ -29,25 +29,29 @@
         },
         "assets": {
           "description": "Path to the assets file. Default `assets.yaml`, when the project has one.",
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "libraries": {
           "minItems": 1,
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           },
           "description": "Library files to load, as paths or glob patterns relative to the project folder."
         },
         "inventory": {
           "type": "string",
+          "minLength": 1,
           "description": "Path to the inventory file."
         },
         "setups": {
           "description": "Setup files, as paths or globs. Default `[\"setups/*.yaml\"]`.",
           "type": "array",
           "items": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1
           }
         },
         "setup": {

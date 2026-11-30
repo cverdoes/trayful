@@ -1,9 +1,10 @@
 // Reading a project's files while loading it, and collecting what is wrong with them.
-import { access } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { glob, isDynamicPattern } from 'tinyglobby';
 import type { Diagnostic } from '../diagnostics.js';
 import { byCodeUnit } from '../order.js';
+import { outsideMessage, projectPath } from './paths.js';
 import { SourceFile } from './source.js';
 
 /** The files of one project being loaded, and the diagnostics found so far. */
@@ -15,8 +16,13 @@ export class ProjectFiles {
 
   /** A YAML file, parsed; undefined (with an error) when it cannot be read. */
   async read(file: string): Promise<SourceFile | undefined> {
+    const full = projectPath(this.dir, file);
+    if (!full) {
+      this.error(file, outsideMessage(file));
+      return undefined;
+    }
     try {
-      const source = await SourceFile.read(path.join(this.dir, file), file);
+      const source = await SourceFile.read(full, file);
       this.sources.set(file, source);
       return source;
     } catch (err) {
@@ -29,21 +35,41 @@ export class ProjectFiles {
     }
   }
 
+  /**
+   * The text of a file the project names, such as a CSV file, or why there is none: it
+   * is outside the project folder, or not there.
+   */
+  async readText(file: string): Promise<{ text: string } | { problem: 'outside' | 'missing' }> {
+    const full = projectPath(this.dir, file);
+    if (!full) return { problem: 'outside' };
+    try {
+      return { text: await readFile(full, 'utf8') };
+    } catch {
+      return { problem: 'missing' };
+    }
+  }
+
   /** A file read earlier. */
   source(file: string): SourceFile {
     return this.sources.get(file)!;
   }
 
+  /** Whether a file the project names is there; never true for one outside the project folder. */
   async exists(file: string): Promise<boolean> {
+    const full = projectPath(this.dir, file);
+    if (!full) return false;
     try {
-      await access(path.join(this.dir, file));
+      await access(full);
       return true;
     } catch {
       return false;
     }
   }
 
-  /** The files matching each pattern, reporting patterns that match nothing. */
+  /**
+   * The files matching each pattern, reporting patterns that match nothing, and those
+   * that lead outside the project folder, whose matches out there are left out.
+   */
   async expandGlobs(
     patterns: string[],
     source: SourceFile,
@@ -52,18 +78,27 @@ export class ProjectFiles {
     const files: string[] = [];
     for (const [i, pattern] of patterns.entries()) {
       const matches = await this.match(pattern);
-      if (matches.length === 0) {
+      const inside = matches.filter((file) => projectPath(this.dir, file));
+      if (inside.length < matches.length) {
+        this.diagnostics.push(source.diagnostic([...at, i], outsideMessage(pattern)));
+      } else if (matches.length === 0) {
         this.diagnostics.push(source.diagnostic([...at, i], `No files match "${pattern}".`));
       }
-      files.push(...matches.toSorted(byCodeUnit));
+      files.push(...inside.toSorted(byCodeUnit));
     }
     return [...new Set(files)];
   }
 
+  /** Every file a pattern matches, wherever it is. */
   private async match(pattern: string): Promise<string[]> {
     if (isDynamicPattern(pattern))
       return glob(pattern, { cwd: this.dir, expandDirectories: false });
-    return (await this.exists(pattern)) ? [pattern] : [];
+    try {
+      await access(path.resolve(this.dir, pattern));
+      return [pattern];
+    } catch {
+      return [];
+    }
   }
 
   error(file: string, message: string, extra: Partial<Diagnostic> = {}): void {

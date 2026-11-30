@@ -3,6 +3,7 @@ import { z } from 'zod';
 import {
   FORMAT_VERSION,
   LEGACY_FORMAT,
+  ProjectPath,
   Slug,
   Vec2,
   Scalar,
@@ -31,17 +32,16 @@ export const ManifestFile = z
       .literal('mm')
       .optional()
       .describe('Unit for all sizes and positions. Only `mm` for now.'),
-    assets: z
-      .string()
-      .optional()
-      .describe('Path to the assets file. Default `assets.yaml`, when the project has one.'),
+    assets: ProjectPath.optional().describe(
+      'Path to the assets file. Default `assets.yaml`, when the project has one.',
+    ),
     libraries: z
-      .array(z.string())
+      .array(ProjectPath)
       .min(1)
       .describe('Library files to load, as paths or glob patterns relative to the project folder.'),
-    inventory: z.string().describe('Path to the inventory file.'),
+    inventory: ProjectPath.describe('Path to the inventory file.'),
     setups: z
-      .array(z.string())
+      .array(ProjectPath)
       .optional()
       .describe('Setup files, as paths or globs. Default `["setups/*.yaml"]`.'),
     setup: z
@@ -86,12 +86,9 @@ export const InventoryEntry = z
       .array(InventoryRow)
       .optional()
       .describe('One row per design, each with its own field values.'),
-    from: z
-      .string()
-      .optional()
-      .describe(
-        'CSV file with one row per design. The header row names the fields; a `count` column is allowed.',
-      ),
+    from: ProjectPath.optional().describe(
+      'CSV file with one row per design. The header row names the fields; a `count` column is allowed.',
+    ),
     each: z
       .record(z.string(), z.array(Scalar).min(1))
       .optional()
