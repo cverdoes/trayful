@@ -107,11 +107,6 @@ function open(previousAttempts: number): void {
       setTimeout(() => sendSnapshot(socket, message.id, message.surface), wait);
       return;
     }
-    if (message.type === 'export-request') {
-      // An agent asked for an export; ExportJob draws it on the host's computer.
-      useStore.setState({ exportJob: { id: message.id, export: message.export } });
-      return;
-    }
     if (message.type === 'render-request') {
       // An agent asked to see a component; RenderJob draws it and answers.
       useStore.setState({ renderJob: { id: message.id, component: message.component } });

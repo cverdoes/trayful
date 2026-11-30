@@ -13,7 +13,6 @@ import { PrintPage } from './print/PrintPage';
 import { ConflictBanner } from './repository/ConflictBanner';
 import { ConnectScreen } from './repository/ConnectScreen';
 import { Prompts } from './Prompts';
-import { ExportJob } from './print/ExportJob';
 import { RenderJob } from './render/Preview';
 import { route, useAddress } from './route';
 import { useStore } from './store';
@@ -67,7 +66,6 @@ function TableApp() {
       <ErrorToast />
       <Activity />
       <RenderJob />
-      <ExportJob />
       <Magnifier />
       {helpOpen && <Help />}
     </>

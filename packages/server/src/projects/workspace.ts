@@ -66,11 +66,11 @@ export function starterDir(): string {
 
 const DEFAULT_TABLE = 'table-1';
 /**
- * Path parts whose files do not affect the project definition: saved tables, exports,
- * installed dependencies, and anything whose name starts with a dot. That covers folders
- * such as `.git` and `.vscode` and files such as `.DS_Store`, which tools write on their own.
+ * Path parts whose files do not affect the project definition: saved tables, installed
+ * dependencies, and anything whose name starts with a dot. That covers folders such as
+ * `.git` and `.vscode` and files such as `.DS_Store`, which tools write on their own.
  */
-const IGNORED_PART = /(?:^|[\\/])(?:tables|exports|node_modules|\.[^\\/]*)(?:[\\/]|$)/;
+const IGNORED_PART = /(?:^|[\\/])(?:tables|node_modules|\.[^\\/]*)(?:[\\/]|$)/;
 
 /** Whether a change to `file` can be skipped. `.tmp` files are editors' half-written saves. */
 function ignored(file: string): boolean {

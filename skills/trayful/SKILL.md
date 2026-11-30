@@ -45,12 +45,11 @@ Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename t
 - Large images do not fit through MCP. Over HTTP a request is limited to 1 MiB, so an image over about 700 KB fails once in base64, and any base64 image costs a lot of context. When the project folder is in your workspace, copy the file into its `assets/` folder with your own file tools instead, name it in `assets.yaml` (`creatures: { file: assets/creatures.png, rows: 3, cols: 4 }`), and run `validate_project`. Open tables pick up the file at once.
 - Prefer SVG with a `viewBox` in millimetres for boards you draw yourself, such as `viewBox="0 0 600 400"`, so the drawing lines up with the drop areas. Trayful does not draw the spots; put them in the artwork.
 
-### Printing and exporting
+### Printing
 
-- `export_components` with `kind: print` answers with the address of a print page with the paper, bleed and components chosen. Give it to the person, who prints it; you cannot print.
-- `kind: images` (a PNG of each design) and `kind: sheets` (Tabletop Simulator deck sheets) save files in the project's `exports/` folder. Like `render_component`, they need the table open in a browser, here on the computer Trayful runs on.
+- `print_page` answers with the address of the print page with the paper, bleed and components chosen. Give it to the person: they print there, or press Export images or Export deck sheets for pictures and Tabletop Simulator decks. You cannot print or export yourself.
 
-See [recipes.md](recipes.md) for worked examples: a deck from a tiled image, a score track, a board with drop areas, a roll-and-write score sheet, a deck from a spreadsheet, and printing and exporting.
+See [recipes.md](recipes.md) for worked examples: a deck from a tiled image, a score track, a board with drop areas, a roll-and-write score sheet, and a deck from a spreadsheet.
 
 ## Playing
 

@@ -78,8 +78,7 @@ export class TableSession {
   private activity: Activity | undefined;
   /** Holds the agent back until people watching have seen its latest change. */
   readonly pace: AgentPace;
-  /** Pictures and exports an agent asked the watching browsers for. */
-  readonly pictures = new PictureRequests(
+  private pictures = new PictureRequests(
     (message) => this.broadcast(message),
     () => this.listeners.size,
   );
@@ -409,8 +408,7 @@ export class TableSession {
           );
           return undefined;
         case 'snapshot':
-        case 'export-started':
-          this.pictures.hear(message);
+          this.pictures.answer(message.id, message.png, message.error);
           return undefined;
         case 'answer':
           if (!player) throw new PromptError('Join the table to answer.');

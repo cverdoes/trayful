@@ -23,21 +23,12 @@ export interface SyncResult {
   conflict?: Conflict;
 }
 
-/**
- * What the branch's own folder covers, without saved tables, which change on every
- * move, and without the projects' exports, which are made from the files committed.
- */
+/** What the branch's own folder covers, without saved tables: those change on every move. */
 export function pathspec(folder: string): string[] {
-  const projects = folder ? `${folder}/*` : '*';
-  return [
-    '--',
-    folder || '.',
-    ':(exclude,glob)**/tables/**',
-    `:(exclude,glob)${projects}/exports/**`,
-  ];
+  return ['--', folder || '.', ':(exclude,glob)**/tables/**'];
 }
 
-/** Commits every change in the project folder apart from saved tables and exports. False when there were none. */
+/** Commits every change in the project folder apart from saved tables. False when there were none. */
 export async function commitChanges(
   run: Run,
   settings: RepositorySettings,

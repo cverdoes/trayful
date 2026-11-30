@@ -3,7 +3,7 @@ import type { Assets } from '@trayful/formats/browser';
 import { sizeOf } from '../render/geometry';
 import { PX } from './ComponentPicture';
 import { pngOf, type Picture } from './DrawPictures';
-import { ExportDialog, type ExportRun } from './ExportDialog';
+import { ExportDialog } from './ExportDialog';
 import { backFile, deckSheets, loadingNotes, type Deck, type DeckSheet } from './deckSheets';
 import type { Design } from './selection';
 import type { ZipEntry } from './zip';
@@ -102,22 +102,6 @@ async function sheetFiles(
   return [...files, { name: 'Tabletop Simulator.txt', data: new TextEncoder().encode(notes) }];
 }
 
-/** Drawing both sides of each card on some sheets, and laying them out as the archive's files. */
-export function sheetsRun(project: string, sheets: readonly DeckSheet[]): ExportRun {
-  const pictures = picturesFor(sheets);
-  return {
-    pictures: pictures.map(({ picture }) => picture),
-    bleed: 0,
-    files: (canvases) => {
-      const drawn: Drawn = { front: new Map(), back: new Map() };
-      pictures.forEach(({ design, picture }, i) =>
-        drawn[picture.face === 'up' ? 'front' : 'back'].set(design, canvases[i]!),
-      );
-      return sheetFiles(project, sheets, drawn);
-    },
-  };
-}
-
 /** The Export deck sheets button, and the dialog that draws, lays out and downloads the sheets. */
 export function ExportSheets({
   project,
@@ -126,7 +110,20 @@ export function ExportSheets({
 }: Readonly<{ project: string; decks: readonly Deck[]; assets: Assets }>) {
   const sheets = deckSheets(decks);
   const cards = decks.reduce((sum, deck) => sum + deck.cards.length, 0);
-  const start = () => sheetsRun(project, sheets);
+  const start = () => {
+    const pictures = picturesFor(sheets);
+    return {
+      pictures: pictures.map(({ picture }) => picture),
+      bleed: 0,
+      files: (canvases: HTMLCanvasElement[]) => {
+        const drawn: Drawn = { front: new Map(), back: new Map() };
+        pictures.forEach(({ design, picture }, i) =>
+          drawn[picture.face === 'up' ? 'front' : 'back'].set(design, canvases[i]!),
+        );
+        return sheetFiles(project, sheets, drawn);
+      },
+    };
+  };
   const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
   return (
     <ExportDialog

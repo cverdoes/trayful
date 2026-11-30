@@ -1,6 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerAuthoringTools } from './authoring.js';
-import { registerExportTools } from './exports.js';
+import { registerPrintTools } from './printing.js';
 import { toolContext } from './context.js';
 import { registerPlayTools } from './play.js';
 import { registerPromptTools } from './prompts.js';
@@ -56,7 +56,7 @@ export function createMcpServer(workspace: Workspace, options: McpOptions = {}):
   registerTableTools(server, ctx);
   registerPromptTools(server, ctx);
   registerAuthoringTools(server, ctx);
-  registerExportTools(server, ctx, options.url);
+  registerPrintTools(server, ctx, options.url);
   registerResources(server, ctx);
   registerSkills(server);
   registerStarters(server);

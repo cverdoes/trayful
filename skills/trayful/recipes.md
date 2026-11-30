@@ -198,11 +198,3 @@ People can also start this with the `run-game` MCP prompt (`/trayful:run-game` i
 3. Ask the player whose turn it is. An action: `kind: choice`, `options: [{ id: coins, label: Take 2 coins }, { id: card, label: Draw a card }]`. A card from the market: `kind: pick`, `candidates` the card ids from `query_objects` with `inside`. Where to put a worker: `kind: place`, `candidates: [main-board/fields]`. An amount: `kind: number`, `min: 1`, `max: 3`.
 4. Loop: `wait_for_events` with `since` set to the last `next`. React to `answered` events by doing the move (for example `take` with the picked card and `to: hand:<player>`), and to `changed` events by checking the move against the rules (its `objects` say what moved) and saying so in a message. Undo is each player's own; if a move breaks a rule, explain it in a prompt rather than undoing it.
 5. When the round is over, `cancel_prompt` anything still open.
-
-## Printing and exporting
-
-> "Make me a print-and-play PDF of the event cards on Letter paper, with bleed for the print shop."
-
-1. `export_components` with `kind: print`, `paper: letter`, `bleed: 3` and `only: [event-card]` answers with the address of the print page with those choices made. Give it to the person: they press Print and choose Save as PDF. You cannot print.
-2. For pictures in other tools, `kind: images` saves a PNG of each side of each design in the project's `exports/images`, at `dpi: 300` unless asked; `kind: sheets` saves Tabletop Simulator deck sheets and notes on loading them in `exports/sheets`. Each export replaces the last of its kind. Say where the files are.
-3. Images and sheets are drawn by the table open in a browser on the computer Trayful runs on. If the export fails for want of one, ask the person to open the table there.

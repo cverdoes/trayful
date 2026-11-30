@@ -256,5 +256,4 @@ export type TableMessage =
   | { type: 'project'; view: { project: string; name: string; table: string; version: number } }
   | { type: 'problems'; problems: string[] }
   | { type: 'snapshot-request'; id: string; surface?: string }
-  | { type: 'render-request'; id: string; component: unknown }
-  | { type: 'export-request'; id: string; export: unknown };
+  | { type: 'render-request'; id: string; component: unknown };

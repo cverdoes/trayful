@@ -1,7 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import path from 'node:path';
 import { expect, test } from '@playwright/test';
-import { agent, openTable } from './helpers.js';
 
 const MM = 96 / 25.4;
 
@@ -96,23 +94,6 @@ test('the print page exports the chosen cards as Tabletop Simulator deck sheets'
   expect(pngSize(files.get('actions.png')!)).toEqual([4090, 1144]);
   expect(files.get('Tabletop Simulator.txt')!.toString()).toContain(
     'Width: 10\n  Height: 2\n  Number: 10',
-  );
-});
-
-test('an agent exports deck sheets, drawn by the table open in the browser', async ({
-  page,
-  baseURL,
-}) => {
-  await openTable(page);
-  const claude = await agent(baseURL!);
-  const result = await claude.call('export_components', { kind: 'sheets', only: ['action-card'] });
-  await claude.client.close();
-  const text = result.content[0]!.text!;
-  expect(text).toContain('Saved 3 files in exports/sheets');
-  const folder = text.slice(text.indexOf('(') + 1, text.indexOf('): '));
-  expect(pngSize(await readFile(path.join(folder, 'actions.png')))).toEqual([4090, 1144]);
-  expect(await readFile(path.join(folder, 'Tabletop Simulator.txt'), 'utf8')).toContain(
-    'Number: 10',
   );
 });
 
