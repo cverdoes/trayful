@@ -10,5 +10,6 @@ export * from './project/presets.js';
 export * from './loading/load.js';
 export * from './loading/upgrade.js';
 export { SourceFile } from './loading/source.js';
+export { projectPath } from './loading/paths.js';
 export { csvTable, csvText, type CsvTable } from './loading/csv.js';
 export { toJsonSchemas } from './schemas/json-schema.js';
