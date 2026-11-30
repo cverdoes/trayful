@@ -133,6 +133,25 @@ describe('engines', () => {
     table.socket.close();
   });
 
+  // A tunnel adds the address it saw last; anything before it is what the asker sent.
+  it('waits by the address the tunnel saw, not by what the engine says it is', async () => {
+    const table = await openSocket(server.url);
+    await table.nextOf('state');
+    await knock(table, 'deny');
+    const knockFrom = (forwarded: string) =>
+      fetch(`${server.url}/api/knock`, {
+        method: 'POST',
+        headers: { 'x-forwarded-for': forwarded, 'content-type': 'application/json' },
+        body: JSON.stringify({ name: 'Referee' }),
+      });
+    expect((await knockFrom('198.51.100.1, 203.0.113.9')).status).toBe(429);
+    const fresh = await openSocket(server.url);
+    await fresh.nextOf('state');
+    expect((await knock(fresh, 'deny', '203.0.113.9, 198.51.100.1')).status).toBe(403);
+    table.socket.close();
+    fresh.socket.close();
+  });
+
   it('tells an engine when nobody answered its knock', async () => {
     const table = await openSocket(server.url);
     await table.nextOf('state');

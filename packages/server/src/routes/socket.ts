@@ -1,8 +1,18 @@
 import type { ClientMessage, ServerMessage } from '@trayful/core';
-import { isTrustedOrigin } from '../play/access.js';
+import { isHostRequest, isTrustedOrigin } from '../play/access.js';
 import { EngineLink, isEngineMessage } from '../play/engines.js';
-import { frameText } from './frames.js';
+import { frameSize, frameText } from './frames.js';
 import type { RouteContext, TableQuery } from './context.js';
+
+/**
+ * The most a guest, spectator or engine may send in one message, in bytes: far more
+ * than any move or prompt needs. Only the host sends big messages, the pictures an
+ * agent asks for, up to the socket's own limit (`SOCKET_LIMITS`).
+ */
+const GUEST_MESSAGE_BYTES = 256 * 1024;
+
+/** The socket's limits: the largest message anyone may send, a picture of the table. */
+export const SOCKET_LIMITS = { maxPayload: 16 * 1024 * 1024 };
 
 /** The live connection a browser plays a table over, and an engine runs the game over. */
 export function registerSocket({ app, spaceOf, sessionFor, identify }: RouteContext): void {
@@ -24,9 +34,14 @@ export function registerSocket({ app, spaceOf, sessionFor, identify }: RouteCont
         const unsubscribe = session.subscribe(send, viewer);
         const engine = new EngineLink(session, player, send);
         const forget = viewer ? connections.add(viewer, socket) : undefined;
+        const host = isHostRequest(request);
         // The browser starts with no prompts, so an empty list needs no message.
         if (session.prompts.waitingFor(viewer).length) send(session.promptsMessage(viewer));
         socket.on('message', (data) => {
+          if (!host && frameSize(data) > GUEST_MESSAGE_BYTES) {
+            socket.close(1009, 'Message too big');
+            return;
+          }
           let message: ClientMessage | null;
           try {
             message = JSON.parse(frameText(data)) as ClientMessage | null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frameText } from '../../src/routes/frames.js';
+import { frameSize, frameText } from '../../src/routes/frames.js';
 
 describe('frameText', () => {
   it('reads a message delivered as one buffer', () => {
@@ -13,5 +13,13 @@ describe('frameText', () => {
   it('reads a message delivered as an ArrayBuffer', () => {
     const bytes = new TextEncoder().encode('{"type":"undo"}');
     expect(frameText(bytes.buffer)).toBe('{"type":"undo"}');
+  });
+});
+
+describe('frameSize', () => {
+  it('counts the bytes of a message in every shape', () => {
+    expect(frameSize(Buffer.from('å'))).toBe(2);
+    expect(frameSize([Buffer.from('ab'), Buffer.from('c')])).toBe(3);
+    expect(frameSize(new TextEncoder().encode('abcd').buffer)).toBe(4);
   });
 });

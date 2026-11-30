@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { cp, mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -5,15 +6,17 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import WebSocket from 'ws';
 import { startServer, type RunningServer } from '../../src/server.js';
 import { examplePath } from '../paths.js';
+import { openSocket } from '../sockets.js';
 
 /** Requests that arrive through a tunnel, as a guest's do. */
 const REMOTE = { 'x-forwarded-for': '203.0.113.9' };
 
+let dir: string;
 let server: RunningServer;
 let project: string;
 
 beforeEach(async () => {
-  const dir = path.join(await mkdtemp(path.join(os.tmpdir(), 'trayful-guards-')), 'game');
+  dir = path.join(await mkdtemp(path.join(os.tmpdir(), 'trayful-guards-')), 'game');
   await cp(examplePath('harvest-moon'), dir, {
     recursive: true,
     filter: (src) => path.basename(src) !== 'tables',
@@ -24,9 +27,9 @@ beforeEach(async () => {
 
 afterEach(() => server.close());
 
-/** Joins table-1 as a guest through an invite link, and returns their cookie header. */
-async function guestOfTable1(): Promise<string> {
-  const { token } = await server.workspace.players.invite(project, 'table-1');
+/** Joins a table as a guest through an invite link, and returns their cookie header. */
+async function guestOf(table = 'table-1'): Promise<string> {
+  const { token } = await server.workspace.players.invite(project, table);
   const invite = await fetch(`${server.url}/join/${token}`, {
     headers: REMOTE,
     redirect: 'manual',
@@ -66,7 +69,7 @@ describe('the access guards', () => {
 
   it('keep a guest to their own table, however its address is spelled', async () => {
     await server.workspace.duplicateTable(project, 'table-1', 'other');
-    const headers = { ...REMOTE, cookie: await guestOfTable1() };
+    const headers = { ...REMOTE, cookie: await guestOf() };
     const get = (route: string) => fetch(`${server.url}${route}`, { headers });
     expect((await get('/api/tabl%65?table=table-1')).status).toBe(200);
     expect((await get('/api/tabl%65?table=other')).status).toBe(403);
@@ -108,5 +111,42 @@ describe('the access guards', () => {
     });
     const code = await new Promise<number>((resolve) => socket.once('close', resolve));
     expect(code).toBe(1008);
+  });
+});
+
+/** A message of about `bytes` bytes that the table answers with an error once read. */
+function bigMessage(bytes: number): string {
+  return JSON.stringify({ type: 'snapshot', id: 'none', png: 'A'.repeat(bytes) });
+}
+
+describe('the limits on what others may send', () => {
+  it('close a guest socket that sends a huge message, and let the host send pictures', async () => {
+    const guest = await openSocket(server.url, undefined, {
+      ...REMOTE,
+      cookie: await guestOf(),
+    });
+    await guest.nextOf('state');
+    const closed = new Promise<number>((resolve) => guest.socket.once('close', resolve));
+    guest.socket.send(bigMessage(1024 * 1024));
+    expect(await closed).toBe(1009);
+
+    const host = await openSocket(server.url);
+    await host.nextOf('state');
+    host.socket.send(bigMessage(2 * 1024 * 1024));
+    host.socket.send('not json');
+    expect(await host.nextOf('error')).toMatchObject({ message: 'Messages must be JSON.' });
+    host.socket.close();
+  });
+
+  it('never make a table for a guest, even one they were invited to', async () => {
+    await server.workspace.duplicateTable(project, 'table-1', 'second');
+    const cookie = await guestOf('second');
+    await server.workspace.deleteTable(project, 'second');
+    const table = await fetch(`${server.url}/api/table?table=second`, {
+      headers: { ...REMOTE, cookie },
+    });
+    expect(table.status).toBe(400);
+    expect(existsSync(path.join(dir, 'tables', 'second.json'))).toBe(false);
+    expect(await server.workspace.tables(project)).not.toContain('second');
   });
 });
