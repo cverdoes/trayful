@@ -1,6 +1,6 @@
 # Playing with others
 
-Start the table with `--share` (same network) or `--tunnel` (anywhere; needs [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), no account), and Trayful prints an invite link to send your playtesters. They open it, pick a name, and play on that table, and no other; **Invite players** in the toolbar's **More** menu makes links to any of your tables. Everyone undoes only their own moves.
+Start the table with `--share` (same network) or `--tunnel` (anywhere; needs [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), no account), and Trayful prints an invite link to send your playtesters. A quick tunnel's address changes every start; `--tunnel tailscale` keeps the same one, so the link you send once keeps working. Playtesters who come back on a new address or browser pick who they are, and you confirm it. They open it, pick a name, and play on that table, and no other; **Invite players** in the toolbar's **More** menu makes links to any of your tables. Everyone undoes only their own moves.
 
 ```sh
 npx trayful play my-game --share
