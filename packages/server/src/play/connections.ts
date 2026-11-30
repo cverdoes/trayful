@@ -15,6 +15,11 @@ export class Connections {
     return () => open.delete(connection);
   }
 
+  /** Whether a player has the table open anywhere right now. */
+  has(player: string): boolean {
+    return (this.byPlayer.get(player)?.size ?? 0) > 0;
+  }
+
   /** Closes every connection of a player, saying why. */
   closeAll(player: string, reason: string): void {
     for (const connection of this.byPlayer.get(player) ?? []) connection.close(1008, reason);

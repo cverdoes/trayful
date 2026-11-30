@@ -1,7 +1,7 @@
 // What the HTTP routes share: finding the space and table a request is for, and who is asking.
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { caller, isHostRequest, type Caller } from '../play/access.js';
-import type { Invite, Player } from '../play/players.js';
+import type { Player } from '../play/players.js';
 import type { TableSession } from '../play/session.js';
 import type { Space, SpaceResolver } from '../space.js';
 
@@ -34,8 +34,8 @@ export interface RouteContext {
   identify: (request: FastifyRequest) => Promise<{ who: Caller; player: Player | undefined }>;
   /** Only the host may change which tables exist, or author. Replies 403 otherwise. */
   hostOnly: (request: FastifyRequest, reply: FastifyReply) => boolean;
-  /** The links to an invite, one per address others reach the request's space at. */
-  linksFor: (request: FastifyRequest, invite: Invite) => string[];
+  /** Links to a path such as `/join/<token>`, one per address others reach the request's space at. */
+  linksFor: (request: FastifyRequest, path: string) => string[];
 }
 
 /** The table a query names in a space, or the one agents are playing on. */
@@ -67,7 +67,6 @@ export function routeContext(app: FastifyInstance, spaceOf: SpaceResolver): Rout
       void reply.code(403).send({ error: 'Only the host can do that.' });
       return true;
     },
-    linksFor: (request, invite) =>
-      spaceOf(request).shareBases.map((base) => `${base}/join/${invite.token}`),
+    linksFor: (request, path) => spaceOf(request).shareBases.map((base) => `${base}${path}`),
   };
 }

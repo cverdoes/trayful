@@ -1,4 +1,5 @@
 import { UsageError } from './errors.js';
+import { TUNNEL_KINDS, type TunnelKind } from './tunnel.js';
 
 /** What `play` and `mcp` take on the command line; `mcp` ignores the browser and sharing ones. */
 export interface PlayOptions {
@@ -10,7 +11,8 @@ export interface PlayOptions {
   project?: string;
   open: boolean;
   share: boolean;
-  tunnel: boolean;
+  /** The tunnel to open, if any: `--tunnel` alone is a Cloudflare quick tunnel. */
+  tunnel?: TunnelKind;
   container: boolean;
   /** Owner mode: the owner secret comes from `TRAYFUL_OWNER_SECRET`. See docs/howto/host-your-own.md. */
   owner: boolean;
@@ -34,7 +36,6 @@ const SWITCHES = new Map<string, Partial<PlayOptions>>([
   ['--no-open', { open: false }],
   ['--no-pace', { pace: false }],
   ['--share', { share: true }],
-  ['--tunnel', { tunnel: true }],
   ['--yes', { yes: true }],
   // Inside a container nothing can open a browser, nor ask; the folder mounted is the choice.
   ['--container', { container: true, open: false, yes: true }],
@@ -66,7 +67,6 @@ export function parsePlayArgs(args: string[]): PlayOptions {
     dir: '.',
     open: true,
     share: false,
-    tunnel: false,
     container: false,
     owner: false,
     yes: false,
@@ -79,7 +79,8 @@ export function parsePlayArgs(args: string[]): PlayOptions {
     const setting = SETTINGS.get(arg);
     const toggle = SWITCHES.get(arg);
     const repo = REPO_SETTINGS.get(arg);
-    if (repo) repoSettings[repo] = needed(arg, 'a value', args[++i]);
+    if (arg === '--tunnel') i += tunnelOption(options, args[i + 1]);
+    else if (repo) repoSettings[repo] = needed(arg, 'a value', args[++i]);
     else if (setting) Object.assign(options, setting(args[++i]));
     else if (toggle) Object.assign(options, toggle);
     else if (arg.startsWith('--')) throw new UsageError(`Unknown option "${arg}".`);
@@ -113,6 +114,17 @@ function withRepository(
     throw new UsageError('--branch and --path go with --repo <url>.');
   }
   return url ? { ...options, repo: { url, branch, path } } : options;
+}
+
+/**
+ * Reads `--tunnel`, followed by the kind of tunnel when it names one; anything else
+ * after it, such as a folder, is left for the next round. Returns how many arguments
+ * after `--tunnel` it used.
+ */
+function tunnelOption(options: PlayOptions, next: string | undefined): number {
+  const kind = TUNNEL_KINDS.find((k) => k === next);
+  options.tunnel = kind ?? 'quick';
+  return kind ? 1 : 0;
 }
 
 function needed(option: string, what: string, value: string | undefined): string {

@@ -25,6 +25,11 @@ export interface PlayEnvironment {
   stopped?: () => Promise<void>;
   /** Asks before serving a busy folder. Default: on the terminal, if there is one; else nobody asks. */
   confirm?: Confirm;
+  /**
+   * Asks the table's health through a public address, as someone elsewhere would; nothing
+   * when it cannot be reached. Default: over the network.
+   */
+  askPublic?: (url: string) => Promise<unknown>;
 }
 
 /** `trayful play`: serves the table and opens it in the browser, until stopped. */
@@ -35,6 +40,7 @@ export async function play(
     appDir = defaultAppDir(),
     stopped = untilSignal,
     confirm = terminalConfirm(),
+    askPublic = askOverNetwork,
   }: PlayEnvironment = {},
 ): Promise<number> {
   if (!existsSync(path.join(appDir, 'index.html'))) {
@@ -43,9 +49,10 @@ export async function play(
     );
   }
   const server = await startTable(options, appDir, confirm);
-  if (options.publicUrl) server.addShareBase(options.publicUrl);
-  const tunnel = options.tunnel ? await openTunnel(server, out) : undefined;
+  if (options.publicUrl && options.tunnel !== 'cloudflare') server.addShareBase(options.publicUrl);
+  const tunnel = options.tunnel ? await openTunnel(server, options, out) : undefined;
   try {
+    await checkPublic(server.shareBases, askPublic);
     await announce(server, options.owner, out);
     // CI uses this to check that the server starts and serves the app, then exits.
     if (process.env.TRAYFUL_SMOKE_TEST) await smokeTest(server.url, out);
@@ -173,15 +180,56 @@ function inContainer(): ContainerOptions {
 }
 
 /** Opens a tunnel to the server and adds its address to the invite links. */
-async function openTunnel(server: RunningServer, out: (s: string) => void): Promise<Tunnel> {
+async function openTunnel(
+  server: RunningServer,
+  { tunnel: kind = 'quick', publicUrl }: PlayOptions,
+  out: (s: string) => void,
+): Promise<Tunnel> {
   out('Opening a tunnel…');
   try {
-    const tunnel = await startTunnel(Number(new URL(server.url).port));
+    const tunnel = await startTunnel(kind, Number(new URL(server.url).port), {
+      publicUrl,
+      say: out,
+    });
     server.addShareBase(tunnel.url);
+    if (kind === 'quick') {
+      out('A quick tunnel gets a new address every start; --tunnel tailscale keeps one.');
+    }
     return tunnel;
   } catch (e) {
     await server.close();
     throw e;
+  }
+}
+
+/**
+ * Stops sharing when a public address reaches the table as if from this computer, as a
+ * tunnel does that sends `Host: localhost` and no `X-Forwarded-For`: everyone with a link
+ * would then be the host. The table's health tells only the host where it keeps its files.
+ */
+async function checkPublic(
+  bases: readonly string[],
+  askPublic: (url: string) => Promise<unknown>,
+): Promise<void> {
+  for (const base of bases.filter((b) => b.startsWith('https://'))) {
+    const health = await askPublic(`${base}/api/health`);
+    if (health && typeof health === 'object' && 'root' in health) {
+      throw new CliError(
+        `Requests through ${base} reach Trayful as if they came from this computer, so everyone ` +
+          'with a link would be the host. Make the tunnel or proxy keep the public Host header, ' +
+          'or add X-Forwarded-For, then start again.',
+      );
+    }
+  }
+}
+
+/** The JSON a public address answers with, or nothing when it cannot be reached in time. */
+async function askOverNetwork(url: string): Promise<unknown> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(10_000) });
+    return response.ok ? await response.json() : undefined;
+  } catch {
+    return undefined;
   }
 }
 

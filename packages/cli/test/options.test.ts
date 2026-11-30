@@ -7,7 +7,6 @@ describe('parsePlayArgs', () => {
       dir: '.',
       open: true,
       share: false,
-      tunnel: false,
       container: false,
       owner: false,
       yes: false,
@@ -47,13 +46,22 @@ describe('parsePlayArgs', () => {
       setup: 'two-players',
       open: false,
       share: true,
-      tunnel: true,
+      tunnel: 'quick',
       container: false,
       owner: true,
       yes: true,
       publicUrl: 'https://trayful.example.com',
       pace: false,
     });
+  });
+
+  it('reads the kind of tunnel after --tunnel, and leaves a folder after it alone', () => {
+    expect(parsePlayArgs(['--tunnel', 'tailscale', 'games'])).toMatchObject({
+      tunnel: 'tailscale',
+      dir: 'games',
+    });
+    expect(parsePlayArgs(['--tunnel', 'cloudflare'])).toMatchObject({ tunnel: 'cloudflare' });
+    expect(parsePlayArgs(['--tunnel', 'games'])).toMatchObject({ tunnel: 'quick', dir: 'games' });
   });
 
   it('runs in a container without opening a browser, asking, or sharing on the network', () => {

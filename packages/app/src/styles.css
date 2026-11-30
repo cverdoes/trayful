@@ -775,10 +775,24 @@ body.printing #root {
   opacity: 0.5;
 }
 
-.players .dismiss .ui-icon-button {
+.players .player-actions .ui-icon-button {
   width: 20px;
   min-width: 0;
   height: 20px;
+}
+
+.coming-back-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-space-2);
+}
+
+.coming-back .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--tf-space-1);
+  border-radius: 50%;
 }
 
 .players .dot {

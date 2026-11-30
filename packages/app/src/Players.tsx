@@ -1,6 +1,8 @@
 import { handOf, type Piece } from '@trayful/core';
 import { useState, type KeyboardEvent, type PointerEvent, type SubmitEvent } from 'react';
-import { connect, dismissEngine, join } from './connection';
+import { connect, dismissEngine, join, start } from './connection';
+import { comeBackAs, copyReturnLink, emptyHandOf } from './returning';
+import { forgetJoin } from './route';
 import { Mark } from './Mark';
 import { Thumbnail } from './render/Thumbnail';
 import { HAND_DRAG, toggleHandTray } from './table/hand';
@@ -49,6 +51,7 @@ export function JoinScreen() {
           />
         </Field>
         {error && <p className="error">{error}</p>}
+        <ComingBack />
         <div className="gate-actions">
           {me?.player && (
             <Button
@@ -66,6 +69,47 @@ export function JoinScreen() {
         </div>
       </form>
     </div>
+  );
+}
+
+/**
+ * On the join screen, the guests who played here before and are away: someone whose
+ * browser Trayful no longer knows, such as after the table's address changed, picks
+ * who they are, and the host confirms it. They get that player's seat and hand back.
+ */
+function ComingBack() {
+  const returning = useStore((s) => s.me?.returning ?? []);
+  const [asking, setAsking] = useState<string>();
+  const [error, setError] = useState<string>();
+  if (!returning.length) return null;
+  const ask = async (id: string) => {
+    setAsking(id);
+    setError(undefined);
+    try {
+      await comeBackAs(id);
+      forgetJoin();
+      useStore.setState({ gate: undefined });
+      await start();
+    } catch (err) {
+      setError((err as Error).message);
+      setAsking(undefined);
+    }
+  };
+  const name = returning.find((p) => p.id === asking)?.name;
+  return (
+    <section className="coming-back" aria-label="Played here before?">
+      <p>Played here before? Pick who you are, and the host lets you back in with your hand.</p>
+      <div className="coming-back-names">
+        {returning.map((p) => (
+          <Button key={p.id} disabled={asking !== undefined} onClick={() => void ask(p.id)}>
+            <span className="dot" style={{ background: p.color }} />
+            I'm {p.name}
+          </Button>
+        ))}
+      </div>
+      {name && <p className="muted">Asking the host to let you in as {name}…</p>}
+      {error && <p className="error">{error}</p>}
+    </section>
   );
 }
 
@@ -124,7 +168,7 @@ export function PlayerList() {
           {p.role === 'engine' && <span className="muted"> (engine)</span>}
           {hands?.[p.id] ? <span className="count">{hands[p.id]}</span> : null}
           {p.role === 'engine' && me?.host && (
-            <span className="dismiss">
+            <span className="player-actions">
               <IconButton
                 icon="x"
                 label={`Send ${p.name} away`}
@@ -133,9 +177,38 @@ export function PlayerList() {
               />
             </span>
           )}
+          {p.role === 'guest' && !p.online && me?.host && (
+            <AwayGuestActions player={p} holding={hands?.[p.id] ?? 0} />
+          )}
         </li>
       ))}
     </ul>
+  );
+}
+
+/** What the host can do for a guest who is away: send them a way back, or put their cards down. */
+function AwayGuestActions({
+  player,
+  holding,
+}: Readonly<{ player: { id: string; name: string }; holding: number }>) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <span className="player-actions">
+      <IconButton
+        icon={copied ? 'check' : 'copy'}
+        label={`Copy a link that brings ${player.name} back`}
+        title={`Copy a link that signs ${player.name} back in on any browser. It works once.`}
+        onClick={() => void copyReturnLink(player.id).then(setCopied)}
+      />
+      {holding > 0 && (
+        <IconButton
+          icon="hand"
+          label={`Put ${player.name}'s hand on the table`}
+          title={`Put the cards in ${player.name}'s hand on the table, face down, for when they are not coming back.`}
+          onClick={() => void emptyHandOf(player.id)}
+        />
+      )}
+    </span>
   );
 }
 

@@ -12,6 +12,7 @@ import { registerFileRoutes } from './routes/files.js';
 import { registerGuards } from './routes/guards.js';
 import { registerMcp } from './routes/mcp.js';
 import { registerPlayerRoutes } from './routes/players.js';
+import { registerReturning } from './routes/returning.js';
 import { registerSocket } from './routes/socket.js';
 import { registerTableRoutes } from './routes/tables.js';
 import type { TableSession } from './play/session.js';
@@ -144,6 +145,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   for (const extension of extensions) extension.register?.(app);
   registerRepositoryRoutes(ctx);
   registerPlayerRoutes(ctx);
+  registerReturning(ctx);
   registerEngineRoutes(ctx);
   registerTableRoutes(ctx);
   registerAuthoringRoutes(ctx);

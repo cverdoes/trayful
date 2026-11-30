@@ -89,11 +89,8 @@ export async function openTable(page: Page) {
   await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
 }
 
-/**
- * The host invites players to the table open on their page, and a guest joins
- * through the link in a browser of their own. Close the guest's context when done.
- */
-export async function inviteGuest(host: Page, browser: Browser, name: string) {
+/** The host makes the invite link to the table open on their page, and gets its token. */
+async function inviteToken(host: Page): Promise<string> {
   await host.getByRole('button', { name: 'More' }).click();
   await host.getByRole('menuitem', { name: 'Invite players…' }).click();
   await expect(host.getByRole('dialog', { name: 'Invite players' })).toContainText(
@@ -105,9 +102,26 @@ export async function inviteGuest(host: Page, browser: Browser, name: string) {
   const { invites } = JSON.parse(
     await readFile(path.join(root, '.trayful', 'players.json'), 'utf8'),
   ) as { invites: { token: string; project: string; table: string }[] };
-  const invite = invites.findLast((i) => i.table === (params.get('table') ?? 'table-1'))!.token;
+  return invites.findLast((i) => i.table === (params.get('table') ?? 'table-1'))!.token;
+}
 
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+/**
+ * The host invites players to the table open on their page, and a guest joins
+ * through the link in a browser of their own. Close the guest's context when done.
+ * `headers` go with every request of the guest's browser, such as the header a
+ * tunnel adds, which makes them someone elsewhere rather than on the host's computer.
+ */
+export async function inviteGuest(
+  host: Page,
+  browser: Browser,
+  name: string,
+  headers: Record<string, string> = {},
+) {
+  const invite = await inviteToken(host);
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    extraHTTPHeaders: headers,
+  });
   const guest = await context.newPage();
   await guest.goto(`/join/${invite}`);
   await guest.getByLabel('Your name').fill(name);
@@ -115,7 +129,7 @@ export async function inviteGuest(host: Page, browser: Browser, name: string) {
   await guest.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
   await expect(guest).not.toHaveURL(/join/);
   await expect(host.getByRole('list', { name: 'Players' })).toContainText(name);
-  return { context, guest };
+  return { context, guest, invite };
 }
 
 export type Point = [number, number];

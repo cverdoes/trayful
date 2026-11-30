@@ -32,7 +32,12 @@ async function playUntilStopped(args: string[]): Promise<string> {
   // While it serves, the table answers in the browser.
   const stopped = async () => expect((await fetch(url)).ok).toBe(true);
   expect(
-    await play(parsePlayArgs([...args, '--port', '0', '--no-open']), out, { appDir, stopped }),
+    await play(parsePlayArgs([...args, '--port', '0', '--no-open']), out, {
+      appDir,
+      stopped,
+      // Tunnel addresses here are made up; nothing answers at them.
+      askPublic: () => Promise.resolve(undefined),
+    }),
   ).toBe(0);
   return lines.join('\n');
 }
@@ -94,7 +99,23 @@ describe('trayful play', () => {
     );
     const out = await playUntilStopped([await scratchProject(), '--tunnel']);
     expect(out).toContain('Opening a tunnel…');
+    expect(out).toContain('A quick tunnel gets a new address every start');
     expect(out).toMatch(/ {2}https:\/\/brave-little-moon\.trycloudflare\.com\/join\/\S+/);
+  });
+
+  it('stops when a public address reaches the table as if from this computer', async () => {
+    const options = parsePlayArgs([
+      await scratchProject(),
+      '--port',
+      '0',
+      '--public-url',
+      'https://play.example.com',
+    ]);
+    const askPublic = vi.fn(() => Promise.resolve({ ok: true, root: '/home/someone' }));
+    await expect(play(options, vi.fn(), { appDir, askPublic })).rejects.toThrow(
+      /everyone with a link would be the host/,
+    );
+    expect(askPublic).toHaveBeenCalledWith('https://play.example.com/api/health');
   });
 
   it('runs in owner mode with the secret from the environment', async () => {
