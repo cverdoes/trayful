@@ -1,4 +1,14 @@
-import { appendFile, cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
+import {
+  appendFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readdir,
+  readFile,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -224,5 +234,26 @@ describe('a log that cannot be read', () => {
     await writeFile(path.join(dir, 'playtests', 'broken.recording.jsonl'), 'not json\n');
     const ws = await open(dir);
     expect(ws.active.playtests.current).toBeUndefined();
+  });
+});
+
+describe('a playtests folder or log that is a link', () => {
+  it('is never written through, or read as a log', async () => {
+    const dir = await scratchProject();
+    const elsewhere = await mkdtemp(path.join(os.tmpdir(), 'trayful-elsewhere-'));
+    await writeFile(path.join(elsewhere, 'notes.txt'), 'keep\n');
+    await mkdir(path.join(dir, 'playtests'));
+    await symlink(
+      path.join(elsewhere, 'notes.txt'),
+      path.join(dir, 'playtests', 'x.recording.jsonl'),
+    );
+    expect(await playtestFiles(dir)).toEqual([]);
+
+    await rm(path.join(dir, 'playtests'), { recursive: true });
+    await symlink(elsewhere, path.join(dir, 'playtests'));
+    const ws = await open(dir);
+    await expect(ws.startPlaytest(ws.active)).rejects.toThrow(/link to another place/);
+    expect(await readdir(elsewhere)).toEqual(['notes.txt']);
+    expect(await readFile(path.join(elsewhere, 'notes.txt'), 'utf8')).toBe('keep\n');
   });
 });

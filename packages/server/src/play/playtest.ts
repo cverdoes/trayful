@@ -19,6 +19,7 @@ import {
   PlaytestError,
   finishedFile,
   nextPlaytestId,
+  ownPlaytestsDir,
   playtestFiles,
   playtestsDir,
   readPlaytest,
@@ -94,6 +95,9 @@ export class Playtest {
       const { project, tableName } = table;
       const dir = playtestsDir(project.dir);
       await mkdir(dir, { recursive: true });
+      if (!(await ownPlaytestsDir(project.dir))) {
+        throw new PlaytestError('The playtests folder of this project is a link to another place.');
+      }
       const id = nextPlaytestId(await playtestFiles(project.dir), tableName, new Date(at));
       playtest.logId = id;
       playtest.file = path.join(dir, `${id}${RECORDING_SUFFIX}`);

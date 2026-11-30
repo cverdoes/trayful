@@ -1,5 +1,5 @@
 // Where playtest logs live in a project, and reading them back.
-import { readdir, readFile } from 'node:fs/promises';
+import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { PlaytestLine, type PlaytestStart } from '@trayful/formats';
 
@@ -21,18 +21,23 @@ export interface PlaytestFile {
   recording: boolean;
 }
 
-/** The project's playtest logs, by id. */
+/**
+ * Whether the project's `playtests/` folder is a plain folder of its own. A kit or a
+ * repository could make it, or a log in it, a symbolic link to somewhere else on the
+ * computer, and Trayful appends to logs.
+ */
+export async function ownPlaytestsDir(projectDir: string): Promise<boolean> {
+  const stats = await lstat(playtestsDir(projectDir)).catch(() => undefined);
+  return !!stats?.isDirectory();
+}
+
+/** The project's playtest logs, by id: plain files only, never symbolic links. */
 export async function playtestFiles(projectDir: string): Promise<PlaytestFile[]> {
+  if (!(await ownPlaytestsDir(projectDir))) return [];
   const dir = playtestsDir(projectDir);
-  let names: string[];
-  try {
-    names = await readdir(dir);
-  } catch {
-    return [];
-  }
-  return names
-    .filter((name) => name.endsWith(FINISHED_SUFFIX))
-    .map((name) => {
+  return (await readdir(dir, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && entry.name.endsWith(FINISHED_SUFFIX))
+    .map(({ name }) => {
       const recording = name.endsWith(RECORDING_SUFFIX);
       const id = name.slice(0, -(recording ? RECORDING_SUFFIX : FINISHED_SUFFIX).length);
       return { id, file: path.join(dir, name), recording };
