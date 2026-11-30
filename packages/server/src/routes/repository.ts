@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type { GitLink } from '../git/link.js';
 import { GitError } from '../git/git.js';
-import type { RouteContext } from './context.js';
+import { routeOf, type RouteContext } from './context.js';
 
 interface ConnectBody {
   url?: string;
@@ -117,7 +117,7 @@ function hostsLink({ spaceOf, hostOnly }: RouteContext) {
 function noteEdits({ app, spaceOf, identify }: RouteContext): void {
   // Before the answer goes out, so a sync asked for right after it has the note.
   app.addHook('onSend', async (request, reply, payload) => {
-    const area = EDITING_ROUTES.find(([prefix]) => request.url.startsWith(prefix))?.[1];
+    const area = EDITING_ROUTES.find(([prefix]) => routeOf(request).startsWith(prefix))?.[1];
     const link = spaceOf(request).git;
     if (link && area && request.method !== 'GET' && reply.statusCode < 400) {
       const { player } = await identify(request);

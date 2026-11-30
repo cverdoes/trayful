@@ -21,8 +21,9 @@ What follows is how the maintainer, Claes, wants Claude to work, on top of those
 
 1. Run `pnpm check` and fix everything it reports. Fix lint findings in the code; never switch a rule off with an `eslint-disable` comment or a suppressions file.
 2. Review your own diff (`git diff origin/main...`) against [REVIEW.md](REVIEW.md). Read it as a reviewer seeing the code for the first time, not as its author.
-3. Fix every **Blocking** and **Should fix** finding before pushing. Fix **Nits** when they are cheap. If you decide to leave a finding, say why in the PR description.
-4. Read the diff once more for the slips self-review has missed before:
+3. When the diff touches `packages/server`, `packages/owner`, project loading in `packages/formats`, or how the app shows what the server sends, do the [security pass](REVIEW.md#security-pass) as a separate read, after the review: who could call this, with what, and what do they get.
+4. Fix every **Blocking** and **Should fix** finding before pushing. Fix **Nits** when they are cheap. If you decide to leave a finding, say why in the PR description.
+5. Read the diff once more for the slips self-review has missed before:
    - A doc comment left on the wrong function, or dropped, after a scripted insert or rewrite.
    - The same problem fixed two different ways in one diff; share one helper.
    - A config override wider than its reason; scope it with `files:`.
