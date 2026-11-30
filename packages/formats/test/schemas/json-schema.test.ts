@@ -11,6 +11,7 @@ describe('toJsonSchemas', () => {
       'inventory',
       'setup',
       'table',
+      'playtest',
     ]);
     expect(schemas.library).toMatchObject({
       $ref: '#/$defs/Library',

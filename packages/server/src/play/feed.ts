@@ -13,12 +13,14 @@ export class EventFeed {
   private waiting = new Set<() => void>();
   private listeners = new Set<(event: TableEvent) => void>();
 
-  push(body: EventBody): void {
-    const event: TableEvent = { ...body, seq: ++this.seq, at: new Date().toISOString() };
+  /** Adds what happened, and returns it as numbered for the feed. */
+  push<Body extends EventBody>(body: Body): Body & { seq: number; at: string } {
+    const event = { ...body, seq: ++this.seq, at: new Date().toISOString() };
     this.events.push(event);
     if (this.events.length > KEEP) this.events.splice(0, this.events.length - KEEP);
     for (const wake of [...this.waiting]) wake();
     for (const listener of [...this.listeners]) listener(event);
+    return event;
   }
 
   /** Hands every event to a listener as it happens, until the returned function is called. */

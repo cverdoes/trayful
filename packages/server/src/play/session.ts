@@ -32,6 +32,7 @@ import { errorReply } from './errors.js';
 import { EventFeed } from './feed.js';
 import { PictureRequests, SnapshotError } from './pictures.js';
 import { AGENT_PLAYER, tableKey, type PlayerDirectory } from './players.js';
+import { componentsOf, PlaytestRecorder } from './playtest.js';
 import { PromptBoard } from './prompts.js';
 import { rosterOf } from './roster.js';
 import { checkPromptReach, checkReach, checkSeating, promptAsSeenBy } from './reach.js';
@@ -96,6 +97,8 @@ export class TableSession {
 
   private readonly saveDelayMs: number;
   private version: number;
+  /** Records playtests at this table. */
+  readonly playtests: PlaytestRecorder = new PlaytestRecorder(this);
 
   private constructor(
     private current: ResolvedProject,
@@ -120,7 +123,7 @@ export class TableSession {
       this.aliases.prune(state);
       if (this.activity)
         this.activity = { ...this.activity, from: activities.originsOf(before, state) };
-      this.events.push({
+      const event = this.events.push({
         kind: 'changed',
         change: change.kind,
         ...(this.activity?.player
@@ -130,6 +133,7 @@ export class TableSession {
         revision: this.revision,
         objects: activities.changedInSight(before, state),
       });
+      this.playtests.changed(event, change.command, state);
       before = state;
       for (const [listener, viewer] of this.listeners) listener(this.stateMessage(viewer));
       // Stand-in ids may have changed, and prompts name pieces by them.
@@ -206,6 +210,7 @@ export class TableSession {
     this.current = project;
     this.version = version;
     this.engine.setCatalog(project.types);
+    this.playtests.projectChanged();
     this.broadcast({ type: 'project', view: this.view() });
     const synced = syncTable(this.engine.state, project);
     if (synced !== this.engine.state) this.engine.replace(synced);
@@ -231,11 +236,7 @@ export class TableSession {
       setups: Object.keys(this.project.setups),
       ...(this.project.manifest.setup ? { setup: this.project.manifest.setup } : {}),
       // Strip loader bookkeeping; clients only need the type definitions.
-      types: Object.fromEntries(
-        Object.entries(this.project.types).map(
-          ([id, { source: _source, normalizedFields: _fields, ...type }]) => [id, type],
-        ),
-      ),
+      types: componentsOf(this.project),
     };
   }
 
@@ -491,6 +492,7 @@ export class TableSession {
     this.pictures.cancelAll('The server is stopping.');
     this.prompts.dispose();
     this.events.close();
+    await this.playtests.close();
     await this.save();
     this.listeners.clear();
   }

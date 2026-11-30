@@ -22,6 +22,7 @@ interface Schema {
   const?: unknown;
   enum?: unknown[];
   anyOf?: Schema[];
+  oneOf?: Schema[];
   items?: Schema;
   prefixItems?: Schema[];
   properties?: Record<string, Schema>;
@@ -78,6 +79,12 @@ const KINDS: { kind: FileKind; file: string; example?: string; intro: string }[]
     file: 'table.md',
     intro:
       'Tables are saved as JSON in `tables/`. Trayful writes these files; they are documented here for tools and agents that read them. Positions are piece centres in millimetres.',
+  },
+  {
+    kind: 'playtest',
+    file: 'playtest.md',
+    intro:
+      'A playtest log records one sitting at a table, from Start to End: every change, who came and went, and which version of the components was played. Trayful writes it to `playtests/` in the project, one JSON object per line: a `start` line first, an `end` line last. While the playtest runs, the file ends in `.recording.jsonl`.',
   },
 ];
 
@@ -187,6 +194,7 @@ function titleOf(kind: FileKind): string {
     inventory: 'Inventory',
     setup: 'Setup',
     table: 'Table state',
+    playtest: 'Playtest log',
   }[kind];
 }
 
@@ -200,8 +208,16 @@ async function renderKind(entry: (typeof KINDS)[number], schema: Schema): Promis
   const rootSchema = rootName ? defs[rootName]! : schema;
   const parts: string[] = [HEADER, `# ${titleOf(entry.kind)}\n`, entry.intro + '\n'];
 
-  parts.push(`## Top-level keys\n`);
-  parts.push(propertyTable(rootSchema, defs, 'top'));
+  if (rootSchema.oneOf) {
+    // A log of lines, each one of several kinds, rather than one object.
+    parts.push(
+      `## Lines\n`,
+      `Each line is one of: ${rootSchema.oneOf.map((s) => typeText(s, defs)).join(', ')}.\n`,
+    );
+  } else {
+    parts.push(`## Top-level keys\n`);
+    parts.push(propertyTable(rootSchema, defs, 'top'));
+  }
 
   if (entry.kind === 'library') parts.push(representationsSection());
 
@@ -229,6 +245,7 @@ function definitionSection(name: string, def: Schema, defs: Record<string, Schem
 }
 
 async function exampleSection(entry: (typeof KINDS)[number]): Promise<string> {
+  if (entry.kind === 'playtest') return playtestExample();
   if (!entry.example) return tableExample();
   const text = await readFile(path.join(root, example, entry.example), 'utf8');
   const body = text.replace(/^# yaml-language-server:.*\n/, '');
@@ -263,6 +280,36 @@ async function tableExample(): Promise<string> {
     .replace(/\[\s+(-?[\d.]+),\s+(-?[\d.]+)\s+\]/g, '[$1, $2]')
     .replace(/\n {2}\]\n\}$/, '\n    …\n  ]\n}');
   return `A fresh table for Harvest Moon, with most objects left out:\n\n\`\`\`json\n${json}\n\`\`\`\n`;
+}
+
+function playtestExample(): string {
+  const lines = [
+    {
+      kind: 'start',
+      format: 'trayful-playtest/1',
+      at: '2026-11-29T18:02:11.204Z',
+      project: { id: 'harvest-moon', name: 'Harvest Moon', version: '0.3' },
+      table: 'table-1',
+      by: 'host',
+      fingerprint: '5f0c…',
+      players: [{ id: 'host', name: 'Claes' }],
+      state: '…',
+      components: '…',
+    },
+    { kind: 'joined', at: '2026-11-29T18:03:40.913Z', player: 'anna', name: 'Anna' },
+    {
+      kind: 'change',
+      at: '2026-11-29T18:04:02.551Z',
+      change: 'apply',
+      player: 'anna',
+      name: 'Anna',
+      text: 'drew 1 piece into their hand',
+      command: { type: 'draw', from: 'deck:actions', to: 'hand:anna', count: 1 },
+    },
+    { kind: 'end', at: '2026-11-29T19:31:45.020Z', by: 'host', changes: 412 },
+  ];
+  const jsonl = lines.map((line) => JSON.stringify(line)).join('\n');
+  return `A short log, with the starting table and components left out:\n\n\`\`\`json\n${jsonl}\n\`\`\`\n`;
 }
 
 function propertyTable(schema: Schema, defs: Record<string, Schema>, context: string): string {

@@ -1,4 +1,5 @@
 // One sync of a git-backed workspace: commit what changed, take in the branch's new commits, push.
+import { RECORDING_SUFFIX } from '../play/playtestFiles.js';
 import type { GitResult } from './git.js';
 import type { RepositorySettings } from './settings.js';
 
@@ -23,12 +24,20 @@ export interface SyncResult {
   conflict?: Conflict;
 }
 
-/** What the branch's own folder covers, without saved tables: those change on every move. */
+/**
+ * What the branch's own folder covers, without saved tables and the logs of playtests
+ * still running: those change on every move. A finished playtest's log is committed.
+ */
 export function pathspec(folder: string): string[] {
-  return ['--', folder || '.', ':(exclude,glob)**/tables/**'];
+  return [
+    '--',
+    folder || '.',
+    ':(exclude,glob)**/tables/**',
+    `:(exclude,glob)**/playtests/*${RECORDING_SUFFIX}`,
+  ];
 }
 
-/** Commits every change in the project folder apart from saved tables. False when there were none. */
+/** Commits every change in the project folder that `pathspec` covers. False when there were none. */
 export async function commitChanges(
   run: Run,
   settings: RepositorySettings,
