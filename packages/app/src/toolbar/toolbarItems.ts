@@ -1,4 +1,4 @@
-import type { ProjectView } from '@trayful/core';
+import { setupToRepeat, type ProjectView, type TableView } from '@trayful/core';
 import type { Actions } from './actions';
 import { startRecording } from '../playtests/PlaytestChip';
 import { go } from '../route';
@@ -106,7 +106,8 @@ export function moreItems(
 }
 
 async function startOver(): Promise<void> {
-  const setup = useStore.getState().view?.setup;
+  const { view, table } = useStore.getState();
+  const setup = view && table && startOverSetup(view, table);
   const from = setup ? `, set up as "${setup}"` : '';
   const yes = await confirm({
     title: 'Start this table over?',
@@ -114,4 +115,13 @@ async function startOver(): Promise<void> {
     action: 'Start over',
   });
   if (yes) useStore.getState().send({ type: 'reset' });
+}
+
+/** The name of the setup Start over uses: the table's own, else the project's default. */
+function startOverSetup(view: ProjectView, table: TableView): string | undefined {
+  const { setup = view.setup } = setupToRepeat(
+    table,
+    view.setups.map((s) => s.id),
+  );
+  return setup ? (view.setups.find((s) => s.id === setup)?.name ?? setup) : undefined;
 }

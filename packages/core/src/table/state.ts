@@ -9,6 +9,7 @@ import {
   type StackObject,
   CENTRE,
   type Surface,
+  type TableSetup,
   type Vec2,
 } from '@trayful/formats/browser';
 
@@ -22,6 +23,8 @@ export interface TableState {
   table: string;
   seed: number;
   rng: number;
+  /** The setup the table was made from, or `false` for none; see `TableFile`. */
+  setup?: TableSetup | false;
   /** The surfaces besides the Centre, and the Centre when renamed; see `surfacesOf`. */
   surfaces?: readonly Surface[];
   objects: Readonly<Record<string, TableObject>>;
@@ -89,6 +92,7 @@ export function toTableFile(state: TableState): TableFile {
     table: state.table,
     seed: state.seed,
     rng: state.rng,
+    ...(state.setup === undefined ? {} : { setup: state.setup }),
     ...(state.surfaces?.length ? { surfaces: [...state.surfaces] } : {}),
     objects: Object.values(state.objects).sort((a, b) => byCodeUnit(a.id, b.id)),
   };

@@ -168,7 +168,15 @@ export interface ProjectView {
   /** True while the project is in the first file format, which the designer does not change. */
   legacy: boolean;
   types: Record<string, ComponentType>;
-  /** Setup names, and the one a new table starts from. */
-  setups: string[];
+  /** The project's setups, and the one a new table starts from by default. */
+  setups: SetupSummary[];
   setup?: string;
+}
+
+/** A setup as the New table dialog offers it. */
+export interface SetupSummary {
+  /** File name without `.yaml`, as tables and commands name it. */
+  id: string;
+  /** Display name: the setup's `name`, else its id. */
+  name: string;
 }

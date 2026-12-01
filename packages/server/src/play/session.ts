@@ -12,7 +12,8 @@ import {
   type PlayerInfo,
   createTable,
   hasSurface,
-  keepSeats,
+  setupSummaries,
+  startOver,
   SetupError,
   syncTable,
   type RenderRequest,
@@ -227,7 +228,7 @@ export class TableSession {
       table: this.tableName,
       assets: this.project.assets,
       legacy: this.project.legacy,
-      setups: Object.keys(this.project.setups),
+      setups: setupSummaries(this.project),
       ...(this.project.manifest.setup ? { setup: this.project.manifest.setup } : {}),
       // Strip loader bookkeeping; clients only need the type definitions.
       types: componentsOf(this.project),
@@ -428,12 +429,11 @@ export class TableSession {
 
   /**
    * Replaces the table with a fresh one from the project files, as one undoable step.
-   * Uses the project's default setup unless another (or `false`, for none) is given.
-   * Players sitting at a seat the new table also has stay seated there.
+   * Uses the setup the table was made from unless another (or `false`, for none) is
+   * given. Players sitting at a seat the new table also has stay seated there.
    */
   reset(seed?: number, setup?: string | false, player?: string): void {
-    const fresh = createTable(this.project, { name: this.tableName, seed, setup });
-    this.engine.replace(keepSeats(this.engine.state, fresh), player);
+    this.engine.replace(startOver(this.engine.state, this.project, { seed, setup }), player);
   }
 
   /**

@@ -1,7 +1,14 @@
 import { loadProject, type ResolvedProject } from '@trayful/formats';
 import type { SetupStep, SetupSurface } from '@trayful/formats/browser';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { applySetup, createTable, keepSeats, SetupError } from '../src/setup.js';
+import {
+  applySetup,
+  createTable,
+  keepSeats,
+  SetupError,
+  setupToRepeat,
+  startOver,
+} from '../src/setup.js';
 import { checkIntegrity, type Piece, type Stack, type TableState } from '../src/table/state.js';
 import { examplePath } from './paths.js';
 
@@ -44,6 +51,33 @@ describe('createTable', () => {
     expect(() => createTable({ ...project, setups: {} }, { name: 'test', setup: 'solo' })).toThrow(
       'The project has no setups.',
     );
+  });
+});
+
+describe('the setup a table remembers', () => {
+  const setups = ['2-player', '2-player-farms'];
+
+  it('is the one it was made from, or false for none, so it starts over the same way', () => {
+    const farms = createTable(project, { name: 'test', seed: 1, setup: '2-player-farms' });
+    expect(farms.setup).toEqual({ name: '2-player-farms' });
+    expect(setupToRepeat(farms, setups)).toEqual({ setup: '2-player-farms' });
+    expect(createTable(project, { name: 'test', seed: 1 }).setup).toEqual({ name: '2-player' });
+    const rows = createTable(project, { name: 'test', seed: 1, setup: false });
+    expect(setupToRepeat(rows, setups)).toEqual({ setup: false });
+    expect(startOver(farms, project).surfaces?.map((s) => s.id)).toEqual(['red', 'green']);
+    expect(startOver(farms, project, { setup: false }).setup).toBe(false);
+  });
+
+  it("falls back to the manifest's when the table does not say, or its setup is gone", () => {
+    expect(setupToRepeat({}, setups)).toEqual({});
+    expect(setupToRepeat({ setup: { name: 'solo' } }, setups)).toEqual({});
+    const plain = createTable(
+      { ...project, manifest: { ...project.manifest, setup: undefined } },
+      {
+        name: 'test',
+      },
+    );
+    expect(plain.setup).toBeUndefined();
   });
 });
 

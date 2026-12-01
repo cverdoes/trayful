@@ -180,3 +180,25 @@ test('the chip row adds, changes and removes surfaces', async ({ page }) => {
   expect((await table(page)).objects['worker.red.1']!.surface).toBeUndefined();
   await client.close();
 });
+
+test('a new table starts from the setup picked, and starts over the same way', async ({ page }) => {
+  await openTable(page);
+  const menu = page.getByRole('combobox', { name: 'Table' });
+  await menu.selectOption({ label: 'New table…' });
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'Set up as' }).selectOption('Two players, own farms');
+  await answer(page, 'farms', 'Create');
+  await page.waitForURL(/table=farms/);
+  const chips = page.getByRole('navigation', { name: 'Surfaces' });
+  await expect(chips.getByRole('button', { name: 'Red farm', exact: true })).toBeVisible();
+
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Start over…' }).click();
+  await expect(dialog).toContainText('set up as "Two players, own farms"');
+  await agree(page, 'Start over');
+  await expect(chips.getByRole('button', { name: 'Green farm', exact: true })).toBeVisible();
+
+  await menu.selectOption({ label: 'Delete this table…' });
+  await agree(page, 'Delete');
+  await page.waitForURL((url) => !url.search.includes('farms'));
+});
