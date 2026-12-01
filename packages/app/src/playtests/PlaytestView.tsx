@@ -29,6 +29,8 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
       </>
     );
   }
+  // Once it has ended, the table at each moment shows beside the record, from the top.
+  const replayable = !reading.recording && reading.changes > 0;
   const copy = () =>
     void navigator.clipboard.writeText(toMarkdown(reading)).then(() => setCopied(true));
   return (
@@ -44,29 +46,33 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
           </Button>
         </div>
       </PageHeader>
-      <dl className="playtest-facts">
-        <dt>Players</dt>
-        <dd>{reading.players.join(', ') || 'Nobody joined'}</dd>
-        <dt>Version</dt>
-        <dd className="playtest-version">{versionOf(reading)}</dd>
-        <dt>Changes</dt>
-        <dd>
-          {reading.changes} to the table
-          {reading.projectChanges > 0 && `, ${reading.projectChanges} to the components`}
-        </dd>
-        <dt>Notes</dt>
-        <dd>{reading.notes}</dd>
-      </dl>
-      {reading.questions.length > 0 && <Answers questions={reading.questions} />}
-      <h3>What happened</h3>
-      {reading.recording || reading.changes === 0 ? (
-        <Timeline timeline={reading.timeline} />
-      ) : (
-        <div className="playtest-replay">
-          <Timeline timeline={reading.timeline} step={step} onStep={setStep} />
-          <Replay project={project} id={id} step={step} steps={reading.changes} onStep={setStep} />
+      <div className={replayable ? 'playtest-replay' : undefined}>
+        <div className="playtest-record">
+          <dl className="playtest-facts">
+            <dt>Players</dt>
+            <dd>{reading.players.join(', ') || 'Nobody joined'}</dd>
+            <dt>Version</dt>
+            <dd className="playtest-version">{versionOf(reading)}</dd>
+            <dt>Changes</dt>
+            <dd>
+              {reading.changes} to the table
+              {reading.projectChanges > 0 && `, ${reading.projectChanges} to the components`}
+            </dd>
+            <dt>Notes</dt>
+            <dd>{reading.notes}</dd>
+          </dl>
+          {reading.questions.length > 0 && <Answers questions={reading.questions} />}
+          <h3>What happened</h3>
+          {replayable ? (
+            <Timeline timeline={reading.timeline} step={step} onStep={setStep} />
+          ) : (
+            <Timeline timeline={reading.timeline} />
+          )}
         </div>
-      )}
+        {replayable && (
+          <Replay project={project} id={id} step={step} steps={reading.changes} onStep={setStep} />
+        )}
+      </div>
     </>
   );
 }
