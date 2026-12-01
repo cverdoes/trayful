@@ -50,7 +50,7 @@ describe('MCP playtest tools', () => {
       { id, table: 'table-1', recording: false, players: ['Claude'], changes: 1 },
     ]);
     const short = JSON.parse((await call('read_playtest', { id })).text);
-    expect(short.timeline.map((t: { text: string }) => t.text)).toEqual(['the playtest ended']);
+    expect(short.timeline.map((t: { text: string }) => t.text)).toEqual(['The playtest ended']);
     const full = JSON.parse((await call('read_playtest', { id, moves: true })).text);
     expect(full.timeline[0].text).toMatch(/^Claude moved/);
   });

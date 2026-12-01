@@ -1,5 +1,6 @@
 // The server's authoring routes, as the designer calls them.
 import type { ComponentType, Scalar } from '@trayful/formats/browser';
+import { json, post } from '../http';
 import type { TrayData } from './tray/tray';
 
 /** Which library file each type is in, and the version of each file. */
@@ -19,12 +20,6 @@ export type SaveResult =
   { ok: true; library: Library } | { ok: false; conflict: boolean; message: string };
 
 const query = (project: string) => `?project=${encodeURIComponent(project)}`;
-
-async function json<T>(response: Response): Promise<T> {
-  const body = (await response.json()) as T & { error?: string };
-  if (!response.ok) throw new Error(body.error ?? response.statusText);
-  return body;
-}
 
 export async function fetchLibrary(project: string): Promise<Library> {
   return json<Library>(await fetch(`/api/library${query(project)}`));
@@ -61,16 +56,6 @@ export async function saveType(
 export async function deleteType(project: string, id: string): Promise<Library> {
   return json<Library>(
     await fetch(`/api/types/${encodeURIComponent(id)}${query(project)}`, { method: 'DELETE' }),
-  );
-}
-
-async function post<T>(url: string, body: unknown, method = 'POST'): Promise<T> {
-  return json<T>(
-    await fetch(url, {
-      method,
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
   );
 }
 

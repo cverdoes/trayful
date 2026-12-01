@@ -15,12 +15,8 @@ import path from 'node:path';
 import type { PlaytestLine } from '@trayful/formats';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LimitError } from '../../src/play/limits.js';
-import {
-  nextPlaytestId,
-  playtestFiles,
-  readPlaytest,
-  summarize,
-} from '../../src/play/playtestFiles.js';
+import { nextPlaytestId, playtestFiles, readPlaytest } from '../../src/play/playtestFiles.js';
+import { summarize } from '../../src/play/playtestReading.js';
 import { projectFingerprint } from '../../src/play/projectFiles.js';
 import { Workspace } from '../../src/projects/workspace.js';
 import { examplePath } from '../paths.js';

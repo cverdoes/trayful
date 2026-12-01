@@ -1,5 +1,6 @@
 // Guests coming back when their browser no longer proves who they are, and the host's
 // tools for guests who are away.
+import { post } from './http';
 import { route } from './route';
 import { useStore } from './store';
 
@@ -7,18 +8,6 @@ import { useStore } from './store';
 function thisTable(): { project?: string; table?: string } {
   const { project, table } = route();
   return { project, table };
-}
-
-/** Posts to the server and returns its answer, or throws with the reason it gave. */
-async function post<T>(url: string, body: object): Promise<T> {
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  });
-  const result = (await response.json()) as T & { error?: string };
-  if (!response.ok) throw new Error(result.error ?? response.statusText);
-  return result;
 }
 
 /**

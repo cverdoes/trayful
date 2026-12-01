@@ -4,6 +4,7 @@ import {
   type ClientMessage,
   type PlayerInfo,
   type PlayerPrompt,
+  type PlaytestStatus,
   type RenderRequest,
   type Command,
   type ProjectView,
@@ -99,6 +100,8 @@ interface TrayfulStore {
   renderJob?: { id: string; component: RenderRequest };
   /** Errors in the project files after an edit; the table keeps the last good version meanwhile. */
   problems?: string[];
+  /** The playtest being recorded at this table, if any. */
+  playtest?: PlaytestStatus;
   /** The latest change someone else made, shown briefly to people watching. */
   activity?: { text: string; name: string; agent: boolean; at: number };
   /** Dice rolling and piles being shuffled now, by id. */
@@ -268,6 +271,8 @@ function besideTheTable(
       return { problems: message.problems };
     case 'players':
       return { players: message.players };
+    case 'playtest':
+      return { playtest: message.playtest };
     case 'prompts':
       // Picks so far belong to the prompt on show; a new one starts with none.
       return message.prompts[0]?.id === s.prompts[0]?.id

@@ -138,6 +138,20 @@ describe('the limits on what others may send', () => {
     host.socket.close();
   });
 
+  it('keep playtests to the host', async () => {
+    const headers = { ...REMOTE, cookie: await guestOf() };
+    const json = { ...headers, 'content-type': 'application/json', origin: server.url };
+    const start = await fetch(`${server.url}/api/playtest/start`, {
+      method: 'POST',
+      headers: json,
+      body: '{}',
+    });
+    expect(await start.json()).toEqual({ error: 'Only the host can do that.' });
+    const list = await fetch(`${server.url}/api/playtests`, { headers });
+    expect(await list.json()).toEqual({ error: 'Only the host can do that.' });
+    expect(server.session.playtests.current).toBeUndefined();
+  });
+
   it('never make a table for a guest, even one they were invited to', async () => {
     await server.workspace.duplicateTable(project, 'table-1', 'second');
     const cookie = await guestOf('second');

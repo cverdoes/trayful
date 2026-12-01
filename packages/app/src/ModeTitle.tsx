@@ -1,8 +1,8 @@
 // The start of the bar along the top, the same on the table and in the designer:
-// the mark, the project's name and the Design | Play switch. What follows it is the
+// the mark, the project's name and the Design | Play | Playtests switch. What follows it is the
 // mode's own: the table menu on the table, the pages in the designer.
 import { Mark } from './Mark';
-import { openDesign, openPlay } from './modes';
+import { switchMode } from './modes';
 import type { Mode } from './route';
 import { useStore } from './store';
 import { ModeSwitch } from './ui/ModeSwitch';
@@ -19,9 +19,7 @@ export function ModeTitle({ mode }: Readonly<{ mode: Mode }>) {
     <div className="mode-title">
       <Mark size={30} />
       <strong title={name}>{name ?? 'Trayful'}</strong>
-      {host && (
-        <ModeSwitch mode={mode} onSwitch={mode === 'play' ? openDesign : () => openPlay()} />
-      )}
+      {host && <ModeSwitch mode={mode} onSwitch={switchMode} />}
     </div>
   );
 }

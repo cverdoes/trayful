@@ -28,15 +28,21 @@ describe('selectionButtons', () => {
 });
 
 describe('moreItems', () => {
-  it('lets the host print and invite, with starting over set apart at the end', () => {
+  it('lets the host print, invite and playtest, with starting over set apart at the end', () => {
     const items = moreItems(view, true);
     expect(items.map((i) => [i.label, i.separated ?? false])).toEqual([
       ['Print and export', false],
       ['Invite players…', false],
+      ['Start playtest', false],
       ['Start over…', true],
     ]);
     items[1]!.onSelect();
     expect(useStore.getState().inviteOpen).toBe(true);
+  });
+
+  it('offers no second playtest while one is recording', () => {
+    const start = moreItems(view, true, true).find((i) => i.label === 'Start playtest');
+    expect(start).toMatchObject({ disabled: true });
   });
 
   it('only offers starting over to a guest', () => {

@@ -90,55 +90,10 @@ export async function readPlaytest(file: string): Promise<PlaytestLine[]> {
 }
 
 /** The start line of a log, which every log has first. */
-function startOf(lines: readonly PlaytestLine[], file = 'The log'): PlaytestStart {
+export function startOf(lines: readonly PlaytestLine[], file = 'The log'): PlaytestStart {
   const first = lines[0];
   if (first?.kind !== 'start') {
     throw new PlaytestError(`${path.basename(file)} is not a playtest log.`);
   }
   return first;
-}
-
-/** A playtest at a glance, for lists. */
-export interface PlaytestSummary {
-  id: string;
-  table: string;
-  /** Whether it is still running. */
-  recording: boolean;
-  started: string;
-  ended?: string;
-  /** The manifest's `version` label when it started. */
-  version?: string;
-  /** The start of the project files' fingerprint when it started, enough to tell versions apart. */
-  fingerprint: string;
-  /** The commit, shortened, on a git-backed Trayful; with a `+` when the files had changed since. */
-  commit?: string;
-  /** Everyone who was at the table or made a change, by name. */
-  players: string[];
-  changes: number;
-  /** How many times the components changed while it ran. */
-  projectChanges: number;
-}
-
-export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestSummary {
-  const start = startOf(lines);
-  const end = lines.findLast((line) => line.kind === 'end');
-  const players = new Set(start.players.map((p) => p.name));
-  for (const line of lines) {
-    // Agents play without joining, so changes name players too.
-    const name = line.kind === 'joined' || line.kind === 'change' ? line.name : undefined;
-    if (name) players.add(name);
-  }
-  return {
-    id,
-    table: start.table,
-    recording: !end,
-    started: start.at,
-    ...(end ? { ended: end.at } : {}),
-    ...(start.project.version ? { version: start.project.version } : {}),
-    fingerprint: start.fingerprint.slice(0, 12),
-    ...(start.git ? { commit: start.git.commit.slice(0, 7) + (start.git.changed ? '+' : '') } : {}),
-    players: [...players],
-    changes: lines.filter((line) => line.kind === 'change').length,
-    projectChanges: lines.filter((line) => line.kind === 'project-changed').length,
-  };
 }

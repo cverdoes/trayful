@@ -1,8 +1,9 @@
 // Switching between the designer and the table, which the host goes back and forth
-// between while prototyping: adjust a piece, play with it, adjust it again.
+// between while prototyping: adjust a piece, play with it, adjust it again. The
+// Playtests page beside them looks back at the games recorded at the table.
 import { useEffect } from 'react';
 import { settle } from './design/store';
-import { showMode } from './route';
+import { showMode, type Mode } from './route';
 import { useStore } from './store';
 import { piecesOfType, typeOfSelection } from './table/byType';
 
@@ -10,7 +11,26 @@ import { piecesOfType, typeOfSelection } from './table/byType';
 export function openDesign(): void {
   const { table, selection } = useStore.getState();
   const type = table && typeOfSelection(table, selection);
-  // What was open on the table belongs to it; the designer starts clean.
+  leaveTable();
+  showMode('design', type);
+}
+
+/** Opens the Playtests page, saving the component shown in the designer first. */
+export function openPlaytests(): void {
+  void settle();
+  leaveTable();
+  showMode('playtests');
+}
+
+/** Switches to a mode from the switch in the bar along the top. */
+export function switchMode(to: Mode): void {
+  if (to === 'design') openDesign();
+  else if (to === 'play') openPlay();
+  else openPlaytests();
+}
+
+/** What was open on the table belongs to it; another mode starts clean. */
+function leaveTable(): void {
   useStore.setState({
     magnifier: undefined,
     groupPick: undefined,
@@ -20,7 +40,6 @@ export function openDesign(): void {
     helpOpen: false,
     inviteOpen: false,
   });
-  showMode('design', type);
 }
 
 /**

@@ -23,7 +23,7 @@ interface Store {
 }
 
 function modeButton(page: Page, name: 'Design' | 'Play') {
-  return page.getByRole('group', { name: 'Mode' }).getByRole('button', { name });
+  return page.getByRole('group', { name: 'Mode' }).getByRole('button', { name, exact: true });
 }
 
 function seen(page: Page): Promise<Seen> {
