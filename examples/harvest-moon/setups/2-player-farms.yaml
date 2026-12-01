@@ -1,10 +1,10 @@
 # yaml-language-server: $schema=../../../packages/formats/schema/setup.schema.json
 kind: setup
 name: Two players, own farms
-description: As for two players, with each player's workers on a farm of their own beside the village.
-surfaces:
-  - { id: red, name: Red farm, seat: true, color: red }
-  - { id: green, name: Green farm, seat: true, color: green }
+description: As for two players, with each player's workers on a farm of their own beside the village and two action cards waiting in each hand.
+seats:
+  - { id: red, name: Red farm, color: red }
+  - { id: green, name: Green farm, color: green }
 steps:
   - place: main-board
     at: [0, 0]
@@ -14,15 +14,14 @@ steps:
     shuffle: true
     face: down
   - deal: { from: actions, to: main-board/market, count: 5, face: up }
-  - place: worker.red
+  - for: seat
+    deal: { from: actions, to: hand, count: 2 }
+  - for: seat
+    place: worker.{seat}
     at: [0, 0]
-    surface: red
-  - place: worker.green
-    at: [0, 0]
-    surface: green
-  - place: score-marker.red
-    at: main-board/score-track/0
-  - place: score-marker.green
+    surface: '{seat}'
+  - for: seat
+    place: score-marker.{seat}
     at: main-board/score-track/0
   - place: coins
     at: main-board/supply

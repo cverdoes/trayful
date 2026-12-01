@@ -69,8 +69,8 @@ describe('the setup a table remembers', () => {
 
   it('is the one it was made from, or false for none, so it starts over the same way', () => {
     const farms = createTable(project, { name: 'test', seed: 1, setup: '2-player-farms' });
-    expect(farms.setup).toEqual({ name: '2-player-farms' });
-    expect(setupToRepeat(farms, setups)).toEqual({ setup: '2-player-farms' });
+    expect(farms.setup).toEqual({ name: '2-player-farms', players: 2 });
+    expect(setupToRepeat(farms, setups)).toEqual({ setup: '2-player-farms', players: 2 });
     expect(createTable(project, { name: 'test', seed: 1 }).setup).toEqual({ name: '2-player' });
     const rows = createTable(project, { name: 'test', seed: 1, setup: false });
     expect(setupToRepeat(rows, setups)).toEqual({ setup: false });

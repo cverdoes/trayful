@@ -190,15 +190,49 @@ test('a new table starts from the setup picked, and starts over the same way', a
   await answer(page, 'farms', 'Create');
   await page.waitForURL(/table=farms/);
   const chips = page.getByRole('navigation', { name: 'Surfaces' });
-  await expect(chips.getByRole('button', { name: 'Red farm', exact: true })).toBeVisible();
+  await expect(chips.locator('.chip', { hasText: 'Red farm' })).toContainText('2 waiting');
+
+  // The cards dealt to the seat go to whoever sits down there.
+  await chips.getByRole('button', { name: 'Change Red farm' }).click();
+  await page.getByRole('menuitem', { name: 'Sit here' }).click();
+  await expect(page.locator('.hand-card')).toHaveCount(2);
+  await expect(chips.locator('.chip', { hasText: 'Red farm' })).not.toContainText('waiting');
 
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Start over…' }).click();
   await expect(dialog).toContainText('set up as "Two players, own farms"');
   await agree(page, 'Start over');
-  await expect(chips.getByRole('button', { name: 'Green farm', exact: true })).toBeVisible();
+  await expect(chips.getByRole('button', { name: /^Green farm/ })).toBeVisible();
 
   await menu.selectOption({ label: 'Delete this table…' });
   await agree(page, 'Delete');
   await page.waitForURL((url) => !url.search.includes('farms'));
+});
+
+test('a setup for one or two players is set up again for the players who sat down', async ({
+  page,
+}) => {
+  await page.goto('/?project=roll-and-write');
+  await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
+  await page.getByRole('combobox', { name: 'Table' }).selectOption({ label: 'New table…' });
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('combobox', { name: 'Set up as' }).selectOption('One or two players');
+  await dialog.getByRole('combobox', { name: 'Players' }).selectOption('2 players');
+  await answer(page, 'duo', 'Create');
+  await page.waitForURL(/table=duo/);
+  const chips = page.getByRole('navigation', { name: 'Surfaces' });
+  await expect(chips.getByRole('button', { name: 'Second player', exact: true })).toBeVisible();
+
+  // Only the host sits down, so the toolbar offers to set the table up for one.
+  await chips.getByRole('button', { name: 'Change First player' }).click();
+  await page.getByRole('menuitem', { name: 'Sit here' }).click();
+  await page.getByRole('button', { name: 'Set up for 1 player?' }).click();
+  await expect(chips.getByRole('button', { name: 'Second player', exact: true })).toHaveCount(0);
+  await expect(chips.getByRole('button', { name: 'Box', exact: true })).toBeVisible();
+  await expect(chips.locator('.chip.mine')).toContainText('First player');
+  expect((await table(page, 'roll-and-write', 'duo')).objects['sheet.2']!.surface).toBe('box');
+
+  await page.getByRole('combobox', { name: 'Table' }).selectOption({ label: 'Delete this table…' });
+  await agree(page, 'Delete');
+  await page.waitForURL((url) => !url.search.includes('duo'));
 });

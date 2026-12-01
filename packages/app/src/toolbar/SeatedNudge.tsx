@@ -4,7 +4,7 @@
 import { useState } from 'react';
 import { useStore } from '../store';
 import { Button, IconButton } from '../ui/Button';
-import { countForSeated } from './playerCount';
+import { countForSeated, playersText } from './playerCount';
 import { setUpForSeated } from './toolbarItems';
 
 /** For the host, on a table untouched since its setup: set it up for the players seated. */
@@ -21,7 +21,7 @@ export function SeatedNudge() {
         title="Set the table up again for the players sitting at it, who keep their seats. You can undo this."
         onClick={() => void setUpForSeated(seated, false)}
       >
-        {`Set up for ${seated} players?`}
+        {`Set up for ${playersText(seated)}?`}
       </Button>
       <IconButton icon="x" label="Not now" onClick={() => setDismissed(seated)} />
     </span>
