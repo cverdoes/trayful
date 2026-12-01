@@ -1,5 +1,5 @@
 import { surfacesOf } from '@trayful/core';
-import type { Surface } from '@trayful/formats/browser';
+import { seatHand, type Surface } from '@trayful/formats/browser';
 import { useEffect, useState } from 'react';
 import { shownNow, useStore } from '../store';
 import { ask, confirm } from '../ui/dialogs';
@@ -101,6 +101,7 @@ function Chip({
   menu: MenuContext;
 }>) {
   const sitter = useStore((s) => s.players.find((p) => p.id === surface.player)?.name);
+  const waiting = useStore((s) => s.table?.hands[seatHand(surface.id)] ?? 0);
   const target = useStore((s) => s.dropSurface === surface.id);
   const pulsing = usePulse(surface.id);
   const classes = ['chip', shown && 'on', mine && 'mine', pulsing && !shown && 'pulse'];
@@ -128,6 +129,11 @@ function Chip({
         {color && <span className="swatch" style={{ background: color }} />}
         {surface.name}
         {sitter && <span className="sitter">{sitter}</span>}
+        {waiting > 0 && (
+          <span className="sitter" title="Dealt to this seat, for whoever sits here">
+            {waiting} waiting
+          </span>
+        )}
       </button>
       <Menu
         label={`Change ${surface.name}`}

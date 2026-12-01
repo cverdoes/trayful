@@ -1,7 +1,8 @@
-import { Slug, SurfaceColor, type Surface, type Vec2 } from '@trayful/formats/browser';
+import { seatHand, Slug, SurfaceColor, type Surface, type Vec2 } from '@trayful/formats/browser';
 import { boundsOf } from '../table/layout.js';
 import { roomOn } from '../placement/room.js';
 import { ridersOf } from '../placement/snap.js';
+import { handOf } from '../table/state.js';
 import { CENTRE, objectsOn, surfacesOf } from '../table/surfaces.js';
 import { CommandError, type Transaction } from './transaction.js';
 
@@ -91,6 +92,8 @@ export function sit(tx: Transaction, id: string, player: string | undefined): vo
   if (player === undefined) delete next.player;
   else next.player = player;
   tx.surfaces = tx.surfaces.map((s) => (s.id === id ? next : s));
+  // Cards a setup dealt to the seat before anyone sat there go to whoever sits down.
+  if (player !== undefined) tx.toHand(handOf(tx.current(), seatHand(id)), player);
 }
 
 function find(tx: Transaction, id: string): Surface {

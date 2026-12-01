@@ -1,4 +1,10 @@
-import { holdsMany, takesMarks, type Surface, type Vec2 } from '@trayful/formats/browser';
+import {
+  holdsMany,
+  seatOfHand,
+  takesMarks,
+  type Surface,
+  type Vec2,
+} from '@trayful/formats/browser';
 import { roomIn, roomOn } from '../placement/room.js';
 import {
   accepts,
@@ -422,8 +428,9 @@ export function unique(ids: string[]): string[] {
   return [...new Set(ids)];
 }
 
+/** A player's id, or a seat's hand that waits for whoever sits there, such as `seat:red`. */
 function checkPlayer(player: string): string {
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(player)) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(seatOfHand(player) ?? player)) {
     throw new CommandError(`"hand:${player}" does not name a player.`);
   }
   return player;

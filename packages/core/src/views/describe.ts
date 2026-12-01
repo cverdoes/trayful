@@ -1,4 +1,10 @@
-import { takesMarks, type DropMode, type Mark, type Vec2 } from '@trayful/formats/browser';
+import {
+  seatOfHand,
+  takesMarks,
+  type DropMode,
+  type Mark,
+  type Vec2,
+} from '@trayful/formats/browser';
 import { objectSize } from '../table/layout.js';
 import { markKey, stampsFor } from '../commands/marks.js';
 import { backData } from './privacy.js';
@@ -275,7 +281,15 @@ function handLines(state: TableState, catalog: Catalog, viewer: string | undefin
       lines.push(`- ${piece.id}: ${pieceText(summarizePiece(piece, catalog, true), catalog)}`);
     }
   }
-  const others = Object.entries(handCounts(state)).filter(([player]) => player !== viewer);
+  const counts = Object.entries(handCounts(state)).filter(([player]) => player !== viewer);
+  const others = counts.filter(([player]) => seatOfHand(player) === undefined);
+  const waiting = counts.flatMap(([hand, count]) => {
+    const seat = seatOfHand(hand);
+    return seat === undefined ? [] : [`${seat} ${count}`];
+  });
+  if (waiting.length) {
+    lines.push(`Waiting at empty seats for whoever sits there (hidden): ${waiting.join(', ')}`);
+  }
   if (others.length) {
     lines.push(
       `Other players' hands (hidden; "hand:<player>" as "to" gives them pieces): ${others

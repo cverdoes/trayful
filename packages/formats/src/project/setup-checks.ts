@@ -102,7 +102,8 @@ function targetProblems(
   path: (string | number)[],
   known: Known,
 ): Problem[] {
-  if (typeof target !== 'string') return [];
+  if (typeof target !== 'string' || target.startsWith('hand:')) return [];
+  if (target.startsWith('surface:')) return [];
   const message = targetProblem(target, known);
   return message ? [{ path, message }] : [];
 }

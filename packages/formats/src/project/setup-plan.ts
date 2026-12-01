@@ -16,9 +16,24 @@ export type SetupTarget = string | Vec2;
 export type PlannedStep =
   | (Omit<Place, 'at' | Runs> & { at: SetupTarget })
   | (Omit<Deal, 'deal' | Runs> & {
-      deal: Omit<Deal['deal'], 'to' | 'count'> & { to: SetupTarget; count: number };
+      deal: Omit<Deal['deal'], 'to' | 'count'> & {
+        to: SetupTarget;
+        count: number;
+        /** The hands cards go round, one at a time to each, starting with `to`. */
+        round?: string[];
+      };
     })
   | Omit<Shuffle, Runs>;
+
+/** The hand a seat holds cards in for whoever sits there, as a piece's `hand` names it. */
+export function seatHand(seat: string): string {
+  return `seat:${seat}`;
+}
+
+/** The seat whose hand this is, for a hand that waits at a seat. */
+export function seatOfHand(hand: string): string | undefined {
+  return hand.startsWith('seat:') ? hand.slice('seat:'.length) : undefined;
+}
 
 export interface PlayerRange {
   min: number;
@@ -78,13 +93,26 @@ export function planSetup(setup: SetupFile, options: PlanOptions = {}): SetupPla
     const planner = new StepPlanner(index, players, problems);
     if (!planner.runs(step)) continue;
     const repeats = step.for ? planner.seatsFor(step.for, groups[step.for], seats) : [undefined];
-    for (const seat of repeats) {
-      const planned = planner.plan(step, seat && { seat: seat.id, n: seats.indexOf(seat) + 1 });
-      if (planned) steps.push({ step: planned, index });
-    }
+    const planned = repeats.flatMap(
+      (seat) => planner.plan(step, seat && { seat: seat.id, n: seats.indexOf(seat) + 1 }) ?? [],
+    );
+    steps.push(...roundTheTable(planned).map((one) => ({ step: one, index })));
   }
   const surfaces = [...inPlay.map(seatSurface), ...(setup.surfaces ?? [])];
   return { ...(players === undefined ? {} : { players }), surfaces, steps, problems };
+}
+
+/**
+ * Deals into the hands of several seats go round the table one card at a time,
+ * as one deal to all of them; every other step stays as it is.
+ */
+function roundTheTable(planned: PlannedStep[]): PlannedStep[] {
+  const deals = planned.filter((p): p is Extract<PlannedStep, { deal: unknown }> => 'deal' in p);
+  const toHands = deals.every(
+    (p) => typeof p.deal.to === 'string' && p.deal.to.startsWith('hand:'),
+  );
+  if (planned.length < 2 || deals.length < planned.length || !toHands) return planned;
+  return [{ deal: { ...deals[0]!.deal, round: deals.map((p) => p.deal.to as string) } }];
 }
 
 function seatSurface({ id, name, color }: SetupSeat): SetupSurface {
@@ -182,12 +210,23 @@ class StepPlanner {
       return at === undefined ? undefined : { ...filled, at };
     }
     if ('deal' in filled) {
-      const to = this.pick(filled.deal.to, ['deal', 'to']);
+      const picked = this.pick(filled.deal.to, ['deal', 'to']);
+      const to = picked === 'hand' ? this.seatHandOf(step.for, words) : picked;
       const count = this.pick(filled.deal.count, ['deal', 'count']);
       if (to === undefined || count === undefined) return undefined;
       return { ...filled, deal: { ...filled.deal, to, count } };
     }
     return filled;
+  }
+
+  /** `hand:` and the hand of the seat a step is repeated for, as a deal's `to: hand` means. */
+  private seatHandOf(repeat: SetupStep['for'], words: SeatWords | undefined): string | undefined {
+    if (repeat === 'seat' && words) return `hand:${seatHand(words.seat)}`;
+    this.problem(
+      ['deal', 'to'],
+      '"to: hand" deals into the hands of the seats in play, in a step with "for: seat".',
+    );
+    return undefined;
   }
 
   /** The value for the player count, from a value or a value for each count. */

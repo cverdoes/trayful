@@ -101,7 +101,7 @@ Deal cards from the top of a deck.
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
 | `from` | text | yes | Deck name. |
-| `to` | [Target](#target) or map of text to [Target](#target) | yes | A snap target fills its spots in order; a position stacks the cards. Or a place for each player count. |
+| `to` | [Target](#target) or map of text to [Target](#target) | yes | A snap target fills its spots in order; a position stacks the cards. In a `for: seat` step, `hand` deals into the seat's hand: the cards wait there, hidden, for whoever sits at the seat. Or a place for each player count. |
 | `count` | whole number > 0 or map of text to whole number > 0 | yes | Number of cards to deal, or a number for each player count, such as `{ 2: 4, 3: 5 }`. |
 | `face` | `"up"`, `"down"` |  |  |
 | `surface` | text or `"{seat}"` |  | Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces` or `seats`, or `{seat}` for the seat a `for` step is repeated for. Default: the Centre. |

@@ -10,7 +10,7 @@ import {
   type TableObject,
   type TableState,
 } from '@trayful/core';
-import type { Assets } from '@trayful/formats/browser';
+import { seatOfHand, type Assets } from '@trayful/formats/browser';
 import { useEffect, useRef, useState } from 'react';
 import { Group, Layer, Stage } from 'react-konva';
 import { Component } from '../render/Component';
@@ -174,7 +174,7 @@ function Hands({
     <ul className="replay-hands" aria-label="Hands">
       {[...hands].map(([player, pieces]) => (
         <li key={player}>
-          <span className="replay-hand-name">{`${players[player] ?? player}'s hand`}</span>
+          <span className="replay-hand-name">{handName(player, players)}</span>
           <span className="replay-hand-cards">
             {pieces
               .toSorted((a, b) => a.z - b.z)
@@ -192,4 +192,10 @@ function Hands({
       ))}
     </ul>
   );
+}
+
+/** Whose a hand is, in words: a player's, or the cards waiting at an empty seat. */
+function handName(hand: string, players: Record<string, string>): string {
+  const seat = seatOfHand(hand);
+  return seat === undefined ? `${players[hand] ?? hand}'s hand` : `Waiting at ${seat}`;
 }
