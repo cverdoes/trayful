@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { planSetup, playerRange, rangeText, seatsInPlay } from '../../src/project/setup-plan.js';
+import {
+  planSetup,
+  playerRange,
+  rangeText,
+  seatHand,
+  seatOfHand,
+  seatsInPlay,
+} from '../../src/project/setup-plan.js';
 import type { SetupFile } from '../../src/schemas/index.js';
 
 const seats = [
@@ -97,5 +104,28 @@ describe('planning a setup', () => {
     expect(planSetup(plain, { players: 2 }).problems).toEqual([
       { path: [], message: 'This setup does not take a number of players.' },
     ]);
+  });
+});
+
+describe('dealing into hands', () => {
+  it('deals round the seats in play into their hands, which wait for whoever sits there', () => {
+    const setup: SetupFile = {
+      kind: 'setup',
+      seats: [{ id: 'red' }, { id: 'blue' }],
+      steps: [{ for: 'seat', deal: { from: 'actions', to: 'hand', count: 3 } }],
+    };
+    expect(planSetup(setup).steps.map(({ step }) => step)).toEqual([
+      {
+        deal: {
+          from: 'actions',
+          to: 'hand:seat:red',
+          round: ['hand:seat:red', 'hand:seat:blue'],
+          count: 3,
+        },
+      },
+    ]);
+    expect(seatHand('red')).toBe('seat:red');
+    expect(seatOfHand('seat:red')).toBe('red');
+    expect(seatOfHand('ann')).toBeUndefined();
   });
 });

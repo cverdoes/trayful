@@ -38,7 +38,7 @@ A [setup](setup.md) lists the surfaces a new table starts with under `surfaces` 
 
 A drop area already says where things go, so `surface` cannot be given with one, nor with `by`. Free room on a surface is its origin when nothing lies there, else just below everything at the left. Every one of these commands can be undone by the player who made it, as long as nobody changed the same pieces, or the list of surfaces, since.
 
-Anyone may sit down at or stand up from a seat. Only the host and agents may seat or unseat someone else. Sitting changes nothing about who may touch what; it says whose surfaces the browser shows first.
+Anyone may sit down at or stand up from a seat. Sitting down picks up the cards a setup dealt to the seat's hand while it was empty. Only the host and agents may seat or unseat someone else. Sitting changes nothing about who may touch what; it says whose surfaces the browser shows first.
 
 Agents get the same through the `add_surface`, `edit_surface`, `remove_surface` and `sit` MCP tools, and `describe_table` and `query_objects` take a `surface` to look at one surface only. `snapshot` takes a `surface` to picture one surface instead of the Centre; a browser showing that surface's tile has to be open.
 

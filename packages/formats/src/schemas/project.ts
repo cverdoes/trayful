@@ -256,7 +256,7 @@ export const DealStep = z
     deal: z.strictObject({
       from: z.string().describe('Deck name.'),
       to: perCount(Target).describe(
-        'A snap target fills its spots in order; a position stacks the cards. Or a place for each player count.',
+        "A snap target fills its spots in order; a position stacks the cards. In a `for: seat` step, `hand` deals into the seat's hand: the cards wait there, hidden, for whoever sits at the seat. Or a place for each player count.",
       ),
       count: perCount(z.int().positive()).describe(
         'Number of cards to deal, or a number for each player count, such as `{ 2: 4, 3: 5 }`.',

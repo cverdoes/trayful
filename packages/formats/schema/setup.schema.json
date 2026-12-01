@@ -302,7 +302,7 @@
                   }
                 }
               ],
-              "description": "A snap target fills its spots in order; a position stacks the cards. Or a place for each player count."
+              "description": "A snap target fills its spots in order; a position stacks the cards. In a `for: seat` step, `hand` deals into the seat's hand: the cards wait there, hidden, for whoever sits at the seat. Or a place for each player count."
             },
             "count": {
               "anyOf": [

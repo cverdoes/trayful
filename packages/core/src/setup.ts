@@ -25,6 +25,7 @@ import { seedState } from './table/rng.js';
 import { resolveSpots, SnapError } from './placement/snap.js';
 import { CENTRE, surfaceOf, surfacesOf, surfaceTarget } from './table/surfaces.js';
 import {
+  handTarget,
   onTable,
   sizeOf,
   withChanges,
@@ -86,7 +87,7 @@ export function startOver(
   const taken = new Set(surfacesOf(before).flatMap((s) => (s.player === undefined ? [] : [s.id])));
   const options = { name: before.table, seed, ...again, taken };
   const fresh = createTable(project, players === undefined ? options : { ...options, players });
-  return keepSeats(before, fresh);
+  return keepSeats(before, fresh, project.types);
 }
 
 /**
@@ -193,20 +194,23 @@ function stepOf({ path }: Problem): string {
 
 /**
  * Seats the players who sat at seats of `before` at the seats of the same id on a
- * fresh table, so starting over keeps everyone where they sat.
+ * fresh table, so starting over keeps everyone where they sat. Each picks up the
+ * cards the setup dealt to their seat, as if they had just sat down.
  */
-export function keepSeats(before: TableState, fresh: TableState): TableState {
+export function keepSeats(before: TableState, fresh: TableState, catalog: Catalog): TableState {
   const sitting = new Map(
     surfacesOf(before)
       .filter((s) => s.player !== undefined)
       .map((s) => [s.id, s.player!]),
   );
-  if (sitting.size === 0 || !fresh.surfaces) return fresh;
-  const surfaces = fresh.surfaces.map((s) => {
-    const player = sitting.get(s.id);
-    return s.seat && player !== undefined ? { ...s, player } : s;
-  });
-  return { ...fresh, surfaces };
+  let state = fresh;
+  for (const seat of surfacesOf(fresh)) {
+    const player = sitting.get(seat.id);
+    if (seat.seat && player !== undefined) {
+      state = applyCommand(state, { type: 'sit', surface: seat.id, player }, catalog);
+    }
+  }
+  return state;
 }
 
 /** Runs setup steps one after another, keeping track of the objects they put in place. */
@@ -237,11 +241,16 @@ class SetupRunner {
     count,
     face,
     surface,
+    round,
   }: Extract<PlannedStep, { deal: unknown }>['deal']): void {
     const deck = this.deckId(from);
+    if (round) {
+      this.command({ type: 'deal', from: deck, to: round, count, face });
+      return;
+    }
     const where = on(to, surface);
     const spots =
-      typeof to === 'string' && !surfaceTarget(to)
+      typeof to === 'string' && !surfaceTarget(to) && handTarget(to) === undefined
         ? resolveSpots(this.state, this.catalog, to)
         : [];
     if (spots.length <= 1) {

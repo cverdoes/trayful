@@ -91,6 +91,8 @@ steps:
     place: worker.{seat}
     at: [0, 0]
     surface: '{seat}'
+  - for: seat
+    deal: { from: actions, to: hand, count: 3 }
   - for: other-seats
     place: worker.{seat}
     at: surface:box
@@ -103,6 +105,7 @@ steps:
 - `for: seat` repeats a step for each seat in play, and `for: other-seats` for each seat that is not, such as to put the absent players' pieces in a box.
 - `count`, `at` and a deal's `to` can give a value for each player count, such as `count: { 2: 3, 3: 4, 4: 5 }`.
 - `players: [3, 4]` runs a step only with those counts.
+- `to: hand` in a `for: seat` step deals into each seat's hand, one card at a time round the table. Nobody needs to sit down first: the cards wait at the seat, hidden from everyone, and the seat's chip says how many. Whoever sits there picks them up, and **Start over** deals straight into the hands of the players already seated.
 
 A setup with `seats` and no `players` is for as many players as it has seats. `trayful validate` checks the setup for every count, and says which count a problem has.
 

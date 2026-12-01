@@ -9,7 +9,16 @@ import {
   setupToRepeat,
   startOver,
 } from '../src/setup.js';
-import { checkIntegrity, type Piece, type Stack, type TableState } from '../src/table/state.js';
+import { TableEngine } from '../src/engine.js';
+import {
+  checkIntegrity,
+  handOf,
+  type Piece,
+  type Stack,
+  type TableState,
+} from '../src/table/state.js';
+import { describeTable } from '../src/views/describe.js';
+import { viewFor } from '../src/views/privacy.js';
 import { CENTRE, surfacesOf } from '../src/table/surfaces.js';
 import { examplePath } from './paths.js';
 
@@ -242,7 +251,7 @@ describe('keepSeats', () => {
       { id: 'red', name: 'Red', seat: true },
       { id: 'green', name: 'Green', seat: true },
     ]);
-    expect(keepSeats(before, fresh).surfaces).toEqual([
+    expect(keepSeats(before, fresh, project.types).surfaces).toEqual([
       { id: 'red', name: 'Red', seat: true, player: 'ann' },
       { id: 'green', name: 'Green', seat: true },
     ]);
@@ -251,8 +260,8 @@ describe('keepSeats', () => {
   it('seats nobody at a surface that is no longer a seat, or on a table without surfaces', () => {
     const before = seated([{ id: 'red', name: 'Red', seat: true, player: 'ann' }]);
     const fresh = seated([{ id: 'red', name: 'Red' }]);
-    expect(keepSeats(before, fresh)).toEqual(fresh);
-    expect(keepSeats(before, box())).toEqual(box());
+    expect(keepSeats(before, fresh, project.types)).toEqual(fresh);
+    expect(keepSeats(before, box(), project.types)).toEqual(box());
   });
 });
 
@@ -311,5 +320,58 @@ describe('setups for a number of players', () => {
 
     const atGreen = { ...two, surfaces: [{ ...two.surfaces![1]!, player: 'bo' }] };
     expect(seatIds(startOver(atGreen, withCounted(), { players: 1 }))).toEqual([CENTRE, 'green']);
+  });
+});
+
+describe('dealing into the hands of seats', () => {
+  const dealt = {
+    kind: 'setup' as const,
+    file: '',
+    players: { min: 1, max: 2 },
+    seats: [{ id: 'red' }, { id: 'green' }],
+    steps: [{ for: 'seat' as const, deal: { from: 'actions', to: 'hand', count: 2 } }],
+  };
+  const withDealt = () => ({ ...project, setups: { ...project.setups, dealt } });
+  const make = () =>
+    createTable(withDealt(), { name: 'test', seed: 3, setup: 'dealt', players: 2 });
+  const held = (s: TableState, hand: string) => handOf(s, hand).map((p) => p.id);
+  const aliases = { alias: (id: string) => `hidden-${id}`, resolve: () => undefined };
+
+  it('keeps the cards at an empty seat, hidden from everyone, until someone sits there', () => {
+    const table = make();
+    expect(held(table, 'seat:red')).toHaveLength(2);
+    expect(held(table, 'seat:green')).toHaveLength(2);
+    for (const viewer of ['ann', 'claude', undefined]) {
+      const seen = viewFor(table, viewer, aliases, project.types);
+      expect(seen.hands).toEqual({ 'seat:red': 2, 'seat:green': 2 });
+      expect(Object.keys(seen.objects).some((id) => id.startsWith('action-card'))).toBe(false);
+    }
+
+    expect(describeTable(table, project.types, { viewer: 'claude' })).toContain(
+      'Waiting at empty seats for whoever sits there (hidden): green 2, red 2',
+    );
+    expect(describeTable(table, project.types)).toContain('Set up with "dealt" for 2 players.');
+
+    const engine = new TableEngine(table, project.types);
+    engine.dispatch({ type: 'sit', surface: 'red', player: 'ann' }, 'ann');
+    expect(held(engine.state, 'ann')).toEqual(held(table, 'seat:red'));
+    expect(held(engine.state, 'seat:red')).toEqual([]);
+    engine.undo('ann');
+    expect(held(engine.state, 'seat:red')).toHaveLength(2);
+  });
+
+  it('deals straight into the hands of players who sit there when the table starts over', () => {
+    const table = make();
+    const seated = { ...table, surfaces: table.surfaces!.map((s) => ({ ...s, player: 'ann' })) };
+    const again = startOver(seated, withDealt());
+    expect(held(again, 'ann')).toHaveLength(4);
+    expect(checkIntegrity(again)).toEqual([]);
+  });
+
+  it('refuses to deal into a hand outside a step for each seat', () => {
+    const lone = { ...dealt, steps: [{ deal: { from: 'actions', to: 'hand', count: 2 } }] };
+    expect(() =>
+      createTable({ ...project, setups: { lone } }, { name: 'test', setup: 'lone' }),
+    ).toThrow('step 1: "to: hand" deals into the hands of the seats in play');
   });
 });
