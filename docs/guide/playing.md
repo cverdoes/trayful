@@ -34,7 +34,7 @@ An empty list, `questions: []`, asks nothing. Agents at the table are not asked;
 
 ## Surfaces
 
-A table can also have [surfaces](../reference/surfaces.md): separate play spaces such as a farm for each player, each in a tile of its own with its own pan and zoom. The chips under the toolbar switch tiles on and off, or show just yours and the Centre; drag pieces from tile to tile or drop them on a chip. Harvest Moon's `2-player-farms` setup gives each player a farm (`--setup 2-player-farms`).
+A table can also have [surfaces](../reference/surfaces.md): separate play spaces such as a farm for each player, each in a tile of its own with its own pan and zoom. The chips under the toolbar switch tiles on and off, or show just yours and the Centre; drag pieces from tile to tile or drop them on a chip. Harvest Moon's `2-player-farms` setup gives each player a farm with two action cards waiting in their hand (`--setup 2-player-farms`).
 
 ![Harvest Moon with a farm for each player: the village board in a large tile on the left, the red and green farms in tiles on the right, and a chip for each surface under the toolbar](../../.github/readme/surfaces.png)
 

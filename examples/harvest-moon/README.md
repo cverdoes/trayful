@@ -11,7 +11,7 @@ A small worker-placement and card-market game that uses every Trayful file kind.
 | `inventory.yaml`             | Inline rows with counts, a CSV source, `each` combinations and a deck                                                     |
 | `data/actions.csv`           | Card data in a spreadsheet-friendly form                                                                                  |
 | `setups/2-player.yaml`       | Placing and locking the board, placing into drop areas, shuffling and dealing into the market                             |
-| `setups/2-player-farms.yaml` | The same with a coloured surface for each player, each player's workers on their own farm                                 |
+| `setups/2-player-farms.yaml` | The same with a seat for each player: their workers on their own farm, and cards dealt into each seat's hand              |
 | `assets/board.svg`           | Board artwork whose slots match the drop areas                                                                            |
 | `assets/card-frame.svg`      | A frame drawn over each card's suit colour, so one file serves both suits                                                 |
 | `assets/dice.svg`            | Six die faces on one sheet, two rows of three                                                                             |

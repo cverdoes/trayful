@@ -36,5 +36,10 @@ export function countForSeated(view: ProjectView, table: TableView): number | un
 export function countChoices(players: { min: number; max: number } | undefined): FormOption[] {
   if (!players) return [];
   const counts = Array.from({ length: players.max - players.min + 1 }, (_, i) => players.min + i);
-  return counts.map((n) => ({ value: String(n), label: n === 1 ? '1 player' : `${n} players` }));
+  return counts.map((n) => ({ value: String(n), label: playersText(n) }));
+}
+
+/** A number of players in words, such as `1 player` or `3 players`. */
+export function playersText(n: number): string {
+  return n === 1 ? '1 player' : `${n} players`;
 }

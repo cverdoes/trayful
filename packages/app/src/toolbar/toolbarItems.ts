@@ -4,7 +4,7 @@ import { startRecording } from '../playtests/PlaytestChip';
 import { go } from '../route';
 import { useStore } from '../store';
 import { confirm, fill } from '../ui/dialogs';
-import { countChoices, countedSetup } from './playerCount';
+import { countChoices, countedSetup, playersText } from './playerCount';
 import type { IconName } from '../ui/Icon';
 import type { MenuItem } from '../ui/Menu';
 
@@ -107,7 +107,7 @@ export function moreItems(
   });
   if (seated !== undefined) {
     items.push({
-      label: `Set up for the ${seated} players here`,
+      label: `Set up for the ${playersText(seated)} here`,
       icon: 'restart',
       hint: 'Start over for the players sitting at the table, keeping their seats',
       onSelect: () => void setUpForSeated(seated),
@@ -121,7 +121,7 @@ export async function setUpForSeated(players: number, ask = true): Promise<void>
   const yes =
     !ask ||
     (await confirm({
-      title: `Set up for ${players} players?`,
+      title: `Set up for ${playersText(players)}?`,
       text: 'The table starts again from the project files for the players sitting at it, who keep their seats. You can undo this.',
       action: 'Set up',
     }));

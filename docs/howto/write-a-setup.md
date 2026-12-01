@@ -57,12 +57,10 @@ steps:
     surface: red
   - place: worker.red
     at: player-board.red/workers
-  - deal: actions
-    to: surface:blue
-    count: 3
+  - deal: { from: actions, to: surface:blue, count: 3 }
 ```
 
-A `color`, from the project's colours or a CSS colour, tints the surface's tile frame and chip. A drop area already says where it is, so `surface` goes only with an `[x, y]` position. Harvest Moon's `2-player-farms` setup does this. Things the setup does not place are laid out below the Centre.
+A `color`, from the project's colours or a CSS colour, tints the surface's tile frame and chip. A drop area already says where it is, so `surface` goes only with an `[x, y]` position. Things the setup does not place are laid out below the Centre.
 
 ## Any number of players
 
@@ -106,6 +104,8 @@ steps:
 - `count`, `at` and a deal's `to` can give a value for each player count, such as `count: { 2: 3, 3: 4, 4: 5 }`.
 - `players: [3, 4]` runs a step only with those counts.
 - `to: hand` in a `for: seat` step deals into each seat's hand, one card at a time round the table. Nobody needs to sit down first: the cards wait at the seat, hidden from everyone, and the seat's chip says how many. Whoever sits there picks them up, and **Start over** deals straight into the hands of the players already seated.
+
+Two examples ship with Trayful: Harvest Moon's `2-player-farms` gives each seat a farm and deals two cards into each seat's hand, and Six Rows' `any-count` is for one or two players, with the spare sheet in a box.
 
 **New table** and **Start over** ask how many players to set up for. Once people have sat down at a table set up for another count, **Set up for the 3 players here** in the **More** menu sets it up again for them, keeping everyone in their seat; while nothing but sitting down has happened, the host is offered the same in the toolbar.
 
