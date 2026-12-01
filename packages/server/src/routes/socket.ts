@@ -1,8 +1,8 @@
 import type { ClientMessage, ServerMessage } from '@trayful/core';
-import { isHostRequest, isTrustedOrigin } from '../play/access.js';
+import { allowed, isHostRequest, isTrustedOrigin } from '../play/access.js';
 import { EngineLink, isEngineMessage } from '../play/engines.js';
 import { frameSize, frameText } from './frames.js';
-import type { RouteContext, TableQuery } from './context.js';
+import { NOT_INVITED, type RouteContext, type TableQuery } from './context.js';
 
 /**
  * The most a guest, spectator or engine may send in one message, in bytes: far more
@@ -15,7 +15,7 @@ const GUEST_MESSAGE_BYTES = 256 * 1024;
 export const SOCKET_LIMITS = { maxPayload: 16 * 1024 * 1024 };
 
 /** The live connection a browser plays a table over, and an engine runs the game over. */
-export function registerSocket({ app, spaceOf, sessionFor, identify }: RouteContext): void {
+export function registerSocket({ app, spaceOf, target, sessionFor, identify }: RouteContext): void {
   app.get<{ Querystring: TableQuery }>('/ws', { websocket: true }, (socket, request) => {
     const { workspace, shareBases, connections } = spaceOf(request);
     // Only Trayful pages may drive the table; this stops other websites open in the
@@ -25,8 +25,16 @@ export function registerSocket({ app, spaceOf, sessionFor, identify }: RouteCont
       return;
     }
     const send = (message: ServerMessage) => socket.send(JSON.stringify(message));
-    Promise.all([sessionFor(request, request.query), identify(request)]).then(
-      ([session, { player }]) => {
+    const { project, table } = target(request, request.query);
+    identify(request)
+      .then(async ({ who, player }) => {
+        // The guards turn others away before the socket opens; this keeps it so should a
+        // route ever reach here without them.
+        if (!allowed(who, project, table)) {
+          socket.close(1008, NOT_INVITED);
+          return;
+        }
+        const session = await sessionFor(request, request.query);
         const viewer = player?.id;
         send(session.stateMessage(viewer));
         const problems = workspace.entry(session.projectId).problems;
@@ -64,11 +72,10 @@ export function registerSocket({ app, spaceOf, sessionFor, identify }: RouteCont
           engine.close();
           forget?.();
         });
-      },
-      (err: unknown) => {
+      })
+      .catch((err: unknown) => {
         send({ type: 'error', message: err instanceof Error ? err.message : String(err) });
         socket.close(1008, 'No such table');
-      },
-    );
+      });
   });
 }

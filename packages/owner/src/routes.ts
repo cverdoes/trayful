@@ -46,7 +46,7 @@ export function registerOwnerRoutes(app: FastifyInstance, owner: Owner): void {
   // Someone opening the table with no way in is asked to sign in, rather than shown a
   // table they cannot join. Playtesters come with an invite, and are let through.
   app.addHook('onRequest', async (request, reply) => {
-    if (request.method !== 'GET' || request.url.split('?')[0] !== '/') return;
+    if (request.method !== 'GET' || !isAppPage(request)) return;
     if (isHostRequest(request) || hasGuestCookie(request)) return;
     return reply.redirect('/sign-in');
   });
@@ -69,6 +69,17 @@ export function registerOwnerRoutes(app: FastifyInstance, owner: Owner): void {
   });
 
   registerOAuthRoutes(app, owner);
+}
+
+/**
+ * Whether a request is for the table's page, however its address is spelled: `/`,
+ * `/index.html` or `/%69ndex.html` all reach it, by the route they were matched to.
+ */
+function isAppPage(request: FastifyRequest): boolean {
+  const route = request.routeOptions.url;
+  if (route === '/') return true;
+  const file = (request.params as { '*'?: string })['*'];
+  return route === '/*' && (file === '' || file === 'index.html');
 }
 
 function hasGuestCookie(request: FastifyRequest): boolean {

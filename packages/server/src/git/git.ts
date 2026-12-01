@@ -22,6 +22,11 @@ export interface GitOptions {
   token?: string;
   /** The script git asks for the token, from `writeAskpass`. Needed with a token. */
   askpass?: string;
+  /**
+   * The address of the repository the token is for. Git gets the token only when it
+   * asks for this repository's server, never for one a redirect leads it to.
+   */
+  remote?: string;
   author?: GitAuthor;
   /** Lets git read repositories on this computer's disk. Only for tests. */
   allowLocalUrls?: boolean;
@@ -76,6 +81,7 @@ export function git(args: string[], options: GitOptions, okCodes = [0]): Promise
     GIT_ASKPASS: options.askpass ?? 'true',
     SSH_ASKPASS: options.askpass ?? 'true',
     TRAYFUL_GIT_TOKEN: options.token ?? '',
+    TRAYFUL_GIT_HOST: hostOf(options.remote),
   };
   const all = [...hardening(options.allowLocalUrls ?? false), ...args];
   return new Promise((resolve, reject) => {
@@ -123,13 +129,24 @@ function accessHint(token: string | undefined): string {
     : 'If the repository is private, it needs a token: start Trayful with TRAYFUL_GIT_TOKEN set to a fine-grained personal access token for the repository, with Contents read and write, and use its https:// address.';
 }
 
+/** The server of a repository address, with its port if any; empty for `git@host:…` and the like. */
+function hostOf(remote: string | undefined): string {
+  try {
+    return remote ? new URL(remote).host : '';
+  } catch {
+    return '';
+  }
+}
+
 function scrub(text: string, token: string | undefined): string {
   return token ? text.split(token).join('***') : text;
 }
 
 /**
  * Writes the script git runs to ask for a password: it answers with the token from the
- * environment of the git command, so the token itself is never on disk.
+ * environment of the git command, so the token itself is never on disk. It answers
+ * only when git asks for the repository's own server (`TRAYFUL_GIT_HOST`), so a
+ * repository that redirects elsewhere, or an SSH key's passphrase, never gets it.
  */
 export async function writeAskpass(dir: string): Promise<string> {
   const file = path.join(dir, 'git-askpass.sh');
@@ -138,7 +155,13 @@ export async function writeAskpass(dir: string): Promise<string> {
     file,
     [
       '#!/bin/sh',
-      '# Written by Trayful: answers git with the token it was started with.',
+      '# Written by Trayful: answers git with the token it was started with,',
+      "# and only for the repository's own server.",
+      '[ -n "$TRAYFUL_GIT_HOST" ] || exit 1',
+      'case "$1" in',
+      `  *"//$TRAYFUL_GIT_HOST'"* | *"@$TRAYFUL_GIT_HOST'"*) ;;`,
+      '  *) exit 1 ;;',
+      'esac',
       'case "$1" in',
       '  Username*) echo x-access-token ;;',
       '  *) echo "$TRAYFUL_GIT_TOKEN" ;;',

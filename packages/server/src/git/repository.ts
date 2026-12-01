@@ -101,6 +101,8 @@ export class Repository {
   private lastSync: Date | undefined;
   private lastError: string | undefined;
   private askpass: string | undefined;
+  /** The repository being connected to, before it is in the settings. */
+  private connecting: string | undefined;
   private changeListeners = new Set<() => Promise<void>>();
 
   private constructor(private readonly options: RepositoryOptions) {}
@@ -154,6 +156,7 @@ export class Repository {
       }
       let settings = checkSettings(input, this.options.allowLocalUrls);
       await rm(this.cloneDir, { recursive: true, force: true });
+      this.connecting = settings.url;
       try {
         await git(
           [
@@ -183,6 +186,8 @@ export class Repository {
       } catch (err) {
         await rm(this.cloneDir, { recursive: true, force: true });
         throw err;
+      } finally {
+        this.connecting = undefined;
       }
       await saveSettings(this.options.dataDir, settings);
       this.settingsNow = settings;
@@ -426,6 +431,7 @@ export class Repository {
       cwd: this.cloneDir,
       token: this.options.token,
       askpass: this.askpass,
+      remote: this.connecting ?? this.settingsNow?.url,
       author: this.options.author,
       allowLocalUrls: this.options.allowLocalUrls,
     };
