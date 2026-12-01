@@ -25,6 +25,12 @@ export interface Question {
   allowEmpty?: boolean;
 }
 
+/** One choice of a drop-down. */
+export interface FormOption {
+  value: string;
+  label: string;
+}
+
 /** One box of a form: a text box, or a drop-down when it has `options`. */
 export interface FormField {
   /** The key its answer comes back under. */
@@ -33,7 +39,11 @@ export interface FormField {
   /** What the box starts with, or the option picked at first. */
   value?: string;
   hint?: string;
-  options?: readonly { value: string; label: string }[];
+  /**
+   * The choices of a drop-down, or a function that gives them from the other answers,
+   * such as the player counts of the setup picked. A field with no choices is hidden.
+   */
+  options?: readonly FormOption[] | ((answers: Answers) => readonly FormOption[]);
   /** Whether an empty text box is an answer. Otherwise the form cannot be sent until something is typed. */
   allowEmpty?: boolean;
 }
@@ -49,6 +59,28 @@ export interface Form {
 
 /** A form's answers, by field name, text trimmed. */
 export type Answers = Record<string, string>;
+
+/** The choices a drop-down offers with these answers, or nothing for a text box. */
+export function choicesOf(field: FormField, answers: Answers): readonly FormOption[] | undefined {
+  return typeof field.options === 'function' ? field.options(answers) : field.options;
+}
+
+/**
+ * The answers a form gives as it stands, from what the person typed or picked: a
+ * drop-down's answer is always one of its choices, and a field with none is left out.
+ */
+export function settled(fields: readonly FormField[], typed: Answers): Answers {
+  const answers: Answers = {};
+  for (const field of fields) {
+    const choices = choicesOf(field, { ...typed, ...answers });
+    const value = typed[field.name] ?? field.value ?? '';
+    if (!choices) answers[field.name] = value;
+    else if (choices.length > 0) {
+      answers[field.name] = choices.some((c) => c.value === value) ? value : choices[0]!.value;
+    }
+  }
+  return answers;
+}
 
 /** The question open now, and how its answer gets back to who asked. */
 export type OpenDialog =

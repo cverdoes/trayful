@@ -3,6 +3,7 @@ import type { ProjectView } from '@trayful/core';
 import { go } from '../route';
 import { useStore } from '../store';
 import { suggestName, tableChoices } from '../tables';
+import { countChoices } from './playerCount';
 import { ask, confirm, fill, type FormField } from '../ui/dialogs';
 
 interface ProjectSummary {
@@ -92,17 +93,18 @@ async function createTable(view: ProjectView, tables: string[], copy: boolean): 
     title: copy ? `Duplicate ${view.table}` : 'New table',
     fields: [
       { name: 'name', label: copy ? 'Name for the copy' : 'Name', value: suggestName(tables) },
-      ...(copy || view.setups.length === 0 ? [] : [setupField(view)]),
+      ...(copy || view.setups.length === 0 ? [] : [setupField(view), playersField(view)]),
     ],
     action: copy ? 'Duplicate' : 'Create',
   });
   if (!answers) return;
-  const { name, setup } = answers;
+  const { name, setup, players } = answers;
   await api('POST', '/api/tables', {
     project: view.project,
     name,
     ...(copy ? { from: view.table } : {}),
     ...(setup === undefined ? {} : { setup: setup || false }),
+    ...(players === undefined ? {} : { players: Number(players) }),
   });
   go({ project: view.project, table: name });
 }
@@ -117,6 +119,15 @@ function setupField(view: ProjectView): FormField {
       ...view.setups.map((s) => ({ value: s.id, label: s.name })),
       { value: NO_SETUP, label: 'No setup: everything in rows' },
     ],
+  };
+}
+
+/** How many players to set up for, when the setup picked takes a count. */
+function playersField(view: ProjectView): FormField {
+  return {
+    name: 'players',
+    label: 'Players',
+    options: (answers) => countChoices(view.setups.find((s) => s.id === answers.setup)?.players),
   };
 }
 

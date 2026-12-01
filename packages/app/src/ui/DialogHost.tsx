@@ -2,7 +2,15 @@
 import { useState } from 'react';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
-import { useDialogs, type Answers, type FormField, type OpenDialog } from './dialogs';
+import {
+  choicesOf,
+  settled,
+  useDialogs,
+  type Answers,
+  type FormField,
+  type FormOption,
+  type OpenDialog,
+} from './dialogs';
 import { Field } from './Field';
 
 /** The question open now, as a dialog. Sits once at the top of the app. */
@@ -46,13 +54,13 @@ function ConfirmDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'c
 
 function FormDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'form' }> }>) {
   const { title, text, fields, action = 'OK' } = open.question;
-  const [answers, setAnswers] = useState<Answers>(() =>
-    Object.fromEntries(fields.map((f) => [f.name, f.value ?? f.options?.[0]?.value ?? ''])),
-  );
-  const answerable = fields.every(
+  const [typed, setTyped] = useState<Answers>({});
+  const answers = settled(fields, typed);
+  const shown = fields.filter((f) => f.name in answers);
+  const answerable = shown.every(
     (f) => f.options !== undefined || f.allowEmpty === true || answers[f.name]!.trim() !== '',
   );
-  const answer = (name: string, value: string) => setAnswers((a) => ({ ...a, [name]: value }));
+  const answer = (name: string, value: string) => setTyped((a) => ({ ...a, [name]: value }));
   return (
     <Dialog
       title={title}
@@ -71,25 +79,36 @@ function FormDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'form
       }
     >
       {text && <p>{text}</p>}
-      {fields.map((field) => (
+      {shown.map((field) => (
         <Field key={field.name} label={field.label} hint={field.hint}>
-          <FieldBox field={field} value={answers[field.name]!} onChange={answer} />
+          <FieldBox
+            field={field}
+            choices={choicesOf(field, answers)}
+            value={answers[field.name]!}
+            onChange={answer}
+          />
         </Field>
       ))}
     </Dialog>
   );
 }
 
-/** The box of one form field: a drop-down of its options, or a text box. */
+/** The box of one form field: a drop-down of its choices, or a text box. */
 function FieldBox({
   field,
+  choices,
   value,
   onChange,
-}: Readonly<{ field: FormField; value: string; onChange: (name: string, value: string) => void }>) {
-  if (field.options) {
+}: Readonly<{
+  field: FormField;
+  choices: readonly FormOption[] | undefined;
+  value: string;
+  onChange: (name: string, value: string) => void;
+}>) {
+  if (choices) {
     return (
       <select value={value} onChange={(e) => onChange(field.name, e.target.value)}>
-        {field.options.map((o) => (
+        {choices.map((o) => (
           <option key={o.value} value={o.value}>
             {o.label}
           </option>

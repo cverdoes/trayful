@@ -3,7 +3,8 @@ import type { Actions } from './actions';
 import { startRecording } from '../playtests/PlaytestChip';
 import { go } from '../route';
 import { useStore } from '../store';
-import { confirm } from '../ui/dialogs';
+import { confirm, fill } from '../ui/dialogs';
+import { countChoices, countedSetup } from './playerCount';
 import type { IconName } from '../ui/Icon';
 import type { MenuItem } from '../ui/Menu';
 
@@ -61,12 +62,14 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
 
 /**
  * The things done now and then, for the More menu. Only the host prints, invites and
- * starts a playtest, which `recording` says is running already.
+ * starts a playtest, which `recording` says is running already. `seated` is the count
+ * to set the table up again for the players sitting at it, when that differs.
  */
 export function moreItems(
   view: ProjectView | undefined,
   host: boolean,
   recording = false,
+  seated?: number,
 ): MenuItem[] {
   const items: MenuItem[] = [];
   if (host && view) {
@@ -102,19 +105,47 @@ export function moreItems(
     onSelect: () => void startOver(),
     separated: items.length > 0,
   });
+  if (seated !== undefined) {
+    items.push({
+      label: `Set up for the ${seated} players here`,
+      icon: 'restart',
+      hint: 'Start over for the players sitting at the table, keeping their seats',
+      onSelect: () => void setUpForSeated(seated),
+    });
+  }
   return items;
 }
 
+/** Starts the table over for the players sitting at it, after asking. */
+export async function setUpForSeated(players: number, ask = true): Promise<void> {
+  const yes =
+    !ask ||
+    (await confirm({
+      title: `Set up for ${players} players?`,
+      text: 'The table starts again from the project files for the players sitting at it, who keep their seats. You can undo this.',
+      action: 'Set up',
+    }));
+  if (yes) useStore.getState().send({ type: 'reset', players });
+}
+
 async function startOver(): Promise<void> {
-  const { view, table } = useStore.getState();
+  const { view, table, send } = useStore.getState();
   const setup = view && table && startOverSetup(view, table);
   const from = setup ? `, set up as "${setup}"` : '';
-  const yes = await confirm({
+  const question = {
     title: 'Start this table over?',
     text: `The table starts again from the project files${from}. You can undo this.`,
     action: 'Start over',
-  });
-  if (yes) useStore.getState().send({ type: 'reset' });
+  };
+  const counted = view && table && countedSetup(view, table);
+  if (!counted) {
+    if (await confirm(question)) send({ type: 'reset' });
+    return;
+  }
+  const options = countChoices(counted.setup.players);
+  const field = { name: 'players', label: 'Players', value: String(counted.players), options };
+  const answers = await fill({ ...question, fields: [field] });
+  if (answers) send({ type: 'reset', players: Number(answers.players) });
 }
 
 /** The name of the setup Start over uses: the table's own, else the project's default. */

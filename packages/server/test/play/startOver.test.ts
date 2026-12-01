@@ -50,3 +50,31 @@ describe('starting a table over', () => {
     );
   });
 });
+
+describe('a table untouched since its setup', () => {
+  it('stays so while players sit down, until something else happens', async () => {
+    const ws = await open();
+    const fresh = await ws.table(ws.active.projectId, 'fresh', { setup: '2-player-farms' });
+    const untouched = () => (fresh.stateMessage() as { untouched?: boolean }).untouched === true;
+    expect(untouched()).toBe(true);
+    fresh.handle({ type: 'command', command: { type: 'sit', surface: 'red', player: 'ann' } });
+    expect(untouched()).toBe(true);
+    const rolled = fresh.handle({ type: 'command', command: { type: 'roll', id: 'd6.1' } });
+    expect(rolled).toBeUndefined();
+    expect(untouched()).toBe(false);
+    fresh.handle({ type: 'reset' });
+    expect(untouched()).toBe(true);
+    fresh.handle({ type: 'undo' });
+    expect(untouched()).toBe(false);
+  });
+
+  it('is not known for a table read back from its file', async () => {
+    const ws = await open();
+    expect((ws.active.stateMessage() as { untouched?: boolean }).untouched).toBe(true);
+    const dir = ws.active.project.dir;
+    await ws.active.save();
+    await ws.close();
+    workspace = await Workspace.open(dir, { seed: 1, watch: false, saveDelayMs: 0 });
+    expect((workspace.active.stateMessage() as { untouched?: boolean }).untouched).toBeUndefined();
+  });
+});
