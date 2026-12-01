@@ -157,6 +157,21 @@
       "additionalProperties": false,
       "description": "What was played, by whom, and with which version."
     },
+    "TableSetup": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Setup file name without `.yaml`, such as `2-player`."
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "additionalProperties": false,
+      "description": "The setup a table was made from."
+    },
     "Surface": {
       "type": "object",
       "properties": {
@@ -439,6 +454,18 @@
           "minimum": -9007199254740991,
           "maximum": 9007199254740991,
           "description": "Current random generator state, so shuffles and rolls replay exactly."
+        },
+        "setup": {
+          "description": "The setup the table was made from, so **Start over** sets it up the same way, or `false` when it was laid out in rows instead of the project's setup. Missing: start over from the manifest's `setup`.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TableSetup"
+            },
+            {
+              "type": "boolean",
+              "const": false
+            }
+          ]
         },
         "surfaces": {
           "description": "Surfaces in the order their tiles show. The Centre (`centre`) comes first and is there even when not listed; list it only to rename it.",

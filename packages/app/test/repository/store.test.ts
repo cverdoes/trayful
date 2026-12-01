@@ -90,7 +90,7 @@ describe('the repository store', () => {
 async function answer(text: string | undefined) {
   await vi.waitFor(() => expect(useDialogs.getState().open).toBeDefined());
   const open = useDialogs.getState().open!;
-  if (open.kind === 'ask') open.answer(text);
+  if (open.kind === 'form') open.answer(text === undefined ? undefined : { answer: text });
 }
 
 describe('branches and tables', () => {
@@ -114,7 +114,7 @@ describe('branches and tables', () => {
     const switched = useRepository.getState().switchBranch();
     await vi.waitFor(() => expect(useDialogs.getState().open).toBeDefined());
     const open = useDialogs.getState().open!;
-    expect(open.kind === 'ask' && open.question.text).toContain('Branches: main, v2.');
+    expect(open.kind === 'form' && open.question.text).toContain('Branches: main, v2.');
     await answer('main');
     await switched;
     expect(sent.at(-1)?.body).toEqual({ name: 'main', create: false });

@@ -10,6 +10,7 @@ import {
   type Sized,
 } from './table/box.js';
 import { applyCommand, CommandError, type Command } from './commands/index.js';
+import type { SetupSummary } from './views/protocol.js';
 import { boundsOf, objectSize } from './table/layout.js';
 import { seedState } from './table/rng.js';
 import { resolveSpots, SnapError } from './placement/snap.js';
@@ -45,14 +46,47 @@ export function createTable(project: ResolvedProject, options: CreateTableOption
   const seed = options.seed ?? Math.floor(Math.random() * 2 ** 31);
   const state = outOfTheBox(project, options.name, seed);
   const name = options.setup === undefined ? project.manifest.setup : options.setup || undefined;
-  if (name === undefined) return state;
+  if (name === undefined) return options.setup === false ? { ...state, setup: false } : state;
   if (!project.setups[name]) {
     const known = Object.keys(project.setups);
     throw new SetupError(
       `Unknown setup "${name}". ${known.length ? `Known setups: ${known.join(', ')}.` : 'The project has no setups.'}`,
     );
   }
-  return applySetup(state, project, name);
+  return { ...applySetup(state, project, name), setup: { name } };
+}
+
+/**
+ * A fresh table to replace `before`, made the way it was: from the setup it was made
+ * from, unless `setup` names another, with everyone kept in their seats.
+ */
+export function startOver(
+  before: TableState,
+  project: ResolvedProject,
+  { seed, setup }: Omit<CreateTableOptions, 'name'> = {},
+): TableState {
+  const again =
+    setup === undefined ? setupToRepeat(before, Object.keys(project.setups)) : { setup };
+  return keepSeats(before, createTable(project, { name: before.table, seed, ...again }));
+}
+
+/**
+ * The setup to make a table again with: the one it was made from, or `false` if it
+ * was laid out in rows. A table that does not say, or whose setup is no longer one
+ * of the project's `setups`, names none, to start over from the manifest's.
+ */
+export function setupToRepeat(
+  table: Pick<TableState, 'setup'>,
+  setups: readonly string[],
+): Pick<CreateTableOptions, 'setup'> {
+  if (table.setup === false) return { setup: false };
+  if (table.setup && setups.includes(table.setup.name)) return { setup: table.setup.name };
+  return {};
+}
+
+/** The project's setups, by id and display name, as the browser offers them. */
+export function setupSummaries(project: ResolvedProject): SetupSummary[] {
+  return Object.entries(project.setups).map(([id, setup]) => ({ id, name: setup.name ?? id }));
 }
 
 function outOfTheBox(project: ResolvedProject, name: string, seed: number): TableState {

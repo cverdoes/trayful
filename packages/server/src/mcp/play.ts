@@ -332,7 +332,7 @@ function registerReset(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Start a new table',
       description:
-        "Start over with a fresh table from the project files, set up by the project's default setup (or the one named), with decks shuffled by a new seed. Can be undone.",
+        'Start over with a fresh table from the project files, set up the way it was before (or by the setup named), with decks shuffled by a new seed. Can be undone.',
       inputSchema: {
         seed: z.int().optional().describe('Seed for repeatable shuffles.'),
         setup: z

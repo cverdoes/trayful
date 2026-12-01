@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ask, confirm, useDialogs } from '../../src/ui/dialogs';
+import { ask, confirm, fill, useDialogs } from '../../src/ui/dialogs';
 
 beforeEach(() => useDialogs.setState({ open: undefined }));
 
@@ -22,15 +22,32 @@ describe('ask', () => {
   it('gives the text trimmed, or nothing when the person backs out', async () => {
     const named = ask({ title: 'Rename "token"', label: 'New id', value: 'token' });
     const first = open();
-    if (first?.kind !== 'ask') throw new Error('Expected a question for text');
-    first.answer('  coin ');
+    if (first?.kind !== 'form') throw new Error('Expected a question for text');
+    first.answer({ answer: '  coin ' });
     await expect(named).resolves.toBe('coin');
 
     const left = ask({ title: 'New table', label: 'Name' });
     const second = open();
-    if (second?.kind !== 'ask') throw new Error('Expected a question for text');
+    if (second?.kind !== 'form') throw new Error('Expected a question for text');
     second.answer(undefined);
     await expect(left).resolves.toBeUndefined();
+  });
+});
+
+describe('fill', () => {
+  it('gives every answer by name, trimmed', async () => {
+    const answers = fill({
+      title: 'New table',
+      fields: [
+        { name: 'name', label: 'Name', value: 'table-2' },
+        { name: 'setup', label: 'Setup', options: [{ value: '2-player', label: 'Two players' }] },
+      ],
+    });
+    const shown = open();
+    if (shown?.kind !== 'form') throw new Error('Expected a form');
+    expect(shown.question.fields.map((f) => f.name)).toEqual(['name', 'setup']);
+    shown.answer({ name: ' test ', setup: '2-player' });
+    await expect(answers).resolves.toEqual({ name: 'test', setup: '2-player' });
   });
 });
 

@@ -1,4 +1,4 @@
-// Questions any code can put to the person in a dialog: a yes or no, or a line of text.
+// Questions any code can put to the person in a dialog: a yes or no, a line of text, or a short form.
 import { create } from 'zustand';
 
 /** A yes-or-no question. `action` names the button that says yes, such as "Delete". */
@@ -25,10 +25,35 @@ export interface Question {
   allowEmpty?: boolean;
 }
 
+/** One box of a form: a text box, or a drop-down when it has `options`. */
+export interface FormField {
+  /** The key its answer comes back under. */
+  name: string;
+  label: string;
+  /** What the box starts with, or the option picked at first. */
+  value?: string;
+  hint?: string;
+  options?: readonly { value: string; label: string }[];
+  /** Whether an empty text box is an answer. Otherwise the form cannot be sent until something is typed. */
+  allowEmpty?: boolean;
+}
+
+/** A few questions answered together, such as a name and a setup. */
+export interface Form {
+  title: string;
+  text?: string;
+  fields: readonly FormField[];
+  /** The name of the button that sends the form; "OK" when left out. */
+  action?: string;
+}
+
+/** A form's answers, by field name, text trimmed. */
+export type Answers = Record<string, string>;
+
 /** The question open now, and how its answer gets back to who asked. */
 export type OpenDialog =
   | { kind: 'confirm'; question: Confirmation; answer: (yes: boolean) => void }
-  | { kind: 'ask'; question: Question; answer: (text: string | undefined) => void };
+  | { kind: 'form'; question: Form; answer: (answers: Answers | undefined) => void };
 
 /** The question on screen, if any. `DialogHost` draws it. */
 export const useDialogs = create<{ open?: OpenDialog }>(() => ({}));
@@ -41,14 +66,25 @@ export function confirm(question: Confirmation): Promise<boolean> {
 }
 
 /** Asks for a line of text, trimmed. Gives nothing when the person backs out. */
-export function ask(question: Question): Promise<string | undefined> {
+export async function ask(question: Question): Promise<string | undefined> {
+  const { label, value, allowEmpty, ...rest } = question;
+  const answers = await fill({ ...rest, fields: [{ name: 'answer', label, value, allowEmpty }] });
+  return answers?.answer;
+}
+
+/** Asks the questions of a form together. Gives nothing when the person backs out. */
+export function fill(form: Form): Promise<Answers | undefined> {
   return new Promise((resolve) => {
     show({
-      kind: 'ask',
-      question,
-      answer: closing((text: string | undefined) => resolve(text?.trim())),
+      kind: 'form',
+      question: form,
+      answer: closing((answers: Answers | undefined) => resolve(answers && trimmed(answers))),
     });
   });
+}
+
+function trimmed(answers: Answers): Answers {
+  return Object.fromEntries(Object.entries(answers).map(([name, text]) => [name, text.trim()]));
 }
 
 /** Shows a question. One already open is backed out of first. */

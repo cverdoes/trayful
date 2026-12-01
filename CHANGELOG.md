@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- A table remembers the setup it was made from, so **Start over** sets it up the same way again, even when it was not the project's default. **New table** asks which setup to start from.
 - Security: on a git-backed Trayful, the token in `TRAYFUL_GIT_TOKEN` goes only to the server of the connected repository, never to another server the repository redirects to. In owner mode, everyone without a way in is asked to sign in however the table's address is spelled, such as `/index.html`.
 - Security: limits on what guests can do to the computer that serves the table. A guest, spectator or engine can send at most 256 KB in one message over the table's connection, and nobody more than 16 MB; before, anyone could send 100 MB at once. Only the host makes a new table by opening one, so an invite to a table that was deleted no longer brings it back. Through a tunnel, an engine the host turned away waits before knocking again by its own address, so it no longer holds up every other engine.
 - Security: a page on this computer counts as Trayful's own, and as the host, only when it comes from Trayful's own address, port included. Before, a page any other program served on `localhost`, such as a development server, could play the table as the host and sync its repository.
