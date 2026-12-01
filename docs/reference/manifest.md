@@ -18,6 +18,26 @@ Every project folder has a `trayful.yaml` at its root. It names the prototype an
 | `inventory` | text | yes | Path to the inventory file. |
 | `setups` | list of text |  | Setup files, as paths or globs. Default `["setups/*.yaml"]`. |
 | `setup` | text |  | Setup a new table starts from, by file name without `.yaml` (e.g. `2-player`). Default: everything laid out in rows. |
+| `playtest` | [PlaytestSettings](#playtestsettings) |  | The questions players answer when a playtest ends, and whether their answers keep their names. |
+
+## PlaytestSettings
+
+What happens when a playtest ends.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `questions` | list of [PlaytestQuestion](#playtestquestion) |  | Asked of everyone who played when a playtest ends. Default: how much they enjoyed it (a rating), whether anything was confusing, and what they would change first. `[]` asks nothing. |
+| `anonymous` | true or false |  | Leave out who gave each answer when it is written to the log. Default `false`. |
+
+## PlaytestQuestion
+
+A question players answer when a playtest ends.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `text` | text | yes | The question, as players see it. |
+| `answer` | `"rating"`, `"text"`, `"choice"` |  | How players answer: `rating` from 1 to 5, `text` in their own words (the default), or `choice` of the `options`. |
+| `options` | list of text |  | With `answer: choice`: what players choose from. |
 
 ## Example
 

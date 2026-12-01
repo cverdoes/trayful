@@ -57,6 +57,10 @@
         "setup": {
           "description": "Setup a new table starts from, by file name without `.yaml` (e.g. `2-player`). Default: everything laid out in rows.",
           "type": "string"
+        },
+        "playtest": {
+          "description": "The questions players answer when a playtest ends, and whether their answers keep their names.",
+          "$ref": "#/$defs/PlaytestSettings"
         }
       },
       "required": [
@@ -68,6 +72,60 @@
       "additionalProperties": false,
       "title": "Trayful project manifest",
       "description": "The `trayful.yaml` file at the root of a project folder."
+    },
+    "PlaytestSettings": {
+      "type": "object",
+      "properties": {
+        "questions": {
+          "description": "Asked of everyone who played when a playtest ends. Default: how much they enjoyed it (a rating), whether anything was confusing, and what they would change first. `[]` asks nothing.",
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlaytestQuestion"
+          }
+        },
+        "anonymous": {
+          "description": "Leave out who gave each answer when it is written to the log. Default `false`.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "description": "What happens when a playtest ends."
+    },
+    "PlaytestQuestion": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The question, as players see it."
+        },
+        "answer": {
+          "description": "How players answer: `rating` from 1 to 5, `text` in their own words (the default), or `choice` of the `options`.",
+          "type": "string",
+          "enum": [
+            "rating",
+            "text",
+            "choice"
+          ]
+        },
+        "options": {
+          "description": "With `answer: choice`: what players choose from.",
+          "minItems": 2,
+          "maxItems": 10,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "additionalProperties": false,
+      "description": "A question players answer when a playtest ends."
     }
   },
   "$id": "https://github.com/cverdoes/trayful/blob/main/packages/formats/schema/manifest.schema.json"

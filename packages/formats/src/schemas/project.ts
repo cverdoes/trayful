@@ -15,6 +15,44 @@ import {
 // Manifest
 // ---------------------------------------------------------------------------
 
+export const PlaytestQuestion = z
+  .strictObject({
+    text: z.string().min(1).max(200).describe('The question, as players see it.'),
+    answer: z
+      .enum(['rating', 'text', 'choice'])
+      .optional()
+      .describe(
+        'How players answer: `rating` from 1 to 5, `text` in their own words (the default), or `choice` of the `options`.',
+      ),
+    options: z
+      .array(z.string().min(1))
+      .min(2)
+      .max(10)
+      .optional()
+      .describe('With `answer: choice`: what players choose from.'),
+  })
+  .refine((q) => (q.answer === 'choice') === !!q.options, {
+    message: 'A question has `options` exactly when its `answer` is `choice`.',
+    path: ['options'],
+  })
+  .meta({ id: 'PlaytestQuestion', description: 'A question players answer when a playtest ends.' });
+
+export const PlaytestSettings = z
+  .strictObject({
+    questions: z
+      .array(PlaytestQuestion)
+      .max(10)
+      .optional()
+      .describe(
+        'Asked of everyone who played when a playtest ends. Default: how much they enjoyed it (a rating), whether anything was confusing, and what they would change first. `[]` asks nothing.',
+      ),
+    anonymous: z
+      .boolean()
+      .optional()
+      .describe('Leave out who gave each answer when it is written to the log. Default `false`.'),
+  })
+  .meta({ id: 'PlaytestSettings', description: 'What happens when a playtest ends.' });
+
 export const ManifestFile = z
   .strictObject({
     name: z.string().min(1).describe('Name of the prototype.'),
@@ -50,6 +88,9 @@ export const ManifestFile = z
       .describe(
         'Setup a new table starts from, by file name without `.yaml` (e.g. `2-player`). Default: everything laid out in rows.',
       ),
+    playtest: PlaytestSettings.optional().describe(
+      'The questions players answer when a playtest ends, and whether their answers keep their names.',
+    ),
   })
   .meta({
     id: 'Manifest',
@@ -201,6 +242,7 @@ export const SetupFile = z
     description: 'A scripted starting layout that a table can be reset to.',
   });
 
+export type PlaytestQuestion = z.infer<typeof PlaytestQuestion>;
 export type ManifestFile = z.infer<typeof ManifestFile>;
 export type InventoryEntry = z.infer<typeof InventoryEntry>;
 export type InventoryFile = z.infer<typeof InventoryFile>;

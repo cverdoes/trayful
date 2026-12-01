@@ -6,7 +6,6 @@ import {
   type HistoryStep,
   type PlayerInfo,
   type PlaytestStatus,
-  type ServerMessage,
   type TableEvent,
   type TableState,
 } from '@trayful/core';
@@ -18,6 +17,7 @@ import {
   type ResolvedProject,
 } from '@trayful/formats';
 import type { EventFeed } from './feed.js';
+import type { PromptBoard } from './prompts.js';
 import {
   PlaytestError,
   finishedFile,
@@ -42,7 +42,9 @@ export interface PlaytestTable {
   readonly tableName: string;
   readonly engine: { readonly state: TableState };
   readonly events: EventFeed;
-  roster(): PlayerInfo[];
+  readonly prompts: PromptBoard;
+  /** Who is at the table, and the players with the `also` ids wherever they are. */
+  roster(also?: Iterable<string>): PlayerInfo[];
 }
 
 /** What starting a playtest takes beyond the table. */
@@ -87,7 +89,14 @@ export class Playtest {
   private notes = 0;
   private fingerprint = '';
   private components: Record<string, ComponentType> = {};
+  /** Everyone who started the playtest, was at the table, made a change or wrote a note, by id. */
+  private took = new Set<string>();
   private readonly stopListening: () => void;
+  private ended?: (file: string) => void;
+  /** Where the log is once the playtest has ended; never settles if ending failed. */
+  private readonly ending = new Promise<string>((resolve) => {
+    this.ended = resolve;
+  });
 
   private constructor(private readonly table: PlaytestTable) {
     this.stopListening = table.events.listen((event) => this.presence(event));
@@ -100,6 +109,8 @@ export class Playtest {
     const state = toTableFile(table.engine.state);
     const players = table.roster().map(({ id, name }) => ({ id, name }));
     playtest.startedAt = at;
+    for (const { id } of players) playtest.took.add(id);
+    if (options.by) playtest.took.add(options.by);
     playtest.queue(async () => {
       const { project, tableName } = table;
       const dir = playtestsDir(project.dir);
@@ -181,6 +192,7 @@ export class Playtest {
       .slice(0, MAX_ABOUT);
     const name = this.table.roster().find((p) => p.id === player)?.name ?? player;
     this.notes++;
+    this.took.add(player);
     const line: PlaytestLine = {
       kind: 'note',
       at: now(),
@@ -193,9 +205,23 @@ export class Playtest {
     this.queue(() => this.append(line));
   }
 
+  /** The people who played, by name, to ask when it ends; agents and engines are left out. */
+  get people(): { id: string; name: string }[] {
+    return this.table
+      .roster(this.took)
+      .filter((p) => p.kind === 'person' && p.role !== 'engine' && this.took.has(p.id))
+      .map(({ id, name }) => ({ id, name }));
+  }
+
+  /** Where the log will be once the playtest has ended; never settles if ending failed. */
+  get finished(): Promise<string> {
+    return this.ending;
+  }
+
   /** Records a change to the table, as people watching saw it. */
   changed(event: ChangeEvent, command: HistoryStep, state: TableState): void {
     this.changes++;
+    if (event.player) this.took.add(event.player);
     const line: PlaytestLine = {
       kind: 'change',
       at: event.at,
@@ -236,17 +262,22 @@ export class Playtest {
     });
   }
 
-  /** Ends the playtest: writes the last line and gives the log its finished name. */
-  async end(by?: string): Promise<EndedPlaytest> {
+  /**
+   * Ends the playtest: writes the questions asked if any, then the end, and gives the
+   * log its finished name.
+   */
+  async end(by?: string, questions?: PlaytestLine): Promise<EndedPlaytest> {
     this.stopListening();
     const at = now();
     this.queue(async () => {
+      if (questions) await this.append(questions);
       await this.append({ kind: 'end', at, ...(by ? { by } : {}), changes: this.changes });
       const finished = finishedFile(this.file);
       await rename(this.file, finished);
       this.file = finished;
     });
     await this.flush();
+    this.ended?.(this.file);
     return { id: this.logId, file: this.file, changes: this.changes };
   }
 
@@ -266,6 +297,7 @@ export class Playtest {
   private catchUp(lines: readonly PlaytestLine[]): void {
     for (const line of lines) {
       if (line.kind === 'start') this.startedAt = line.at;
+      for (const id of playersIn(line)) this.took.add(id);
       if (line.kind === 'change') this.changes++;
       if (line.kind === 'note') this.notes++;
       if (line.kind === 'start' || line.kind === 'project-changed') {
@@ -283,6 +315,7 @@ export class Playtest {
   private presence(event: TableEvent): void {
     if (event.kind !== 'joined' && event.kind !== 'left') return;
     const { kind, at, player } = event;
+    this.took.add(player);
     // Someone joining is on the roster only once the table has taken them in, just after.
     this.queue(() => {
       const name = this.table.roster().find((p) => p.id === player)?.name ?? player;
@@ -310,81 +343,12 @@ function now(): string {
   return new Date().toISOString();
 }
 
-/**
- * The one playtest a table may be recording at a time: started and ended by people
- * or agents, picked up again after a restart, and fed every change.
- */
-export class PlaytestRecorder {
-  private recording: Playtest | undefined;
-
-  /** `announce` tells everyone at the table when a playtest starts or ends. */
-  constructor(
-    private readonly table: PlaytestTable,
-    private readonly announce: (message: ServerMessage) => void = () => undefined,
-  ) {}
-
-  /** The playtest running now, if any. */
-  get current(): Playtest | undefined {
-    return this.recording;
+/** Who a line says was at the table. */
+function playersIn(line: PlaytestLine): string[] {
+  if (line.kind === 'start')
+    return [...line.players.map(({ id }) => id), ...(line.by ? [line.by] : [])];
+  if (line.kind === 'change' || line.kind === 'note' || line.kind === 'joined') {
+    return line.player ? [line.player] : [];
   }
-
-  /** What people at the table are told about the playtest running now. */
-  get message(): ServerMessage {
-    return { type: 'playtest', ...(this.recording ? { playtest: this.recording.status } : {}) };
-  }
-
-  /** Picks up the playtest that was running when the server stopped, if there was one. */
-  async resume(): Promise<void> {
-    this.recording = await Playtest.resume(this.table);
-    if (this.recording) this.announce(this.message);
-  }
-
-  /** Starts recording. Throws if a playtest is running already, or its log cannot be written. */
-  async start(options: PlaytestStartOptions = {}): Promise<Playtest> {
-    if (this.recording) {
-      throw new PlaytestError(`A playtest is already running at this table: ${this.recording.id}.`);
-    }
-    const playtest = Playtest.start(this.table, options);
-    this.recording = playtest;
-    try {
-      await playtest.flush();
-    } catch (err) {
-      this.recording = undefined;
-      throw err;
-    }
-    this.announce(this.message);
-    return playtest;
-  }
-
-  /** Ends the playtest running now. Throws if none is. */
-  async end(by?: string): Promise<EndedPlaytest> {
-    const playtest = this.recording;
-    if (!playtest) throw new PlaytestError('No playtest is running at this table.');
-    this.recording = undefined;
-    this.announce(this.message);
-    return playtest.end(by);
-  }
-
-  changed(event: ChangeEvent, command: HistoryStep, state: TableState): void {
-    this.recording?.changed(event, command, state);
-  }
-
-  /** Records a note, and tells the table how many there are now. Throws if no playtest runs. */
-  note(player: string | undefined, text: unknown, about: unknown): void {
-    if (!player) throw new PlaytestError('Join the table to add a note.');
-    if (!this.recording) throw new PlaytestError('Notes are kept only while a playtest runs.');
-    if (typeof text !== 'string') throw new PlaytestError('A note needs its text.');
-    const ids = Array.isArray(about) ? about.filter((id) => typeof id === 'string') : [];
-    this.recording.note(player, text, ids);
-    this.announce(this.message);
-  }
-
-  projectChanged(): void {
-    this.recording?.projectChanged();
-  }
-
-  /** Writes what is left; a running playtest picks up again when the table next opens. */
-  async close(): Promise<void> {
-    await this.recording?.close();
-  }
+  return [];
 }

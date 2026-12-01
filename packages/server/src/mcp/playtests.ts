@@ -100,7 +100,7 @@ function registerReading(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Read a playtest',
       description:
-        'One playtest: its summary and what happened, in order. Changes are the words people watching saw, never hidden cards. Leave out moves to see only the notes, who came and went, and when the components changed.',
+        "One playtest: its summary and what happened, in order. Changes are the words people watching saw, never hidden cards. Leave out moves to see only the notes, who came and went, and when the components changed. `questions` holds the questions asked at the end and the players' answers, which can come in after it ended.",
       inputSchema: {
         project: projectParam,
         id: z.string().describe('Playtest id from list_playtests, such as `2026-11-29-table-1-1`.'),

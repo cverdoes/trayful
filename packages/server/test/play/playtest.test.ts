@@ -69,7 +69,8 @@ describe('recording a playtest', () => {
     expect(ended).toMatchObject({ id: playtest.id, changes: 2 });
     expect(existsSync(path.join(dir, 'playtests', `${playtest.id}.jsonl`))).toBe(true);
     const lines = await onlyLog(dir);
-    expect(lines.map((l) => l.kind)).toEqual(['start', 'change', 'change', 'end']);
+    // Anna played, so she is asked the questions at the end, recorded just before it.
+    expect(lines.map((l) => l.kind)).toEqual(['start', 'change', 'change', 'questions', 'end']);
     expect(lines[0]).toMatchObject({
       format: 'trayful-playtest/1',
       project: { id: 'game', name: 'Harvest Moon' },
@@ -88,7 +89,7 @@ describe('recording a playtest', () => {
     // An undo is replayed from the history, so it needs no command.
     expect(lines[2]).toMatchObject({ change: 'undo', player: anna.id });
     expect(lines[2]).not.toHaveProperty('command');
-    expect(lines[3]).toMatchObject({ kind: 'end', by: anna.id, changes: 2 });
+    expect(lines[4]).toMatchObject({ kind: 'end', by: anna.id, changes: 2 });
   });
 
   it('runs one playtest at a time, and says when there is none to end', async () => {

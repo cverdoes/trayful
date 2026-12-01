@@ -19,17 +19,32 @@ export interface PlaytestSummary {
   notes: number;
   /** How many times the components changed while it ran. */
   projectChanges: number;
+  /** How many answers the players gave to the questions at the end. */
+  answers: number;
+  /** The average answer to the first rating question, once anyone answered it. */
+  rating?: number;
 }
 
 /** One moment of a playtest, in words. */
 interface TimelineEntry {
   at: string;
-  kind: 'change' | 'note' | 'joined' | 'left' | 'project-changed' | 'resumed' | 'end';
+  kind: 'change' | 'note' | 'questions' | 'joined' | 'left' | 'project-changed' | 'resumed' | 'end';
   text: string;
+}
+
+/** One question asked at the end, and what the players answered. */
+export interface QuestionAnswers {
+  text: string;
+  answer: 'rating' | 'text' | 'choice';
+  /** Who answered, unless the answers are anonymous, and what. */
+  answers: { name?: string; value: number | string }[];
+  /** For a rating, the average answer. */
+  average?: number;
 }
 
 export interface PlaytestReading extends PlaytestSummary {
   timeline: TimelineEntry[];
+  questions: QuestionAnswers[];
 }
 
 const query = (project: string) => `?project=${encodeURIComponent(project)}`;

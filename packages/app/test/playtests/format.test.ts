@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaytestReading } from '../../src/playtests/api';
-import { duration, toMarkdown, versionOf } from '../../src/playtests/format';
+import { answerLines, duration, toMarkdown, versionOf } from '../../src/playtests/format';
 
 const playtest: PlaytestReading = {
   id: '2026-11-30-table-1-1',
@@ -15,6 +15,8 @@ const playtest: PlaytestReading = {
   changes: 1,
   notes: 0,
   projectChanges: 0,
+  answers: 0,
+  questions: [],
   timeline: [
     { at: '2026-11-30T14:01:00.000Z', kind: 'change', text: 'Anna moved Coins' },
     { at: '2026-11-30T15:12:00.000Z', kind: 'end', text: 'The playtest ended' },
@@ -43,5 +45,37 @@ describe('playtests in words', () => {
     expect(markdown).toContain('- Version: 0.3 · 1234567+ · a1b2c3d4e5f6');
     expect(markdown).toContain('## What happened');
     expect(markdown).toMatch(/\n- .+ Anna moved Coins\n/);
+  });
+
+  it('copy out the answers to the questions at the end, before what happened', () => {
+    const markdown = toMarkdown({
+      ...playtest,
+      answers: 3,
+      rating: 4.5,
+      questions: [
+        {
+          text: 'How much did you enjoy it?',
+          answer: 'rating',
+          answers: [
+            { name: 'Anna', value: 4 },
+            { name: 'Bo', value: 5 },
+          ],
+          average: 4.5,
+        },
+        { text: 'Was anything confusing?', answer: 'text', answers: [{ value: 'The coins' }] },
+        { text: 'What would you change first?', answer: 'text', answers: [] },
+      ],
+    });
+    expect(markdown).toContain(
+      '## Answers\n\n### How much did you enjoy it?\n\nAverage: 4.5 of 5\n- Anna: 4\n- Bo: 5\n',
+    );
+    expect(markdown).toContain('### Was anything confusing?\n\n- The coins\n');
+    expect(markdown).toContain('### What would you change first?\n\nNo answers yet.\n');
+    expect(markdown.indexOf('## Answers')).toBeLessThan(markdown.indexOf('## What happened'));
+  });
+
+  it('leave the answers out when no questions were asked', () => {
+    expect(toMarkdown(playtest)).not.toContain('## Answers');
+    expect(answerLines({ text: 'Q', answer: 'text', answers: [] })).toEqual(['No answers yet.']);
   });
 });

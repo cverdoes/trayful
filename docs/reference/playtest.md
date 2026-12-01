@@ -6,7 +6,7 @@ A playtest log records one sitting at a table, from Start to End: every change, 
 
 ## Lines
 
-Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestNote](#playtestnote), [PlaytestPresence](#playtestpresence), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
+Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestNote](#playtestnote), [PlaytestQuestions](#playtestquestions), [PlaytestAnswer](#playtestanswer), [PlaytestPresence](#playtestpresence), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
 
 ## PlaytestStart
 
@@ -452,6 +452,51 @@ A note written during the playtest.
 | `about` | list of text |  | Ids of the pieces it is about: the ones they had selected. |
 | `after` | whole number | yes | How many changes were made to the table before it, to place it among them. |
 
+## PlaytestQuestions
+
+The questions asked at the end.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `kind` | `"questions"` | yes | The players were asked the questions as the playtest ended. |
+| `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
+| `questions` | object, see [`questions`](#playtestquestions-questions) | yes | Each question, as asked. |
+| `to` | object, see [`to`](#playtestquestions-to) | yes | Who was asked. |
+| `anonymous` | true or false |  | `true` when answers are written without who gave them. |
+
+### PlaytestQuestions questions
+
+<a id="playtestquestions-questions"></a>
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `prompt` | text | yes | The id of the prompt that asks it, which answers name. |
+| `text` | text | yes |  |
+| `answer` | `"rating"`, `"text"`, `"choice"` | yes |  |
+| `options` | list of text |  |  |
+
+### PlaytestQuestions to
+
+<a id="playtestquestions-to"></a>
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | text | yes | Id of the player. |
+| `name` | text | yes | Name of the player, as people saw it at the time. |
+
+## PlaytestAnswer
+
+One answer to one question.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `kind` | `"answer"` | yes | A player answered a question. Comes after the end, as players answer. |
+| `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
+| `prompt` | text | yes | The prompt id of the question, from the `questions` line. |
+| `player` | text |  | Who answered; left out when answers are anonymous. |
+| `name` | text |  | Name of the player, as people saw it at the time. |
+| `answer` | number or text | yes | A rating from 1 to 5, the option chosen, or what they wrote. |
+
 ## PlaytestPresence
 
 A player joining or leaving.
@@ -490,7 +535,7 @@ The playtest ended.
 
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
-| `kind` | `"end"` | yes | The last line of a finished log. |
+| `kind` | `"end"` | yes | The playtest ended. Only answers to its questions come after it. |
 | `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
 | `by` | text |  | Who ended the playtest. |
 | `changes` | whole number | yes | How many changes were made to the table. |
