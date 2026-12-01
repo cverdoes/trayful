@@ -56,6 +56,7 @@ export async function mcp(
     port,
     seed: options.seed,
     setup: options.setup,
+    players: options.players,
     agentPace: options.pace,
     hostName: process.env.TRAYFUL_HOST_NAME,
   });

@@ -1,7 +1,14 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { describeTable } from '@trayful/core';
 import { z } from 'zod';
-import { failure, projectParam, tableName, text, type ToolContext } from './context.js';
+import {
+  failure,
+  playersParam,
+  projectParam,
+  tableName,
+  text,
+  type ToolContext,
+} from './context.js';
 
 /** Tools for projects and their saved tables. */
 export function registerTableTools(server: McpServer, ctx: ToolContext): void {
@@ -50,14 +57,15 @@ function registerProjectList(server: McpServer, ctx: ToolContext): void {
           .union([z.string(), z.literal(false)])
           .optional()
           .describe('For a new table: the setup to start from, or false for none.'),
+        players: playersParam,
         seed: z.int().optional().describe('For a new table: seed for repeatable shuffles.'),
       },
     },
-    async ({ project, table, setup, seed }) => {
+    async ({ project, table, ...options }) => {
       try {
         const projectId = project ?? session().projectId;
         const existed = (await workspace.tables(projectId)).includes(table);
-        workspace.active = await workspace.table(projectId, table, { setup, seed });
+        workspace.active = await workspace.table(projectId, table, options);
         const intro = `${existed ? 'Opened' : 'Created'} table "${table}" of ${projectId}.`;
         return text(`${intro}\n\n${describeTable(engine().state, types())}`);
       } catch (err) {

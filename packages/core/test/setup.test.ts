@@ -10,6 +10,7 @@ import {
   startOver,
 } from '../src/setup.js';
 import { checkIntegrity, type Piece, type Stack, type TableState } from '../src/table/state.js';
+import { CENTRE, surfacesOf } from '../src/table/surfaces.js';
 import { examplePath } from './paths.js';
 
 const example = examplePath('harvest-moon');
@@ -252,5 +253,63 @@ describe('keepSeats', () => {
     const fresh = seated([{ id: 'red', name: 'Red' }]);
     expect(keepSeats(before, fresh)).toEqual(fresh);
     expect(keepSeats(before, box())).toEqual(box());
+  });
+});
+
+describe('setups for a number of players', () => {
+  const counted = {
+    kind: 'setup' as const,
+    file: '',
+    players: { min: 1, max: 2 },
+    seats: [
+      { id: 'red', name: 'Red farm' },
+      { id: 'green', name: 'Green farm' },
+    ],
+    steps: [
+      { place: 'main-board', at: [0, 0] as [number, number] },
+      {
+        for: 'seat' as const,
+        place: 'worker.{seat}',
+        at: [0, 0] as [number, number],
+        surface: '{seat}' as const,
+      },
+      { deal: { from: 'actions', to: 'main-board/market', count: { 1: 2, 2: 4 } } },
+    ],
+  };
+  const withCounted = () => ({ ...project, setups: { ...project.setups, counted } });
+  const make = (players?: number) =>
+    createTable(withCounted(), { name: 'test', seed: 7, setup: 'counted', players });
+  const seatIds = (s: TableState) => surfacesOf(s).map((x) => x.id);
+  const onMarket = (s: TableState) =>
+    Object.values(s.objects).filter((o) => o.snap?.startsWith('main-board/market')).length;
+
+  it('makes the seats in play and runs steps for each, with the values for the count', () => {
+    const one = make();
+    expect(one.setup).toEqual({ name: 'counted', players: 1 });
+    expect(seatIds(one)).toEqual([CENTRE, 'red']);
+    expect(piece(one, 'worker.red.1').surface).toBe('red');
+    expect(piece(one, 'worker.green.1').surface).toBeUndefined();
+    expect(onMarket(one)).toBe(2);
+
+    const two = make(2);
+    expect(seatIds(two)).toEqual([CENTRE, 'red', 'green']);
+    expect(piece(two, 'worker.green.1').surface).toBe('green');
+    expect(onMarket(two)).toBe(4);
+    expect(checkIntegrity(two)).toEqual([]);
+  });
+
+  it('refuses a count the setup is not for, and says why', () => {
+    expect(() => make(3)).toThrow('Setup "counted": This setup is for 1 to 2 players, not 3.');
+  });
+
+  it('starts over for as many players, keeping players in the seats they took', () => {
+    const one = make();
+    const seated = { ...one, surfaces: one.surfaces!.map((s) => ({ ...s, player: 'ann' })) };
+    expect(startOver(seated, withCounted()).setup).toEqual({ name: 'counted', players: 1 });
+    const two = startOver(seated, withCounted(), { players: 2 });
+    expect(surfacesOf(two).find((s) => s.id === 'red')?.player).toBe('ann');
+
+    const atGreen = { ...two, surfaces: [{ ...two.surfaces![1]!, player: 'bo' }] };
+    expect(seatIds(startOver(atGreen, withCounted(), { players: 1 }))).toEqual([CENTRE, 'green']);
   });
 });

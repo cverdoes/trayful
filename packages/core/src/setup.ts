@@ -1,4 +1,13 @@
-import { TABLE_FORMAT, sidesOf, type SetupStep, type SetupSurface } from '@trayful/formats/browser';
+import {
+  TABLE_FORMAT,
+  planSetup,
+  playerRange,
+  sidesOf,
+  type PlannedStep,
+  type PlanOptions,
+  type Problem,
+  type SetupSurface,
+} from '@trayful/formats/browser';
 import type { ResolvedProject } from '@trayful/formats';
 import {
   BOX_WIDTH,
@@ -33,7 +42,14 @@ export interface CreateTableOptions {
    * with everything laid out in rows, straight out of the box.
    */
   setup?: string | false;
+  /** Players to set up for, with a setup that takes a count. Default: the least it is for. */
+  players?: number;
+  /** Seats someone sits at, which stay in play before any free one. */
+  taken?: ReadonlySet<string>;
 }
+
+/** How to make a table, besides its name: what Start over and a new table may be asked for. */
+export type NewTableOptions = Omit<CreateTableOptions, 'name' | 'taken'>;
 
 export class SetupError extends Error {}
 
@@ -53,7 +69,7 @@ export function createTable(project: ResolvedProject, options: CreateTableOption
       `Unknown setup "${name}". ${known.length ? `Known setups: ${known.join(', ')}.` : 'The project has no setups.'}`,
     );
   }
-  return { ...applySetup(state, project, name), setup: { name } };
+  return applySetup(state, project, name, options);
 }
 
 /**
@@ -63,30 +79,38 @@ export function createTable(project: ResolvedProject, options: CreateTableOption
 export function startOver(
   before: TableState,
   project: ResolvedProject,
-  { seed, setup }: Omit<CreateTableOptions, 'name'> = {},
+  { seed, setup, players }: NewTableOptions = {},
 ): TableState {
   const again =
     setup === undefined ? setupToRepeat(before, Object.keys(project.setups)) : { setup };
-  return keepSeats(before, createTable(project, { name: before.table, seed, ...again }));
+  const taken = new Set(surfacesOf(before).flatMap((s) => (s.player === undefined ? [] : [s.id])));
+  const options = { name: before.table, seed, ...again, taken };
+  const fresh = createTable(project, players === undefined ? options : { ...options, players });
+  return keepSeats(before, fresh);
 }
 
 /**
- * The setup to make a table again with: the one it was made from, or `false` if it
- * was laid out in rows. A table that does not say, or whose setup is no longer one
- * of the project's `setups`, names none, to start over from the manifest's.
+ * The setup to make a table again with: the one it was made from, for as many
+ * players, or `false` if it was laid out in rows. A table that does not say, or
+ * whose setup is no longer one of the project's `setups`, names none, to start
+ * over from the manifest's.
  */
 export function setupToRepeat(
   table: Pick<TableState, 'setup'>,
   setups: readonly string[],
-): Pick<CreateTableOptions, 'setup'> {
+): Pick<CreateTableOptions, 'setup' | 'players'> {
   if (table.setup === false) return { setup: false };
-  if (table.setup && setups.includes(table.setup.name)) return { setup: table.setup.name };
-  return {};
+  if (!table.setup || !setups.includes(table.setup.name)) return {};
+  const { name, players } = table.setup;
+  return players === undefined ? { setup: name } : { setup: name, players };
 }
 
-/** The project's setups, by id and display name, as the browser offers them. */
+/** The project's setups, by id and display name, and how many players each is for. */
 export function setupSummaries(project: ResolvedProject): SetupSummary[] {
-  return Object.entries(project.setups).map(([id, setup]) => ({ id, name: setup.name ?? id }));
+  return Object.entries(project.setups).map(([id, setup]) => {
+    const players = playerRange(setup);
+    return { id, name: setup.name ?? id, ...(players ? { players } : {}) };
+  });
 }
 
 function outOfTheBox(project: ResolvedProject, name: string, seed: number): TableState {
@@ -120,18 +144,23 @@ function outOfTheBox(project: ResolvedProject, name: string, seed: number): Tabl
 }
 
 /**
- * Runs a setup's steps on a table fresh out of the box. Each step goes through
- * the same commands people and agents use, so snapping and dealing behave the same.
+ * Runs a setup's steps on a table fresh out of the box, planned for the number of
+ * players. Each step goes through the same commands people and agents use, so
+ * snapping and dealing behave the same. The table records the setup it was made from.
  */
 export function applySetup(
   initial: TableState,
   project: ResolvedProject,
   name: string,
+  options: PlanOptions = {},
 ): TableState {
   const setup = project.setups[name];
   if (!setup) throw new SetupError(`Unknown setup "${name}".`);
+  const plan = planSetup(setup, options);
+  const [problem] = plan.problems;
+  if (problem) throw new SetupError(`Setup "${name}"${stepOf(problem)}: ${problem.message}`);
   const runner = new SetupRunner(initial, project.types);
-  for (const { id, ...fields } of setup.surfaces ?? []) {
+  for (const { id, ...fields } of plan.surfaces) {
     try {
       runner.addSurface(id, fields);
     } catch (error) {
@@ -140,7 +169,7 @@ export function applySetup(
       throw error;
     }
   }
-  setup.steps.forEach((step, i) => {
+  for (const { step, index } of plan.steps) {
     try {
       runner.run(step);
     } catch (error) {
@@ -149,11 +178,17 @@ export function applySetup(
         error instanceof SnapError ||
         error instanceof SetupError
       )
-        throw new SetupError(`Setup "${name}", step ${i + 1}: ${error.message}`);
+        throw new SetupError(`Setup "${name}", step ${index + 1}: ${error.message}`);
       throw error;
     }
-  });
-  return tidyLeftovers(runner.state, project, runner.used);
+  }
+  const players = plan.players === undefined ? {} : { players: plan.players };
+  return { ...tidyLeftovers(runner.state, project, runner.used), setup: { name, ...players } };
+}
+
+/** Where in the setup's steps a problem is, as `, step 3`, or nothing. */
+function stepOf({ path }: Problem): string {
+  return path[0] === 'steps' ? `, step ${Number(path[1]) + 1}` : '';
 }
 
 /**
@@ -188,7 +223,7 @@ class SetupRunner {
     this.command({ type: 'addSurface', id, ...fields });
   }
 
-  run(step: SetupStep): void {
+  run(step: PlannedStep): void {
     const before = this.topLevel();
     if ('place' in step) this.place(step);
     else if ('deal' in step) this.deal(step.deal);
@@ -202,7 +237,7 @@ class SetupRunner {
     count,
     face,
     surface,
-  }: Extract<SetupStep, { deal: unknown }>['deal']): void {
+  }: Extract<PlannedStep, { deal: unknown }>['deal']): void {
     const deck = this.deckId(from);
     const where = on(to, surface);
     const spots =
@@ -223,7 +258,7 @@ class SetupRunner {
     this.command({ type: 'deal', from: deck, to: places, face });
   }
 
-  private place(step: Extract<SetupStep, { place: unknown }>): void {
+  private place(step: Extract<PlannedStep, { place: unknown }>): void {
     const ids = this.placeIds(step.place);
     // Setups arrange boards too, so locks only apply again once they are placed.
     const locked = ids.filter((id) => this.state.objects[id]!.locked);

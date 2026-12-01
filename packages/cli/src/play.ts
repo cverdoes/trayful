@@ -85,6 +85,7 @@ async function startTable(
       port: options.port,
       seed: options.seed,
       setup: options.setup,
+      players: options.players,
       appDir,
       // Sharing on the network listens on every interface; a tunnel reaches us locally.
       host: options.share ? '0.0.0.0' : undefined,

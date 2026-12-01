@@ -164,6 +164,12 @@
           "type": "string",
           "minLength": 1,
           "description": "Setup file name without `.yaml`, such as `2-player`."
+        },
+        "players": {
+          "description": "Number of players it was set up for, with a setup that takes a count.",
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
         }
       },
       "required": [

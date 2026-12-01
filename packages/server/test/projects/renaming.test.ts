@@ -66,6 +66,26 @@ describe('renaming a type', () => {
     expect(renamed).toContain('place: farm\n');
   });
 
+  it('renames ids in steps for each seat and in places for each player count', async () => {
+    const counts = [
+      'kind: setup',
+      'players: { min: 1, max: 2 }',
+      'seats: [{ id: red }, { id: green }]',
+      'steps:',
+      '  - for: seat',
+      '    place: score-marker.{seat}',
+      '    at: { 1: main-board/score-track/0, 2: main-board/score-track/1 }',
+      '',
+    ].join('\n');
+    await writeFile(path.join(dir, 'setups', 'counts.yaml'), counts);
+    await workspace.reload(projectId());
+    await renameType(workspace, projectId(), 'main-board', 'farm');
+    await renameType(workspace, projectId(), 'score-marker', 'marker');
+    expect(await read('setups/counts.yaml')).toBe(
+      counts.replaceAll('main-board', 'farm').replace('score-marker', 'marker'),
+    );
+  });
+
   it('renames snap targets named by a component id, as setups must with two boards', async () => {
     const inventory = await read('inventory.yaml');
     await writeFile(

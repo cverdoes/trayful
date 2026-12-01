@@ -15,6 +15,7 @@ import {
   setupSummaries,
   startOver,
   SetupError,
+  type NewTableOptions,
   syncTable,
   type RenderRequest,
   fromTableFile,
@@ -53,6 +54,8 @@ type Listener = (message: ServerMessage) => void;
 export interface SessionOptions {
   seed?: number;
   setup?: string | false;
+  /** Players to set up a new table for, with a setup that takes a count. */
+  playerCount?: number;
   saveDelayMs?: number;
   /**
    * Holds each agent change until it has played out on the tables of people watching,
@@ -172,7 +175,8 @@ export class TableSession {
         );
       }
       try {
-        state = createTable(project, { name: tableName, seed: options.seed, setup: options.setup });
+        const { seed, setup, playerCount: players } = options;
+        state = createTable(project, { name: tableName, seed, setup, players });
       } catch (err) {
         if (err instanceof SetupError) throw new ProjectLoadError(err.message);
         throw err;
@@ -399,9 +403,7 @@ export class TableSession {
           this.as(player, 'redid their change', () => this.engine.redo(player));
           return undefined;
         case 'reset':
-          this.as(player, 'started a new table', () =>
-            this.reset(message.seed, message.setup, player),
-          );
+          this.as(player, 'started a new table', () => this.reset(message, player));
           return undefined;
         case 'snapshot':
           // Only the host's answers reach the agent; see `PictureRequests`.
@@ -432,8 +434,8 @@ export class TableSession {
    * Uses the setup the table was made from unless another (or `false`, for none) is
    * given. Players sitting at a seat the new table also has stay seated there.
    */
-  reset(seed?: number, setup?: string | false, player?: string): void {
-    this.engine.replace(startOver(this.engine.state, this.project, { seed, setup }), player);
+  reset(again: NewTableOptions, player?: string): void {
+    this.engine.replace(startOver(this.engine.state, this.project, again), player);
   }
 
   /**

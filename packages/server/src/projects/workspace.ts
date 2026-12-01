@@ -1,7 +1,7 @@
 import { existsSync, watch, type FSWatcher } from 'node:fs';
 import { cp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { fromTableFile, toTableFile } from '@trayful/core';
+import { fromTableFile, toTableFile, type NewTableOptions } from '@trayful/core';
 import {
   formatDiagnostic,
   loadProject,
@@ -62,6 +62,7 @@ export interface OpenOptions extends WorkspaceOptions {
   table?: string;
   seed?: number;
   setup?: string | false;
+  players?: number;
 }
 
 /** Where `trayful new` and `create_project` copy a fresh project from. */
@@ -184,6 +185,7 @@ export class Workspace {
     this.activeTable = await this.table(entry.id, options.table ?? DEFAULT_TABLE, {
       seed: options.seed,
       setup: options.setup,
+      players: options.players,
     });
     if (this.options.watch ?? true) this.watchAll();
     for (const listener of this.attachListeners) listener();
@@ -223,7 +225,7 @@ export class Workspace {
   async table(
     projectId: string,
     name: string,
-    options: { seed?: number; setup?: string | false; create?: boolean } = {},
+    options: NewTableOptions & { create?: boolean } = {},
   ): Promise<TableSession> {
     checkTableName(name);
     const key = `${projectId}/${name}`;
@@ -249,7 +251,7 @@ export class Workspace {
     projectId: string,
     project: ResolvedProject,
     name: string,
-    options: { seed?: number; setup?: string | false; create?: boolean },
+    options: NewTableOptions & { create?: boolean },
   ): Promise<TableSession> {
     if (!existsSync(tableFile(project, name))) {
       if (options.create === false) {
@@ -260,6 +262,7 @@ export class Workspace {
     const session = await TableSession.create(project, name, {
       seed: options.seed,
       setup: options.setup,
+      playerCount: options.players,
       saveDelayMs: this.options.saveDelayMs,
       agentPace: this.options.agentPace,
       version: this.entry(projectId).version,
