@@ -17,7 +17,7 @@ export type ClientMessage =
    * Replace the table with a fresh one, set up by the project's default setup or the
    * one named (`false` for straight out of the box). Undoable.
    */
-  | { type: 'reset'; seed?: number; setup?: string | false }
+  | { type: 'reset'; seed?: number; setup?: string | false; players?: number }
   /** Answer to a `snapshot-request`: the whole table as a base64 PNG, or why it failed. */
   | { type: 'snapshot'; id: string; png?: string; error?: string }
   /** A player's answer to a prompt they were shown. */
@@ -179,4 +179,6 @@ export interface SetupSummary {
   id: string;
   /** Display name: the setup's `name`, else its id. */
   name: string;
+  /** How many players it is for, when it takes a count. */
+  players?: { min: number; max: number };
 }

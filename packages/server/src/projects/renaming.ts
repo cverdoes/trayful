@@ -90,8 +90,8 @@ async function changeTypeId(
       anyChanged(items(doc.get('steps', true)), (step) =>
         [
           rewrite(child(step, 'place'), component),
-          rewrite(child(step, 'at'), target),
-          rewrite(child(child(step, 'deal'), 'to'), target),
+          anyChanged(perCount(child(step, 'at')), (at) => rewrite(at, target)),
+          anyChanged(perCount(child(child(step, 'deal'), 'to')), (to) => rewrite(to, target)),
         ].includes(true),
       ),
     );
@@ -279,6 +279,11 @@ function renameCsvColumn(text: string, from: string, to: string): string {
 
 function items(node: unknown): unknown[] {
   return isSeq(node) ? node.items : [];
+}
+
+/** A setup value, or each value of a map that gives one for each player count. */
+function perCount(node: unknown): unknown[] {
+  return isMap(node) ? node.items.map((pair) => pair.value) : [node];
 }
 
 function child(node: unknown, key: string): unknown {

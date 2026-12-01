@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { ResolvedType } from '../../src/project/resolved.js';
-import type { SetupStep } from '../../src/schemas/index.js';
-import { snapSpotCount, stepProblems, type Known } from '../../src/project/setup-checks.js';
+import type { SetupFile, SetupStep } from '../../src/schemas/index.js';
+import { setupProblems, snapSpotCount, type Known } from '../../src/project/setup-checks.js';
 
 const board = {
   id: 'board',
@@ -25,9 +25,17 @@ const known: Known = {
   brokenDecks: new Set(['broken']),
 };
 
+/** Problems with a setup of these steps, at paths inside its first step. */
+function stepProblems(step: SetupStep, k: Known) {
+  return setupProblems({ kind: 'setup', steps: [step] }, k).map((p) => ({
+    ...p,
+    path: p.path.slice(2),
+  }));
+}
+
 const messages = (step: SetupStep) => stepProblems(step, known).map((p) => p.message);
 
-describe('stepProblems', () => {
+describe('the steps of a setup', () => {
   it('accepts steps that refer to things that exist', () => {
     expect(messages({ place: 'board', at: [0, 0] })).toEqual([]);
     expect(messages({ place: { deck: 'main' }, at: 'board/row/2', shuffle: true })).toEqual([]);
@@ -69,6 +77,63 @@ describe('stepProblems', () => {
       'Drop area "pool" is a free area and has no numbered spots.',
     ]);
     expect(target('board/row/3')).toEqual(['Spot 3 is out of range; "row" has spots 0 to 2.']);
+  });
+});
+
+describe('a setup for a range of player counts', () => {
+  const setup = (extra: Partial<SetupFile>): SetupFile => ({
+    kind: 'setup',
+    players: { min: 2, max: 3 },
+    seats: [{ id: 'red' }, { id: 'blue' }, { id: 'green' }],
+    steps: [],
+    ...extra,
+  });
+  const problems = (extra: Partial<SetupFile>) => setupProblems(setup(extra), known);
+
+  it('is checked for each count, and says which counts a problem has when not all', () => {
+    expect(problems({ steps: [{ for: 'seat', place: 'meeple.{seat}', at: [0, 0] }] })).toEqual([
+      {
+        path: ['steps', 0, 'place'],
+        message: '"meeple.blue" is not a component in the library or the inventory.',
+      },
+      {
+        path: ['steps', 0, 'place'],
+        message:
+          'With 3 players: "meeple.green" is not a component in the library or the inventory.',
+      },
+    ]);
+    expect(problems({ steps: [{ place: 'card.a', at: { 2: [0, 0] } }] })).toEqual([
+      { path: ['steps', 0, 'at'], message: 'With 3 players: There is no value for 3 players.' },
+    ]);
+  });
+
+  it('needs a count for what depends on one, and a step with "for" for "{seat}"', () => {
+    const plain = (step: SetupStep) =>
+      setupProblems({ kind: 'setup', steps: [step] }, known).map((p) => p.message);
+    expect(plain({ place: 'board', at: [0, 0], players: [2] })).toEqual([
+      'Only a setup with "players" or "seats" can run a step for some counts.',
+    ]);
+    expect(plain({ deal: { from: 'main', to: [0, 0], count: { 2: 1 } } })).toEqual([
+      'A value for each player count needs "players" or "seats" in the setup.',
+    ]);
+    expect(plain({ for: 'seat', shuffle: 'main' })).toEqual([
+      '"for: seat" needs the setup\'s "seats".',
+    ]);
+    expect(plain({ place: 'meeple.{seat}', at: [0, 0] })).toEqual([
+      '"{seat}" and "{n}" only work in a step with "for".',
+    ]);
+  });
+
+  it('needs a seat for every player, and seats unlike the surfaces', () => {
+    expect(problems({ players: { min: 2, max: 4 } })).toEqual([
+      { path: ['players'], message: '4 players need 4 seats; there are 3.' },
+    ]);
+    expect(problems({ players: { min: 3, max: 2 } })).toEqual([
+      { path: ['players'], message: '"min" (3) is more than "max" (2).' },
+    ]);
+    expect(problems({ surfaces: [{ id: 'red' }] })).toEqual([
+      { path: ['seats', 0, 'id'], message: '"red" is already a seat or surface.' },
+    ]);
   });
 });
 

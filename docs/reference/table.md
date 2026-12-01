@@ -23,6 +23,7 @@ The setup a table was made from.
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
 | `name` | text | yes | Setup file name without `.yaml`, such as `2-player`. |
+| `players` | whole number > 0 |  | Number of players it was set up for, with a setup that takes a count. |
 
 ## Surface
 

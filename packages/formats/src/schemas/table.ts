@@ -110,6 +110,11 @@ export const Surface = z
 export const TableSetup = z
   .strictObject({
     name: z.string().min(1).describe('Setup file name without `.yaml`, such as `2-player`.'),
+    players: z
+      .int()
+      .positive()
+      .optional()
+      .describe('Number of players it was set up for, with a setup that takes a count.'),
   })
   .meta({ id: 'TableSetup', description: 'The setup a table was made from.' });
 

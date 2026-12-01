@@ -42,16 +42,17 @@ A table can also have [surfaces](../reference/surfaces.md): separate play spaces
 
 Options for `trayful play`, after the folder:
 
-| `trayful play` option | What it does                                                |
-| --------------------- | ----------------------------------------------------------- |
-| `--project <id>`      | In a folder of projects, the one to open first              |
-| `--table <name>`      | Open or create another saved table, e.g. `--table b`        |
-| `--seed <n>`          | Shuffle seed for a new table, for repeatable games          |
-| `--setup <name>`      | Setup for a new table; `none` lays everything out           |
-| `--port <n>`          | Use another port than 4317                                  |
-| `--no-open`           | Do not open a browser window                                |
-| `--share`             | Let others on your network join, by invite link             |
-| `--tunnel`            | Let others anywhere join, through a Cloudflare tunnel       |
-| `--container`         | Run inside a container; see [Run it in Docker](docker.md)   |
-| `--no-pace`           | Answer agents at once, not after people have seen each move |
-| `--yes`               | Serve a folder with other files in it without asking first  |
+| `trayful play` option | What it does                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `--project <id>`      | In a folder of projects, the one to open first                |
+| `--table <name>`      | Open or create another saved table, e.g. `--table b`          |
+| `--seed <n>`          | Shuffle seed for a new table, for repeatable games            |
+| `--setup <name>`      | Setup for a new table; `none` lays everything out             |
+| `--players <n>`       | Players to set up a new table for, if its setup takes a count |
+| `--port <n>`          | Use another port than 4317                                    |
+| `--no-open`           | Do not open a browser window                                  |
+| `--share`             | Let others on your network join, by invite link               |
+| `--tunnel`            | Let others anywhere join, through a Cloudflare tunnel         |
+| `--container`         | Run inside a container; see [Run it in Docker](docker.md)     |
+| `--no-pace`           | Answer agents at once, not after people have seen each move   |
+| `--yes`               | Serve a folder with other files in it without asking first    |

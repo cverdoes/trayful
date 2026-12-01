@@ -68,6 +68,8 @@ export interface ServerOptions {
   seed?: number;
   /** Setup for a newly created table. Default: the manifest's `setup`; `false` for none. */
   setup?: string | false;
+  /** Players to set up a new table for, with a setup that takes a count. */
+  players?: number;
   /** Reload projects when their files change. Default true. */
   watch?: boolean;
   /**
@@ -203,6 +205,7 @@ async function openWorkspace(
     table: options.table,
     seed: options.seed,
     setup: options.setup,
+    players: options.players,
     watch: options.watch,
     agentPace: options.agentPace,
     hostName: options.hostName,

@@ -24,7 +24,7 @@ import {
   type InventoryEntry,
   type Scalar,
 } from '../schemas/index.js';
-import { stepProblems, type Known } from '../project/setup-checks.js';
+import { setupProblems, type Known } from '../project/setup-checks.js';
 import type { SourceFile } from './source.js';
 import { upgradeEntry, upgradeManifest, upgradeSetup } from './upgrade.js';
 
@@ -375,10 +375,8 @@ class ProjectLoader {
     this.diagnostics.push(...diagnostics);
     if (!data) return;
     const name = path.basename(file).replace(/\.ya?ml$/, '');
-    for (const [i, step] of data.steps.entries()) {
-      for (const problem of stepProblems(step, known)) {
-        this.diagnostics.push(source.diagnostic(['steps', i, ...problem.path], problem.message));
-      }
+    for (const problem of setupProblems(data, known)) {
+      this.diagnostics.push(source.diagnostic(problem.path, problem.message));
     }
     const setup = this.legacy ? upgradeSetup(data, this.library.boards) : data;
     this.setups[name] = { ...setup, file };

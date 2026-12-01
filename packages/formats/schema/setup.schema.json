@@ -17,8 +17,18 @@
         "description": {
           "type": "string"
         },
+        "players": {
+          "$ref": "#/$defs/SetupPlayers"
+        },
+        "seats": {
+          "description": "Seats for the players, in order. Those in play come first among the surfaces, made before the steps run. With no `players`, the setup is for as many players as it has seats.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SetupSeat"
+          }
+        },
         "surfaces": {
-          "description": "Surfaces besides the Centre, such as one per player, made before the steps run. Default: only the Centre.",
+          "description": "Surfaces besides the Centre and the seats, such as a box for what is not played, made before the steps run. Default: only the Centre.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/SetupSurface"
@@ -39,6 +49,62 @@
       "additionalProperties": false,
       "title": "Trayful setup",
       "description": "A scripted starting layout that a table can be reset to."
+    },
+    "SetupPlayers": {
+      "anyOf": [
+        {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        {
+          "type": "object",
+          "properties": {
+            "min": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            },
+            "max": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          },
+          "required": [
+            "min",
+            "max"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "How many players the setup is for: a number, or `{ min, max }` for a range. A new table is set up for `min` players unless asked for another count."
+    },
+    "SetupSeat": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "description": "Seat id, which `{seat}` stands for in a `for` step's text."
+        },
+        "name": {
+          "description": "Name shown on its tile. Default: the id.",
+          "type": "string",
+          "minLength": 1
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40,
+          "description": "Colour of its tile frame and chip: a name from the assets file's colours, such as `red`, or a CSS colour such as `#c5523a`."
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false,
+      "description": "A place for one player: a surface they can sit at. A table gets the seats in play only, the ones players sit at first and then the first free ones, one for each player."
     },
     "SetupSurface": {
       "type": "object",
@@ -82,7 +148,7 @@
           "$ref": "#/$defs/ShuffleStep"
         }
       ],
-      "description": "One setup instruction. The first key (`place`, `deal` or `shuffle`) decides the kind."
+      "description": "One setup instruction: `place`, `deal` or `shuffle` decides the kind."
     },
     "PlaceStep": {
       "type": "object",
@@ -108,7 +174,22 @@
           "description": "A component id from a library (places every one of them in the inventory), the id of one of them, the start of their ids up to a dot (`worker.red` places `worker.red.1`, `worker.red.2`, …), or `{ deck: <name> }`."
         },
         "at": {
-          "$ref": "#/$defs/Target"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Target"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "pattern": "^\\d+$"
+              },
+              "additionalProperties": {
+                "$ref": "#/$defs/Target"
+              }
+            }
+          ],
+          "description": "Where it goes, or a place for each player count, such as `{ 2: [0, 0], 3: [100, 0] }`."
         },
         "face": {
           "description": "Turn face up or down.",
@@ -119,9 +200,17 @@
           ]
         },
         "surface": {
-          "type": "string",
-          "pattern": "^[a-z0-9][a-z0-9-]*$",
-          "description": "Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces`. Default: the Centre."
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            {
+              "type": "string",
+              "const": "{seat}"
+            }
+          ],
+          "description": "Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces` or `seats`, or `{seat}` for the seat a `for` step is repeated for. Default: the Centre."
         },
         "rot": {
           "description": "Rotation in degrees.",
@@ -134,6 +223,24 @@
         "lock": {
           "description": "Lock it in place, as a board usually is once it is where it belongs.",
           "type": "boolean"
+        },
+        "for": {
+          "description": "Repeat the step for each seat in play (`seat`) or each seat not in play (`other-seats`), in the order of `seats`. In its text, `{seat}` stands for the seat id and `{n}` for its number in `seats`, from 1.",
+          "type": "string",
+          "enum": [
+            "seat",
+            "other-seats"
+          ]
+        },
+        "players": {
+          "description": "Run the step only with these player counts, such as `[3, 4]`.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
         }
       },
       "required": [
@@ -180,14 +287,44 @@
               "description": "Deck name."
             },
             "to": {
-              "description": "A snap target fills its spots in order; a position stacks the cards.",
-              "$ref": "#/$defs/Target"
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/Target"
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Target"
+                  }
+                }
+              ],
+              "description": "A snap target fills its spots in order; a position stacks the cards. Or a place for each player count."
             },
             "count": {
-              "type": "integer",
-              "exclusiveMinimum": 0,
-              "maximum": 9007199254740991,
-              "description": "Number of cards to deal."
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "maximum": 9007199254740991
+                },
+                {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string",
+                    "pattern": "^\\d+$"
+                  },
+                  "additionalProperties": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                }
+              ],
+              "description": "Number of cards to deal, or a number for each player count, such as `{ 2: 4, 3: 5 }`."
             },
             "face": {
               "type": "string",
@@ -197,9 +334,17 @@
               ]
             },
             "surface": {
-              "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9-]*$",
-              "description": "Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces`. Default: the Centre."
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9-]*$"
+                },
+                {
+                  "type": "string",
+                  "const": "{seat}"
+                }
+              ],
+              "description": "Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces` or `seats`, or `{seat}` for the seat a `for` step is repeated for. Default: the Centre."
             }
           },
           "required": [
@@ -208,6 +353,24 @@
             "count"
           ],
           "additionalProperties": false
+        },
+        "for": {
+          "description": "Repeat the step for each seat in play (`seat`) or each seat not in play (`other-seats`), in the order of `seats`. In its text, `{seat}` stands for the seat id and `{n}` for its number in `seats`, from 1.",
+          "type": "string",
+          "enum": [
+            "seat",
+            "other-seats"
+          ]
+        },
+        "players": {
+          "description": "Run the step only with these player counts, such as `[3, 4]`.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
         }
       },
       "required": [
@@ -222,6 +385,24 @@
         "shuffle": {
           "type": "string",
           "description": "Deck name."
+        },
+        "for": {
+          "description": "Repeat the step for each seat in play (`seat`) or each seat not in play (`other-seats`), in the order of `seats`. In its text, `{seat}` stands for the seat id and `{n}` for its number in `seats`, from 1.",
+          "type": "string",
+          "enum": [
+            "seat",
+            "other-seats"
+          ]
+        },
+        "players": {
+          "description": "Run the step only with these player counts, such as `[3, 4]`.",
+          "minItems": 1,
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          }
         }
       },
       "required": [

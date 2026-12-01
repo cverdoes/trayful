@@ -3,6 +3,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import {
   applyCommand,
   onTable,
+  setupSummaries,
   summarize,
   surfacesOf,
   type Catalog,
@@ -10,6 +11,7 @@ import {
   type TableEngine,
   type TableState,
 } from '@trayful/core';
+import { rangeText, type ResolvedProject } from '@trayful/formats';
 import { z } from 'zod';
 import { AGENT_PLAYER } from '../play/players.js';
 import type { TableSession } from '../play/session.js';
@@ -128,3 +130,18 @@ export const projectParam = z
   .string()
   .optional()
   .describe('Project id from list_projects. Default: the project of the active table.');
+export const playersParam = z
+  .int()
+  .min(1)
+  .optional()
+  .describe(
+    'Players to set up for, with a setup that takes a count, such as `3`. Default: as many as the table was set up for, or the least the setup is for.',
+  );
+
+/** The setups to name in a tool's description, with the players each is for, in brackets. */
+export function setupList(project: ResolvedProject): string {
+  const names = setupSummaries(project).map(({ id, players }) =>
+    players ? `${id} for ${rangeText(players)} players` : id,
+  );
+  return names.length ? ` (${names.join(', ')})` : '';
+}
