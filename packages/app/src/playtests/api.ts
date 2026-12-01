@@ -1,4 +1,5 @@
 // The host's playtest routes, as the toolbar and the Playtests page call them.
+import type { ComponentType, TableFile } from '@trayful/formats/browser';
 import { json, post } from '../http';
 
 /** A playtest at a glance, as the server lists them. */
@@ -30,6 +31,8 @@ interface TimelineEntry {
   at: string;
   kind: 'change' | 'note' | 'questions' | 'joined' | 'left' | 'project-changed' | 'resumed' | 'end';
   text: string;
+  /** The step of the replay that shows the table at that moment: after a change, that change. */
+  step: number;
 }
 
 /** One question asked at the end, and what the players answered. */
@@ -69,4 +72,24 @@ export async function fetchPlaytests(
 /** One playtest, with everything that happened in it. */
 export async function fetchPlaytest(project: string, id: string): Promise<PlaytestReading> {
   return json(await fetch(`/api/playtests/${encodeURIComponent(id)}${query(project)}`));
+}
+
+/** The table at one step of a finished playtest, with nothing hidden. */
+export interface ReplayFrame {
+  id: string;
+  /** 0 is the table as the playtest started, then one step for each change. */
+  step: number;
+  steps: number;
+  state: TableFile;
+  /** The components as they were at that step. */
+  components: Record<string, ComponentType>;
+  /** Names by player id, to say whose hand is whose. */
+  players: Record<string, string>;
+}
+
+/** The table of a finished playtest right after `step`. */
+export async function fetchReplay(project: string, id: string, step: number): Promise<ReplayFrame> {
+  return json(
+    await fetch(`/api/playtests/${encodeURIComponent(id)}/replay${query(project)}&step=${step}`),
+  );
 }

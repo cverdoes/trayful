@@ -39,4 +39,13 @@ export function registerPlaytestRoutes({
       return readPlaytestLog(dir, request.params.id, { moves: true });
     },
   );
+  app.get<{ Params: { id: string }; Querystring: { project?: string; step?: string } }>(
+    '/api/playtests/:id/replay',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const { workspace } = spaceOf(request);
+      const dir = workspace.project(request.query.project).dir;
+      return workspace.replays.frame(dir, request.params.id, Number(request.query.step ?? 0));
+    },
+  );
 }

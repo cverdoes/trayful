@@ -325,7 +325,10 @@ describe('syncing by itself', () => {
     await eventually(() => lastCommit() === 'Trayful: set_color (agent)');
     await pushFromLaptop(remote, 'README.md', (t) => t + 'More rules.\n');
     const readme = path.join(server.git!.repository.cloneDir, 'README.md');
-    await eventually(async () => (await readFile(readme, 'utf8')).includes('More rules.'));
+    // Git may be replacing the file just as it is read, so a moment without it is no answer yet.
+    await eventually(async () =>
+      (await readFile(readme, 'utf8').catch(() => '')).includes('More rules.'),
+    );
   });
 });
 

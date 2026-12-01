@@ -99,6 +99,8 @@ interface TimelineEntry {
   /** The kind of log line it comes from, such as `change` or `project-changed`. */
   kind: PlaytestLine['kind'];
   text: string;
+  /** The step of a replay that shows the table at that moment: after a change, that change. */
+  step: number;
 }
 
 /** A playtest's summary and what happened, as people at the table saw it. */
@@ -133,12 +135,13 @@ export async function readPlaytestLog(
   const log = (await playtestFiles(projectDir)).find((f) => f.id === id);
   if (!log) throw new PlaytestError(`There is no playtest "${id}".`);
   const lines = await readPlaytest(log.file);
-  const timeline = lines
-    .filter((line) => moves || line.kind !== 'change')
-    .flatMap((line) => {
-      const text = textOf(line);
-      return text ? [{ at: line.at, kind: line.kind, text }] : [];
-    });
+  let step = 0;
+  const timeline = lines.flatMap((line): TimelineEntry[] => {
+    if (line.kind === 'change') step++;
+    const text = textOf(line);
+    if (!text || (!moves && line.kind === 'change')) return [];
+    return [{ at: line.at, kind: line.kind, text, step }];
+  });
   return { ...summarize(id, lines), timeline, questions: answersOf(lines) };
 }
 

@@ -326,6 +326,7 @@ From `src/projects/workspace.ts`.
 export declare class Workspace {
   readonly players: Players;
   limits: Limits;
+  readonly replays: PlaytestReplays;
   get root(): string;
   get notes(): readonly string[];
   get active(): TableSession;

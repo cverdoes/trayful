@@ -20,6 +20,7 @@ import type { EventFeed } from './feed.js';
 import type { PromptBoard } from './prompts.js';
 import {
   PlaytestError,
+  componentsAfter,
   finishedFile,
   nextPlaytestId,
   ownPlaytestsDir,
@@ -301,13 +302,8 @@ export class Playtest {
       if (line.kind === 'change') this.changes++;
       if (line.kind === 'note') this.notes++;
       if (line.kind === 'start' || line.kind === 'project-changed') {
-        const removed = new Set(line.kind === 'project-changed' ? line.removed : []);
         this.fingerprint = line.fingerprint;
-        this.components = Object.fromEntries(
-          Object.entries({ ...this.components, ...line.components }).filter(
-            ([id]) => !removed.has(id),
-          ),
-        );
+        this.components = componentsAfter(this.components, line);
       }
     }
   }

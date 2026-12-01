@@ -2161,6 +2161,121 @@ ol.design-layers {
   color: var(--tf-warning);
 }
 
+/* A finished playtest: the timeline beside the table at the moment picked in it. */
+.playtest-replay {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) 3fr;
+  gap: var(--tf-space-4);
+  align-items: start;
+}
+
+.playtest-replay .playtest-timeline button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.playtest-replay .playtest-timeline button:hover {
+  text-decoration: underline;
+}
+
+.playtest-replay .playtest-timeline li[aria-current='step'] {
+  margin: 0 calc(-1 * var(--tf-space-2));
+  padding-inline: var(--tf-space-2);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-selected);
+}
+
+.playtest-replay-board {
+  position: sticky;
+  top: var(--tf-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+}
+
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-1);
+}
+
+.replay-step {
+  min-width: 9em;
+  text-align: center;
+  font-size: var(--tf-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-surfaces {
+  display: flex;
+  gap: var(--tf-space-1);
+}
+
+.replay-surfaces button {
+  padding: var(--tf-space-1) var(--tf-space-2);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-control);
+  color: var(--tf-text);
+  font: inherit;
+  font-size: var(--tf-text-sm);
+  cursor: pointer;
+}
+
+.replay-surfaces button[aria-pressed='true'] {
+  background: var(--tf-primary);
+  color: var(--tf-on-primary);
+}
+
+.replay-canvas {
+  overflow: hidden;
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-felt-grain), var(--tf-felt);
+}
+
+.replay-hands {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tf-text-sm);
+}
+
+.replay-hands li {
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-3);
+}
+
+.replay-hand-name {
+  min-width: 6em;
+  color: var(--tf-text-muted);
+}
+
+.replay-hand-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-space-1);
+}
+
+@media (max-width: 900px) {
+  .playtest-replay {
+    grid-template-columns: 1fr;
+  }
+
+  .playtest-replay-board {
+    position: static;
+    order: -1;
+  }
+}
+
 /* The offer to record a playtest, in the toolbar beside where the chip will be. */
 .playtest-nudge {
   display: inline-flex;

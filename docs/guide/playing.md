@@ -30,7 +30,7 @@ playtest:
 
 An empty list, `questions: []`, asks nothing. Agents at the table are not asked; their notes say what they noticed.
 
-**Playtests**, beside **Design** and **Play** at the top, lists every playtest of the project: when, at which table, who played, how long, on which version and the average rating. Open one to read the answers and what happened, a line for each moment and each note, and **Copy as Markdown** to paste it into your notes. The page shows only what everyone at the table could see, so it never names the cards in someone's hand. An agent can start, end and read playtests as well (see [Working with agents](agents.md#recording-a-playtest)).
+**Playtests**, beside **Design** and **Play** at the top, lists every playtest of the project: when, at which table, who played, how long, on which version and the average rating. Open one to read the answers and what happened, a line for each moment and each note, and **Copy as Markdown** to paste it into your notes. The page shows only what everyone at the table could see, so it never names the cards in someone's hand. Once a playtest has ended, its timeline doubles as a replay: click a line to see the table as it stood at that moment, and step through the game with the arrow buttons or the **←** and **→** keys (**Home** and **End** jump to the start and the end). The replay shows everything, every player's hand face up below the table, and draws the cards as they were at that moment, also when you edited them during the game. It only shows the game; nothing you do there changes a table. An agent can start, end and read playtests as well (see [Working with agents](agents.md#recording-a-playtest)).
 
 ## Surfaces
 

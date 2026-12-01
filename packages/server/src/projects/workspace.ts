@@ -16,6 +16,7 @@ import { FilePlayerStore, Players, type Player, type PlayerStore } from '../play
 import { checkTableName, ProjectLoadError, TableSession, tableFile } from '../play/session.js';
 import { notDefinition } from '../play/projectFiles.js';
 import type { GitVersion, Playtest } from '../play/playtest.js';
+import { PlaytestReplays } from '../play/playtestReplay.js';
 import { promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
 import { checkLimits, noLimits, type Limits } from '../play/limits.js';
 
@@ -94,6 +95,8 @@ export class Workspace {
   private rootDir = '';
   private watched = new Set<string>();
   private notesNow: string[] = [];
+  /** Finished playtests replayed step by step, for the host. */
+  readonly replays = new PlaytestReplays();
 
   private constructor(
     private readonly options: WorkspaceOptions,
