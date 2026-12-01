@@ -18,8 +18,8 @@ const playtest: PlaytestReading = {
   answers: 0,
   questions: [],
   timeline: [
-    { at: '2026-11-30T14:01:00.000Z', kind: 'change', text: 'Anna moved Coins' },
-    { at: '2026-11-30T15:12:00.000Z', kind: 'end', text: 'The playtest ended' },
+    { at: '2026-11-30T14:01:00.000Z', kind: 'change', text: 'Anna moved Coins', step: 1 },
+    { at: '2026-11-30T15:12:00.000Z', kind: 'end', text: 'The playtest ended', step: 1 },
   ],
 };
 

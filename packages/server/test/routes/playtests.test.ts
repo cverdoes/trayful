@@ -71,4 +71,26 @@ describe('the host playtests', () => {
     const missing = await fetch(`${server.url}/api/playtests/nope`);
     expect(missing.status).toBe(400);
   });
+
+  it('replay a playtest that has ended, to the host only', async () => {
+    const { id } = (await (await post('/api/playtest/start')).json()) as { id: string };
+    server.session.handle({
+      type: 'command',
+      command: { type: 'move', ids: ['coins'], by: [10, 0] },
+    });
+    expect((await fetch(`${server.url}/api/playtests/${id}/replay?step=1`)).status).toBe(400);
+    await post('/api/playtest/end');
+
+    expect(await get(`/api/playtests/${id}/replay?step=1`)).toMatchObject({
+      id,
+      step: 1,
+      steps: 1,
+      state: { objects: expect.any(Array) as unknown },
+    });
+    expect(await get(`/api/playtests/${id}/replay?step=oops`)).toMatchObject({ step: 0 });
+    const guest = await fetch(`${server.url}/api/playtests/${id}/replay`, {
+      headers: { 'x-forwarded-for': '203.0.113.9' },
+    });
+    expect(guest.status).toBe(403);
+  });
 });

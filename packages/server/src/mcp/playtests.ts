@@ -105,12 +105,21 @@ function registerReading(server: McpServer, ctx: ToolContext): void {
         project: projectParam,
         id: z.string().describe('Playtest id from list_playtests, such as `2026-11-29-table-1-1`.'),
         moves: z.boolean().optional().describe('Include every change to the table. Default false.'),
+        at: z
+          .int()
+          .min(0)
+          .optional()
+          .describe(
+            'Instead of the log, the table right after this step of a finished playtest: 0 as it started, then one step per change (`step` in the timeline with moves). Shows every hand and bag.',
+          ),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ project, id, moves }) => {
+    async ({ project, id, moves, at }) => {
       try {
         const dir = workspace.project(project ?? session().projectId).dir;
+        if (at !== undefined)
+          return text(JSON.stringify(await workspace.replays.frame(dir, id, at)));
         return text(JSON.stringify(await readPlaytestLog(dir, id, { moves: moves ?? false })));
       } catch (err) {
         return failure(err);

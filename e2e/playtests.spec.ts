@@ -34,6 +34,18 @@ test('the host records a playtest, then reads back what happened', async ({ page
   await expect(timeline).toContainText('moved');
   await expect(timeline).toContainText('The playtest ended');
 
+  // The ended playtest replays beside its timeline, a step at a time.
+  const replay = page.getByRole('region', { name: 'Replay' });
+  await expect(replay).toContainText('As it started');
+  await expect(replay.getByRole('img', { name: 'The table at this step' })).toBeVisible();
+  await page.keyboard.press('ArrowRight');
+  await expect(replay).toContainText('Step 1 of 1');
+  await expect(timeline.locator('[aria-current="step"]')).toContainText('moved');
+  await replay.getByRole('button', { name: 'Start' }).click();
+  await expect(replay).toContainText('As it started');
+  await timeline.getByRole('button', { name: /moved/ }).click();
+  await expect(replay).toContainText('Step 1 of 1');
+
   // Back goes to the list, then to the table.
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Playtests' })).toBeVisible();

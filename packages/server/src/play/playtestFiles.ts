@@ -1,7 +1,7 @@
 // Where playtest logs live in a project, and reading them back.
 import { lstat, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { PlaytestLine, type PlaytestStart } from '@trayful/formats';
+import { PlaytestLine, type ComponentType, type PlaytestStart } from '@trayful/formats';
 
 /** How the log of a playtest still running ends: git syncs leave these out. */
 export const RECORDING_SUFFIX = '.recording.jsonl';
@@ -96,4 +96,15 @@ export function startOf(lines: readonly PlaytestLine[], file = 'The log'): Playt
     throw new PlaytestError(`${path.basename(file)} is not a playtest log.`);
   }
   return first;
+}
+
+/** The components after a start or project-changed line, from those before it. */
+export function componentsAfter(
+  components: Record<string, ComponentType>,
+  line: Extract<PlaytestLine, { kind: 'start' | 'project-changed' }>,
+): Record<string, ComponentType> {
+  const removed = new Set(line.kind === 'project-changed' ? line.removed : []);
+  return Object.fromEntries(
+    Object.entries({ ...components, ...line.components }).filter(([id]) => !removed.has(id)),
+  );
 }
