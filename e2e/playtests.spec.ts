@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { inviteGuest } from './helpers.js';
 
 const PROJECT = 'workshop';
+/** A guest elsewhere, as a tunnel brings them; on the host's computer they would be the host. */
+const THROUGH_A_TUNNEL = { 'x-forwarded-for': '203.0.113.9' };
 
 test('the host records a playtest, then reads back what happened', async ({ page }) => {
   await page.goto(`/?project=${PROJECT}`);
@@ -36,4 +39,38 @@ test('the host records a playtest, then reads back what happened', async ({ page
   await expect(page.getByRole('heading', { name: 'Playtests' })).toBeVisible();
   await page.goBack();
   await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+});
+
+test('a guest who joins brings the offer to record, and adds a note with N', async ({
+  page,
+  browser,
+}) => {
+  await page.goto(`/?project=${PROJECT}`);
+  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+  const { context, guest } = await inviteGuest(page, browser, 'Nora', THROUGH_A_TUNNEL);
+
+  const nudge = page.locator('.playtest-nudge');
+  await nudge.getByRole('button', { name: 'Record playtest?' }).click();
+  await expect(nudge).toHaveCount(0);
+  await expect(guest.locator('.playtest-chip')).toContainText('Recording');
+
+  await guest.keyboard.press('n');
+  const box = guest.getByRole('dialog', { name: 'Add a note' });
+  await box.getByLabel('Note').fill('The market empties too fast');
+  await box.getByRole('button', { name: 'Add note' }).click();
+  await expect(page.locator('.playtest-chip')).toContainText('1 note');
+  // A guest sees no count: the notes are the host's to read.
+  await expect(guest.locator('.playtest-chip')).not.toContainText('note');
+
+  await page.locator('.playtest-chip').getByRole('button').click();
+  await page.getByRole('menuitem', { name: 'End playtest' }).click();
+  await page
+    .getByRole('group', { name: 'Mode' })
+    .getByRole('button', { name: 'Playtests' })
+    .click();
+  await page.locator('.playtest-open').first().click();
+  await expect(page.locator('.playtest-timeline .playtest-note')).toContainText(
+    'Nora noted: The market empties too fast',
+  );
+  await context.close();
 });

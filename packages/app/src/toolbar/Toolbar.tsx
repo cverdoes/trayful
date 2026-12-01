@@ -2,6 +2,7 @@ import { selectionActions } from './actions';
 import { ModeTitle } from '../ModeTitle';
 import { PlayerList } from '../Players';
 import { PlaytestChip } from '../playtests/PlaytestChip';
+import { PlaytestNudge } from '../playtests/PlaytestNudge';
 import { useStore } from '../store';
 import { RepositoryChip } from '../repository/RepositoryChip';
 import { TableMenu } from './TableMenu';
@@ -27,6 +28,7 @@ export function Toolbar() {
         <TableMenu />
         {host && <RepositoryChip />}
         <PlaytestChip />
+        <PlaytestNudge />
         <span
           className={`status status-${status}`}
           title={`Connection: ${status}`}

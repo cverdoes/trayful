@@ -178,6 +178,64 @@ describe('recording a playtest', () => {
   });
 });
 
+describe('notes during a playtest', () => {
+  it('are written after the latest change, about pieces that exist, and counted', async () => {
+    const dir = await scratchProject();
+    const ws = await open(dir);
+    const { player: anna } = await ws.players.join('Anna', 'guest');
+    await ws.startPlaytest(ws.active);
+    const heard: unknown[] = [];
+    ws.active.subscribe((message) => heard.push(message), anna.id);
+    ws.active.handle(move(['coins']), anna.id);
+    const note = {
+      type: 'note' as const,
+      text: '  Coins run out  ',
+      about: ['coins', 'nope', 'constructor'],
+    };
+    expect(ws.active.handle(note, anna.id)).toBeUndefined();
+    expect(heard).toContainEqual({
+      type: 'playtest',
+      playtest: expect.objectContaining({ notes: 1 }) as unknown,
+    });
+    await ws.active.playtests.end();
+
+    const lines = await onlyLog(dir);
+    expect(lines.find((l) => l.kind === 'note')).toMatchObject({
+      player: anna.id,
+      name: 'Anna',
+      text: 'Coins run out',
+      about: ['coins'],
+      after: 1,
+    });
+    expect(summarize('x', lines)).toMatchObject({ notes: 1 });
+  });
+
+  it('say why one is not kept', async () => {
+    const ws = await open(await scratchProject());
+    const { player: anna } = await ws.players.join('Anna', 'guest');
+    const note = (text: unknown, player?: string) =>
+      ws.active.handle({ type: 'note', text } as never, player);
+    expect(note('Early', anna.id)).toMatchObject({ message: /only while a playtest runs/ });
+    await ws.startPlaytest(ws.active);
+    expect(note('Who am I?')).toMatchObject({ message: 'Join the table to add a note.' });
+    expect(note('   ', anna.id)).toMatchObject({ message: 'Write something in the note.' });
+    expect(note('x'.repeat(501), anna.id)).toMatchObject({ message: /at most 500/ });
+    expect(note(42, anna.id)).toMatchObject({ message: 'A note needs its text.' });
+    expect(ws.active.playtests.current?.status.notes).toBe(0);
+  });
+
+  it('are counted again after a restart', async () => {
+    const dir = await scratchProject();
+    let ws = await open(dir);
+    const { player: anna } = await ws.players.join('Anna', 'guest');
+    await ws.startPlaytest(ws.active);
+    ws.active.handle({ type: 'note', text: 'One' }, anna.id);
+    await ws.close();
+    ws = await open(dir);
+    expect(ws.active.playtests.current?.status.notes).toBe(1);
+  });
+});
+
 describe('playtest logs', () => {
   it('number the playtests of a table each day', () => {
     const day = new Date(2026, 10, 30, 12);

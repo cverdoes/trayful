@@ -6,7 +6,7 @@ A playtest log records one sitting at a table, from Start to End: every change, 
 
 ## Lines
 
-Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestPresence](#playtestpresence), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
+Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestNote](#playtestnote), [PlaytestPresence](#playtestpresence), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
 
 ## PlaytestStart
 
@@ -438,6 +438,20 @@ One change to the table, in the order made.
 | --- | --- | --- | --- |
 | `type` | text | yes |  |
 
+## PlaytestNote
+
+A note written during the playtest.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `kind` | `"note"` | yes | Someone at the table wrote down what they noticed. |
+| `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
+| `player` | text | yes | Who wrote it. |
+| `name` | text | yes | Name of the player, as people saw it at the time. |
+| `text` | text | yes | What they wrote. |
+| `about` | list of text |  | Ids of the pieces it is about: the ones they had selected. |
+| `after` | whole number | yes | How many changes were made to the table before it, to place it among them. |
+
 ## PlaytestPresence
 
 A player joining or leaving.
@@ -489,5 +503,6 @@ A short log, with the starting table and components left out:
 {"kind":"start","format":"trayful-playtest/1","at":"2026-11-29T18:02:11.204Z","project":{"id":"harvest-moon","name":"Harvest Moon","version":"0.3"},"table":"table-1","by":"host","fingerprint":"5f0c…","players":[{"id":"host","name":"Claes"}],"state":"…","components":"…"}
 {"kind":"joined","at":"2026-11-29T18:03:40.913Z","player":"anna","name":"Anna"}
 {"kind":"change","at":"2026-11-29T18:04:02.551Z","change":"apply","player":"anna","name":"Anna","text":"drew 1 piece into their hand","command":{"type":"draw","from":"deck:actions","to":"hand:anna","count":1}}
+{"kind":"note","at":"2026-11-29T18:05:30.118Z","player":"anna","name":"Anna","text":"Not sure when the market refills","after":1}
 {"kind":"end","at":"2026-11-29T19:31:45.020Z","by":"host","changes":412}
 ```

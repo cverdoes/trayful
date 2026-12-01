@@ -42,7 +42,10 @@ describe('select', () => {
 describe('receive', () => {
   it('follows the playtest recorded at the table', () => {
     const { receive } = useStore.getState();
-    receive({ type: 'playtest', playtest: { id: 'p-1', started: '2026-11-30T14:00:00Z' } });
+    receive({
+      type: 'playtest',
+      playtest: { id: 'p-1', started: '2026-11-30T14:00:00Z', notes: 0 },
+    });
     expect(useStore.getState().playtest?.id).toBe('p-1');
     receive({ type: 'playtest' });
     expect(useStore.getState().playtest).toBeUndefined();

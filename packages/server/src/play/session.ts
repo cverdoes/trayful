@@ -113,14 +113,7 @@ export class TableSession {
     let before = engine.state;
     engine.subscribe((state, change) => {
       this.revision++;
-      // After a shuffle, an undo or a whole new table nobody may follow a hidden piece
-      // by its stand-in id, so those get new ones.
-      if (change.kind !== 'apply' || change.command.type === 'replace') this.aliases.clear();
-      else if (change.command.type === 'shuffle') {
-        const stack = state.objects[change.command.id];
-        if (stack?.kind === 'stack') this.aliases.forget(stack.items);
-      }
-      this.aliases.prune(state);
+      this.aliases.follow(change, state);
       if (this.activity)
         this.activity = { ...this.activity, from: activities.originsOf(before, state) };
       const event = this.events.push({
@@ -416,6 +409,9 @@ export class TableSession {
         case 'answer':
           if (!player) throw new PromptError('Join the table to answer.');
           this.prompts.answer(player, message.prompt, resolveAliases(message.answer, this.aliases));
+          return undefined;
+        case 'note':
+          this.playtests.note(player, message.text, resolveAliases(message.about, this.aliases));
           return undefined;
         default:
           return {

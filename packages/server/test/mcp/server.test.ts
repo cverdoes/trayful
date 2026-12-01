@@ -53,6 +53,7 @@ describe('MCP tools', () => {
     expect(tools.map((t) => t.name).sort()).toEqual(
       [
         'add_asset',
+        'add_note',
         'add_surface',
         'cancel_prompt',
         'create_project',

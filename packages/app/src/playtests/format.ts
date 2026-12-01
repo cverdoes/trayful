@@ -41,6 +41,7 @@ export function toMarkdown(playtest: PlaytestReading): string {
     `- Players: ${playtest.players.join(', ') || 'nobody'}`,
     `- Version: ${versionOf(playtest)}`,
     `- Changes: ${playtest.changes}`,
+    `- Notes: ${playtest.notes}`,
   ];
   const timeline = playtest.timeline.map((entry) => `- ${moment(entry.at)} ${entry.text}`);
   return [

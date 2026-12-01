@@ -18,9 +18,10 @@ export interface PlaytestSummary {
   fingerprint: string;
   /** The commit, shortened, on a git-backed Trayful; with a `+` when the files had changed since. */
   commit?: string;
-  /** Everyone who was at the table or made a change, by name. */
+  /** Everyone who was at the table, made a change or wrote a note, by name. */
   players: string[];
   changes: number;
+  notes: number;
   /** How many times the components changed while it ran. */
   projectChanges: number;
 }
@@ -30,8 +31,8 @@ export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestS
   const end = lines.findLast((line) => line.kind === 'end');
   const players = new Set(start.players.map((p) => p.name));
   for (const line of lines) {
-    // Agents play without joining, so changes name players too.
-    const name = line.kind === 'joined' || line.kind === 'change' ? line.name : undefined;
+    // Agents play without joining, so changes and notes name players too.
+    const name = 'name' in line ? line.name : undefined;
     if (name) players.add(name);
   }
   return {
@@ -45,6 +46,7 @@ export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestS
     ...(start.git ? { commit: start.git.commit.slice(0, 7) + (start.git.changed ? '+' : '') } : {}),
     players: [...players],
     changes: lines.filter((line) => line.kind === 'change').length,
+    notes: lines.filter((line) => line.kind === 'note').length,
     projectChanges: lines.filter((line) => line.kind === 'project-changed').length,
   };
 }
@@ -101,6 +103,8 @@ function textOf(line: PlaytestLine): string | undefined {
   switch (line.kind) {
     case 'change':
       return `${line.name ?? 'Trayful'} ${line.text}`;
+    case 'note':
+      return `${line.name} noted: ${line.text}`;
     case 'joined':
     case 'left':
       return `${line.name} ${line.kind}`;

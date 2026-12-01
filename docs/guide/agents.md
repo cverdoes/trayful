@@ -34,12 +34,12 @@ In Claude Desktop the same goes in `claude_desktop_config.json`:
 
 ## Tools for playing
 
-| Tools                                                                                                         | What they do                                      |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `describe_table`, `query_objects`, `snapshot`                                                                 | Read the table as text or JSON, or as a PNG image |
-| `move`, `flip`, `rotate`, `stack`, `draw`, `deal`, `take`, `layout`, `shuffle`, `roll`, `set_counter`, `lock` | Play, the same moves people make                  |
-| `undo`, `redo`, `get_history`, `reset_table`                                                                  | Its own undo, the history, and a fresh table      |
-| `start_playtest`, `end_playtest`, `list_playtests`, `read_playtest`                                           | Record a playtest, and read the logs back         |
+| Tools                                                                                                         | What they do                                       |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `describe_table`, `query_objects`, `snapshot`                                                                 | Read the table as text or JSON, or as a PNG image  |
+| `move`, `flip`, `rotate`, `stack`, `draw`, `deal`, `take`, `layout`, `shuffle`, `roll`, `set_counter`, `lock` | Play, the same moves people make                   |
+| `undo`, `redo`, `get_history`, `reset_table`                                                                  | Its own undo, the history, and a fresh table       |
+| `start_playtest`, `end_playtest`, `add_note`, `list_playtests`, `read_playtest`                               | Record a playtest, note things, read the logs back |
 
 Agents can aim moves at board spots by name, such as `main-board/fields/3`, or deal into a whole drop area such as `main-board/market`; `describe_table` lists every drop area and which spots are free. Face-down cards stay hidden from the agent unless it asks with `reveal: true`. The agent plays as **Claude**, with its own hand (`hand:claude`); it can deal into anyone's hand with `hand:<player>`, but never sees other players' hands. MCP is only offered on your own computer, never to guests. `snapshot` needs the table open in a browser, since the browser draws the picture. Resources give the full table state, the project, each component, the file format schemas and these docs (`trayful://docs`).
 

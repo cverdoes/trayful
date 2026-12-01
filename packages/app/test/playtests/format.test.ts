@@ -13,6 +13,7 @@ const playtest: PlaytestReading = {
   commit: '1234567+',
   players: ['Anna', 'Claude'],
   changes: 1,
+  notes: 0,
   projectChanges: 0,
   timeline: [
     { at: '2026-11-30T14:01:00.000Z', kind: 'change', text: 'Anna moved Coins' },
