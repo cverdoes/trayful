@@ -14,8 +14,9 @@ export type ClientMessage =
   | { type: 'undo' }
   | { type: 'redo' }
   /**
-   * Replace the table with a fresh one, set up by the project's default setup or the
-   * one named (`false` for straight out of the box). Undoable.
+   * Replace the table with a fresh one, set up the way it was or by the setup named
+   * (`false` for straight out of the box), for `players` with a setup that takes a
+   * count. Undoable.
    */
   | { type: 'reset'; seed?: number; setup?: string | false; players?: number }
   /** Answer to a `snapshot-request`: the whole table as a base64 PNG, or why it failed. */

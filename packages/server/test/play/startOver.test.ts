@@ -41,6 +41,13 @@ describe('starting a table over', () => {
     expect(rows.engine.state.setup).toEqual({ name: '2-player' });
   });
 
+  it('turns away a count that is not a whole number, which would be saved with the table', async () => {
+    const ws = await open();
+    const odd = ws.active.handle({ type: 'reset', setup: '2-player-farms', players: 2.5 });
+    expect(odd).toMatchObject({ type: 'error', message: expect.stringContaining('2.5') });
+    expect(ws.active.engine.state.setup).toEqual({ name: '2-player' });
+  });
+
   it('tells the browser each setup by id and display name', async () => {
     const ws = await open();
     expect(ws.active.view().setups).toEqual(

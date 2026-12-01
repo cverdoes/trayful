@@ -12,7 +12,8 @@ interface Placed {
 /** Which setup the table was made from, for how many players, when it was set up for a count. */
 export function setupLines(state: TableState, only: string | undefined): string[] {
   if (only !== undefined || !state.setup || state.setup.players === undefined) return [];
-  return [`Set up with "${state.setup.name}" for ${state.setup.players} players.`];
+  const { name, players } = state.setup;
+  return [`Set up with "${name}" for ${players} ${players === 1 ? 'player' : 'players'}.`];
 }
 
 /**

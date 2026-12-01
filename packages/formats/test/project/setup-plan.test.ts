@@ -99,6 +99,12 @@ describe('planning a setup', () => {
     expect(planSetup(farms, { players: 5 }).problems).toEqual([
       { path: [], message: 'This setup is for 2 to 4 players, not 5.' },
     ]);
+    // A guest's message can say anything; the count is saved with the table.
+    for (const odd of [2.5, '3' as unknown as number]) {
+      expect(planSetup(farms, { players: odd }).problems).toEqual([
+        { path: [], message: `${JSON.stringify(odd)} is not a number of players.` },
+      ]);
+    }
     const plain: SetupFile = { kind: 'setup', steps: [] };
     expect(planSetup(plain).players).toBeUndefined();
     expect(planSetup(plain, { players: 2 }).problems).toEqual([

@@ -139,6 +139,10 @@ function countProblems(
     ];
   }
   if (asked === undefined) return [];
+  // The count can come from a guest's message, and is saved with the table.
+  if (!Number.isInteger(asked)) {
+    return [{ path: [], message: `${JSON.stringify(asked)} is not a number of players.` }];
+  }
   if (!range) return [{ path: [], message: 'This setup does not take a number of players.' }];
   if (asked < range.min || asked > range.max) {
     return [{ path: [], message: `This setup is for ${rangeText(range)} players, not ${asked}.` }];
