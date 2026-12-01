@@ -4,7 +4,7 @@ import { showPlaytest } from '../route';
 import { useStore } from '../store';
 import { Button } from '../ui/Button';
 import { PageHeader } from '../ui/PageHeader';
-import { fetchPlaytest, type PlaytestReading } from './api';
+import { fetchPlaytest, type PlaytestReading, type QuestionAnswers } from './api';
 import { duration, moment, toMarkdown, versionOf, when } from './format';
 
 /** A playtest's summary and timeline, with a way to copy it out as Markdown. */
@@ -55,6 +55,7 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
         <dt>Notes</dt>
         <dd>{reading.notes}</dd>
       </dl>
+      {reading.questions.length > 0 && <Answers questions={reading.questions} />}
       <h3>What happened</h3>
       <ol className="playtest-timeline">
         {reading.timeline.map((entry, i) => (
@@ -65,6 +66,37 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
         ))}
       </ol>
     </>
+  );
+}
+
+/** What the players answered at the end, question by question. */
+function Answers({ questions }: Readonly<{ questions: QuestionAnswers[] }>) {
+  return (
+    <section className="playtest-answers">
+      <h3>Answers</h3>
+      {questions.map((question, i) => (
+        <div key={i} className="playtest-question">
+          <h4>
+            {question.text}
+            {question.average !== undefined && (
+              <span className="playtest-average">Average {question.average} of 5</span>
+            )}
+          </h4>
+          {question.answers.length ? (
+            <ul>
+              {question.answers.map(({ name, value }, j) => (
+                <li key={j}>
+                  {name && <strong>{name}: </strong>}
+                  {value}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="muted">No answers yet.</p>
+          )}
+        </div>
+      ))}
+    </section>
   );
 }
 

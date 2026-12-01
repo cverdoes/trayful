@@ -32,7 +32,8 @@ import { errorReply } from './errors.js';
 import { EventFeed } from './feed.js';
 import { PictureRequests, SnapshotError } from './pictures.js';
 import { AGENT_PLAYER, isHost, tableKey, type PlayerDirectory } from './players.js';
-import { componentsOf, PlaytestRecorder } from './playtest.js';
+import { componentsOf } from './playtest.js';
+import { PlaytestRecorder } from './playtestRecorder.js';
 import { PromptBoard } from './prompts.js';
 import { rosterOf } from './roster.js';
 import { checkPromptReach, checkReach, checkSeating, promptAsSeenBy } from './reach.js';
@@ -321,9 +322,9 @@ export class TableSession {
     checkSeating(this.engine.state, this.players, command, player);
   }
 
-  /** Who is at this table: everyone watching, holding pieces, or who has acted here. */
-  roster(): PlayerInfo[] {
-    const ids = [...this.listeners.values(), ...this.seen.keys()];
+  /** Who is at this table: everyone watching, holding pieces, or who has acted here, and `also`. */
+  roster(also: Iterable<string> = []): PlayerInfo[] {
+    const ids = [...this.listeners.values(), ...this.seen.keys(), ...also];
     ids.push(...Object.keys(handCounts(this.engine.state)));
     return rosterOf(ids, new Set(this.listeners.values()), this.seen, this.players);
   }

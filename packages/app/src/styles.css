@@ -2102,6 +2102,26 @@ ol.design-layers {
   margin: 0;
 }
 
+/* The players' answers to the questions at the end, a question at a time. */
+.playtest-answers h4 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tf-space-3);
+  margin: var(--tf-space-3) 0 var(--tf-space-1);
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-average {
+  color: var(--tf-text-muted);
+  font-weight: normal;
+}
+
+.playtest-answers ul {
+  margin: 0;
+  padding-left: var(--tf-space-4);
+  font-size: var(--tf-text-sm);
+}
+
 /* What happened, a moment a line; who came and went, and new components, stand apart from the moves. */
 .playtest-timeline {
   margin: 0;

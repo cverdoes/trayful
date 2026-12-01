@@ -41,7 +41,7 @@ test('the host records a playtest, then reads back what happened', async ({ page
   await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
 });
 
-test('a guest who joins brings the offer to record, and adds a note with N', async ({
+test('a guest who joins brings the offer to record, adds a note with N and answers at the end', async ({
   page,
   browser,
 }) => {
@@ -64,13 +64,35 @@ test('a guest who joins brings the offer to record, and adds a note with N', asy
 
   await page.locator('.playtest-chip').getByRole('button').click();
   await page.getByRole('menuitem', { name: 'End playtest' }).click();
+
+  // Ending asks everyone who played the questions, one prompt at a time.
+  await guest
+    .getByRole('dialog', { name: 'Question 1 of 3' })
+    .getByRole('button', { name: '4' })
+    .click();
+  for (const [n, words] of [
+    [2, 'Which coins to keep'],
+    [3, 'A bigger market'],
+  ] as const) {
+    const question = guest.getByRole('dialog', { name: `Question ${n} of 3` });
+    await question.getByLabel('Your answer').fill(words);
+    await question.getByRole('button', { name: 'OK' }).click();
+  }
+  await expect(guest.getByRole('dialog', { name: /Question \d of 3/ })).toHaveCount(0);
+
   await page
     .getByRole('group', { name: 'Mode' })
     .getByRole('button', { name: 'Playtests' })
     .click();
-  await page.locator('.playtest-open').first().click();
+  const newest = page.locator('.playtest-table tbody tr').first();
+  await expect(newest.locator('td').nth(5)).toHaveText('4');
+  await newest.locator('.playtest-open').click();
   await expect(page.locator('.playtest-timeline .playtest-note')).toContainText(
     'Nora noted: The market empties too fast',
   );
+  const answers = page.locator('.playtest-answers');
+  await expect(answers).toContainText('Average 4 of 5');
+  await expect(answers).toContainText('Nora: Which coins to keep');
+  await expect(answers).toContainText('Nora: A bigger market');
   await context.close();
 });

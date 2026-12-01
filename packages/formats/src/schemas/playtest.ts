@@ -90,6 +90,45 @@ export const PlaytestNote = z
   })
   .meta({ id: 'PlaytestNote', description: 'A note written during the playtest.' });
 
+export const PlaytestQuestions = z
+  .strictObject({
+    kind: z
+      .literal('questions')
+      .describe('The players were asked the questions as the playtest ended.'),
+    at: At,
+    questions: z
+      .array(
+        z.strictObject({
+          prompt: z.string().describe('The id of the prompt that asks it, which answers name.'),
+          text: z.string(),
+          answer: z.enum(['rating', 'text', 'choice']),
+          options: z.array(z.string()).optional(),
+        }),
+      )
+      .describe('Each question, as asked.'),
+    to: z.array(z.strictObject({ id: Player, name: PlayerName })).describe('Who was asked.'),
+    anonymous: z
+      .boolean()
+      .optional()
+      .describe('`true` when answers are written without who gave them.'),
+  })
+  .meta({ id: 'PlaytestQuestions', description: 'The questions asked at the end.' });
+
+export const PlaytestAnswer = z
+  .strictObject({
+    kind: z
+      .literal('answer')
+      .describe('A player answered a question. Comes after the end, as players answer.'),
+    at: At,
+    prompt: z.string().describe('The prompt id of the question, from the `questions` line.'),
+    player: Player.optional().describe('Who answered; left out when answers are anonymous.'),
+    name: PlayerName.optional(),
+    answer: z
+      .union([z.number(), z.string()])
+      .describe('A rating from 1 to 5, the option chosen, or what they wrote.'),
+  })
+  .meta({ id: 'PlaytestAnswer', description: 'One answer to one question.' });
+
 export const PlaytestPresence = z
   .strictObject({
     kind: z.enum(['joined', 'left']).describe('A player came to the table, or left it.'),
@@ -130,7 +169,9 @@ export const PlaytestResumed = z
 
 export const PlaytestEnd = z
   .strictObject({
-    kind: z.literal('end').describe('The last line of a finished log.'),
+    kind: z
+      .literal('end')
+      .describe('The playtest ended. Only answers to its questions come after it.'),
     at: At,
     by: Player.optional().describe('Who ended the playtest.'),
     changes: z.int().describe('How many changes were made to the table.'),
@@ -142,6 +183,8 @@ export const PlaytestLine = z
     PlaytestStart,
     PlaytestChange,
     PlaytestNote,
+    PlaytestQuestions,
+    PlaytestAnswer,
     PlaytestPresence,
     PlaytestProjectChanged,
     PlaytestResumed,

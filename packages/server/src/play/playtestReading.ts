@@ -24,6 +24,10 @@ export interface PlaytestSummary {
   notes: number;
   /** How many times the components changed while it ran. */
   projectChanges: number;
+  /** How many answers the players gave to the questions at the end. */
+  answers: number;
+  /** The average answer to the first rating question, to one decimal, once anyone answered it. */
+  rating?: number;
 }
 
 export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestSummary {
@@ -48,7 +52,45 @@ export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestS
     changes: lines.filter((line) => line.kind === 'change').length,
     notes: lines.filter((line) => line.kind === 'note').length,
     projectChanges: lines.filter((line) => line.kind === 'project-changed').length,
+    ...answersAtAGlance(lines),
   };
+}
+
+function answersAtAGlance(lines: readonly PlaytestLine[]): { answers: number; rating?: number } {
+  const answers = lines.filter((line) => line.kind === 'answer').length;
+  const rating = answersOf(lines).find((q) => q.answer === 'rating')?.average;
+  return { answers, ...(rating === undefined ? {} : { rating }) };
+}
+
+type Asked = Extract<PlaytestLine, { kind: 'questions' }>['questions'][number];
+type Answer = Extract<PlaytestLine, { kind: 'answer' }>['answer'];
+
+/** One question asked at the end, and what the players answered. */
+interface QuestionAnswers {
+  text: string;
+  answer: Asked['answer'];
+  /** Each answer, with who gave it unless the answers are anonymous. */
+  answers: { name?: string; value: Answer }[];
+  /** For a rating, the average answer to one decimal, once anyone answered. */
+  average?: number;
+}
+
+/** The questions a log asked at the end, each with its answers in the order they came. */
+function answersOf(lines: readonly PlaytestLine[]): QuestionAnswers[] {
+  const asked = lines.find((line) => line.kind === 'questions');
+  if (!asked) return [];
+  const given = lines.filter((line) => line.kind === 'answer');
+  return asked.questions.map(({ prompt, text, answer }) => {
+    const answers = given
+      .filter((line) => line.prompt === prompt)
+      .map(({ name, answer: value }) => ({ ...(name ? { name } : {}), value }));
+    const ratings = answers.flatMap(({ value }) => (typeof value === 'number' ? [value] : []));
+    const average =
+      answer === 'rating' && ratings.length
+        ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10
+        : undefined;
+    return { text, answer, answers, ...(average === undefined ? {} : { average }) };
+  });
 }
 
 /** One moment of a playtest, in words. */
@@ -62,6 +104,8 @@ interface TimelineEntry {
 /** A playtest's summary and what happened, as people at the table saw it. */
 export interface PlaytestReading extends PlaytestSummary {
   timeline: TimelineEntry[];
+  /** The questions asked at the end, with the answers; empty when none were asked. */
+  questions: QuestionAnswers[];
 }
 
 /** Every log of a project, summed up, and the ids of any that could not be read. */
@@ -95,7 +139,7 @@ export async function readPlaytestLog(
       const text = textOf(line);
       return text ? [{ at: line.at, kind: line.kind, text }] : [];
     });
-  return { ...summarize(id, lines), timeline };
+  return { ...summarize(id, lines), timeline, questions: answersOf(lines) };
 }
 
 /** What a log line says happened, in words; nothing for the first line. */
@@ -110,6 +154,8 @@ function textOf(line: PlaytestLine): string | undefined {
       return `${line.name} ${line.kind}`;
     case 'project-changed':
       return projectChangeText(Object.keys(line.components), line.removed);
+    case 'questions':
+      return `${namesOf(line.to)} ${line.to.length === 1 ? 'was' : 'were'} asked ${count(line.questions.length, 'question')}`;
     case 'resumed':
       return 'Trayful started again after a gap';
     case 'end':
@@ -125,4 +171,15 @@ function projectChangeText(changed: string[], removed: string[] = []): string {
     ...(removed.length ? [`removed ${removed.join(', ')}`] : []),
   ];
   return `The components changed${parts.length ? `: ${parts.join('; ')}` : ''}`;
+}
+
+function namesOf(people: readonly { name: string }[]): string {
+  const names = people.map(({ name }) => name);
+  return names.length > 1
+    ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
+    : (names[0] ?? 'Nobody');
+}
+
+function count(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
 }

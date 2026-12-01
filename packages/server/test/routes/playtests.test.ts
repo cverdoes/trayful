@@ -67,7 +67,7 @@ describe('the host playtests', () => {
       playtests: [{ id, recording: false, changes: 1 }],
     });
     const reading = (await get(`/api/playtests/${id}`)) as { timeline: { kind: string }[] };
-    expect(reading.timeline.map((t) => t.kind)).toEqual(['change', 'end']);
+    expect(reading.timeline.map((t) => t.kind)).toEqual(['change', 'questions', 'end']);
     const missing = await fetch(`${server.url}/api/playtests/nope`);
     expect(missing.status).toBe(400);
   });

@@ -1,6 +1,6 @@
 // Playtests in words: when they ran, for how long, on which version, and as Markdown to
 // paste into notes or a design journal.
-import type { PlaytestReading, PlaytestSummary } from './api';
+import type { PlaytestReading, PlaytestSummary, QuestionAnswers } from './api';
 
 /** A day and time, as this browser writes them. */
 export function when(at: string): string {
@@ -44,14 +44,31 @@ export function toMarkdown(playtest: PlaytestReading): string {
     `- Notes: ${playtest.notes}`,
   ];
   const timeline = playtest.timeline.map((entry) => `- ${moment(entry.at)} ${entry.text}`);
+  const answers = playtest.questions.flatMap((question) => [
+    `### ${question.text}`,
+    '',
+    ...answerLines(question),
+    '',
+  ]);
   return [
     `# Playtest ${playtest.id}`,
     '',
     ...facts,
     '',
+    ...(answers.length ? ['## Answers', '', ...answers] : []),
     '## What happened',
     '',
     ...timeline,
     '',
   ].join('\n');
+}
+
+/** A question's answers, a line each, with the average first for a rating. */
+export function answerLines(question: QuestionAnswers): string[] {
+  if (!question.answers.length) return ['No answers yet.'];
+  const average = question.average === undefined ? [] : [`Average: ${question.average} of 5`];
+  return [
+    ...average,
+    ...question.answers.map(({ name, value }) => `- ${name ? `${name}: ` : ''}${value}`),
+  ];
 }

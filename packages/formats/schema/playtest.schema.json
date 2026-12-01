@@ -14,6 +14,12 @@
           "$ref": "#/$defs/PlaytestNote"
         },
         {
+          "$ref": "#/$defs/PlaytestQuestions"
+        },
+        {
+          "$ref": "#/$defs/PlaytestAnswer"
+        },
+        {
           "$ref": "#/$defs/PlaytestPresence"
         },
         {
@@ -1401,6 +1407,131 @@
       "additionalProperties": false,
       "description": "A note written during the playtest."
     },
+    "PlaytestQuestions": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "questions",
+          "description": "The players were asked the questions as the playtest ended."
+        },
+        "at": {
+          "type": "string",
+          "description": "When it happened, as an ISO 8601 time in UTC."
+        },
+        "questions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "description": "The id of the prompt that asks it, which answers name."
+              },
+              "text": {
+                "type": "string"
+              },
+              "answer": {
+                "type": "string",
+                "enum": [
+                  "rating",
+                  "text",
+                  "choice"
+                ]
+              },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "prompt",
+              "text",
+              "answer"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Each question, as asked."
+        },
+        "to": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Id of the player."
+              },
+              "name": {
+                "type": "string",
+                "description": "Name of the player, as people saw it at the time."
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "additionalProperties": false
+          },
+          "description": "Who was asked."
+        },
+        "anonymous": {
+          "description": "`true` when answers are written without who gave them.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "kind",
+        "at",
+        "questions",
+        "to"
+      ],
+      "additionalProperties": false,
+      "description": "The questions asked at the end."
+    },
+    "PlaytestAnswer": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "answer",
+          "description": "A player answered a question. Comes after the end, as players answer."
+        },
+        "at": {
+          "type": "string",
+          "description": "When it happened, as an ISO 8601 time in UTC."
+        },
+        "prompt": {
+          "type": "string",
+          "description": "The prompt id of the question, from the `questions` line."
+        },
+        "player": {
+          "description": "Who answered; left out when answers are anonymous.",
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the player, as people saw it at the time."
+        },
+        "answer": {
+          "description": "A rating from 1 to 5, the option chosen, or what they wrote.",
+          "type": [
+            "number",
+            "string"
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "at",
+        "prompt",
+        "answer"
+      ],
+      "additionalProperties": false,
+      "description": "One answer to one question."
+    },
     "PlaytestPresence": {
       "type": "object",
       "properties": {
@@ -1503,7 +1634,7 @@
         "kind": {
           "type": "string",
           "const": "end",
-          "description": "The last line of a finished log."
+          "description": "The playtest ended. Only answers to its questions come after it."
         },
         "at": {
           "type": "string",

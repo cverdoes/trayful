@@ -14,7 +14,23 @@ To keep a record of a game, pick **Start playtest** in **More**. Trayful writes 
 
 While a playtest runs, anyone who joined the table can write down what they notice: press **N**, or the note button beside **Recording**, and type a line or two. A note is about the pieces you have selected, if any, and lands in the record after the latest move. Only you, the host, read the notes: the chip counts them for you, and the Playtests page shows them among the moves. When a second person joins and nothing is being recorded, Trayful offers to start a playtest; nothing is recorded until you say so.
 
-**Playtests**, beside **Design** and **Play** at the top, lists every playtest of the project: when, at which table, who played, how long and on which version. Open one to read what happened, a line for each moment and each note, and **Copy as Markdown** to paste it into your notes. The page shows only what everyone at the table could see, so it never names the cards in someone's hand. An agent can start, end and read playtests as well (see [Working with agents](agents.md#recording-a-playtest)).
+When you end a playtest, everyone who played is asked three questions, as prompts they answer at the table: how much they enjoyed it (1 to 5), whether anything was confusing, and what they would change first. The questions stay open after the game, so a tester who already left answers them the next time they open the table, even after Trayful restarted. Each answer is added to the record as it comes in, with who gave it. To ask your own questions, or to collect the answers without names, say so in `trayful.yaml`:
+
+```yaml
+playtest:
+  anonymous: true
+  questions:
+    - text: How much did you enjoy it?
+      answer: rating # 1 to 5; the first rating is averaged on the Playtests page
+    - text: Which round dragged?
+      answer: choice
+      options: [First, Middle, Last]
+    - text: What would you change first? # answered in words
+```
+
+An empty list, `questions: []`, asks nothing. Agents at the table are not asked; their notes say what they noticed.
+
+**Playtests**, beside **Design** and **Play** at the top, lists every playtest of the project: when, at which table, who played, how long, on which version and the average rating. Open one to read the answers and what happened, a line for each moment and each note, and **Copy as Markdown** to paste it into your notes. The page shows only what everyone at the table could see, so it never names the cards in someone's hand. An agent can start, end and read playtests as well (see [Working with agents](agents.md#recording-a-playtest)).
 
 ## Surfaces
 
