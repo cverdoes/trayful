@@ -2277,7 +2277,8 @@ ol.design-layers {
 }
 
 /* The offer to record a playtest, in the toolbar beside where the chip will be. */
-.playtest-nudge {
+.playtest-nudge,
+.toolbar-nudge {
   display: inline-flex;
   align-items: center;
 }

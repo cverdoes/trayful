@@ -1,7 +1,47 @@
 import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import {
+  createTable,
+  fromTableFile,
+  SetupError,
+  syncTable,
+  type NewTableOptions,
+  type TableState,
+} from '@trayful/core';
 import type { ResolvedProject } from '@trayful/formats';
 import type { PromptStatus } from './prompts.js';
+
+export class ProjectLoadError extends Error {}
+
+/**
+ * A table as saved, brought in line with the project files, or a new one made from
+ * them when it has no file yet. `fresh` says it was just made.
+ */
+export async function readOrMakeTable(
+  project: ResolvedProject,
+  name: string,
+  options: Omit<NewTableOptions, 'players'> & { playerCount?: number },
+): Promise<{ state: TableState; fresh: boolean }> {
+  const file = tableFile(project, name);
+  try {
+    // The project files may have changed while the table was closed.
+    const saved = fromTableFile(JSON.parse(await readFile(file, 'utf8')));
+    return { state: syncTable(saved, project), fresh: false };
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw new ProjectLoadError(
+        `Could not open ${path.relative(project.dir, file)}: ${(err as Error).message}`,
+      );
+    }
+  }
+  try {
+    const { seed, setup, playerCount: players } = options;
+    return { state: createTable(project, { name, seed, setup, players }), fresh: true };
+  } catch (err) {
+    if (err instanceof SetupError) throw new ProjectLoadError(err.message);
+    throw err;
+  }
+}
 
 /** Where a table is saved: `tables/<name>.json` in its project. */
 export function tableFile(project: ResolvedProject, name: string): string {

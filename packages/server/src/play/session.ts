@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import {
   AliasBook,
@@ -10,22 +10,18 @@ import {
   viewFor,
   type Command,
   type PlayerInfo,
-  createTable,
   hasSurface,
   setupSummaries,
   startOver,
-  SetupError,
   type NewTableOptions,
   syncTable,
   type RenderRequest,
-  fromTableFile,
   TableEngine,
   toTableFile,
   type Activity,
   type ClientMessage,
   type ProjectView,
   type ServerMessage,
-  type TableState,
 } from '@trayful/core';
 import { formatDiagnostic, loadProject, type ResolvedProject } from '@trayful/formats';
 import { AgentPace } from './pace.js';
@@ -39,13 +35,22 @@ import { PlaytestRecorder } from './playtestRecorder.js';
 import { PromptBoard } from './prompts.js';
 import { rosterOf } from './roster.js';
 import { checkPromptReach, checkReach, checkSeating, promptAsSeenBy } from './reach.js';
-import { promptsFile, readSavedPrompts, savePrompts, tableFile, writeJson } from './tableFiles.js';
+import { SetupWatch } from './setupWatch.js';
+import {
+  ProjectLoadError,
+  promptsFile,
+  readOrMakeTable,
+  readSavedPrompts,
+  savePrompts,
+  tableFile,
+  writeJson,
+} from './tableFiles.js';
 
 export { SnapshotError } from './pictures.js';
 export type { PlayerDirectory } from './players.js';
 export { tableFile } from './tableFiles.js';
 
-export class ProjectLoadError extends Error {}
+export { ProjectLoadError } from './tableFiles.js';
 
 const TABLE_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -64,6 +69,8 @@ export interface SessionOptions {
   agentPace?: boolean;
   version?: number;
   players?: PlayerDirectory;
+  /** Whether the table was just set up, rather than read from its file. */
+  fresh?: boolean;
 }
 
 /**
@@ -101,6 +108,7 @@ export class TableSession {
   );
 
   private readonly saveDelayMs: number;
+  private readonly setupWatch: SetupWatch;
   private version: number;
   /** Records playtests at this table. */
   readonly playtests = new PlaytestRecorder(this, (message) => this.broadcast(message));
@@ -115,6 +123,8 @@ export class TableSession {
     this.pace = new AgentPace(options.agentPace ?? true);
     this.version = options.version ?? 1;
     this.players = options.players;
+    // Before the listener below, so the state it sends knows of the change.
+    this.setupWatch = new SetupWatch(engine, options.fresh ?? false);
     let before = engine.state;
     engine.subscribe((state, change) => {
       this.revision++;
@@ -163,31 +173,11 @@ export class TableSession {
     options: SessionOptions = {},
   ): Promise<TableSession> {
     checkTableName(tableName);
-    const file = tableFile(project, tableName);
-    let state: TableState;
-    try {
-      // The project files may have changed while the table was closed.
-      state = syncTable(fromTableFile(JSON.parse(await readFile(file, 'utf8'))), project);
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw new ProjectLoadError(
-          `Could not open ${path.relative(project.dir, file)}: ${(err as Error).message}`,
-        );
-      }
-      try {
-        const { seed, setup, playerCount: players } = options;
-        state = createTable(project, { name: tableName, seed, setup, players });
-      } catch (err) {
-        if (err instanceof SetupError) throw new ProjectLoadError(err.message);
-        throw err;
-      }
-    }
-    const session = new TableSession(
-      project,
-      tableName,
-      new TableEngine(state, project.types),
-      options,
-    );
+    const { state, fresh } = await readOrMakeTable(project, tableName, options);
+    const session = new TableSession(project, tableName, new TableEngine(state, project.types), {
+      ...options,
+      fresh,
+    });
     session.prompts.restore(await readSavedPrompts(promptsFile(project, tableName)));
     await session.save();
     return session;
@@ -249,6 +239,7 @@ export class TableSession {
       // Each player undoes only their own changes.
       canUndo: this.engine.canUndoFor(viewer),
       canRedo: this.engine.canRedoFor(viewer),
+      ...(this.setupWatch.now ? { untouched: true } : {}),
       ...(this.activity
         ? { activity: activities.activityFor(this.activity, state, this.namesFor(viewer)) }
         : {}),

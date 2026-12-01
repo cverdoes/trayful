@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ask, confirm, fill, useDialogs } from '../../src/ui/dialogs';
+import { ask, confirm, fill, settled, useDialogs } from '../../src/ui/dialogs';
 
 beforeEach(() => useDialogs.setState({ open: undefined }));
 
@@ -48,6 +48,34 @@ describe('fill', () => {
     expect(shown.question.fields.map((f) => f.name)).toEqual(['name', 'setup']);
     shown.answer({ name: ' test ', setup: '2-player' });
     await expect(answers).resolves.toEqual({ name: 'test', setup: '2-player' });
+  });
+});
+
+describe('the answers of a form as it stands', () => {
+  const counts: Record<string, string[]> = { farms: ['2', '3', '4'], solo: [] };
+  const fields = [
+    {
+      name: 'setup',
+      label: 'Setup',
+      value: 'farms',
+      options: [
+        { value: 'farms', label: 'Farms' },
+        { value: 'solo', label: 'Solo' },
+      ],
+    },
+    {
+      name: 'players',
+      label: 'Players',
+      options: (a: Record<string, string>) =>
+        (counts[a.setup!] ?? []).map((n) => ({ value: n, label: n })),
+    },
+  ];
+
+  it('picks a choice that fits the other answers, and leaves out a field with none', () => {
+    expect(settled(fields, {})).toEqual({ setup: 'farms', players: '2' });
+    expect(settled(fields, { players: '4' })).toEqual({ setup: 'farms', players: '4' });
+    expect(settled(fields, { setup: 'solo', players: '4' })).toEqual({ setup: 'solo' });
+    expect(settled([{ name: 'name', label: 'Name' }], {})).toEqual({ name: '' });
   });
 });
 

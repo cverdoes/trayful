@@ -55,6 +55,8 @@ export type ServerMessage =
       revision: number;
       canUndo: boolean;
       canRedo: boolean;
+      /** Nothing has happened since the table was set up, but players sitting down. */
+      untouched?: true;
       /** Who made this change and what it was, so people watching can follow along. */
       activity?: Activity;
     }
