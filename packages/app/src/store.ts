@@ -84,6 +84,8 @@ interface TrayfulStore {
   revision: number;
   canUndo: boolean;
   canRedo: boolean;
+  /** Nothing has happened since the table was set up, but players sitting down. */
+  untouched: boolean;
   status: ConnectionStatus;
   /** Ids of selected top-level objects (pieces on the table and stacks). */
   selection: string[];
@@ -148,6 +150,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
   inviteOpen: false,
   canUndo: false,
   canRedo: false,
+  untouched: false,
   status: 'connecting',
   selection: [],
   moving: {},
@@ -173,6 +176,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
       revision: message.revision,
       canUndo: message.canUndo,
       canRedo: message.canRedo,
+      untouched: message.untouched === true,
       ...(activity && !mine
         ? {
             activity: {

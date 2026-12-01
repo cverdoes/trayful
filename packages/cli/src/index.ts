@@ -25,6 +25,8 @@ Commands:
                            --seed <n>      shuffle seed for a new table
                            --setup <name>  setup for a new table (default: the manifest's
                                            setup; "none" lays everything out in rows)
+                           --players <n>   players to set up a new table for, with a
+                                           setup that takes a count
                            --no-open       do not open a browser window
                            --share         let others on your network join, through
                                            invite links printed at start
@@ -78,8 +80,8 @@ const USAGE: Record<string, string> = {
   validate: 'trayful validate <project-dir> [--json]',
   migrate: 'trayful migrate <project-dir>',
   skill: 'trayful skill [repo-dir]',
-  play: 'trayful play [folder] [--project <id>] [--table <name>] [--port <n>] [--seed <n>] [--setup <name>] [--no-open] [--share] [--tunnel [tailscale|cloudflare]] [--container] [--owner] [--public-url <url>] [--no-pace] [--yes] [--data <folder> [--repo <url> [--branch <name>] [--path <folder>]]]',
-  mcp: 'trayful mcp [folder] [--project <id>] [--table <name>] [--port <n>] [--seed <n>] [--setup <name>] [--yes]',
+  play: 'trayful play [folder] [--project <id>] [--table <name>] [--port <n>] [--seed <n>] [--setup <name>] [--players <n>] [--no-open] [--share] [--tunnel [tailscale|cloudflare]] [--container] [--owner] [--public-url <url>] [--no-pace] [--yes] [--data <folder> [--repo <url> [--branch <name>] [--path <folder>]]]',
+  mcp: 'trayful mcp [folder] [--project <id>] [--table <name>] [--port <n>] [--seed <n>] [--setup <name>] [--players <n>] [--yes]',
 };
 
 /** Runs the CLI and returns the process exit code. */

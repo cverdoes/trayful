@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir, readFile } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import {
   AliasBook,
@@ -10,20 +10,18 @@ import {
   viewFor,
   type Command,
   type PlayerInfo,
-  createTable,
   hasSurface,
-  keepSeats,
-  SetupError,
+  setupSummaries,
+  startOver,
+  type NewTableOptions,
   syncTable,
   type RenderRequest,
-  fromTableFile,
   TableEngine,
   toTableFile,
   type Activity,
   type ClientMessage,
   type ProjectView,
   type ServerMessage,
-  type TableState,
 } from '@trayful/core';
 import { formatDiagnostic, loadProject, type ResolvedProject } from '@trayful/formats';
 import { AgentPace } from './pace.js';
@@ -37,13 +35,22 @@ import { PlaytestRecorder } from './playtestRecorder.js';
 import { PromptBoard } from './prompts.js';
 import { rosterOf } from './roster.js';
 import { checkPromptReach, checkReach, checkSeating, promptAsSeenBy } from './reach.js';
-import { promptsFile, readSavedPrompts, savePrompts, tableFile, writeJson } from './tableFiles.js';
+import { SetupWatch } from './setupWatch.js';
+import {
+  ProjectLoadError,
+  promptsFile,
+  readOrMakeTable,
+  readSavedPrompts,
+  savePrompts,
+  tableFile,
+  writeJson,
+} from './tableFiles.js';
 
 export { SnapshotError } from './pictures.js';
 export type { PlayerDirectory } from './players.js';
 export { tableFile } from './tableFiles.js';
 
-export class ProjectLoadError extends Error {}
+export { ProjectLoadError } from './tableFiles.js';
 
 const TABLE_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -52,6 +59,8 @@ type Listener = (message: ServerMessage) => void;
 export interface SessionOptions {
   seed?: number;
   setup?: string | false;
+  /** Players to set up a new table for, with a setup that takes a count. */
+  playerCount?: number;
   saveDelayMs?: number;
   /**
    * Holds each agent change until it has played out on the tables of people watching,
@@ -60,6 +69,8 @@ export interface SessionOptions {
   agentPace?: boolean;
   version?: number;
   players?: PlayerDirectory;
+  /** Whether the table was just set up, rather than read from its file. */
+  fresh?: boolean;
 }
 
 /**
@@ -97,6 +108,7 @@ export class TableSession {
   );
 
   private readonly saveDelayMs: number;
+  private readonly setupWatch: SetupWatch;
   private version: number;
   /** Records playtests at this table. */
   readonly playtests = new PlaytestRecorder(this, (message) => this.broadcast(message));
@@ -111,6 +123,8 @@ export class TableSession {
     this.pace = new AgentPace(options.agentPace ?? true);
     this.version = options.version ?? 1;
     this.players = options.players;
+    // Before the listener below, so the state it sends knows of the change.
+    this.setupWatch = new SetupWatch(engine, options.fresh ?? false);
     let before = engine.state;
     engine.subscribe((state, change) => {
       this.revision++;
@@ -159,30 +173,11 @@ export class TableSession {
     options: SessionOptions = {},
   ): Promise<TableSession> {
     checkTableName(tableName);
-    const file = tableFile(project, tableName);
-    let state: TableState;
-    try {
-      // The project files may have changed while the table was closed.
-      state = syncTable(fromTableFile(JSON.parse(await readFile(file, 'utf8'))), project);
-    } catch (err) {
-      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-        throw new ProjectLoadError(
-          `Could not open ${path.relative(project.dir, file)}: ${(err as Error).message}`,
-        );
-      }
-      try {
-        state = createTable(project, { name: tableName, seed: options.seed, setup: options.setup });
-      } catch (err) {
-        if (err instanceof SetupError) throw new ProjectLoadError(err.message);
-        throw err;
-      }
-    }
-    const session = new TableSession(
-      project,
-      tableName,
-      new TableEngine(state, project.types),
-      options,
-    );
+    const { state, fresh } = await readOrMakeTable(project, tableName, options);
+    const session = new TableSession(project, tableName, new TableEngine(state, project.types), {
+      ...options,
+      fresh,
+    });
     session.prompts.restore(await readSavedPrompts(promptsFile(project, tableName)));
     await session.save();
     return session;
@@ -227,7 +222,7 @@ export class TableSession {
       table: this.tableName,
       assets: this.project.assets,
       legacy: this.project.legacy,
-      setups: Object.keys(this.project.setups),
+      setups: setupSummaries(this.project),
       ...(this.project.manifest.setup ? { setup: this.project.manifest.setup } : {}),
       // Strip loader bookkeeping; clients only need the type definitions.
       types: componentsOf(this.project),
@@ -244,6 +239,7 @@ export class TableSession {
       // Each player undoes only their own changes.
       canUndo: this.engine.canUndoFor(viewer),
       canRedo: this.engine.canRedoFor(viewer),
+      ...(this.setupWatch.now ? { untouched: true } : {}),
       ...(this.activity
         ? { activity: activities.activityFor(this.activity, state, this.namesFor(viewer)) }
         : {}),
@@ -398,9 +394,7 @@ export class TableSession {
           this.as(player, 'redid their change', () => this.engine.redo(player));
           return undefined;
         case 'reset':
-          this.as(player, 'started a new table', () =>
-            this.reset(message.seed, message.setup, player),
-          );
+          this.as(player, 'started a new table', () => this.reset(message, player));
           return undefined;
         case 'snapshot':
           // Only the host's answers reach the agent; see `PictureRequests`.
@@ -428,12 +422,11 @@ export class TableSession {
 
   /**
    * Replaces the table with a fresh one from the project files, as one undoable step.
-   * Uses the project's default setup unless another (or `false`, for none) is given.
-   * Players sitting at a seat the new table also has stay seated there.
+   * Uses the setup the table was made from unless another (or `false`, for none) is
+   * given. Players sitting at a seat the new table also has stay seated there.
    */
-  reset(seed?: number, setup?: string | false, player?: string): void {
-    const fresh = createTable(this.project, { name: this.tableName, seed, setup });
-    this.engine.replace(keepSeats(this.engine.state, fresh), player);
+  reset(again: NewTableOptions, player?: string): void {
+    this.engine.replace(startOver(this.engine.state, this.project, again), player);
   }
 
   /**

@@ -11,8 +11,33 @@ Setups are scripted starting layouts in `setups/*.yaml`. A new table runs the se
 | `kind` | `"setup"` | yes | Marks this file as a setup. |
 | `name` | text |  | Display name. Default: the file name. |
 | `description` | text |  |  |
-| `surfaces` | list of [SetupSurface](#setupsurface) |  | Surfaces besides the Centre, such as one per player, made before the steps run. Default: only the Centre. |
+| `players` | [SetupPlayers](#setupplayers) |  | How many players the setup is for: a number, or `{ min, max }` for a range. A new table is set up for `min` players unless asked for another count. |
+| `seats` | list of [SetupSeat](#setupseat) |  | Seats for the players, in order. Those in play come first among the surfaces, made before the steps run. With no `players`, the setup is for as many players as it has seats. |
+| `surfaces` | list of [SetupSurface](#setupsurface) |  | Surfaces besides the Centre and the seats, such as a box for what is not played, made before the steps run. Default: only the Centre. |
 | `steps` | list of [SetupStep](#setupstep) | yes | Run in order on an empty table. |
+
+## SetupPlayers
+
+How many players the setup is for: a number, or `{ min, max }` for a range. A new table is set up for `min` players unless asked for another count.
+
+Type: whole number ≥ 1 ≤ 12 or object
+
+### SetupPlayers object form
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `min` | whole number ≥ 1 ≤ 12 | yes |  |
+| `max` | whole number ≥ 1 ≤ 12 | yes |  |
+
+## SetupSeat
+
+A place for one player: a surface they can sit at. A table gets the seats in play only, the ones players sit at first and then the first free ones, one for each player.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `id` | text | yes | Seat id, which `{seat}` stands for in a `for` step's text. Pattern: `^[a-z0-9][a-z0-9-]*$`. |
+| `name` | text |  | Name shown on its tile. Default: the id. |
+| `color` | text |  | Colour of its tile frame and chip: a name from the assets file's colours, such as `red`, or a CSS colour such as `#c5523a`. |
 
 ## SetupSurface
 
@@ -27,7 +52,7 @@ A surface the table starts with besides the Centre, in tile order.
 
 ## SetupStep
 
-One setup instruction. The first key (`place`, `deal` or `shuffle`) decides the kind.
+One setup instruction: `place`, `deal` or `shuffle` decides the kind.
 
 Type: [PlaceStep](#placestep) or [DealStep](#dealstep) or [ShuffleStep](#shufflestep)
 
@@ -38,12 +63,14 @@ Put components or a deck somewhere on the table.
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
 | `place` | text or object | yes | A component id from a library (places every one of them in the inventory), the id of one of them, the start of their ids up to a dot (`worker.red` places `worker.red.1`, `worker.red.2`, …), or `{ deck: <name> }`. |
-| `at` | [Target](#target) | yes | Where something goes: an `[x, y]` position (on the Centre, or on the step's `surface`), a drop area as `component/area` or `component/area/index` (e.g. `main-board/market/2`), or `surface:<id>` for free room on a surface. |
+| `at` | [Target](#target) or map of text to [Target](#target) | yes | Where it goes, or a place for each player count, such as `{ 2: [0, 0], 3: [100, 0] }`. |
 | `face` | `"up"`, `"down"` |  | Turn face up or down. |
-| `surface` | text |  | Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces`. Default: the Centre. Pattern: `^[a-z0-9][a-z0-9-]*$`. |
+| `surface` | text or `"{seat}"` |  | Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces` or `seats`, or `{seat}` for the seat a `for` step is repeated for. Default: the Centre. |
 | `rot` | number |  | Rotation in degrees. |
 | `shuffle` | true or false |  | Shuffle a deck after placing it. |
 | `lock` | true or false |  | Lock it in place, as a board usually is once it is where it belongs. |
+| `for` | `"seat"`, `"other-seats"` |  | Repeat the step for each seat in play (`seat`) or each seat not in play (`other-seats`), in the order of `seats`. In its text, `{seat}` stands for the seat id and `{n}` for its number in `seats`, from 1. |
+| `players` | list of whole number ≥ 1 ≤ 12 |  | Run the step only with these player counts, such as `[3, 4]`. |
 
 ## Target
 
@@ -64,6 +91,8 @@ Deal cards from the top of a deck.
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
 | `deal` | object, see [`deal`](#dealstep-deal) | yes |  |
+| `for` | `"seat"`, `"other-seats"` |  | Repeat the step for each seat in play (`seat`) or each seat not in play (`other-seats`), in the order of `seats`. In its text, `{seat}` stands for the seat id and `{n}` for its number in `seats`, from 1. |
+| `players` | list of whole number ≥ 1 ≤ 12 |  | Run the step only with these player counts, such as `[3, 4]`. |
 
 ### DealStep deal
 
@@ -72,10 +101,10 @@ Deal cards from the top of a deck.
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
 | `from` | text | yes | Deck name. |
-| `to` | [Target](#target) | yes | A snap target fills its spots in order; a position stacks the cards. |
-| `count` | whole number > 0 | yes | Number of cards to deal. |
+| `to` | [Target](#target) or map of text to [Target](#target) | yes | A snap target fills its spots in order; a position stacks the cards. In a `for: seat` step, `hand` deals into the seat's hand: the cards wait there, hidden, for whoever sits at the seat. Or a place for each player count. |
+| `count` | whole number > 0 or map of text to whole number > 0 | yes | Number of cards to deal, or a number for each player count, such as `{ 2: 4, 3: 5 }`. |
 | `face` | `"up"`, `"down"` |  |  |
-| `surface` | text |  | Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces`. Default: the Centre. Pattern: `^[a-z0-9][a-z0-9-]*$`. |
+| `surface` | text or `"{seat}"` |  | Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces` or `seats`, or `{seat}` for the seat a `for` step is repeated for. Default: the Centre. |
 
 ## ShuffleStep
 
@@ -84,6 +113,8 @@ Shuffle a deck.
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
 | `shuffle` | text | yes | Deck name. |
+| `for` | `"seat"`, `"other-seats"` |  | Repeat the step for each seat in play (`seat`) or each seat not in play (`other-seats`), in the order of `seats`. In its text, `{seat}` stands for the seat id and `{n}` for its number in `seats`, from 1. |
+| `players` | list of whole number ≥ 1 ≤ 12 |  | Run the step only with these player counts, such as `[3, 4]`. |
 
 ## Example
 

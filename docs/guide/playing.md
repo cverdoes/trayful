@@ -6,7 +6,7 @@ Drag a piece to move it. While you drag, the board spots it may go to light up, 
 
 ## Tables
 
-A new table starts from the setup named in `trayful.yaml` (Harvest Moon's puts the board in the middle, deals the market and lines up the workers). The table is saved to `tables/table-1.json` inside the project folder as you play, and reopens where you left off. **Start over** in the toolbar's **More** menu sets the table up again from the project files (you can undo it). The table menu at the top switches tables: make a **new table** for another playtest, **duplicate** one to try two moves from the same position, or delete one. **Print and export** in **More** opens [print-and-play](../howto/print-and-play.md) sheets with your components at real size, on A4, Letter or other paper.
+A new table starts from the setup named in `trayful.yaml` (Harvest Moon's puts the board in the middle, deals the market and lines up the workers). The table is saved to `tables/table-1.json` inside the project folder as you play, and reopens where you left off. **Start over** in the toolbar's **More** menu sets the table up again from the project files, with the same setup it was made from (you can undo it). The table menu at the top switches tables: make a **new table** for another playtest, set up by any of the project's setups, **duplicate** one to try two moves from the same position, or delete one. **Print and export** in **More** opens [print-and-play](../howto/print-and-play.md) sheets with your components at real size, on A4, Letter or other paper.
 
 ## Playtests
 
@@ -34,7 +34,7 @@ An empty list, `questions: []`, asks nothing. Agents at the table are not asked;
 
 ## Surfaces
 
-A table can also have [surfaces](../reference/surfaces.md): separate play spaces such as a farm for each player, each in a tile of its own with its own pan and zoom. The chips under the toolbar switch tiles on and off, or show just yours and the Centre; drag pieces from tile to tile or drop them on a chip. Harvest Moon's `2-player-farms` setup gives each player a farm (`--setup 2-player-farms`).
+A table can also have [surfaces](../reference/surfaces.md): separate play spaces such as a farm for each player, each in a tile of its own with its own pan and zoom. The chips under the toolbar switch tiles on and off, or show just yours and the Centre; drag pieces from tile to tile or drop them on a chip. Harvest Moon's `2-player-farms` setup gives each player a farm with two action cards waiting in their hand (`--setup 2-player-farms`).
 
 ![Harvest Moon with a farm for each player: the village board in a large tile on the left, the red and green farms in tiles on the right, and a chip for each surface under the toolbar](../../.github/readme/surfaces.png)
 
@@ -42,16 +42,17 @@ A table can also have [surfaces](../reference/surfaces.md): separate play spaces
 
 Options for `trayful play`, after the folder:
 
-| `trayful play` option | What it does                                                |
-| --------------------- | ----------------------------------------------------------- |
-| `--project <id>`      | In a folder of projects, the one to open first              |
-| `--table <name>`      | Open or create another saved table, e.g. `--table b`        |
-| `--seed <n>`          | Shuffle seed for a new table, for repeatable games          |
-| `--setup <name>`      | Setup for a new table; `none` lays everything out           |
-| `--port <n>`          | Use another port than 4317                                  |
-| `--no-open`           | Do not open a browser window                                |
-| `--share`             | Let others on your network join, by invite link             |
-| `--tunnel`            | Let others anywhere join, through a Cloudflare tunnel       |
-| `--container`         | Run inside a container; see [Run it in Docker](docker.md)   |
-| `--no-pace`           | Answer agents at once, not after people have seen each move |
-| `--yes`               | Serve a folder with other files in it without asking first  |
+| `trayful play` option | What it does                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `--project <id>`      | In a folder of projects, the one to open first                |
+| `--table <name>`      | Open or create another saved table, e.g. `--table b`          |
+| `--seed <n>`          | Shuffle seed for a new table, for repeatable games            |
+| `--setup <name>`      | Setup for a new table; `none` lays everything out             |
+| `--players <n>`       | Players to set up a new table for, if its setup takes a count |
+| `--port <n>`          | Use another port than 4317                                    |
+| `--no-open`           | Do not open a browser window                                  |
+| `--share`             | Let others on your network join, by invite link               |
+| `--tunnel`            | Let others anywhere join, through a Cloudflare tunnel         |
+| `--container`         | Run inside a container; see [Run it in Docker](docker.md)     |
+| `--no-pace`           | Answer agents at once, not after people have seen each move   |
+| `--yes`               | Serve a folder with other files in it without asking first    |

@@ -107,12 +107,29 @@ export const Surface = z
       'A separate play space on the table, with its own positions. Everyone sees every surface.',
   });
 
+export const TableSetup = z
+  .strictObject({
+    name: z.string().min(1).describe('Setup file name without `.yaml`, such as `2-player`.'),
+    players: z
+      .int()
+      .positive()
+      .optional()
+      .describe('Number of players it was set up for, with a setup that takes a count.'),
+  })
+  .meta({ id: 'TableSetup', description: 'The setup a table was made from.' });
+
 export const TableFile = z
   .strictObject({
     format: z.literal(TABLE_FORMAT).describe(`File format version, \`${TABLE_FORMAT}\`.`),
     table: z.string().describe('Table name.'),
     seed: z.int().describe('Seed the table was created with.'),
     rng: z.int().describe('Current random generator state, so shuffles and rolls replay exactly.'),
+    setup: z
+      .union([TableSetup, z.literal(false)])
+      .optional()
+      .describe(
+        "The setup the table was made from, so **Start over** sets it up the same way, or `false` when it was laid out in rows instead of the project's setup. Missing: start over from the manifest's `setup`.",
+      ),
     surfaces: z
       .array(Surface)
       .optional()
@@ -131,6 +148,7 @@ export const TableFile = z
 
 export type Mark = z.infer<typeof Mark>;
 export type Surface = z.infer<typeof Surface>;
+export type TableSetup = z.infer<typeof TableSetup>;
 export type PieceObject = z.infer<typeof PieceObject>;
 export type StackObject = z.infer<typeof StackObject>;
 export type TableFile = z.infer<typeof TableFile>;

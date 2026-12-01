@@ -1,0 +1,20 @@
+# yaml-language-server: $schema=../../../packages/formats/schema/setup.schema.json
+kind: setup
+name: One or two players
+description: A sheet at each player's seat, the dice in the middle, and a spare sheet in the box when one plays alone.
+players: { min: 1, max: 2 }
+seats:
+  - { id: first, name: First player }
+  - { id: second, name: Second player }
+surfaces:
+  - { id: box, name: Box }
+steps:
+  - for: seat
+    place: sheet.{n}
+    at: [0, 0]
+    surface: '{seat}'
+  - for: other-seats
+    place: sheet.{n}
+    at: surface:box
+  - place: d6
+    at: [0, 0]

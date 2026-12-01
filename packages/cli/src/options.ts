@@ -8,6 +8,7 @@ export interface PlayOptions {
   port?: number;
   seed?: number;
   setup?: string | false;
+  players?: number;
   project?: string;
   open: boolean;
   share: boolean;
@@ -50,6 +51,7 @@ const SETTINGS = new Map<string, (value: string | undefined) => Partial<PlayOpti
   ['--port', (value) => ({ port: wholeNumber('--port', value) })],
   ['--seed', (value) => ({ seed: wholeNumber('--seed', value) })],
   ['--setup', (value) => ({ setup: setupName(value) })],
+  ['--players', (value) => ({ players: wholeNumber('--players', value) })],
   ['--public-url', (value) => ({ publicUrl: webAddress(value) })],
   ['--data', (value) => ({ data: needed('--data', 'a folder', value) })],
 ]);

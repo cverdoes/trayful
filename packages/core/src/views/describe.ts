@@ -1,4 +1,10 @@
-import { takesMarks, type DropMode, type Mark, type Vec2 } from '@trayful/formats/browser';
+import {
+  seatOfHand,
+  takesMarks,
+  type DropMode,
+  type Mark,
+  type Vec2,
+} from '@trayful/formats/browser';
 import { objectSize } from '../table/layout.js';
 import { markKey, stampsFor } from '../commands/marks.js';
 import { backData } from './privacy.js';
@@ -15,7 +21,7 @@ import {
   type TableState,
 } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
-import { overviewLines, surfaceLines } from './overview.js';
+import { overviewLines, setupLines, surfaceLines } from './overview.js';
 
 /**
  * Readable views of a table for agents. Face-down cards keep their secrets:
@@ -192,7 +198,7 @@ export function describeTable(
     .filter(shown)
     .map((o) => summarize(state, catalog, o, options.reveal));
   const hands = handLines(state, catalog, options.viewer);
-  const surfaces = surfaceLines(state, surface);
+  const surfaces = [...setupLines(state, surface), ...surfaceLines(state, surface)];
   if (summaries.length === 0) {
     const empty =
       surface === undefined ? `Table "${state.table}" is empty.` : `Surface "${surface}" is empty.`;
@@ -275,7 +281,15 @@ function handLines(state: TableState, catalog: Catalog, viewer: string | undefin
       lines.push(`- ${piece.id}: ${pieceText(summarizePiece(piece, catalog, true), catalog)}`);
     }
   }
-  const others = Object.entries(handCounts(state)).filter(([player]) => player !== viewer);
+  const counts = Object.entries(handCounts(state)).filter(([player]) => player !== viewer);
+  const others = counts.filter(([player]) => seatOfHand(player) === undefined);
+  const waiting = counts.flatMap(([hand, count]) => {
+    const seat = seatOfHand(hand);
+    return seat === undefined ? [] : [`${seat} ${count}`];
+  });
+  if (waiting.length) {
+    lines.push(`Waiting at empty seats for whoever sits there (hidden): ${waiting.join(', ')}`);
+  }
   if (others.length) {
     lines.push(
       `Other players' hands (hidden; "hand:<player>" as "to" gives them pieces): ${others

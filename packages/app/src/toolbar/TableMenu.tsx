@@ -3,7 +3,8 @@ import type { ProjectView } from '@trayful/core';
 import { go } from '../route';
 import { useStore } from '../store';
 import { suggestName, tableChoices } from '../tables';
-import { ask, confirm } from '../ui/dialogs';
+import { countChoices } from './playerCount';
+import { ask, confirm, fill, type FormField } from '../ui/dialogs';
 
 interface ProjectSummary {
   id: string;
@@ -16,6 +17,8 @@ const NEW = '\u0000new';
 const DUPLICATE = '\u0000duplicate';
 const DELETE = '\u0000delete';
 const NEW_PROJECT = '\u0000new-project';
+/** The setup choice that lays everything out in rows, sent as `false`. */
+const NO_SETUP = '';
 
 /** Switches between the tables (and projects) of the workspace, and makes new ones of both. */
 export function TableMenu() {
@@ -86,19 +89,46 @@ async function choose(value: string, view: ProjectView, tables: string[]): Promi
 }
 
 async function createTable(view: ProjectView, tables: string[], copy: boolean): Promise<void> {
-  const name = await ask({
+  const answers = await fill({
     title: copy ? `Duplicate ${view.table}` : 'New table',
-    label: copy ? 'Name for the copy' : 'Name',
-    value: suggestName(tables),
+    fields: [
+      { name: 'name', label: copy ? 'Name for the copy' : 'Name', value: suggestName(tables) },
+      ...(copy || view.setups.length === 0 ? [] : [setupField(view), playersField(view)]),
+    ],
     action: copy ? 'Duplicate' : 'Create',
   });
-  if (!name) return;
+  if (!answers) return;
+  const { name, setup, players } = answers;
   await api('POST', '/api/tables', {
     project: view.project,
     name,
     ...(copy ? { from: view.table } : {}),
+    ...(setup === undefined ? {} : { setup: setup || false }),
+    ...(players === undefined ? {} : { players: Number(players) }),
   });
   go({ project: view.project, table: name });
+}
+
+/** A choice of the project's setups, starting on its default; none lays everything out in rows. */
+function setupField(view: ProjectView): FormField {
+  return {
+    name: 'setup',
+    label: 'Set up as',
+    value: view.setup ?? NO_SETUP,
+    options: [
+      ...view.setups.map((s) => ({ value: s.id, label: s.name })),
+      { value: NO_SETUP, label: 'No setup: everything in rows' },
+    ],
+  };
+}
+
+/** How many players to set up for, when the setup picked takes a count. */
+function playersField(view: ProjectView): FormField {
+  return {
+    name: 'players',
+    label: 'Players',
+    options: (answers) => countChoices(view.setups.find((s) => s.id === answers.setup)?.players),
+  };
 }
 
 /** A new project from the starter, opened at once on its first table. */

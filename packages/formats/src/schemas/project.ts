@@ -164,9 +164,56 @@ export const Target = z.union([Vec2, z.string()]).meta({
     "Where something goes: an `[x, y]` position (on the Centre, or on the step's `surface`), a drop area as `component/area` or `component/area/index` (e.g. `main-board/market/2`), or `surface:<id>` for free room on a surface.",
 });
 
-const OnSurface = Slug.describe(
-  "Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces`. Default: the Centre.",
-);
+const OnSurface = z
+  .union([Slug, z.literal('{seat}')])
+  .describe(
+    "Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces` or `seats`, or `{seat}` for the seat a `for` step is repeated for. Default: the Centre.",
+  );
+
+/** The most players a setup can be for. */
+export const MAX_PLAYERS = 12;
+
+const PlayerCount = z.int().min(1).max(MAX_PLAYERS);
+
+/** A value that can differ by player count: one value, or one for each count, such as `{ 2: 4, 3: 5 }`. */
+function perCount<T extends z.ZodType>(value: T) {
+  return z.union([value, z.record(z.string().regex(/^\d+$/), value)]);
+}
+
+export const SetupPlayers = z
+  .union([PlayerCount, z.strictObject({ min: PlayerCount, max: PlayerCount })])
+  .meta({
+    id: 'SetupPlayers',
+    description:
+      'How many players the setup is for: a number, or `{ min, max }` for a range. A new table is set up for `min` players unless asked for another count.',
+  });
+
+export const SetupSeat = z
+  .strictObject({
+    id: Slug.describe("Seat id, which `{seat}` stands for in a `for` step's text."),
+    name: z.string().min(1).optional().describe('Name shown on its tile. Default: the id.'),
+    color: SurfaceColor.optional(),
+  })
+  .meta({
+    id: 'SetupSeat',
+    description:
+      'A place for one player: a surface they can sit at. A table gets the seats in play only, the ones players sit at first and then the first free ones, one for each player.',
+  });
+
+/** What every kind of step may say about when it runs. */
+const StepRuns = {
+  for: z
+    .enum(['seat', 'other-seats'])
+    .optional()
+    .describe(
+      'Repeat the step for each seat in play (`seat`) or each seat not in play (`other-seats`), in the order of `seats`. In its text, `{seat}` stands for the seat id and `{n}` for its number in `seats`, from 1.',
+    ),
+  players: z
+    .array(PlayerCount)
+    .min(1)
+    .optional()
+    .describe('Run the step only with these player counts, such as `[3, 4]`.'),
+};
 
 export const SetupSurface = z
   .strictObject({
@@ -189,7 +236,9 @@ const Ref = z
 export const PlaceStep = z
   .strictObject({
     place: Ref,
-    at: Target,
+    at: perCount(Target).describe(
+      'Where it goes, or a place for each player count, such as `{ 2: [0, 0], 3: [100, 0] }`.',
+    ),
     face: FaceSide.optional().describe('Turn face up or down.'),
     surface: OnSurface.optional(),
     rot: z.number().optional().describe('Rotation in degrees.'),
@@ -198,6 +247,7 @@ export const PlaceStep = z
       .boolean()
       .optional()
       .describe('Lock it in place, as a board usually is once it is where it belongs.'),
+    ...StepRuns,
   })
   .meta({ id: 'PlaceStep', description: 'Put components or a deck somewhere on the table.' });
 
@@ -205,22 +255,26 @@ export const DealStep = z
   .strictObject({
     deal: z.strictObject({
       from: z.string().describe('Deck name.'),
-      to: Target.describe('A snap target fills its spots in order; a position stacks the cards.'),
-      count: z.int().positive().describe('Number of cards to deal.'),
+      to: perCount(Target).describe(
+        "A snap target fills its spots in order; a position stacks the cards. In a `for: seat` step, `hand` deals into the seat's hand: the cards wait there, hidden, for whoever sits at the seat. Or a place for each player count.",
+      ),
+      count: perCount(z.int().positive()).describe(
+        'Number of cards to deal, or a number for each player count, such as `{ 2: 4, 3: 5 }`.',
+      ),
       face: FaceSide.optional(),
       surface: OnSurface.optional(),
     }),
+    ...StepRuns,
   })
   .meta({ id: 'DealStep', description: 'Deal cards from the top of a deck.' });
 
 export const ShuffleStep = z
-  .strictObject({ shuffle: z.string().describe('Deck name.') })
+  .strictObject({ shuffle: z.string().describe('Deck name.'), ...StepRuns })
   .meta({ id: 'ShuffleStep', description: 'Shuffle a deck.' });
 
 export const SetupStep = z.union([PlaceStep, DealStep, ShuffleStep]).meta({
   id: 'SetupStep',
-  description:
-    'One setup instruction. The first key (`place`, `deal` or `shuffle`) decides the kind.',
+  description: 'One setup instruction: `place`, `deal` or `shuffle` decides the kind.',
 });
 
 export const SetupFile = z
@@ -228,11 +282,18 @@ export const SetupFile = z
     kind: z.literal('setup').describe('Marks this file as a setup.'),
     name: z.string().optional().describe('Display name. Default: the file name.'),
     description: z.string().optional(),
+    players: SetupPlayers.optional(),
+    seats: z
+      .array(SetupSeat)
+      .optional()
+      .describe(
+        'Seats for the players, in order. Those in play come first among the surfaces, made before the steps run. With no `players`, the setup is for as many players as it has seats.',
+      ),
     surfaces: z
       .array(SetupSurface)
       .optional()
       .describe(
-        'Surfaces besides the Centre, such as one per player, made before the steps run. Default: only the Centre.',
+        'Surfaces besides the Centre and the seats, such as a box for what is not played, made before the steps run. Default: only the Centre.',
       ),
     steps: z.array(SetupStep).describe('Run in order on an empty table.'),
   })
@@ -248,4 +309,6 @@ export type InventoryEntry = z.infer<typeof InventoryEntry>;
 export type InventoryFile = z.infer<typeof InventoryFile>;
 export type SetupStep = z.infer<typeof SetupStep>;
 export type SetupSurface = z.infer<typeof SetupSurface>;
+export type SetupSeat = z.infer<typeof SetupSeat>;
+export type SetupPlayers = z.infer<typeof SetupPlayers>;
 export type SetupFile = z.infer<typeof SetupFile>;

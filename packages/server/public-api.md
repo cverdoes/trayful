@@ -171,6 +171,7 @@ export interface OpenOptions extends WorkspaceOptions {
   table?: string;
   seed?: number;
   setup?: string | false;
+  players?: number;
 }
 ```
 
@@ -280,6 +281,7 @@ export interface ServerOptions {
   hostName?: string;
   seed?: number;
   setup?: string | false;
+  players?: number;
   watch?: boolean;
   agentPace?: boolean;
   logger?: boolean;
@@ -346,9 +348,7 @@ export declare class Workspace {
   table(
     projectId: string,
     name: string,
-    options?: {
-      seed?: number;
-      setup?: string | false;
+    options?: NewTableOptions & {
       create?: boolean;
     },
   ): Promise<TableSession>;

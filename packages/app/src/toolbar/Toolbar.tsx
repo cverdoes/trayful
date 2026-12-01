@@ -6,6 +6,8 @@ import { PlaytestNudge } from '../playtests/PlaytestNudge';
 import { useStore } from '../store';
 import { RepositoryChip } from '../repository/RepositoryChip';
 import { TableMenu } from './TableMenu';
+import { countForSeated } from './playerCount';
+import { SeatedNudge } from './SeatedNudge';
 import { moreItems, selectionButtons, type ButtonProps } from './toolbarItems';
 import { sendTargets, toSurface } from '../table/surfaces';
 import { fitWindow } from '../table/viewport';
@@ -29,6 +31,7 @@ export function Toolbar() {
         {host && <RepositoryChip />}
         <PlaytestChip />
         <PlaytestNudge />
+        <SeatedNudge />
         <span
           className={`status status-${status}`}
           title={`Connection: ${status}`}
@@ -134,11 +137,12 @@ function MoreActions() {
   const view = useStore((s) => s.view);
   const host = useStore((s) => s.me?.host ?? false);
   const recording = useStore((s) => !!s.playtest);
+  const seated = useStore((s) => s.view && s.table && countForSeated(s.view, s.table));
   return (
     <Menu
       label="More"
       button={{ kind: 'icon', icon: 'more' }}
-      items={moreItems(view, host, recording)}
+      items={moreItems(view, host, recording, seated)}
     />
   );
 }

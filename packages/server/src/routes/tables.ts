@@ -1,5 +1,6 @@
 import { allowed, caller, isLocalRequest } from '../play/access.js';
 import type { RouteContext, TableQuery } from './context.js';
+import type { NewTableOptions } from '@trayful/core';
 
 /** Projects and tables: viewing them, and the host's table menu. */
 export function registerTableRoutes(ctx: RouteContext): void {
@@ -67,18 +68,21 @@ function registerTableMenu({ app, spaceOf, hostOnly }: RouteContext): void {
   });
 
   app.post<{
-    Body: { project?: string; name?: string; from?: string; setup?: string | false } | undefined;
+    Body: (NewTableOptions & { project?: string; name?: string; from?: string }) | undefined;
   }>('/api/tables', async (request, reply) => {
     if (hostOnly(request, reply)) return;
     const { workspace } = spaceOf(request);
-    const { project = workspace.active.projectId, name, from, setup } = request.body ?? {};
+    const { project = workspace.active.projectId, name, from, ...made } = request.body ?? {};
     if (!name) return reply.code(400).send({ error: 'Give the new table a name.' });
     if ((await workspace.tables(project)).includes(name)) {
       return reply.code(400).send({ error: `There is already a table "${name}".` });
     }
     const session = from
       ? await workspace.duplicateTable(project, from, name)
-      : await workspace.table(project, name, { setup });
+      : await workspace.table(project, name, {
+          setup: made.setup,
+          ...(Number.isInteger(made.players) ? { players: made.players } : {}),
+        });
     return { project: session.projectId, table: session.tableName };
   });
   app.delete<{ Querystring: { project?: string; name: string } }>(

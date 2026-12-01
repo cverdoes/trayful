@@ -1,8 +1,16 @@
-// Draws the question that `confirm` or `ask` has open.
+// Draws the question that `confirm`, `ask` or `fill` has open.
 import { useState } from 'react';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
-import { useDialogs, type OpenDialog } from './dialogs';
+import {
+  choicesOf,
+  settled,
+  useDialogs,
+  type Answers,
+  type FormField,
+  type FormOption,
+  type OpenDialog,
+} from './dialogs';
 import { Field } from './Field';
 
 /** The question open now, as a dialog. Sits once at the top of the app. */
@@ -12,7 +20,7 @@ export function DialogHost() {
   return open.kind === 'confirm' ? (
     <ConfirmDialog open={open} />
   ) : (
-    <AskDialog key={open.question.title} open={open} />
+    <FormDialog key={open.question.title} open={open} />
   );
 }
 
@@ -44,17 +52,22 @@ function ConfirmDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'c
   );
 }
 
-function AskDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'ask' }> }>) {
-  const { title, text, label, value = '', action = 'OK', allowEmpty } = open.question;
-  const [typed, setTyped] = useState(value);
-  const answerable = allowEmpty === true || typed.trim() !== '';
+function FormDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'form' }> }>) {
+  const { title, text, fields, action = 'OK' } = open.question;
+  const [typed, setTyped] = useState<Answers>({});
+  const answers = settled(fields, typed);
+  const shown = fields.filter((f) => f.name in answers);
+  const answerable = shown.every(
+    (f) => f.options !== undefined || f.allowEmpty === true || answers[f.name]!.trim() !== '',
+  );
+  const answer = (name: string, value: string) => setTyped((a) => ({ ...a, [name]: value }));
   return (
     <Dialog
       title={title}
       size="sm"
       onClose={() => open.answer(undefined)}
       onSubmit={() => {
-        if (answerable) open.answer(typed);
+        if (answerable) open.answer(answers);
       }}
       actions={
         <>
@@ -66,9 +79,42 @@ function AskDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'ask' 
       }
     >
       {text && <p>{text}</p>}
-      <Field label={label}>
-        <input type="text" value={typed} onChange={(e) => setTyped(e.target.value)} />
-      </Field>
+      {shown.map((field) => (
+        <Field key={field.name} label={field.label} hint={field.hint}>
+          <FieldBox
+            field={field}
+            choices={choicesOf(field, answers)}
+            value={answers[field.name]!}
+            onChange={answer}
+          />
+        </Field>
+      ))}
     </Dialog>
   );
+}
+
+/** The box of one form field: a drop-down of its choices, or a text box. */
+function FieldBox({
+  field,
+  choices,
+  value,
+  onChange,
+}: Readonly<{
+  field: FormField;
+  choices: readonly FormOption[] | undefined;
+  value: string;
+  onChange: (name: string, value: string) => void;
+}>) {
+  if (choices) {
+    return (
+      <select value={value} onChange={(e) => onChange(field.name, e.target.value)}>
+        {choices.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    );
+  }
+  return <input type="text" value={value} onChange={(e) => onChange(field.name, e.target.value)} />;
 }
