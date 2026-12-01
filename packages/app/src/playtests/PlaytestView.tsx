@@ -52,6 +52,8 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
           {reading.changes} to the table
           {reading.projectChanges > 0 && `, ${reading.projectChanges} to the components`}
         </dd>
+        <dt>Notes</dt>
+        <dd>{reading.notes}</dd>
       </dl>
       <h3>What happened</h3>
       <ol className="playtest-timeline">

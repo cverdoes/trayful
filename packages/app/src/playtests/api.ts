@@ -16,6 +16,7 @@ export interface PlaytestSummary {
   commit?: string;
   players: string[];
   changes: number;
+  notes: number;
   /** How many times the components changed while it ran. */
   projectChanges: number;
 }
@@ -23,7 +24,7 @@ export interface PlaytestSummary {
 /** One moment of a playtest, in words. */
 interface TimelineEntry {
   at: string;
-  kind: 'change' | 'joined' | 'left' | 'project-changed' | 'resumed' | 'end';
+  kind: 'change' | 'note' | 'joined' | 'left' | 'project-changed' | 'resumed' | 'end';
   text: string;
 }
 

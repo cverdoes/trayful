@@ -306,6 +306,14 @@ function playtestExample(): string {
       text: 'drew 1 piece into their hand',
       command: { type: 'draw', from: 'deck:actions', to: 'hand:anna', count: 1 },
     },
+    {
+      kind: 'note',
+      at: '2026-11-29T18:05:30.118Z',
+      player: 'anna',
+      name: 'Anna',
+      text: 'Not sure when the market refills',
+      after: 1,
+    },
     { kind: 'end', at: '2026-11-29T19:31:45.020Z', by: 'host', changes: 412 },
   ];
   const jsonl = lines.map((line) => JSON.stringify(line)).join('\n');

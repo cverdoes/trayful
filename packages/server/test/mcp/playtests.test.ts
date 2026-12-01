@@ -41,16 +41,22 @@ describe('MCP playtest tools', () => {
     const id = /"([^"]+)"/.exec(started.text)![1]!;
     expect(started.text).toContain('at table "table-1"');
     await call('move', { ids: ['coins'], to: [0, 0] });
+    expect((await call('add_note', { text: 'Coins feel scarce', about: ['coins'] })).text).toBe(
+      'Noted in the playtest log.',
+    );
     expect((await call('end_playtest')).text).toBe(
       `Ended playtest "${id}" after 1 change. Read it with read_playtest.`,
     );
 
     const { playtests } = JSON.parse((await call('list_playtests')).text);
     expect(playtests).toMatchObject([
-      { id, table: 'table-1', recording: false, players: ['Claude'], changes: 1 },
+      { id, table: 'table-1', recording: false, players: ['Claude'], changes: 1, notes: 1 },
     ]);
     const short = JSON.parse((await call('read_playtest', { id })).text);
-    expect(short.timeline.map((t: { text: string }) => t.text)).toEqual(['The playtest ended']);
+    expect(short.timeline.map((t: { text: string }) => t.text)).toEqual([
+      'Claude noted: Coins feel scarce',
+      'The playtest ended',
+    ]);
     const full = JSON.parse((await call('read_playtest', { id, moves: true })).text);
     expect(full.timeline[0].text).toMatch(/^Claude moved/);
   });
@@ -66,6 +72,9 @@ describe('MCP playtest tools', () => {
 
   it('explains what it cannot do', async () => {
     expect(await call('end_playtest')).toMatchObject({ isError: true });
+    const note = await call('add_note', { text: 'Too early' });
+    expect(note).toMatchObject({ isError: true });
+    expect(note.text).toContain('only while a playtest runs');
     const missing = await call('read_playtest', { id: 'nope' });
     expect(missing).toMatchObject({ isError: true });
     expect(missing.text).toContain('There is no playtest "nope"');

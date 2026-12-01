@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { keyActions, type Actions } from './actions';
 import { isModeKey, openDesign } from '../modes';
+import { addNote } from '../playtests/notes';
 import { toggleHandTray } from '../table/hand';
 import { closeMagnifier, spaceKey } from '../table/magnify';
 import { useStore } from '../store';
@@ -20,7 +21,7 @@ type ActionName =
   | 'increment'
   | 'decrement';
 
-export type Shortcut = 'undo' | 'redo' | 'escape' | 'help' | 'fit' | 'hand' | ActionName;
+export type Shortcut = 'undo' | 'redo' | 'escape' | 'help' | 'fit' | 'hand' | 'note' | ActionName;
 
 /** The parts of a key press that decide what it does. */
 type KeyPress = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>;
@@ -39,6 +40,7 @@ const KEYS = new Map<string, Shortcut>([
   ['?', 'help'],
   ['0', 'fit'],
   ['h', 'hand'],
+  ['n', 'note'],
   ['f', 'flip'],
   ['q', 'rotateLeft'],
   ['e', 'rotateRight'],
@@ -128,6 +130,11 @@ function perform(shortcut: Shortcut): boolean {
       return true;
     case 'hand':
       toggleHandTray();
+      return true;
+    case 'note':
+      // Only while a playtest runs, for someone who joined the table.
+      if (!state.playtest || !state.me?.player) return false;
+      void addNote();
       return true;
     default: {
       const action = actionFor(keyActions(), shortcut);

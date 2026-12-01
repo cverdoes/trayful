@@ -70,6 +70,26 @@ export const PlaytestChange = z
   })
   .meta({ id: 'PlaytestChange', description: 'One change to the table, in the order made.' });
 
+/** The longest note, in characters: a line or two, like a prompt's text answer. */
+export const NOTE_LENGTH = 500;
+
+export const PlaytestNote = z
+  .strictObject({
+    kind: z.literal('note').describe('Someone at the table wrote down what they noticed.'),
+    at: At,
+    player: Player.describe('Who wrote it.'),
+    name: PlayerName,
+    text: z.string().min(1).max(NOTE_LENGTH).describe('What they wrote.'),
+    about: z
+      .array(z.string())
+      .optional()
+      .describe('Ids of the pieces it is about: the ones they had selected.'),
+    after: z
+      .int()
+      .describe('How many changes were made to the table before it, to place it among them.'),
+  })
+  .meta({ id: 'PlaytestNote', description: 'A note written during the playtest.' });
+
 export const PlaytestPresence = z
   .strictObject({
     kind: z.enum(['joined', 'left']).describe('A player came to the table, or left it.'),
@@ -121,6 +141,7 @@ export const PlaytestLine = z
   .discriminatedUnion('kind', [
     PlaytestStart,
     PlaytestChange,
+    PlaytestNote,
     PlaytestPresence,
     PlaytestProjectChanged,
     PlaytestResumed,

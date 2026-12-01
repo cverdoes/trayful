@@ -22,6 +22,8 @@ export type ClientMessage =
   | { type: 'snapshot'; id: string; png?: string; error?: string }
   /** A player's answer to a prompt they were shown. */
   | { type: 'answer'; prompt: string; answer: PromptAnswer }
+  /** A note for the playtest being recorded, about the pieces named if any. */
+  | { type: 'note'; text: string; about?: string[] }
   /**
    * An engine asks players something: player ids, or `everyone` (every person at the
    * table). Answered with `asked`, or an `error` with the same `requestId`.
@@ -93,10 +95,11 @@ export type ServerMessage =
    */
   | { type: 'events'; events: TableEvent[]; next: number; missed?: boolean };
 
-/** A playtest being recorded: its log's id, and when it started. */
+/** A playtest being recorded: its log's id, when it started, and how many notes it has. */
 export interface PlaytestStatus {
   id: string;
   started: string;
+  notes: number;
 }
 
 /** What to draw for `render-request`: a type, with field values for its `{{field}}` placeholders. */

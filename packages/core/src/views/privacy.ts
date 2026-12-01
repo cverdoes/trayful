@@ -8,6 +8,7 @@ import {
   type TableObject,
   type TableState,
 } from '../table/state.js';
+import type { Listener } from '../engine.js';
 
 /**
  * What one player may know about a table. Pieces in other players' hands and in
@@ -188,6 +189,21 @@ export class AliasBook implements Aliases {
   clear(): void {
     this.byId.clear();
     this.byAlias.clear();
+  }
+
+  /**
+   * Keeps the stand-ins in step with a change to the table. After a shuffle, an undo or
+   * a whole new table nobody may follow a hidden piece by its stand-in id, so those get
+   * new ones.
+   */
+  follow(change: Parameters<Listener>[1], state: TableState): void {
+    const { command } = change;
+    if (change.kind !== 'apply' || command.type === 'replace') this.clear();
+    else if (command.type === 'shuffle') {
+      const stack = state.objects[command.id];
+      if (stack?.kind === 'stack') this.forget(stack.items);
+    }
+    this.prune(state);
   }
 
   /**

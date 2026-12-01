@@ -11,6 +11,9 @@
           "$ref": "#/$defs/PlaytestChange"
         },
         {
+          "$ref": "#/$defs/PlaytestNote"
+        },
+        {
           "$ref": "#/$defs/PlaytestPresence"
         },
         {
@@ -1346,6 +1349,57 @@
       ],
       "additionalProperties": false,
       "description": "One change to the table, in the order made."
+    },
+    "PlaytestNote": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "const": "note",
+          "description": "Someone at the table wrote down what they noticed."
+        },
+        "at": {
+          "type": "string",
+          "description": "When it happened, as an ISO 8601 time in UTC."
+        },
+        "player": {
+          "type": "string",
+          "description": "Who wrote it."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the player, as people saw it at the time."
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500,
+          "description": "What they wrote."
+        },
+        "about": {
+          "description": "Ids of the pieces it is about: the ones they had selected.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "after": {
+          "type": "integer",
+          "minimum": -9007199254740991,
+          "maximum": 9007199254740991,
+          "description": "How many changes were made to the table before it, to place it among them."
+        }
+      },
+      "required": [
+        "kind",
+        "at",
+        "player",
+        "name",
+        "text",
+        "after"
+      ],
+      "additionalProperties": false,
+      "description": "A note written during the playtest."
     },
     "PlaytestPresence": {
       "type": "object",

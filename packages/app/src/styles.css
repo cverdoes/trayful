@@ -2125,13 +2125,26 @@ ol.design-layers {
   line-height: 20px;
 }
 
-.playtest-timeline li:not(.playtest-change) {
+.playtest-timeline li:not(.playtest-change, .playtest-note) {
   color: var(--tf-text-muted);
   font-style: italic;
 }
 
+/* A note stands out from the moves around it, with a bar like a margin note. */
+.playtest-timeline .playtest-note span {
+  padding-left: var(--tf-space-2);
+  border-left: 2px solid var(--tf-primary);
+  font-weight: 600;
+}
+
 .playtest-timeline .playtest-project-changed {
   color: var(--tf-warning);
+}
+
+/* The offer to record a playtest, in the toolbar beside where the chip will be. */
+.playtest-nudge {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* The toolbar's sign that a playtest is being recorded: a red dot that breathes. */

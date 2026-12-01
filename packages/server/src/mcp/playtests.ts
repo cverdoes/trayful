@@ -1,12 +1,14 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { NOTE_LENGTH } from '@trayful/formats';
 import { z } from 'zod';
 import { AGENT_PLAYER } from '../play/players.js';
 import { listPlaytests, readPlaytestLog } from '../play/playtestReading.js';
 import { count, failure, projectParam, text, type ToolContext } from './context.js';
 
-/** Tools for recording playtests and reading their logs. */
+/** Tools for recording playtests, noting things during them, and reading their logs. */
 export function registerPlaytestTools(server: McpServer, ctx: ToolContext): void {
   registerRecording(server, ctx);
+  registerNotes(server, ctx);
   registerReading(server, ctx);
 }
 
@@ -51,6 +53,26 @@ function registerRecording(server: McpServer, ctx: ToolContext): void {
   );
 }
 
+/** Notes for the playtest running at the active table. */
+function registerNotes(server: McpServer, { session }: ToolContext): void {
+  server.registerTool(
+    'add_note',
+    {
+      title: 'Add a playtest note',
+      description: `Write down something you noticed, for the playtest running at the active table: a rule that was unclear, a turn that dragged, a card nobody wanted. It goes into the playtest's log for the designer, after the latest change. Name pieces in \`about\` when it is about them. At most ${NOTE_LENGTH} characters.`,
+      inputSchema: {
+        text: z.string().describe('The note, a line or two.'),
+        about: z.array(z.string()).optional().describe('Ids of the pieces it is about.'),
+      },
+    },
+    ({ text: note, about }) => {
+      const reply = session().handle({ type: 'note', text: note, about }, AGENT_PLAYER);
+      if (reply?.type === 'error') return failure(reply.message);
+      return text('Noted in the playtest log.');
+    },
+  );
+}
+
 /** Listing and reading playtest logs. */
 function registerReading(server: McpServer, ctx: ToolContext): void {
   const { workspace, session } = ctx;
@@ -78,7 +100,7 @@ function registerReading(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Read a playtest',
       description:
-        'One playtest: its summary and what happened, in order. Changes are the words people watching saw, never hidden cards. Leave out moves to see only who came and went and when the components changed.',
+        'One playtest: its summary and what happened, in order. Changes are the words people watching saw, never hidden cards. Leave out moves to see only the notes, who came and went, and when the components changed.',
       inputSchema: {
         project: projectParam,
         id: z.string().describe('Playtest id from list_playtests, such as `2026-11-29-table-1-1`.'),

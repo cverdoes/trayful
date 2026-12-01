@@ -11,6 +11,7 @@ import {
   type TableState,
 } from '@trayful/core';
 import {
+  NOTE_LENGTH,
   PLAYTEST_FORMAT,
   type ComponentType,
   type PlaytestLine,
@@ -58,6 +59,9 @@ export interface EndedPlaytest {
   changes: number;
 }
 
+/** The most pieces a note names: more than anyone selects to point at. */
+const MAX_ABOUT = 50;
+
 /** The component definitions of a project, without the loader's bookkeeping. */
 export function componentsOf(project: ResolvedProject): Record<string, ComponentType> {
   return Object.fromEntries(
@@ -80,6 +84,7 @@ export class Playtest {
   private logId = '';
   private startedAt = '';
   private changes = 0;
+  private notes = 0;
   private fingerprint = '';
   private components: Record<string, ComponentType> = {};
   private readonly stopListening: () => void;
@@ -157,7 +162,35 @@ export class Playtest {
 
   /** The log's id and when the playtest started, for people at the table. */
   get status(): PlaytestStatus {
-    return { id: this.logId, started: this.startedAt };
+    return { id: this.logId, started: this.startedAt, notes: this.notes };
+  }
+
+  /**
+   * Records a note from someone at the table, about the pieces named if any. Throws
+   * when there is nothing to write, or too much.
+   */
+  note(player: string, text: string, about: readonly string[] = []): void {
+    const written = text.trim();
+    if (!written) throw new PlaytestError('Write something in the note.');
+    if (written.length > NOTE_LENGTH) {
+      throw new PlaytestError(`A note can be at most ${NOTE_LENGTH} characters long.`);
+    }
+    const { objects } = this.table.engine.state;
+    const pieces = [...new Set(about)]
+      .filter((id) => Object.hasOwn(objects, id))
+      .slice(0, MAX_ABOUT);
+    const name = this.table.roster().find((p) => p.id === player)?.name ?? player;
+    this.notes++;
+    const line: PlaytestLine = {
+      kind: 'note',
+      at: now(),
+      player,
+      name,
+      text: written,
+      ...(pieces.length ? { about: pieces } : {}),
+      after: this.changes,
+    };
+    this.queue(() => this.append(line));
   }
 
   /** Records a change to the table, as people watching saw it. */
@@ -234,6 +267,7 @@ export class Playtest {
     for (const line of lines) {
       if (line.kind === 'start') this.startedAt = line.at;
       if (line.kind === 'change') this.changes++;
+      if (line.kind === 'note') this.notes++;
       if (line.kind === 'start' || line.kind === 'project-changed') {
         const removed = new Set(line.kind === 'project-changed' ? line.removed : []);
         this.fingerprint = line.fingerprint;
@@ -333,6 +367,16 @@ export class PlaytestRecorder {
 
   changed(event: ChangeEvent, command: HistoryStep, state: TableState): void {
     this.recording?.changed(event, command, state);
+  }
+
+  /** Records a note, and tells the table how many there are now. Throws if no playtest runs. */
+  note(player: string | undefined, text: unknown, about: unknown): void {
+    if (!player) throw new PlaytestError('Join the table to add a note.');
+    if (!this.recording) throw new PlaytestError('Notes are kept only while a playtest runs.');
+    if (typeof text !== 'string') throw new PlaytestError('A note needs its text.');
+    const ids = Array.isArray(about) ? about.filter((id) => typeof id === 'string') : [];
+    this.recording.note(player, text, ids);
+    this.announce(this.message);
   }
 
   projectChanged(): void {

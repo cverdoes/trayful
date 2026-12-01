@@ -114,6 +114,7 @@ function PlaytestTable({ playtests }: Readonly<{ playtests: PlaytestSummary[] }>
           <th scope="col">Players</th>
           <th scope="col">Length</th>
           <th scope="col">Changes</th>
+          <th scope="col">Notes</th>
           <th scope="col">Version</th>
         </tr>
       </thead>
@@ -129,6 +130,7 @@ function PlaytestTable({ playtests }: Readonly<{ playtests: PlaytestSummary[] }>
             <td>{p.players.join(', ')}</td>
             <td className={p.recording ? 'playtest-recording' : undefined}>{duration(p)}</td>
             <td>{p.changes}</td>
+            <td>{p.notes}</td>
             <td className="playtest-version">{versionOf(p)}</td>
           </tr>
         ))}

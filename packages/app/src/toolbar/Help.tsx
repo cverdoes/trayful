@@ -26,6 +26,7 @@ const SHORTCUTS: [string, string][] = [
   ],
   ['H', 'Shrink your hand to a bubble in the corner, or open it again'],
   ['M', 'Switch to the designer, and back again (the host only)'],
+  ['N', 'While a playtest is recorded: add a note about what you noticed'],
   ['F', 'Flip'],
   ['Q / E', 'Rotate left / right'],
   ['D', 'Draw the top card of the selected pile'],
