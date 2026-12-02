@@ -4,6 +4,7 @@
 import { Icon } from '../../ui/Icon';
 import { columnWidths, pastedInto, type Cell } from './grid';
 import { AddRow, cellName, GridFrame, RowHead } from './GridFrame';
+import { ImageCell } from './ImageCell';
 import {
   nextColumn,
   replaced,
@@ -39,7 +40,7 @@ export function CsvGrid({
   return (
     <GridFrame
       onFocusRow={onFocusRow}
-      widths={columnWidths(table)}
+      widths={columnWidths(table, columns)}
       size={{ rows: table.rows.length, cols: table.header.length, header: true }}
       trailing
       onPaste={paste}
@@ -53,7 +54,7 @@ export function CsvGrid({
             {table.header.map((name, j) => (
               <td key={j} {...cellName({ row: i, col: j })}>
                 <CsvCell
-                  choices={columns.find((c) => c.name === name)?.field.enum}
+                  column={columns.find((c) => c.name === name)}
                   label={`${columnName(table, j)}, row ${i + 1}`}
                   value={row[j] ?? ''}
                   onChange={(cell) => setRows(replaced(table.rows, i, replaced(row, j, cell)))}
@@ -74,16 +75,28 @@ export function CsvGrid({
 
 /** A cell's text: typed, or picked from a drop-down when its column's field has choices. */
 function CsvCell({
-  choices,
+  column,
   label,
   value,
   onChange,
 }: Readonly<{
-  choices?: (string | number)[];
+  /** The component's field this column fills in, if it is one. */
+  column?: Column;
   label: string;
   value: string;
   onChange: (value: string) => void;
 }>) {
+  if (column?.field.type === 'image') {
+    return (
+      <ImageCell
+        field={column.name}
+        value={value}
+        label={label}
+        onChange={(image) => onChange(image ?? '')}
+      />
+    );
+  }
+  const choices = column?.field.enum;
   if (!choices) {
     return (
       <input
