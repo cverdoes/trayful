@@ -1,6 +1,7 @@
 import { setupToRepeat, type ProjectView, type TableView } from '@trayful/core';
 import type { Actions } from './actions';
 import { startRecording } from '../playtests/PlaytestChip';
+import { saveAsSetup } from './saveSetup';
 import { go } from '../route';
 import { useStore } from '../store';
 import { confirm, fill } from '../ui/dialogs';
@@ -101,6 +102,12 @@ export function moreItems(
           : 'Record every move at this table, who comes and goes, and which components are played',
         disabled: recording,
         onSelect: () => startRecording(at),
+      },
+      {
+        label: 'Save as setup…',
+        icon: 'download',
+        hint: 'Keep the table as it lies now as a setup, to start new tables from',
+        onSelect: () => void saveAsSetup(at),
       },
     );
   }

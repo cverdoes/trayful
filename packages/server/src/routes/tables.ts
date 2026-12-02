@@ -1,4 +1,5 @@
 import { allowed, caller, isLocalRequest } from '../play/access.js';
+import { saveSetup } from '../projects/savedSetups.js';
 import type { RouteContext, TableQuery } from './context.js';
 import type { NewTableOptions } from '@trayful/core';
 
@@ -58,7 +59,7 @@ function registerProjectViews({
 }
 
 /** New projects, and new, duplicated and deleted tables, for the table menu in the browser. */
-function registerTableMenu({ app, spaceOf, hostOnly }: RouteContext): void {
+function registerTableMenu({ app, spaceOf, sessionFor, hostOnly }: RouteContext): void {
   app.post<{ Body: { name?: string } | undefined }>('/api/projects', async (request, reply) => {
     if (hostOnly(request, reply)) return;
     const name = request.body?.name?.trim();
@@ -85,6 +86,21 @@ function registerTableMenu({ app, spaceOf, hostOnly }: RouteContext): void {
         });
     return { project: session.projectId, table: session.tableName };
   });
+  // The table as it lies now, written down as a setup in the project's files.
+  app.post<{ Body: (TableQuery & { name?: string; replace?: boolean }) | undefined }>(
+    '/api/setups',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const { name, replace, ...query } = request.body ?? {};
+      if (!name?.trim()) return reply.code(400).send({ error: 'Give the setup a name.' });
+      const session = await sessionFor(request, query);
+      const state = session.engine.state;
+      return saveSetup(spaceOf(request).workspace, session.projectId, state, {
+        name,
+        replace: replace === true,
+      });
+    },
+  );
   app.delete<{ Querystring: { project?: string; name: string } }>(
     '/api/tables',
     async (request, reply) => {
