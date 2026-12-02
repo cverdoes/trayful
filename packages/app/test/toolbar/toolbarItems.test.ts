@@ -34,6 +34,7 @@ describe('moreItems', () => {
       ['Print and export', false],
       ['Invite players…', false],
       ['Start playtest', false],
+      ['Save as setup…', false],
       ['Start over…', true],
     ]);
     items[1]!.onSelect();

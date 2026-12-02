@@ -45,6 +45,18 @@ describe('the table menu', () => {
     expect(await server.workspace.tables(server.session.projectId)).toEqual(['empty', 'table-1']);
   });
 
+  it('saves the table as a setup, and asks before replacing one', async () => {
+    const saved = await post('/api/setups', { name: 'Opening' });
+    expect(await saved.json()).toEqual({ id: 'opening', file: 'setups/opening.yaml', inHands: 0 });
+    expect(Object.keys(server.workspace.project(server.session.projectId).setups)).toContain(
+      'opening',
+    );
+    const again = await post('/api/setups', { name: 'Opening' });
+    expect(again.status).toBe(409);
+    expect((await post('/api/setups', { name: 'Opening', replace: true })).status).toBe(200);
+    expect((await post('/api/setups', { name: ' ' })).status).toBe(400);
+  });
+
   it('makes new projects beside the one it was started on', async () => {
     expect((await post('/api/projects', { name: ' ' })).status).toBe(400);
     const made = await post('/api/projects', { name: 'Moon Market' });
