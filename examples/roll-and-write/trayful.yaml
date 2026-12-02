@@ -8,3 +8,12 @@ assets: assets.yaml
 libraries: [library/*.yaml]
 inventory: inventory.yaml
 setup: 2-player
+# Asked of everyone who played when a playtest ends; leave this out for the three default questions.
+playtest:
+  questions:
+    - text: How much did you enjoy it?
+      answer: rating
+    - text: Which row did you fill first?
+      answer: choice
+      options: [Top, Middle, Bottom, No plan]
+    - text: When did you stop having choices?

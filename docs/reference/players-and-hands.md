@@ -10,7 +10,7 @@ Everyone at a Trayful table is a **player**: the host who runs `trayful play`, g
 | Guest  | Opens an invite link to a table, then picks a name          | Play on the tables they were invited to, and start them over |
 | Agent  | Connects to `/mcp` on the host's computer                   | Play and author, as player `claude`                          |
 
-A player id is made from the name: lowercase letters, digits and dashes, such as `bob` or `asa-oberg` (a second "Bob" becomes `bob-2`). A browser remembers its player in a cookie, so a guest who comes back with the same browser is the same player.
+A player id is made from the name: lowercase letters, digits and dashes, such as `bob` or `asa-oberg` (a second "Bob" becomes `bob-2`). A browser remembers its player in a cookie, for the address it joined on, so a guest who comes back with the same browser to the same address is the same player. A guest whose browser Trayful does not know, such as after a tunnel's address changed, picks who they are on the join screen from the guests of that table who are away, and the host confirms it; they get that player back, with their seat and hand. A player stays signed in on up to five browsers. The host can also make a one-time return link for a guest who is away (`/back/…`), and put the cards in their hand on the table, face down.
 
 Players, the tables each guest was invited to, and the invites are kept in `.trayful/players.json` in the folder of projects Trayful serves (with `--data`, in the data folder). It holds no passwords, only fingerprints of the browser cookies; the `.trayful/` folder leaves itself out of version control. Trayful 0.3 and earlier kept the file in the project when started on one project's folder; Trayful moves it the first time it starts there. Deleting the file stops every invite link working and forgets every guest.
 
@@ -26,6 +26,8 @@ Anywhere a command takes a place to go, `hand:<player id>` puts pieces into that
 | `deal`  | `{ "type": "deal", "from": "deck:actions", "to": ["hand:alice", "hand:bob"] }` |
 | `take`  | `{ "type": "take", "id": "action-card.harvest.2", "to": "hand:alice" }`        |
 | `move`  | `{ "type": "move", "ids": ["action-card.storm"], "to": "hand:claude" }`        |
+
+A [setup](setup.md) can deal into the hands of seats before anyone sits there. Those cards wait at the seat as `hand: seat:<seat id>` in the saved table, hidden from everyone, the host and agents included; whoever sits at the seat first picks them up.
 
 Moving a pile into a hand puts each of its cards there. Zones and locked pieces, such as a board a setup locked, cannot go in a hand.
 

@@ -107,6 +107,11 @@ export type Growth =
       table: string;
     }
   | {
+      kind: 'playtest';
+      project: string;
+      table: string;
+    }
+  | {
       kind: 'file';
       project: string;
       bytes: number;
@@ -166,6 +171,7 @@ export interface OpenOptions extends WorkspaceOptions {
   table?: string;
   seed?: number;
   setup?: string | false;
+  players?: number;
 }
 ```
 
@@ -219,6 +225,7 @@ export declare class Repository {
   switchBranch(name: string): Promise<RepositorySettings>;
   includeProject(id: string): Promise<void>;
   snapshotTables(message?: string): Promise<boolean>;
+  version(projectId: string): Promise<GitVersion | undefined>;
   status(): Promise<RepositoryStatus>;
 }
 ```
@@ -274,6 +281,7 @@ export interface ServerOptions {
   hostName?: string;
   seed?: number;
   setup?: string | false;
+  players?: number;
   watch?: boolean;
   agentPace?: boolean;
   logger?: boolean;
@@ -320,6 +328,7 @@ From `src/projects/workspace.ts`.
 export declare class Workspace {
   readonly players: Players;
   limits: Limits;
+  readonly replays: PlaytestReplays;
   get root(): string;
   get notes(): readonly string[];
   get active(): TableSession;
@@ -339,15 +348,14 @@ export declare class Workspace {
   table(
     projectId: string,
     name: string,
-    options?: {
-      seed?: number;
-      setup?: string | false;
+    options?: NewTableOptions & {
       create?: boolean;
     },
   ): Promise<TableSession>;
   tables(projectId: string): Promise<string[]>;
   duplicateTable(projectId: string, from: string, to: string): Promise<TableSession>;
   deleteTable(projectId: string, name: string): Promise<void>;
+  startPlaytest(session: TableSession, by?: string): Promise<Playtest>;
   createProject(name: string): Promise<ProjectEntry>;
   reload(projectId: string): Promise<string[]>;
   saveAll(): Promise<void>;
@@ -372,5 +380,6 @@ export interface WorkspaceOptions {
   playerStore?: PlayerStore;
   hostName?: string;
   beforeNewProject?: (id: string) => Promise<void>;
+  gitVersion?: (projectId: string) => Promise<GitVersion | undefined>;
 }
 ```

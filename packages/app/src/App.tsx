@@ -9,12 +9,13 @@ import { Activity, ErrorToast, Problems } from './Notices';
 import { InviteDialog } from './toolbar/Invite';
 import { Designer } from './design/Designer';
 import { ClosedScreen, ExpiredInviteScreen, HandTray, JoinScreen } from './Players';
-import { Print } from './Print';
+import { PlaytestsPage } from './playtests/PlaytestsPage';
+import { PrintPage } from './print/PrintPage';
 import { ConflictBanner } from './repository/ConflictBanner';
 import { ConnectScreen } from './repository/ConnectScreen';
 import { Prompts } from './Prompts';
 import { RenderJob } from './render/Preview';
-import { route } from './route';
+import { route, useAddress } from './route';
 import { useStore } from './store';
 import { Table } from './table/Table';
 import { pageOf } from './table/viewport';
@@ -36,11 +37,16 @@ export function App() {
   return <Page />;
 }
 
-/** The page the address asks for: the print sheets, design mode, or the table. */
+/**
+ * The page the address asks for: the print sheets, design mode, the playtests, or
+ * the table. Switching between the modes changes the address without a reload.
+ */
 function Page() {
-  const { print, design } = route();
-  if (print) return <Print />;
+  useAddress();
+  const { print, design, playtests } = route();
+  if (print) return <PrintPage />;
   if (design) return <Designer />;
+  if (playtests) return <PlaytestsPage />;
   return <TableApp />;
 }
 

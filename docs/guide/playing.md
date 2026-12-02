@@ -2,15 +2,39 @@
 
 ## Moving pieces
 
-Drag a piece to move it. While you drag, the board spots it may go to light up, and dropping it near one snaps it in; pieces on a board move along with the board. Drag the top card off a pile to draw it, and drop cards on a pile to stack them; hold Shift to drag a whole pile. Pieces sharing a group spot, like markers on a score track, stay separate: click one to list them all and pick the one you want. Double-click a card to flip it or a die to roll it. Click to select, Shift+click or Shift+drag on empty table to select several, then use the buttons that appear in the toolbar for what you selected, or the keys: **F** flip, **Q**/**E** rotate, **D** draw, **S** shuffle, **V** fan or spread a pile out (then drag out any card), **R** roll, **+**/**−** counters, **L** lock or unlock (setups can lock a board in place), **H** shrink your hand to a bubble and back, **Ctrl+Z** undo. Hold **Space** over a piece to see it large in the middle of the screen, so its text is easy to read (a board shows with everything on it); a quick tap keeps it there until the next. Drag empty table to pan, scroll to zoom, **0** to fit, **?** for all shortcuts.
+Drag a piece to move it. While you drag, the board spots it may go to light up, and dropping it near one snaps it in; pieces on a board move along with the board. Drag the top card off a pile to draw it, and drop cards on a pile to stack them; hold Shift to drag a whole pile. Pieces sharing a group spot, like markers on a score track, stay separate: click one to list them all and pick the one you want. Double-click a card to flip it or a die to roll it. Click to select, Shift+click or Shift+drag on empty table to select several, then use the buttons that appear in the toolbar for what you selected, or the keys: **F** flip, **Q**/**E** rotate, **D** draw, **S** shuffle, **V** fan or spread a pile out (then drag out any card), **R** roll, **+**/**−** counters, **L** lock or unlock (setups can lock a board in place), **H** shrink your hand to a bubble and back, **M** switch to the [designer](../howto/design-components.md) and back (the host only), **Ctrl+Z** undo. Hold **Space** over a piece to see it large in the middle of the screen, so its text is easy to read (a board shows with everything on it); a quick tap keeps it there until the next. Drag empty table to pan, scroll to zoom, **0** to fit, **?** for all shortcuts.
 
 ## Tables
 
-A new table starts from the setup named in `trayful.yaml` (Harvest Moon's puts the board in the middle, deals the market and lines up the workers). The table is saved to `tables/table-1.json` inside the project folder as you play, and reopens where you left off. **Start over** in the toolbar's **More** menu sets the table up again from the project files (you can undo it). The menu next to the game's name switches tables: make a **new table** for another playtest, **duplicate** one to try two moves from the same position, or delete one. **Print and play** in **More** opens [print-and-play](../howto/print-and-play.md) sheets with every component at real size.
+A new table starts from the setup named in `trayful.yaml` (Harvest Moon's puts the board in the middle, deals the market and lines up the workers). The table is saved to `tables/table-1.json` inside the project folder as you play, and reopens where you left off. **Start over** in the toolbar's **More** menu sets the table up again from the project files, with the same setup it was made from (you can undo it). The table menu at the top switches tables: make a **new table** for another playtest, set up by any of the project's setups, **duplicate** one to try two moves from the same position, or delete one. **Print and export** in **More** opens [print-and-play](../howto/print-and-play.md) sheets with your components at real size, on A4, Letter or other paper.
+
+## Playtests
+
+To keep a record of a game, pick **Start playtest** in **More**. Trayful writes everything that happens at the table to the project's `playtests/` folder: every move, who came and went, and which version of the components was played (the `version` label in `trayful.yaml`, a fingerprint of the project files and, on a git-backed Trayful, the commit). Edit a component during the game and the record notes the new version from that moment. While it runs, everyone at the table sees **Recording** in the toolbar, so tell your playtesters; click it to **End playtest**. A playtest still running when Trayful stops goes on when the table opens again.
+
+While a playtest runs, anyone who joined the table can write down what they notice: press **N**, or the note button beside **Recording**, and type a line or two. A note is about the pieces you have selected, if any, and lands in the record after the latest move. Only you, the host, read the notes: the chip counts them for you, and the Playtests page shows them among the moves. When a second person joins and nothing is being recorded, Trayful offers to start a playtest; nothing is recorded until you say so.
+
+When you end a playtest, everyone who played is asked three questions, as prompts they answer at the table: how much they enjoyed it (1 to 5), whether anything was confusing, and what they would change first. The questions stay open after the game, so a tester who already left answers them the next time they open the table, even after Trayful restarted. Each answer is added to the record as it comes in, with who gave it. To ask your own questions, or to collect the answers without names, say so in `trayful.yaml`:
+
+```yaml
+playtest:
+  anonymous: true
+  questions:
+    - text: How much did you enjoy it?
+      answer: rating # 1 to 5; the first rating is averaged on the Playtests page
+    - text: Which round dragged?
+      answer: choice
+      options: [First, Middle, Last]
+    - text: What would you change first? # answered in words
+```
+
+An empty list, `questions: []`, asks nothing. Agents at the table are not asked; their notes say what they noticed.
+
+**Playtests**, beside **Design** and **Play** at the top, lists every playtest of the project: when, at which table, who played, how long, on which version and the average rating. Open one to read the answers and what happened, a line for each moment and each note, and **Copy as Markdown** to paste it into your notes. The page shows only what everyone at the table could see, so it never names the cards in someone's hand. Once a playtest has ended, its timeline doubles as a replay: click a line to see the table as it stood at that moment, and step through the game with the arrow buttons or the **←** and **→** keys (**Home** and **End** jump to the start and the end). The replay shows everything, every player's hand face up below the table, and draws the cards as they were at that moment, also when you edited them during the game. It only shows the game; nothing you do there changes a table. An agent can start, end and read playtests as well (see [Working with agents](agents.md#recording-a-playtest)).
 
 ## Surfaces
 
-A table can also have [surfaces](../reference/surfaces.md): separate play spaces such as a farm for each player, each in a tile of its own with its own pan and zoom. The chips under the toolbar switch tiles on and off, or show just yours and the Centre; drag pieces from tile to tile or drop them on a chip. Harvest Moon's `2-player-farms` setup gives each player a farm (`--setup 2-player-farms`).
+A table can also have [surfaces](../reference/surfaces.md): separate play spaces such as a farm for each player, each in a tile of its own with its own pan and zoom. The chips under the toolbar switch tiles on and off, or show just yours and the Centre; drag pieces from tile to tile or drop them on a chip. Harvest Moon's `2-player-farms` setup gives each player a farm with two action cards waiting in their hand (`--setup 2-player-farms`).
 
 ![Harvest Moon with a farm for each player: the village board in a large tile on the left, the red and green farms in tiles on the right, and a chip for each surface under the toolbar](../../.github/readme/surfaces.png)
 
@@ -18,16 +42,17 @@ A table can also have [surfaces](../reference/surfaces.md): separate play spaces
 
 Options for `trayful play`, after the folder:
 
-| `trayful play` option | What it does                                                |
-| --------------------- | ----------------------------------------------------------- |
-| `--project <id>`      | In a folder of projects, the one to open first              |
-| `--table <name>`      | Open or create another saved table, e.g. `--table b`        |
-| `--seed <n>`          | Shuffle seed for a new table, for repeatable games          |
-| `--setup <name>`      | Setup for a new table; `none` lays everything out           |
-| `--port <n>`          | Use another port than 4317                                  |
-| `--no-open`           | Do not open a browser window                                |
-| `--share`             | Let others on your network join, by invite link             |
-| `--tunnel`            | Let others anywhere join, through a Cloudflare tunnel       |
-| `--container`         | Run inside a container; see [Run it in Docker](docker.md)   |
-| `--no-pace`           | Answer agents at once, not after people have seen each move |
-| `--yes`               | Serve a folder with other files in it without asking first  |
+| `trayful play` option | What it does                                                  |
+| --------------------- | ------------------------------------------------------------- |
+| `--project <id>`      | In a folder of projects, the one to open first                |
+| `--table <name>`      | Open or create another saved table, e.g. `--table b`          |
+| `--seed <n>`          | Shuffle seed for a new table, for repeatable games            |
+| `--setup <name>`      | Setup for a new table; `none` lays everything out             |
+| `--players <n>`       | Players to set up a new table for, if its setup takes a count |
+| `--port <n>`          | Use another port than 4317                                    |
+| `--no-open`           | Do not open a browser window                                  |
+| `--share`             | Let others on your network join, by invite link               |
+| `--tunnel`            | Let others anywhere join, through a Cloudflare tunnel         |
+| `--container`         | Run inside a container; see [Run it in Docker](docker.md)     |
+| `--no-pace`           | Answer agents at once, not after people have seen each move   |
+| `--yes`               | Serve a folder with other files in it without asking first    |

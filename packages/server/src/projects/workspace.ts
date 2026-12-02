@@ -1,7 +1,7 @@
 import { existsSync, watch, type FSWatcher } from 'node:fs';
 import { cp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { fromTableFile, toTableFile } from '@trayful/core';
+import { fromTableFile, toTableFile, type NewTableOptions } from '@trayful/core';
 import {
   formatDiagnostic,
   loadProject,
@@ -14,6 +14,9 @@ import { packagedVersion, resourceDir } from '../shipped/resources.js';
 import { adoptPlayers, markBase, projectDirs, resolveBase } from './base.js';
 import { FilePlayerStore, Players, type Player, type PlayerStore } from '../play/players.js';
 import { checkTableName, ProjectLoadError, TableSession, tableFile } from '../play/session.js';
+import { notDefinition } from '../play/projectFiles.js';
+import type { GitVersion, Playtest } from '../play/playtest.js';
+import { PlaytestReplays } from '../play/playtestReplay.js';
 import { promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
 import { checkLimits, noLimits, type Limits } from '../play/limits.js';
 
@@ -49,6 +52,8 @@ export interface WorkspaceOptions {
    * git-backed Trayful to check the folder out.
    */
   beforeNewProject?: (id: string) => Promise<void>;
+  /** Where a project's files stand in git, for a git-backed Trayful to stamp playtests. */
+  gitVersion?: (projectId: string) => Promise<GitVersion | undefined>;
 }
 
 /** Which project and table to open first, and how to make the table if it is new. */
@@ -57,6 +62,7 @@ export interface OpenOptions extends WorkspaceOptions {
   table?: string;
   seed?: number;
   setup?: string | false;
+  players?: number;
 }
 
 /** Where `trayful new` and `create_project` copy a fresh project from. */
@@ -65,16 +71,9 @@ export function starterDir(): string {
 }
 
 const DEFAULT_TABLE = 'table-1';
-/**
- * Path parts whose files do not affect the project definition: saved tables, installed
- * dependencies, and anything whose name starts with a dot. That covers folders such as
- * `.git` and `.vscode` and files such as `.DS_Store`, which tools write on their own.
- */
-const IGNORED_PART = /(?:^|[\\/])(?:tables|node_modules|\.[^\\/]*)(?:[\\/]|$)/;
-
 /** Whether a change to `file` can be skipped. `.tmp` files are editors' half-written saves. */
 function ignored(file: string): boolean {
-  return IGNORED_PART.test(file) || file.endsWith('.tmp');
+  return notDefinition(file) || file.endsWith('.tmp');
 }
 
 /**
@@ -97,6 +96,8 @@ export class Workspace {
   private rootDir = '';
   private watched = new Set<string>();
   private notesNow: string[] = [];
+  /** Finished playtests replayed step by step, for the host. */
+  readonly replays = new PlaytestReplays();
 
   private constructor(
     private readonly options: WorkspaceOptions,
@@ -184,6 +185,7 @@ export class Workspace {
     this.activeTable = await this.table(entry.id, options.table ?? DEFAULT_TABLE, {
       seed: options.seed,
       setup: options.setup,
+      players: options.players,
     });
     if (this.options.watch ?? true) this.watchAll();
     for (const listener of this.attachListeners) listener();
@@ -223,7 +225,7 @@ export class Workspace {
   async table(
     projectId: string,
     name: string,
-    options: { seed?: number; setup?: string | false; create?: boolean } = {},
+    options: NewTableOptions & { create?: boolean } = {},
   ): Promise<TableSession> {
     checkTableName(name);
     const key = `${projectId}/${name}`;
@@ -249,7 +251,7 @@ export class Workspace {
     projectId: string,
     project: ResolvedProject,
     name: string,
-    options: { seed?: number; setup?: string | false; create?: boolean },
+    options: NewTableOptions & { create?: boolean },
   ): Promise<TableSession> {
     if (!existsSync(tableFile(project, name))) {
       if (options.create === false) {
@@ -257,14 +259,18 @@ export class Workspace {
       }
       await checkLimits(this.limits, { kind: 'table', project: projectId });
     }
-    return TableSession.create(project, name, {
+    const session = await TableSession.create(project, name, {
       seed: options.seed,
       setup: options.setup,
+      playerCount: options.players,
       saveDelayMs: this.options.saveDelayMs,
       agentPace: this.options.agentPace,
       version: this.entry(projectId).version,
       players: this.players,
     });
+    // A playtest that was running when the server stopped goes on.
+    await session.playtests.resume();
+    return session;
   }
 
   /** Saved and open tables of a project, sorted by name. */
@@ -321,11 +327,20 @@ export class Workspace {
       throw new ProjectLoadError(`Project "${projectId}" has no table "${name}".`);
     }
     if (session) {
+      // A playtest's log stays, finished, when its table goes.
+      if (session.playtests.current) await session.playtests.end();
       await session.close();
       this.sessions.delete(key);
     }
     await rm(tableFile(project, name), { force: true });
     await rm(promptsFile(project, name), { force: true });
+  }
+
+  /** Starts recording a playtest at an open table, if the limits allow it. */
+  async startPlaytest(session: TableSession, by?: string): Promise<Playtest> {
+    const { projectId, tableName } = session;
+    await checkLimits(this.limits, { kind: 'playtest', project: projectId, table: tableName });
+    return session.playtests.start({ by, git: await this.options.gitVersion?.(projectId) });
   }
 
   /** Makes a new project from the starter template, in a new folder of the base. */

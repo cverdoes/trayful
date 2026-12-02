@@ -3,6 +3,7 @@ import { appendFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { slugify } from '@trayful/formats';
 import { projectDirs } from '../projects/base.js';
+import type { GitVersion } from '../play/playtest.js';
 import { createProjectFolder } from '../projects/workspace.js';
 import { addToCone, baseIn, projectFolders, setCone } from './cone.js';
 import { git, GitError, writeAskpass, type GitAuthor, type GitOptions } from './git.js';
@@ -100,6 +101,8 @@ export class Repository {
   private lastSync: Date | undefined;
   private lastError: string | undefined;
   private askpass: string | undefined;
+  /** The repository being connected to, before it is in the settings. */
+  private connecting: string | undefined;
   private changeListeners = new Set<() => Promise<void>>();
 
   private constructor(private readonly options: RepositoryOptions) {}
@@ -153,6 +156,7 @@ export class Repository {
       }
       let settings = checkSettings(input, this.options.allowLocalUrls);
       await rm(this.cloneDir, { recursive: true, force: true });
+      this.connecting = settings.url;
       try {
         await git(
           [
@@ -182,6 +186,8 @@ export class Repository {
       } catch (err) {
         await rm(this.cloneDir, { recursive: true, force: true });
         throw err;
+      } finally {
+        this.connecting = undefined;
       }
       await saveSettings(this.options.dataDir, settings);
       this.settingsNow = settings;
@@ -279,6 +285,24 @@ export class Repository {
       if (committed) await this.sync1(settings, message);
       return committed;
     });
+  }
+
+  /**
+   * The commit a project's files are at, and whether they changed since (playtest logs
+   * left out). Nothing before a repository is connected or has a commit.
+   */
+  async version(projectId: string): Promise<GitVersion | undefined> {
+    const settings = this.settingsNow;
+    const commit = settings && (await commitOf(this.run, 'HEAD'));
+    if (!settings || !commit) return undefined;
+    const folder = projectPath(settings, projectId);
+    const porcelain = await this.run([
+      'status',
+      '--porcelain',
+      ...pathspec(folder),
+      ':(exclude,glob)**/playtests/**',
+    ]);
+    return { commit, changed: porcelain.stdout.trim() !== '' };
   }
 
   async status(): Promise<RepositoryStatus> {
@@ -407,6 +431,7 @@ export class Repository {
       cwd: this.cloneDir,
       token: this.options.token,
       askpass: this.askpass,
+      remote: this.connecting ?? this.settingsNow?.url,
       author: this.options.author,
       allowLocalUrls: this.options.allowLocalUrls,
     };

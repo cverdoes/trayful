@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ask, confirm, useDialogs } from '../../src/ui/dialogs';
+import { ask, confirm, fill, settled, useDialogs } from '../../src/ui/dialogs';
 
 beforeEach(() => useDialogs.setState({ open: undefined }));
 
@@ -22,15 +22,60 @@ describe('ask', () => {
   it('gives the text trimmed, or nothing when the person backs out', async () => {
     const named = ask({ title: 'Rename "token"', label: 'New id', value: 'token' });
     const first = open();
-    if (first?.kind !== 'ask') throw new Error('Expected a question for text');
-    first.answer('  coin ');
+    if (first?.kind !== 'form') throw new Error('Expected a question for text');
+    first.answer({ answer: '  coin ' });
     await expect(named).resolves.toBe('coin');
 
     const left = ask({ title: 'New table', label: 'Name' });
     const second = open();
-    if (second?.kind !== 'ask') throw new Error('Expected a question for text');
+    if (second?.kind !== 'form') throw new Error('Expected a question for text');
     second.answer(undefined);
     await expect(left).resolves.toBeUndefined();
+  });
+});
+
+describe('fill', () => {
+  it('gives every answer by name, trimmed', async () => {
+    const answers = fill({
+      title: 'New table',
+      fields: [
+        { name: 'name', label: 'Name', value: 'table-2' },
+        { name: 'setup', label: 'Setup', options: [{ value: '2-player', label: 'Two players' }] },
+      ],
+    });
+    const shown = open();
+    if (shown?.kind !== 'form') throw new Error('Expected a form');
+    expect(shown.question.fields.map((f) => f.name)).toEqual(['name', 'setup']);
+    shown.answer({ name: ' test ', setup: '2-player' });
+    await expect(answers).resolves.toEqual({ name: 'test', setup: '2-player' });
+  });
+});
+
+describe('the answers of a form as it stands', () => {
+  const counts: Record<string, string[]> = { farms: ['2', '3', '4'], solo: [] };
+  const fields = [
+    {
+      name: 'setup',
+      label: 'Setup',
+      value: 'farms',
+      options: [
+        { value: 'farms', label: 'Farms' },
+        { value: 'solo', label: 'Solo' },
+      ],
+    },
+    {
+      name: 'players',
+      label: 'Players',
+      options: (a: Record<string, string>) =>
+        (counts[a.setup!] ?? []).map((n) => ({ value: n, label: n })),
+    },
+  ];
+
+  it('picks a choice that fits the other answers, and leaves out a field with none', () => {
+    expect(settled(fields, {})).toEqual({ setup: 'farms', players: '2' });
+    expect(settled(fields, { players: '4' })).toEqual({ setup: 'farms', players: '4' });
+    expect(settled(fields, { setup: 'solo', players: '4' })).toEqual({ setup: 'solo' });
+    expect(settled([{ name: 'name', label: 'Name' }], {})).toEqual({ name: '' });
   });
 });
 

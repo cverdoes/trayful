@@ -14,14 +14,17 @@ export type ClientMessage =
   | { type: 'undo' }
   | { type: 'redo' }
   /**
-   * Replace the table with a fresh one, set up by the project's default setup or the
-   * one named (`false` for straight out of the box). Undoable.
+   * Replace the table with a fresh one, set up the way it was or by the setup named
+   * (`false` for straight out of the box), for `players` with a setup that takes a
+   * count. Undoable.
    */
-  | { type: 'reset'; seed?: number; setup?: string | false }
+  | { type: 'reset'; seed?: number; setup?: string | false; players?: number }
   /** Answer to a `snapshot-request`: the whole table as a base64 PNG, or why it failed. */
   | { type: 'snapshot'; id: string; png?: string; error?: string }
   /** A player's answer to a prompt they were shown. */
   | { type: 'answer'; prompt: string; answer: PromptAnswer }
+  /** A note for the playtest being recorded, about the pieces named if any. */
+  | { type: 'note'; text: string; about?: string[] }
   /**
    * An engine asks players something: player ids, or `everyone` (every person at the
    * table). Answered with `asked`, or an `error` with the same `requestId`.
@@ -53,6 +56,8 @@ export type ServerMessage =
       revision: number;
       canUndo: boolean;
       canRedo: boolean;
+      /** Nothing has happened since the table was set up, but players sitting down. */
+      untouched?: true;
       /** Who made this change and what it was, so people watching can follow along. */
       activity?: Activity;
     }
@@ -83,10 +88,22 @@ export type ServerMessage =
   /** An engine's prompt was asked, as the players it is for are shown it. */
   | { type: 'asked'; prompt: PlayerPrompt; to: string[]; requestId?: string }
   /**
+   * The playtest being recorded at the table, if any. Sent on connect while one runs,
+   * and whenever one starts or ends; left out when none is running.
+   */
+  | { type: 'playtest'; playtest?: PlaytestStatus }
+  /**
    * For an engine following the table: what happened, and the `next` to pass as `since`
    * when it reconnects. `missed` says older events were dropped before it caught up.
    */
   | { type: 'events'; events: TableEvent[]; next: number; missed?: boolean };
+
+/** A playtest being recorded: its log's id, when it started, and how many notes it has. */
+export interface PlaytestStatus {
+  id: string;
+  started: string;
+  notes: number;
+}
 
 /** What to draw for `render-request`: a type, with field values for its `{{field}}` placeholders. */
 export interface RenderRequest {
@@ -154,7 +171,17 @@ export interface ProjectView {
   /** True while the project is in the first file format, which the designer does not change. */
   legacy: boolean;
   types: Record<string, ComponentType>;
-  /** Setup names, and the one a new table starts from. */
-  setups: string[];
+  /** The project's setups, and the one a new table starts from by default. */
+  setups: SetupSummary[];
   setup?: string;
+}
+
+/** A setup as the New table dialog offers it. */
+export interface SetupSummary {
+  /** File name without `.yaml`, as tables and commands name it. */
+  id: string;
+  /** Display name: the setup's `name`, else its id. */
+  name: string;
+  /** How many players it is for, when it takes a count. */
+  players?: { min: number; max: number };
 }

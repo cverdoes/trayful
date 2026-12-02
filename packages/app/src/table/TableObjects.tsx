@@ -195,7 +195,7 @@ export function StackView({
 }
 
 /** How many cards a stack or bag holds, drawn at a corner. */
-function CountBadge({
+export function CountBadge({
   count,
   at,
   listening = false,

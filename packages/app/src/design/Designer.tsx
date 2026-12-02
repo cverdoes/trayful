@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { go, route, showDesignPage, showTypeInAddress, type DesignPage } from '../route';
+import { route, showDesignPage, showTypeInAddress, type DesignPage } from '../route';
 import { useStore } from '../store';
 import { migrateProject } from './api';
-import { Mark } from '../Mark';
+import { ModeTitle } from '../ModeTitle';
+import { openPlay, usePlayKey } from '../modes';
 import { Button } from '../ui/Button';
 import { PageHeader } from '../ui/PageHeader';
 import { Status, type StatusTone } from '../ui/Status';
@@ -21,7 +22,7 @@ import {
   type SaveStatus,
 } from './store';
 import { TrayPage } from './tray/TrayPage';
-import { TypeList } from './panel/TypeList';
+import { switchTo, TypeList } from './panel/TypeList';
 import { UndoButtons } from './panel/UndoButtons';
 import { YamlPane } from './panel/YamlPane';
 
@@ -35,6 +36,7 @@ export function Designer() {
   const newTypeOpen = useDesign((s) => s.newTypeOpen);
   const [page, setPage] = useState(() => route().page);
   useFollowProject();
+  usePlayKey();
   const shown = useDesign((s) => s.draft?.id);
   useEffect(() => {
     // Until a type is open the address keeps the one it asks for.
@@ -60,12 +62,8 @@ export function Designer() {
   return (
     <div className={`designer ${page}`}>
       <header className="toolbar">
-        <div className="title">
-          <Mark size={30} />
-          <strong>{view.name}</strong>
-        </div>
-        <nav className="design-tabs" aria-label="Modes">
-          {tab('Table', false, () => go({ project: view.project, table: view.table }))}
+        <ModeTitle mode="design" />
+        <nav className="design-tabs" aria-label="Pages">
           {tab('Components', page === 'components', () => show('components'))}
           {tab('Tray', page === 'tray', () => show('tray'))}
           {tab('Assets', page === 'assets', () => show('assets'))}
@@ -94,14 +92,20 @@ export function Designer() {
   );
 }
 
-/** Loads the library once, then follows changes to the project files, wherever they come from. */
+/**
+ * Loads the library once, then follows changes to the project files, wherever they
+ * come from. Back from the table the type shown stays, unless the address asks for
+ * another, as it does for the selected piece's type.
+ */
 function useFollowProject() {
   const version = useStore((s) => s.view?.version);
   useEffect(() => {
     const { view } = useStore.getState();
     if (version === undefined || !view) return;
-    if (useDesign.getState().draft) {
-      void projectChanged(view.types);
+    const { draft } = useDesign.getState();
+    if (draft) {
+      const wanted = view.types[route().type ?? ''];
+      void projectChanged(view.types).then(() => wanted && switchTo(wanted));
       return;
     }
     void loadLibrary().then(() => {
@@ -134,6 +138,9 @@ function ComponentHeader() {
       <SamplePicker />
       <SaveState file={file} />
       <UndoButtons />
+      <Button icon="dice" onClick={() => openPlay(draft.id)}>
+        Try it on the table
+      </Button>
     </PageHeader>
   );
 }

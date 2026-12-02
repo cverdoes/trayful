@@ -19,13 +19,58 @@ Your computer's firewall may ask whether to let Trayful accept connections; allo
 
 ## Anywhere, through a tunnel
 
-When your playtesters are elsewhere, `--tunnel` makes a temporary public address through a [Cloudflare quick tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/do-more-with-tunnels/trycloudflare/). Install [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) once (no Cloudflare account needed), then:
+When your playtesters are elsewhere, `--tunnel` gives the table a public address. Your computer accepts no connections from the network; everything goes through the tunnel, and the address stops working when you stop Trayful. There are three kinds:
+
+| Tunnel                | Address                                                        | What you need                                                                                                         |
+| --------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `--tunnel`            | A new `https://some-random-words.trycloudflare.com` each start | [`cloudflared`](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/), no account |
+| `--tunnel tailscale`  | The same `https://<computer>.<tailnet>.ts.net` every time      | [Tailscale](https://tailscale.com/download), signed in; free                                                          |
+| `--tunnel cloudflare` | Your own name, such as `https://play.mygame.com`               | `cloudflared`, and a domain on Cloudflare                                                                             |
+
+An invite link keeps working from one session to the next, so with an address that stays the same, the link you send once is the link your playtesters use every time, and their browsers remember who they are.
+
+### A quick tunnel
 
 ```sh
 pnpm trayful play ../my-game --tunnel
 ```
 
-Trayful prints an invite link such as `https://some-random-words.trycloudflare.com/join/…`. The address changes every time you start, and stops working when you stop Trayful. Your computer accepts no connections from the network; everything goes through the tunnel.
+Trayful prints an invite link such as `https://some-random-words.trycloudflare.com/join/…`. The address changes every time you start, so send the new link each time. Playtesters who come back on the new address [pick who they are](#coming-back) when they join.
+
+### Tailscale Funnel
+
+[Tailscale Funnel](https://tailscale.com/kb/1223/funnel) serves the table at your computer's name in your tailnet. Install Tailscale, sign in, then:
+
+```sh
+pnpm trayful play ../my-game --tunnel tailscale
+```
+
+The first time, Tailscale asks you to allow Funnel for your tailnet, and Trayful prints the link to do so. Playtesters need nothing but the link. Trayful turns the funnel off when you stop it. Funnel uses your computer's port 443, so only one funnel can run at a time.
+
+### A named Cloudflare tunnel
+
+With a domain on Cloudflare, a [named tunnel](https://developers.cloudflare.com/tunnel/get-started/) answers at a name of your choosing, such as `play.mygame.com`:
+
+1. In the Cloudflare dashboard, create a tunnel and copy its token.
+2. Give it a public hostname, `play.mygame.com`, for the service `http://localhost:4317` (or the port you start Trayful on).
+3. Start Trayful with the token in `TRAYFUL_TUNNEL_TOKEN` and the name in `--public-url`:
+
+   ```sh
+   TRAYFUL_TUNNEL_TOKEN=… pnpm trayful play ../my-game --tunnel cloudflare --public-url https://play.mygame.com
+   ```
+
+### A tunnel of your own
+
+Any other tunnel or proxy works too, such as [ngrok](https://ngrok.com): start it yourself, and give its address with `--public-url` so the invite links use it. Trayful asks its own address through it at start, and refuses to go on if the request arrives as if from your computer: a tunnel must keep the public `Host` header or add `X-Forwarded-For`, or everyone with a link would be the host.
+
+## Coming back
+
+A browser remembers its player for the address it joined on. When the address changes, or a playtester comes back on another browser, the join screen lists the players of that table who are away: they pick **I'm Anna**, you get a question at the table, and when you say **Yes, it's Anna** they are back with Anna's seat and hand. Only you can confirm it, since anyone with the invite link could pick a name.
+
+Next to an away player's name in the toolbar, you can also:
+
+- **Copy a link that brings them back**: a link that signs them back in on any browser, once. Send it to them before the next session.
+- **Put their hand on the table**, face down, when they are not coming back. **Undo** takes it back.
 
 ## While you play
 

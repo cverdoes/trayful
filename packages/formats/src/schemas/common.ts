@@ -42,6 +42,19 @@ export const Color = z.string().min(1).meta({
     'A CSS colour (`"#d94b3d"`, `"white"`, `"transparent"`), a colour name from the assets file, or a `{{field}}` template that resolves to one.',
 });
 
+/**
+ * A file inside the project folder, relative to it: never absolute, and no `..` step
+ * out of it. The loader checks again, also through symbolic links. A check rather than
+ * a pattern, so the format reference states the rule in words, not as a regex.
+ */
+export const ProjectPath = z
+  .string()
+  .min(1)
+  .refine((file) => !/^[\\/]|^[A-Za-z]:|(?:^|[\\/])\.\.(?:[\\/]|$)/.test(file), {
+    message:
+      'Give a path inside the project folder, such as "data/cards.csv": not absolute, and no "..".',
+  });
+
 /** A string that may contain `{{field}}` placeholders, filled from each component's data. */
 export const Template = z.string().meta({
   id: 'Template',

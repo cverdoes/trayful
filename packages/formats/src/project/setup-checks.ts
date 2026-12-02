@@ -1,6 +1,7 @@
 // Checks that a setup's steps refer to components, decks and drop areas that exist.
 import type { ComponentSpec, ResolvedType } from './resolved.js';
-import type { SetupStep, SnapTarget } from '../schemas/index.js';
+import { planSetup, playerRange, type PlannedStep } from './setup-plan.js';
+import type { SetupFile, SnapTarget } from '../schemas/index.js';
 import type { Problem } from '../diagnostics.js';
 
 /** What setups may refer to, as loaded from the libraries and the inventory. Read only. */
@@ -13,8 +14,52 @@ export interface Known {
   readonly brokenDecks: ReadonlySet<string>;
 }
 
-/** Problems with one setup step, at paths inside the step. */
-export function stepProblems(step: SetupStep, known: Known): Problem[] {
+/**
+ * Problems with a setup, at paths in its file. A setup for a range of player counts
+ * is checked for each, and a problem only some counts have says which.
+ */
+export function setupProblems(setup: SetupFile, known: Known): Problem[] {
+  const range = playerRange(setup);
+  const counts = range ? countsIn(range.min, range.max) : [undefined];
+  const found = new Map<string, { problem: Problem; counts: (number | undefined)[] }>();
+  for (const players of counts) {
+    for (const problem of planProblems(setup, players, known)) {
+      const key = JSON.stringify([problem.path, problem.message]);
+      const entry = found.get(key) ?? { problem, counts: [] };
+      entry.counts.push(players);
+      found.set(key, entry);
+    }
+  }
+  return [...found.values()].map(({ problem, counts: some }) =>
+    some.length === counts.length
+      ? problem
+      : { ...problem, message: `With ${countWords(some)} players: ${problem.message}` },
+  );
+}
+
+/** The counts from `min` to `max`, or just `min` when the range is upside down. */
+function countsIn(min: number, max: number): number[] {
+  return Array.from({ length: Math.max(1, max - min + 1) }, (_, i) => min + i);
+}
+
+/** Counts in words, such as `3`, `3 or 4` or `2, 3 or 4`. */
+function countWords(counts: (number | undefined)[]): string {
+  const words = counts.map(String);
+  return words.length === 1 ? words[0]! : `${words.slice(0, -1).join(', ')} or ${words.at(-1)!}`;
+}
+
+function planProblems(setup: SetupFile, players: number | undefined, known: Known): Problem[] {
+  const plan = planSetup(setup, players === undefined ? {} : { players });
+  return [
+    ...plan.problems,
+    ...plan.steps.flatMap(({ step, index }) =>
+      stepProblems(step, known).map((p) => ({ ...p, path: ['steps', index, ...p.path] })),
+    ),
+  ];
+}
+
+/** Problems with one planned setup step, at paths inside the step. */
+function stepProblems(step: PlannedStep, known: Known): Problem[] {
   if ('place' in step) return placeProblems(step, known);
   if ('deal' in step) {
     return [
@@ -25,7 +70,7 @@ export function stepProblems(step: SetupStep, known: Known): Problem[] {
   return deckProblems(step.shuffle, ['shuffle'], known);
 }
 
-function placeProblems(step: Extract<SetupStep, { place: unknown }>, known: Known): Problem[] {
+function placeProblems(step: Extract<PlannedStep, { place: unknown }>, known: Known): Problem[] {
   const ref = step.place;
   const problems: Problem[] = [];
   if (typeof ref === 'string') {
@@ -57,7 +102,8 @@ function targetProblems(
   path: (string | number)[],
   known: Known,
 ): Problem[] {
-  if (typeof target !== 'string') return [];
+  if (typeof target !== 'string' || target.startsWith('hand:')) return [];
+  if (target.startsWith('surface:')) return [];
   const message = targetProblem(target, known);
   return message ? [{ path, message }] : [];
 }

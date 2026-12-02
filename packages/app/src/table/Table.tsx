@@ -289,17 +289,22 @@ function useTiles(): Tile[] {
 }
 
 /**
+ * The surfaces shown when the tiles were last fitted. Kept outside the component so
+ * that coming back from the designer keeps the viewer's zoom rather than fitting again.
+ */
+let fittedLayout: string | undefined;
+
+/**
  * Fits each tile to its surface when the table first arrives, and again whenever
  * different surfaces are shown, since every tile changes size then.
  */
 function useFitOnLayout(tiles: Tile[]) {
   const view = useStore((s) => s.view);
   const table = useStore((s) => s.table);
-  const fitted = useRef<string | undefined>(undefined);
   const layout = tiles.map((t) => t.surface).join('\n');
   useEffect(() => {
-    if (!view || !table || fitted.current === layout) return;
-    fitted.current = layout;
+    if (!view || !table || fittedLayout === layout) return;
+    fittedLayout = layout;
     for (const tile of tiles) fitTile(table, view.types, tile);
   }, [layout, view, table, tiles]);
 }

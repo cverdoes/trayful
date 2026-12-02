@@ -1,8 +1,10 @@
-import type { ProjectView } from '@trayful/core';
+import { setupToRepeat, type ProjectView, type TableView } from '@trayful/core';
 import type { Actions } from './actions';
+import { startRecording } from '../playtests/PlaytestChip';
 import { go } from '../route';
 import { useStore } from '../store';
-import { confirm } from '../ui/dialogs';
+import { confirm, fill } from '../ui/dialogs';
+import { countChoices, countedSetup, playersText } from './playerCount';
 import type { IconName } from '../ui/Icon';
 import type { MenuItem } from '../ui/Menu';
 
@@ -58,22 +60,25 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
   return all.filter((button) => button.onClick);
 }
 
-/** The things done now and then, for the More menu. Only the host designs, prints and invites. */
-export function moreItems(view: ProjectView | undefined, host: boolean): MenuItem[] {
+/**
+ * The things done now and then, for the More menu. Only the host prints, invites and
+ * starts a playtest, which `recording` says is running already. `seated` is the count
+ * to set the table up again for the players sitting at it, when that differs.
+ */
+export function moreItems(
+  view: ProjectView | undefined,
+  host: boolean,
+  recording = false,
+  seated?: number,
+): MenuItem[] {
   const items: MenuItem[] = [];
   if (host && view) {
     const at = { project: view.project, table: view.table };
     items.push(
       {
-        label: 'Design components',
-        icon: 'palette',
-        hint: 'Design the components: types, fields and faces',
-        onSelect: () => go({ ...at, design: true }),
-      },
-      {
-        label: 'Print and play',
+        label: 'Print and export',
         icon: 'printer',
-        hint: 'Every component at real size, to print',
+        hint: 'Components at real size, on the paper of your choice',
         onSelect: () => go({ ...at, print: true }),
       },
       {
@@ -81,6 +86,15 @@ export function moreItems(view: ProjectView | undefined, host: boolean): MenuIte
         icon: 'userPlus',
         hint: 'Invite players to this table',
         onSelect: () => useStore.setState({ inviteOpen: true }),
+      },
+      {
+        label: 'Start playtest',
+        icon: 'record',
+        hint: recording
+          ? 'A playtest is being recorded at this table'
+          : 'Record every move at this table, who comes and goes, and which components are played',
+        disabled: recording,
+        onSelect: () => startRecording(at),
       },
     );
   }
@@ -91,16 +105,54 @@ export function moreItems(view: ProjectView | undefined, host: boolean): MenuIte
     onSelect: () => void startOver(),
     separated: items.length > 0,
   });
+  if (seated !== undefined) {
+    items.push({
+      label: `Set up for the ${playersText(seated)} here`,
+      icon: 'restart',
+      hint: 'Start over for the players sitting at the table, keeping their seats',
+      onSelect: () => void setUpForSeated(seated),
+    });
+  }
   return items;
 }
 
+/** Starts the table over for the players sitting at it, after asking. */
+export async function setUpForSeated(players: number, ask = true): Promise<void> {
+  const yes =
+    !ask ||
+    (await confirm({
+      title: `Set up for ${playersText(players)}?`,
+      text: 'The table starts again from the project files for the players sitting at it, who keep their seats. You can undo this.',
+      action: 'Set up',
+    }));
+  if (yes) useStore.getState().send({ type: 'reset', players });
+}
+
 async function startOver(): Promise<void> {
-  const setup = useStore.getState().view?.setup;
+  const { view, table, send } = useStore.getState();
+  const setup = view && table && startOverSetup(view, table);
   const from = setup ? `, set up as "${setup}"` : '';
-  const yes = await confirm({
+  const question = {
     title: 'Start this table over?',
     text: `The table starts again from the project files${from}. You can undo this.`,
     action: 'Start over',
-  });
-  if (yes) useStore.getState().send({ type: 'reset' });
+  };
+  const counted = view && table && countedSetup(view, table);
+  if (!counted) {
+    if (await confirm(question)) send({ type: 'reset' });
+    return;
+  }
+  const options = countChoices(counted.setup.players);
+  const field = { name: 'players', label: 'Players', value: String(counted.players), options };
+  const answers = await fill({ ...question, fields: [field] });
+  if (answers) send({ type: 'reset', players: Number(answers.players) });
+}
+
+/** The name of the setup Start over uses: the table's own, else the project's default. */
+function startOverSetup(view: ProjectView, table: TableView): string | undefined {
+  const { setup = view.setup } = setupToRepeat(
+    table,
+    view.setups.map((s) => s.id),
+  );
+  return setup ? (view.setups.find((s) => s.id === setup)?.name ?? setup) : undefined;
 }

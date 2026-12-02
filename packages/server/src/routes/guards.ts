@@ -5,12 +5,16 @@ import { FreshError } from '../git/repository.js';
 import { AuthoringError, ConflictError } from '../projects/authoring.js';
 import { LimitError } from '../play/limits.js';
 import { PlayerError } from '../play/players.js';
+import { PlaytestError } from '../play/playtestFiles.js';
 import { ProjectLoadError } from '../play/session.js';
 import { WEBHOOK_ROUTE } from './repository.js';
-import { NOT_INVITED, type RouteContext, type TableQuery } from './context.js';
+import { NOT_INVITED, routeOf, type RouteContext, type TableQuery } from './context.js';
 
 /** API routes anyone may call, invited or not. Knocking asks the host, who decides. */
 const OPEN = new Set(['/api/me', '/api/join', '/api/health', '/api/knock', WEBHOOK_ROUTE]);
+
+/** The route that serves a project's images; see `registerFileRoutes`. */
+const PROJECT_FILES = '/project-files/:project/*';
 
 /**
  * Routes agents call with a token rather than a browser's cookies, and the webhook
@@ -37,7 +41,7 @@ export function registerGuards(
   });
 
   app.addHook('onRequest', async (request, reply) => {
-    const route = request.url.split('?')[0]!;
+    const route = routeOf(request);
     // Changes must come from a Trayful page, not from another website open in the browser.
     if (
       request.method !== 'GET' &&
@@ -48,7 +52,7 @@ export function registerGuards(
     }
   });
   app.addHook('preHandler', async (request, reply) => {
-    const route = request.url.split('?')[0]!;
+    const route = routeOf(request);
     const who = caller(request, spaceOf(request).players);
     if (who.refused) {
       return reply
@@ -59,7 +63,7 @@ export function registerGuards(
     if (route === '/api/project' || route === '/api/table' || route === '/ws') {
       const { project, table } = target(request, request.query as TableQuery);
       ok = allowed(who, project, table);
-    } else if (route.startsWith('/project-files/')) {
+    } else if (route === PROJECT_FILES) {
       ok = allowedProject(who, (request.params as { project: string }).project);
     } else if (route.startsWith('/api/') && !OPEN.has(route)) {
       ok = who.invited;
@@ -77,6 +81,7 @@ function statusFor(err: Error): number {
     err instanceof SetupError ||
     err instanceof PlayerError ||
     err instanceof AuthoringError ||
-    err instanceof GitError;
+    err instanceof GitError ||
+    err instanceof PlaytestError;
   return known ? 400 : 500;
 }

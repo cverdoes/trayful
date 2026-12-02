@@ -57,12 +57,59 @@ steps:
     surface: red
   - place: worker.red
     at: player-board.red/workers
-  - deal: actions
-    to: surface:blue
-    count: 3
+  - deal: { from: actions, to: surface:blue, count: 3 }
 ```
 
-A `color`, from the project's colours or a CSS colour, tints the surface's tile frame and chip. A drop area already says where it is, so `surface` goes only with an `[x, y]` position. Harvest Moon's `2-player-farms` setup does this. Things the setup does not place are laid out below the Centre.
+A `color`, from the project's colours or a CSS colour, tints the surface's tile frame and chip. A drop area already says where it is, so `surface` goes only with an `[x, y]` position. Things the setup does not place are laid out below the Centre.
+
+## Any number of players
+
+One setup can cover every player count. Say how many players it is for under `players`, list a seat for each possible player under `seats`, and mark the steps that happen once per player with `for: seat`. In such a step, `{seat}` stands for the seat's id and `{n}` for its number in the list, from 1:
+
+```yaml
+kind: setup
+name: Farms
+players: { min: 2, max: 4 }
+seats:
+  - { id: red, name: Red farm, color: red }
+  - { id: green, name: Green farm, color: green }
+  - { id: blue, name: Blue farm, color: blue }
+  - { id: yellow, name: Yellow farm, color: yellow }
+surfaces:
+  - { id: box, name: Box }
+steps:
+  - place: main-board
+    at: [0, 0]
+    lock: true
+  - place: { deck: actions }
+    at: [350, -130]
+    shuffle: true
+  - deal: { from: actions, to: main-board/market, count: { 2: 3, 3: 4, 4: 5 }, face: up }
+  - for: seat
+    place: worker.{seat}
+    at: [0, 0]
+    surface: '{seat}'
+  - for: seat
+    deal: { from: actions, to: hand, count: 3 }
+  - for: other-seats
+    place: worker.{seat}
+    at: surface:box
+  - place: d6
+    at: main-board/supply
+    players: [3, 4]
+```
+
+- A table is set up for the least number of players unless you ask for more. Only the seats in play become surfaces: the seats players already sit at, then the first free ones.
+- `for: seat` repeats a step for each seat in play, and `for: other-seats` for each seat that is not, such as to put the absent players' pieces in a box.
+- `count`, `at` and a deal's `to` can give a value for each player count, such as `count: { 2: 3, 3: 4, 4: 5 }`.
+- `players: [3, 4]` runs a step only with those counts.
+- `to: hand` in a `for: seat` step deals into each seat's hand, one card at a time round the table. Nobody needs to sit down first: the cards wait at the seat, hidden from everyone, and the seat's chip says how many. Whoever sits there picks them up, and **Start over** deals straight into the hands of the players already seated.
+
+Two examples ship with Trayful: Harvest Moon's `2-player-farms` gives each seat a farm and deals two cards into each seat's hand, and Six Rows' `any-count` is for one or two players, with the spare sheet in a box.
+
+**New table** and **Start over** ask how many players to set up for. Once people have sat down at a table set up for another count, **Set up for the 3 players here** in the **More** menu sets it up again for them, keeping everyone in their seat; while nothing but sitting down has happened, the host is offered the same in the toolbar.
+
+A setup with `seats` and no `players` is for as many players as it has seats. `trayful validate` checks the setup for every count, and says which count a problem has.
 
 ## Use it
 
@@ -74,6 +121,6 @@ Name the setup in `trayful.yaml` to start every new table from it:
 setup: 2-player
 ```
 
-**Start over** in the table toolbar's **More** menu sets the table up again from the files (you can undo it), keeping players in the seats they sat at, and **New table** in the menu starts another table. From the command line, `pnpm trayful play my-game --table test --setup 2-player` starts a new table from a setup, and `--setup none` lays everything out in rows instead.
+**Start over** in the table toolbar's **More** menu sets the table up again from the files with the setup the table was made from (you can undo it), keeping players in the seats they sat at, and **New table** in the menu starts another table from whichever setup you pick. From the command line, `pnpm trayful play my-game --table test --setup 2-player` starts a new table from a setup, `--players 3` sets it up for three players, and `--setup none` lays everything out in rows instead.
 
 Setups shuffle with the table's seed, so `--seed 7` gives the same deal every time.

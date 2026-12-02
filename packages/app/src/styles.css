@@ -42,7 +42,7 @@ body,
   height: 56px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 12px;
   padding: 0 12px;
   background: var(--tf-surface-sunken);
   border-bottom: 1px solid var(--tf-outline);
@@ -50,20 +50,26 @@ body,
   z-index: 10;
 }
 
-.toolbar .title {
+/*
+ * The mark, the name and the Design | Play switch start the bar in both modes.
+ * They never shrink, and a long name is cut short, so the switch keeps its place.
+ */
+.mode-title {
   display: flex;
-  align-items: baseline;
+  flex: none;
+  align-items: center;
   gap: 8px;
-  margin-right: auto;
   white-space: nowrap;
 }
 
-.toolbar .title .mark {
+.mode-title .mark {
   flex: none;
-  align-self: center;
 }
 
-.toolbar .title strong {
+.mode-title strong {
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-family: var(--tf-font-heading);
   font-size: var(--tf-text-lg);
 }
@@ -75,24 +81,21 @@ body,
 }
 
 /*
- * On the table the title takes what it needs, the selected pieces' actions
- * take the rest, and the groups on the right never shrink, so the menu stays
- * in reach. A narrow window scrolls the actions rather than the whole bar.
+ * On the table the table and its players take what they need, the selected
+ * pieces' actions take the rest, and the groups on the right never shrink, so
+ * the menu stays in reach. A narrow window scrolls the actions rather than the
+ * whole bar.
  */
 .table-toolbar {
-  gap: 12px;
   overflow: visible;
 }
 
-.table-toolbar .title {
+.table-toolbar .table-and-players {
+  display: flex;
+  flex: none;
   align-items: center;
-  min-width: 0;
-  margin-right: 0;
-}
-
-.table-toolbar .title strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
+  gap: 8px;
+  white-space: nowrap;
 }
 
 .table-toolbar .selection {
@@ -133,12 +136,12 @@ body,
 }
 
 @media (max-width: 640px) {
-  .table-toolbar .title strong,
+  .mode-title strong,
   .table-toolbar .selection .hint {
     display: none;
   }
 
-  .table-toolbar .title select {
+  .table-toolbar .table-and-players select {
     max-width: 120px;
   }
 }
@@ -495,10 +498,102 @@ body.printing #root {
   font-size: var(--tf-text-sm);
 }
 
+/* The choices span the whole bar, under the title and the buttons. */
+.print-settings {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: var(--tf-space-3);
+}
+
+.print-settings .design-number {
+  width: 80px;
+}
+
+.print-body {
+  display: flex;
+  align-items: flex-start;
+}
+
+.print-choose {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 280px;
+  gap: var(--tf-space-2);
+  max-height: 100vh;
+  overflow: auto;
+  padding: var(--tf-space-3) var(--tf-space-4);
+  background: var(--tf-surface-raised);
+  border-right: 1px solid var(--tf-outline);
+  font-size: var(--tf-text-sm);
+}
+
+.print-search {
+  height: var(--tf-control-md);
+  padding: 0 var(--tf-space-2);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-sunken);
+  color: var(--tf-text);
+  font: inherit;
+}
+
+.print-choose-all,
+.print-component-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tf-space-2);
+}
+
+.print-component-row .design-check {
+  flex: 1;
+  min-width: 0;
+}
+
+.print-designs {
+  margin: var(--tf-space-1) 0 0;
+  padding-left: var(--tf-space-5);
+  list-style: none;
+}
+
+.print-sheets {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+@media (width <= 720px) {
+  .print-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .print-choose {
+    position: static;
+    flex-basis: auto;
+    max-height: none;
+    border-right: none;
+    border-bottom: 1px solid var(--tf-outline);
+  }
+}
+
+.print-progress {
+  width: 100%;
+}
+
+/* Where exported pictures are drawn: on the page, so the browser draws them, but out of sight. */
+.print-offscreen {
+  position: fixed;
+  top: 0;
+  left: -100000px;
+}
+
+/* Its size comes from the paper chosen, and so does the page's @page rule. */
 .sheet {
   position: relative;
-  width: 210mm;
-  height: 297mm;
   margin: 16px auto;
   background: var(--tf-paper);
   box-shadow: 0 2px 8px var(--tf-shade);
@@ -508,12 +603,22 @@ body.printing #root {
 
 .sheet-item {
   position: absolute;
+}
+
+.sheet-item-outlined {
   outline: 0.1mm dashed var(--tf-cut-line);
 }
 
-@page {
-  size: A4;
-  margin: 0;
+/* Crop marks, drawn over the whole sheet in millimetres. */
+.sheet-marks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sheet-marks line {
+  stroke: var(--tf-crop-mark);
+  stroke-width: 0.25;
 }
 
 @media print {
@@ -521,8 +626,13 @@ body.printing #root {
   body.printing #root {
     background: var(--tf-paper);
   }
-  .print-bar {
+  .print-bar,
+  .print-choose {
     display: none;
+  }
+
+  .print-sheets {
+    overflow: visible;
   }
   .sheet {
     margin: 0;
@@ -665,10 +775,24 @@ body.printing #root {
   opacity: 0.5;
 }
 
-.players .dismiss .ui-icon-button {
+.players .player-actions .ui-icon-button {
   width: 20px;
   min-width: 0;
   height: 20px;
+}
+
+.coming-back-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-space-2);
+}
+
+.coming-back .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: var(--tf-space-1);
+  border-radius: 50%;
 }
 
 .players .dot {
@@ -759,7 +883,7 @@ body.printing #root {
   accent-color: var(--tf-primary);
 }
 
-/* The modes, as one control with the mode shown underlined. */
+/* The designer's pages, as one control with the page shown underlined. */
 .design-tabs {
   display: flex;
   gap: 4px;
@@ -1899,4 +2023,293 @@ ol.design-layers {
 .design-subpage-header h2 {
   margin: 0;
   font: 700 var(--tf-text-lg) var(--tf-font-heading);
+}
+
+/* The Playtests page: the list of playtests, or one of them, under the toolbar. */
+.playtests-page {
+  position: fixed;
+  inset: 56px 0 0 0;
+  overflow-y: auto;
+  padding: var(--tf-space-5) var(--tf-space-6) var(--tf-space-6);
+  background: var(--tf-surface);
+}
+
+.playtests-page h3 {
+  margin: var(--tf-space-5) 0 var(--tf-space-3);
+  font-family: var(--tf-font-heading);
+  font-size: var(--tf-text-lg);
+}
+
+.playtest-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-table th,
+.playtest-table td {
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border-bottom: 1px solid var(--tf-outline);
+  text-align: left;
+  font-weight: normal;
+}
+
+.playtest-table thead th {
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-xs);
+}
+
+.playtest-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--tf-text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.playtest-version {
+  color: var(--tf-text-muted);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-text-xs);
+}
+
+.playtest-recording {
+  color: var(--tf-danger);
+}
+
+.playtest-actions {
+  display: flex;
+  gap: var(--tf-space-2);
+}
+
+.playtest-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--tf-space-1) var(--tf-space-4);
+  margin: 0;
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-facts dt {
+  color: var(--tf-text-muted);
+}
+
+.playtest-facts dd {
+  margin: 0;
+}
+
+/* The players' answers to the questions at the end, a question at a time. */
+.playtest-answers h4 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--tf-space-3);
+  margin: var(--tf-space-3) 0 var(--tf-space-1);
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-average {
+  color: var(--tf-text-muted);
+  font-weight: normal;
+}
+
+.playtest-answers ul {
+  margin: 0;
+  padding-left: var(--tf-space-4);
+  font-size: var(--tf-text-sm);
+}
+
+/* What happened, a moment a line; who came and went, and new components, stand apart from the moves. */
+.playtest-timeline {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tf-text-sm);
+}
+
+.playtest-timeline li {
+  display: flex;
+  gap: var(--tf-space-3);
+  padding: var(--tf-space-1) 0;
+}
+
+.playtest-timeline time {
+  flex: none;
+  color: var(--tf-text-muted);
+  font-family: var(--tf-font-mono);
+  font-size: var(--tf-text-xs);
+  font-style: normal;
+  line-height: 20px;
+}
+
+.playtest-timeline li:not(.playtest-change, .playtest-note) {
+  color: var(--tf-text-muted);
+  font-style: italic;
+}
+
+/* A note stands out from the moves around it, with a bar like a margin note. */
+.playtest-timeline .playtest-note span {
+  padding-left: var(--tf-space-2);
+  border-left: 2px solid var(--tf-primary);
+  font-weight: 600;
+}
+
+.playtest-timeline .playtest-project-changed {
+  color: var(--tf-warning);
+}
+
+/* A finished playtest: the timeline beside the table at the moment picked in it. */
+.playtest-replay {
+  display: grid;
+  grid-template-columns: minmax(260px, 2fr) 3fr;
+  gap: var(--tf-space-4);
+  align-items: start;
+}
+
+.playtest-replay .playtest-timeline button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.playtest-replay .playtest-timeline button:hover {
+  text-decoration: underline;
+}
+
+.playtest-replay .playtest-timeline li[aria-current='step'] {
+  margin: 0 calc(-1 * var(--tf-space-2));
+  padding-inline: var(--tf-space-2);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-selected);
+}
+
+.playtest-replay-board {
+  position: sticky;
+  top: var(--tf-space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+}
+
+.replay-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-1);
+}
+
+.replay-step {
+  min-width: 9em;
+  text-align: center;
+  font-size: var(--tf-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.replay-surfaces {
+  display: flex;
+  gap: var(--tf-space-1);
+}
+
+.replay-surfaces button {
+  padding: var(--tf-space-1) var(--tf-space-2);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-control);
+  color: var(--tf-text);
+  font: inherit;
+  font-size: var(--tf-text-sm);
+  cursor: pointer;
+}
+
+.replay-surfaces button[aria-pressed='true'] {
+  background: var(--tf-primary);
+  color: var(--tf-on-primary);
+}
+
+.replay-canvas {
+  overflow: hidden;
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-felt-grain), var(--tf-felt);
+}
+
+.replay-hands {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--tf-text-sm);
+}
+
+.replay-hands li {
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-3);
+}
+
+.replay-hand-name {
+  min-width: 6em;
+  color: var(--tf-text-muted);
+}
+
+.replay-hand-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-space-1);
+}
+
+@media (max-width: 900px) {
+  .playtest-replay {
+    grid-template-columns: 1fr;
+  }
+
+  .playtest-replay-board {
+    position: static;
+    order: -1;
+  }
+}
+
+/* The offer to record a playtest, in the toolbar beside where the chip will be. */
+.playtest-nudge,
+.toolbar-nudge {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* The toolbar's sign that a playtest is being recorded: a red dot that breathes. */
+.playtest-chip .ui-button::before,
+.playtest-chip-label::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--tf-danger);
+  animation: playtest-breathe 2s ease-in-out infinite;
+}
+
+.playtest-chip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tf-space-2);
+  font-size: var(--tf-text-sm);
+}
+
+@keyframes playtest-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playtest-chip .ui-button::before,
+  .playtest-chip-label::before {
+    animation: none;
+  }
 }

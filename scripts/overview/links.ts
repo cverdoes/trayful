@@ -4,7 +4,7 @@
  * an error, so renaming code without updating the pages that explain it fails the check.
  */
 import { KEY_TYPES } from './config.js';
-import type { Model } from './model.js';
+import type { Decl, Model, ModuleInfo } from './model.js';
 
 interface Target {
   /** Path from the site root, with an anchor when it points into a page. */
@@ -33,23 +33,40 @@ export const pagePath = {
 
 export type Registry = Map<string, Target>;
 
+/**
+ * Registers the names a module is linked by: its id, its id without the extension
+ * (`core/engine`), and `package:Name` for each declaration. `make` gets the declaration,
+ * or nothing for the module itself.
+ */
+export function addModuleNames<T>(
+  registry: Map<string, T>,
+  m: ModuleInfo,
+  make: (decl?: Decl) => T,
+): void {
+  const target = make();
+  registry.set(m.id, target);
+  registry.set(m.id.replace(/\.tsx?$/, ''), target);
+  for (const d of m.decls) {
+    const key = `${m.pkg}:${d.name}`;
+    // Exported declarations win over private ones of the same name.
+    if (registry.has(key) && !d.exported) continue;
+    registry.set(key, make(d));
+  }
+}
+
 function addModules(registry: Registry, model: Model): void {
   const keyTypes = new Set(KEY_TYPES);
   for (const pkg of model.packages) {
     registry.set(pkg.name, { href: pagePath.pkg(pkg.name), label: pkg.npmName });
   }
   for (const m of model.modules) {
-    const target = { href: pagePath.module(m.id), label: m.id, module: m.id };
-    registry.set(m.id, target);
-    // A module may be named without its extension: `core/engine`.
-    registry.set(m.id.replace(/\.tsx?$/, ''), target);
-    for (const d of m.decls) {
-      const key = `${m.pkg}:${d.name}`;
-      // Exported declarations win over private ones of the same name.
-      if (registry.has(key) && !d.exported) continue;
-      const href = keyTypes.has(key) ? pagePath.type(d.name) : `${pagePath.module(m.id)}#${d.name}`;
-      registry.set(key, { href, label: d.name, module: m.id });
-    }
+    addModuleNames(registry, m, (d) => {
+      if (!d) return { href: pagePath.module(m.id), label: m.id, module: m.id };
+      const href = keyTypes.has(`${m.pkg}:${d.name}`)
+        ? pagePath.type(d.name)
+        : `${pagePath.module(m.id)}#${d.name}`;
+      return { href, label: d.name, module: m.id };
+    });
   }
 }
 

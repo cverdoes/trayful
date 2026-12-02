@@ -1,3 +1,4 @@
+import { clientAddress } from '../play/access.js';
 import { PlayerError } from '../play/players.js';
 import { KnockError } from '../play/knocks.js';
 import type { RouteContext, TableQuery } from './context.js';
@@ -12,7 +13,11 @@ export function registerEngineRoutes({ app, spaceOf, target, hostOnly }: RouteCo
       const { project, table } = target(request, request.body ?? {});
       const session = await workspace.table(project, table, { create: false });
       try {
-        const outcome = await knocks.knock(session, request.body?.name ?? '', request.ip);
+        const outcome = await knocks.knock(
+          session,
+          request.body?.name ?? '',
+          clientAddress(request),
+        );
         if (outcome.status === 'denied') {
           return await reply.code(403).send({ ...outcome, error: 'The host did not let you in.' });
         }

@@ -28,6 +28,7 @@
     "check:api": "tsx scripts/public-api.ts --check",
     "validate:examples": "tsx scripts/validate-examples.ts",
     "docs:overview": "tsx scripts/overview.ts",
+    "docs:vault": "tsx scripts/vault.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm check:generated && pnpm check:api && pnpm check:colours && pnpm validate:examples && pnpm docs:overview --check && pnpm quality",
     "build": "pnpm --filter @trayful/app build",
     "package": "pnpm build && tsx scripts/package.ts",

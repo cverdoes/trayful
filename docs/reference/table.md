@@ -12,8 +12,18 @@ Tables are saved as JSON in `tables/`. Trayful writes these files; they are docu
 | `table` | text | yes | Table name. |
 | `seed` | whole number | yes | Seed the table was created with. |
 | `rng` | whole number | yes | Current random generator state, so shuffles and rolls replay exactly. |
+| `setup` | [TableSetup](#tablesetup) or `false` |  | The setup the table was made from, so **Start over** sets it up the same way, or `false` when it was laid out in rows instead of the project's setup. Missing: start over from the manifest's `setup`. |
 | `surfaces` | list of [Surface](#surface) |  | Surfaces in the order their tiles show. The Centre (`centre`) comes first and is there even when not listed; list it only to rename it. |
 | `objects` | list of [PieceObject](#pieceobject) or [StackObject](#stackobject) | yes | Every piece and stack, sorted by id. |
+
+## TableSetup
+
+The setup a table was made from.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `name` | text | yes | Setup file name without `.yaml`, such as `2-player`. |
+| `players` | whole number > 0 |  | Number of players it was set up for, with a setup that takes a count. |
 
 ## Surface
 
@@ -102,6 +112,9 @@ A fresh table for Harvest Moon, with most objects left out:
   "table": "playtest-1",
   "seed": 81723,
   "rng": -695695144,
+  "setup": {
+    "name": "2-player"
+  },
   "objects": [
     {
       "kind": "stack",

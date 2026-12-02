@@ -158,3 +158,11 @@ test('print and play lays every component out at real size', async ({ page }) =>
   expect(box.width).toBeCloseTo((63 / 25.4) * 96, 0);
   await page.screenshot({ path: 'test-results/print-sheets.png', fullPage: true });
 });
+
+test('the main action is as tall as the button beside it', async ({ page }) => {
+  await page.goto(`/?project=${PROJECT}&print`);
+  const back = (await page.getByRole('button', { name: 'Back to the table' }).boundingBox())!;
+  const print = (await page.getByRole('button', { name: 'Print', exact: true }).boundingBox())!;
+  expect(print.height).toBe(back.height);
+  expect(print.y).toBe(back.y);
+});

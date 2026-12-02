@@ -1,4 +1,3 @@
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parse as parseCsv } from 'csv-parse/sync';
 import { glob } from 'tinyglobby';
@@ -6,6 +5,7 @@ import { isStackable, stacksWith } from '../components/component.js';
 import { cartesian, componentIds, resolveRow, type Row } from '../project/inventory.js';
 import { LibraryLoader, tileChoices } from './library-loader.js';
 import { byCodeUnit } from '../order.js';
+import { outsideMessage } from './paths.js';
 import { ProjectFiles } from './project-files.js';
 import type {
   ComponentSpec,
@@ -24,7 +24,7 @@ import {
   type InventoryEntry,
   type Scalar,
 } from '../schemas/index.js';
-import { stepProblems, type Known } from '../project/setup-checks.js';
+import { setupProblems, type Known } from '../project/setup-checks.js';
 import type { SourceFile } from './source.js';
 import { upgradeEntry, upgradeManifest, upgradeSetup } from './upgrade.js';
 
@@ -311,13 +311,14 @@ class ProjectLoader {
     inventory: SourceFile,
     at: (string | number)[],
   ): Promise<{ values: Record<string, string>; line: number }[]> {
-    let text: string;
-    try {
-      text = await readFile(path.join(this.dir, file), 'utf8');
-    } catch {
-      this.diagnostics.push(inventory.diagnostic(at, `CSV file "${file}" not found.`));
+    const read = await this.files.readText(file);
+    if ('problem' in read) {
+      const message =
+        read.problem === 'outside' ? outsideMessage(file) : `CSV file "${file}" not found.`;
+      this.diagnostics.push(inventory.diagnostic(at, message));
       return [];
     }
+    const { text } = read;
     try {
       const records = parseCsv<{ record: Record<string, string>; info: { lines: number } }>(text, {
         columns: true,
@@ -374,10 +375,8 @@ class ProjectLoader {
     this.diagnostics.push(...diagnostics);
     if (!data) return;
     const name = path.basename(file).replace(/\.ya?ml$/, '');
-    for (const [i, step] of data.steps.entries()) {
-      for (const problem of stepProblems(step, known)) {
-        this.diagnostics.push(source.diagnostic(['steps', i, ...problem.path], problem.message));
-      }
+    for (const problem of setupProblems(data, known)) {
+      this.diagnostics.push(source.diagnostic(problem.path, problem.message));
     }
     const setup = this.legacy ? upgradeSetup(data, this.library.boards) : data;
     this.setups[name] = { ...setup, file };

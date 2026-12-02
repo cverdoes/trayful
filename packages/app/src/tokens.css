@@ -68,6 +68,7 @@
   --tf-paper: #fff;
   --tf-print-desk: #525659;
   --tf-cut-line: #bbb;
+  --tf-crop-mark: #000;
 
   /* The checks behind a transparent colour. */
   --tf-checker-dark: #888;
@@ -96,7 +97,7 @@
   --tf-radius-md: 8px;
   --tf-radius-lg: 12px;
 
-  /* How tall a control is: in a grid, by default, and for the main action. */
+  /* How tall a control is: in a grid, by default (every button), and large (the icon in a page header). */
   --tf-control-sm: 28px;
   --tf-control-md: 32px;
   --tf-control-lg: 40px;

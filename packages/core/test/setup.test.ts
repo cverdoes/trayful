@@ -1,8 +1,25 @@
 import { loadProject, type ResolvedProject } from '@trayful/formats';
 import type { SetupStep, SetupSurface } from '@trayful/formats/browser';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { applySetup, createTable, keepSeats, SetupError } from '../src/setup.js';
-import { checkIntegrity, type Piece, type Stack, type TableState } from '../src/table/state.js';
+import {
+  applySetup,
+  createTable,
+  keepSeats,
+  SetupError,
+  setupToRepeat,
+  startOver,
+} from '../src/setup.js';
+import { TableEngine } from '../src/engine.js';
+import {
+  checkIntegrity,
+  handOf,
+  type Piece,
+  type Stack,
+  type TableState,
+} from '../src/table/state.js';
+import { describeTable } from '../src/views/describe.js';
+import { viewFor } from '../src/views/privacy.js';
+import { CENTRE, surfacesOf } from '../src/table/surfaces.js';
 import { examplePath } from './paths.js';
 
 const example = examplePath('harvest-moon');
@@ -44,6 +61,33 @@ describe('createTable', () => {
     expect(() => createTable({ ...project, setups: {} }, { name: 'test', setup: 'solo' })).toThrow(
       'The project has no setups.',
     );
+  });
+});
+
+describe('the setup a table remembers', () => {
+  const setups = ['2-player', '2-player-farms'];
+
+  it('is the one it was made from, or false for none, so it starts over the same way', () => {
+    const farms = createTable(project, { name: 'test', seed: 1, setup: '2-player-farms' });
+    expect(farms.setup).toEqual({ name: '2-player-farms', players: 2 });
+    expect(setupToRepeat(farms, setups)).toEqual({ setup: '2-player-farms', players: 2 });
+    expect(createTable(project, { name: 'test', seed: 1 }).setup).toEqual({ name: '2-player' });
+    const rows = createTable(project, { name: 'test', seed: 1, setup: false });
+    expect(setupToRepeat(rows, setups)).toEqual({ setup: false });
+    expect(startOver(farms, project).surfaces?.map((s) => s.id)).toEqual(['red', 'green']);
+    expect(startOver(farms, project, { setup: false }).setup).toBe(false);
+  });
+
+  it("falls back to the manifest's when the table does not say, or its setup is gone", () => {
+    expect(setupToRepeat({}, setups)).toEqual({});
+    expect(setupToRepeat({ setup: { name: 'solo' } }, setups)).toEqual({});
+    const plain = createTable(
+      { ...project, manifest: { ...project.manifest, setup: undefined } },
+      {
+        name: 'test',
+      },
+    );
+    expect(plain.setup).toBeUndefined();
   });
 });
 
@@ -207,7 +251,7 @@ describe('keepSeats', () => {
       { id: 'red', name: 'Red', seat: true },
       { id: 'green', name: 'Green', seat: true },
     ]);
-    expect(keepSeats(before, fresh).surfaces).toEqual([
+    expect(keepSeats(before, fresh, project.types).surfaces).toEqual([
       { id: 'red', name: 'Red', seat: true, player: 'ann' },
       { id: 'green', name: 'Green', seat: true },
     ]);
@@ -216,7 +260,118 @@ describe('keepSeats', () => {
   it('seats nobody at a surface that is no longer a seat, or on a table without surfaces', () => {
     const before = seated([{ id: 'red', name: 'Red', seat: true, player: 'ann' }]);
     const fresh = seated([{ id: 'red', name: 'Red' }]);
-    expect(keepSeats(before, fresh)).toEqual(fresh);
-    expect(keepSeats(before, box())).toEqual(box());
+    expect(keepSeats(before, fresh, project.types)).toEqual(fresh);
+    expect(keepSeats(before, box(), project.types)).toEqual(box());
+  });
+});
+
+describe('setups for a number of players', () => {
+  const counted = {
+    kind: 'setup' as const,
+    file: '',
+    players: { min: 1, max: 2 },
+    seats: [
+      { id: 'red', name: 'Red farm' },
+      { id: 'green', name: 'Green farm' },
+    ],
+    steps: [
+      { place: 'main-board', at: [0, 0] as [number, number] },
+      {
+        for: 'seat' as const,
+        place: 'worker.{seat}',
+        at: [0, 0] as [number, number],
+        surface: '{seat}' as const,
+      },
+      { deal: { from: 'actions', to: 'main-board/market', count: { 1: 2, 2: 4 } } },
+    ],
+  };
+  const withCounted = () => ({ ...project, setups: { ...project.setups, counted } });
+  const make = (players?: number) =>
+    createTable(withCounted(), { name: 'test', seed: 7, setup: 'counted', players });
+  const seatIds = (s: TableState) => surfacesOf(s).map((x) => x.id);
+  const onMarket = (s: TableState) =>
+    Object.values(s.objects).filter((o) => o.snap?.startsWith('main-board/market')).length;
+
+  it('makes the seats in play and runs steps for each, with the values for the count', () => {
+    const one = make();
+    expect(one.setup).toEqual({ name: 'counted', players: 1 });
+    expect(seatIds(one)).toEqual([CENTRE, 'red']);
+    expect(piece(one, 'worker.red.1').surface).toBe('red');
+    expect(piece(one, 'worker.green.1').surface).toBeUndefined();
+    expect(onMarket(one)).toBe(2);
+
+    const two = make(2);
+    expect(seatIds(two)).toEqual([CENTRE, 'red', 'green']);
+    expect(piece(two, 'worker.green.1').surface).toBe('green');
+    expect(onMarket(two)).toBe(4);
+    expect(checkIntegrity(two)).toEqual([]);
+  });
+
+  it('refuses a count the setup is not for, and says why', () => {
+    expect(() => make(3)).toThrow('Setup "counted": This setup is for 1 to 2 players, not 3.');
+  });
+
+  it('starts over for as many players, keeping players in the seats they took', () => {
+    const one = make();
+    const seated = { ...one, surfaces: one.surfaces!.map((s) => ({ ...s, player: 'ann' })) };
+    expect(startOver(seated, withCounted()).setup).toEqual({ name: 'counted', players: 1 });
+    const two = startOver(seated, withCounted(), { players: 2 });
+    expect(surfacesOf(two).find((s) => s.id === 'red')?.player).toBe('ann');
+
+    const atGreen = { ...two, surfaces: [{ ...two.surfaces![1]!, player: 'bo' }] };
+    expect(seatIds(startOver(atGreen, withCounted(), { players: 1 }))).toEqual([CENTRE, 'green']);
+  });
+});
+
+describe('dealing into the hands of seats', () => {
+  const dealt = {
+    kind: 'setup' as const,
+    file: '',
+    players: { min: 1, max: 2 },
+    seats: [{ id: 'red' }, { id: 'green' }],
+    steps: [{ for: 'seat' as const, deal: { from: 'actions', to: 'hand', count: 2 } }],
+  };
+  const withDealt = () => ({ ...project, setups: { ...project.setups, dealt } });
+  const make = () =>
+    createTable(withDealt(), { name: 'test', seed: 3, setup: 'dealt', players: 2 });
+  const held = (s: TableState, hand: string) => handOf(s, hand).map((p) => p.id);
+  const aliases = { alias: (id: string) => `hidden-${id}`, resolve: () => undefined };
+
+  it('keeps the cards at an empty seat, hidden from everyone, until someone sits there', () => {
+    const table = make();
+    expect(held(table, 'seat:red')).toHaveLength(2);
+    expect(held(table, 'seat:green')).toHaveLength(2);
+    for (const viewer of ['ann', 'claude', undefined]) {
+      const seen = viewFor(table, viewer, aliases, project.types);
+      expect(seen.hands).toEqual({ 'seat:red': 2, 'seat:green': 2 });
+      expect(Object.keys(seen.objects).some((id) => id.startsWith('action-card'))).toBe(false);
+    }
+
+    expect(describeTable(table, project.types, { viewer: 'claude' })).toContain(
+      'Waiting at empty seats for whoever sits there (hidden): green 2, red 2',
+    );
+    expect(describeTable(table, project.types)).toContain('Set up with "dealt" for 2 players.');
+
+    const engine = new TableEngine(table, project.types);
+    engine.dispatch({ type: 'sit', surface: 'red', player: 'ann' }, 'ann');
+    expect(held(engine.state, 'ann')).toEqual(held(table, 'seat:red'));
+    expect(held(engine.state, 'seat:red')).toEqual([]);
+    engine.undo('ann');
+    expect(held(engine.state, 'seat:red')).toHaveLength(2);
+  });
+
+  it('deals straight into the hands of players who sit there when the table starts over', () => {
+    const table = make();
+    const seated = { ...table, surfaces: table.surfaces!.map((s) => ({ ...s, player: 'ann' })) };
+    const again = startOver(seated, withDealt());
+    expect(held(again, 'ann')).toHaveLength(4);
+    expect(checkIntegrity(again)).toEqual([]);
+  });
+
+  it('refuses to deal into a hand outside a step for each seat', () => {
+    const lone = { ...dealt, steps: [{ deal: { from: 'actions', to: 'hand', count: 2 } }] };
+    expect(() =>
+      createTable({ ...project, setups: { lone } }, { name: 'test', setup: 'lone' }),
+    ).toThrow('step 1: "to: hand" deals into the hands of the seats in play');
   });
 });

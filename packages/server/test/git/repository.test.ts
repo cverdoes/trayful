@@ -4,7 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { GitError } from '../../src/git/git.js';
+import { GitLink } from '../../src/git/link.js';
 import { FreshError, Repository } from '../../src/git/repository.js';
+import { playtestFiles, readPlaytest } from '../../src/play/playtestFiles.js';
 import { createProjectFolder } from '../../src/projects/workspace.js';
 import { makeRemote, pushFromLaptop, sh, type Remote } from './remote.js';
 
@@ -114,6 +116,45 @@ describe('Repository', () => {
       '# edited',
     );
     expect(existsSync(path.join(remote.laptop, 'prototype', 'tables', 'table-1.json'))).toBe(false);
+  });
+
+  it('says which commit the project is at, and commits playtest logs only once they end', async () => {
+    const remote = await makeRemote();
+    const repository = await connected(remote);
+    const head = sh(repository.cloneDir, 'rev-parse', 'HEAD').trim();
+    const logs = path.join(repository.projectRoot, 'prototype', 'playtests');
+    await mkdir(logs, { recursive: true });
+    await writeFile(path.join(logs, '2026-11-30-table-1-2.recording.jsonl'), '{}\n');
+    await writeFile(path.join(logs, '2026-11-30-table-1-1.jsonl'), '{}\n');
+    // Logs are not changes to the components.
+    expect(await repository.version('prototype')).toEqual({ commit: head, changed: false });
+    await repository.sync('Trayful: a playtest');
+    sh(remote.laptop, 'pull', '--quiet', 'origin', 'main');
+    const pushed = path.join(remote.laptop, 'prototype', 'playtests');
+    expect(existsSync(path.join(pushed, '2026-11-30-table-1-1.jsonl'))).toBe(true);
+    expect(existsSync(path.join(pushed, '2026-11-30-table-1-2.recording.jsonl'))).toBe(false);
+    const committed = sh(repository.cloneDir, 'rev-parse', 'HEAD').trim();
+    await writeFile(
+      manifest(repository),
+      (await readFile(manifest(repository), 'utf8')) + '# edited\n',
+    );
+    expect(await repository.version('prototype')).toEqual({ commit: committed, changed: true });
+  });
+
+  it('stamps a playtest with the commit its project is at', async () => {
+    const remote = await makeRemote();
+    const repository = await connected(remote);
+    const link = await GitLink.open(repository, { watch: false }, false);
+    try {
+      await link.workspace.startPlaytest(link.workspace.active);
+      const [log] = await playtestFiles(link.workspace.active.project.dir);
+      const [start] = await readPlaytest(log!.file);
+      expect(start).toMatchObject({
+        git: { commit: sh(repository.cloneDir, 'rev-parse', 'HEAD').trim(), changed: false },
+      });
+    } finally {
+      await link.workspace.close();
+    }
   });
 
   it('takes in commits pushed elsewhere and says the files changed', async () => {

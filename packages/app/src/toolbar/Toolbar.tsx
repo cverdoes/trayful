@@ -1,9 +1,13 @@
 import { selectionActions } from './actions';
-import { Mark } from '../Mark';
+import { ModeTitle } from '../ModeTitle';
 import { PlayerList } from '../Players';
+import { PlaytestChip } from '../playtests/PlaytestChip';
+import { PlaytestNudge } from '../playtests/PlaytestNudge';
 import { useStore } from '../store';
 import { RepositoryChip } from '../repository/RepositoryChip';
 import { TableMenu } from './TableMenu';
+import { countForSeated } from './playerCount';
+import { SeatedNudge } from './SeatedNudge';
 import { moreItems, selectionButtons, type ButtonProps } from './toolbarItems';
 import { sendTargets, toSurface } from '../table/surfaces';
 import { fitWindow } from '../table/viewport';
@@ -12,21 +16,22 @@ import { Icon } from '../ui/Icon';
 import { Menu } from '../ui/Menu';
 
 /**
- * The bar along the top. From left to right: the table and who is at it, what
- * can be done with the selected pieces, then undo, fit, help and a menu for
- * the less frequent things.
+ * The bar along the top. From left to right: the project and the switch to the
+ * designer (for the host), the table and who is at it, what can be done with the
+ * selected pieces, then undo, fit, help and a menu for the less frequent things.
  */
 export function Toolbar() {
-  const name = useStore((s) => s.view?.name);
   const status = useStore((s) => s.status);
   const host = useStore((s) => s.me?.host ?? false);
   return (
     <header className="toolbar table-toolbar">
-      <div className="title">
-        <Mark size={30} />
-        <strong>{name ?? 'Trayful'}</strong>
+      <ModeTitle mode="play" />
+      <div className="table-and-players">
         <TableMenu />
         {host && <RepositoryChip />}
+        <PlaytestChip />
+        <PlaytestNudge />
+        <SeatedNudge />
         <span
           className={`status status-${status}`}
           title={`Connection: ${status}`}
@@ -127,12 +132,18 @@ function SendTo() {
   );
 }
 
-/** The things done now and then: design, print, invite and start over. */
+/** The things done now and then: print, invite, playtest and start over. */
 function MoreActions() {
   const view = useStore((s) => s.view);
   const host = useStore((s) => s.me?.host ?? false);
+  const recording = useStore((s) => !!s.playtest);
+  const seated = useStore((s) => s.view && s.table && countForSeated(s.view, s.table));
   return (
-    <Menu label="More" button={{ kind: 'icon', icon: 'more' }} items={moreItems(view, host)} />
+    <Menu
+      label="More"
+      button={{ kind: 'icon', icon: 'more' }}
+      items={moreItems(view, host, recording, seated)}
+    />
   );
 }
 

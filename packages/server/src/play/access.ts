@@ -136,13 +136,35 @@ export function localAccess(hostAddresses: Iterable<string> = []): Access {
  * rebinding) from passing as the host.
  */
 function isFromHere(request: FastifyRequest, hostAddresses: ReadonlySet<string>): boolean {
-  const address = (request.socket.remoteAddress ?? '').replace(/^::ffff:/, '');
-  const fromHere = address === '127.0.0.1' || address === '::1' || hostAddresses.has(address);
+  const address = socketAddress(request);
+  const fromHere = isLoopback(address) || hostAddresses.has(address);
   return (
     fromHere &&
     isLocalOrigin(`http://${request.headers.host ?? 'localhost'}`) &&
     !FORWARDED.some((header) => request.headers[header] !== undefined)
   );
+}
+
+/** The address of the computer at the other end of the connection. */
+function socketAddress(request: FastifyRequest): string {
+  return (request.socket.remoteAddress ?? '').replace(/^::ffff:/, '');
+}
+
+function isLoopback(address: string): boolean {
+  return address === '127.0.0.1' || address === '::1';
+}
+
+/**
+ * Who is asking, as an address, for limits per asker such as on knocking. A tunnel on
+ * this computer brings every guest in from a loopback address, and adds the address it
+ * saw last in `X-Forwarded-For`; any entries before it are whatever the asker sent, so
+ * they never count. Without a tunnel, the connection's own address.
+ */
+export function clientAddress(request: FastifyRequest): string {
+  const address = socketAddress(request);
+  const forwarded = request.headers['x-forwarded-for'];
+  if (!isLoopback(address) || typeof forwarded !== 'string') return address;
+  return forwarded.split(',').at(-1)!.trim() || address;
 }
 
 /** A request straight from the host's computer, as the server's access hook decides. */
@@ -157,10 +179,7 @@ export function isLocalRequest(request: FastifyRequest): boolean {
  */
 export function isHostRequest(request: FastifyRequest): boolean {
   const { access } = request.server;
-  return (
-    (access.fromHostComputer(request) && isLocalOrigin(request.headers.origin)) ||
-    access.signedIn(request)
-  );
+  return (access.fromHostComputer(request) && isOwnLocalPage(request)) || access.signedIn(request);
 }
 
 export function isLocalOrigin(origin: string | undefined): boolean {
@@ -174,13 +193,32 @@ export function isLocalOrigin(origin: string | undefined): boolean {
 }
 
 /**
+ * A request from a page this server served on this computer, or from no page at all,
+ * such as an agent's. The page's origin must be the address the request went to, port
+ * and all: a page on another local port, such as some other program's development
+ * server, is another website. The Vite development server passes, since it proxies
+ * to Trayful without changing the address.
+ */
+function isOwnLocalPage(request: FastifyRequest): boolean {
+  const { origin, host } = request.headers;
+  if (!origin) return true;
+  if (!isLocalOrigin(origin)) return false;
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Whether a browser request comes from a Trayful page rather than another website:
- * a page on this computer, or one served by this server under the address the
- * guest used (the host header, the address a tunnel forwarded, or a shared address).
+ * this server's own page on this computer, or one served by this server under the
+ * address the guest used (the host header, the address a tunnel forwarded, or a
+ * shared address).
  */
 export function isTrustedOrigin(request: FastifyRequest, shared: readonly string[] = []): boolean {
   const origin = request.headers.origin;
-  if (isLocalOrigin(origin)) return true;
+  if (isOwnLocalPage(request)) return true;
   if (isLocalRequest(request)) return false;
   let host: string;
   try {

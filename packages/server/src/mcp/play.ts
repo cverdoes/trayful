@@ -14,7 +14,9 @@ import {
   failure,
   Ids,
   OnSurface,
+  playersParam,
   Pos,
+  setupList,
   Target,
   text,
   type ToolContext,
@@ -332,30 +334,26 @@ function registerReset(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Start a new table',
       description:
-        "Start over with a fresh table from the project files, set up by the project's default setup (or the one named), with decks shuffled by a new seed. Can be undone.",
+        'Start over with a fresh table from the project files, set up the way it was before (or by the setup named), with decks shuffled by a new seed. Can be undone.',
       inputSchema: {
         seed: z.int().optional().describe('Seed for repeatable shuffles.'),
         setup: z
           .union([z.string(), z.literal(false)])
           .optional()
           .describe(
-            `Setup to start from${ctx.workspace.ready ? setupList(Object.keys(session().project.setups)) : ''}, or false for everything straight out of the box.`,
+            `Setup to start from${ctx.workspace.ready ? setupList(session().project) : ''}, or false for everything straight out of the box.`,
           ),
+        players: playersParam,
       },
       annotations: { destructiveHint: true },
     },
-    ({ seed, setup }) => {
+    (again) => {
       try {
-        session().asAgent('started a new table', () => session().reset(seed, setup, AGENT_PLAYER));
+        session().asAgent('started a new table', () => session().reset(again, AGENT_PLAYER));
       } catch (err) {
         return failure(err);
       }
       return text(describeTable(engine().state, types()));
     },
   );
-}
-
-/** The setups to name in a description, in brackets, or nothing when there are none. */
-function setupList(names: string[]): string {
-  return names.length ? ` (${names.join(', ')})` : '';
 }

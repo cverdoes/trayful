@@ -34,13 +34,20 @@ In Claude Desktop the same goes in `claude_desktop_config.json`:
 
 ## Tools for playing
 
-| Tools                                                                                                         | What they do                                      |
-| ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `describe_table`, `query_objects`, `snapshot`                                                                 | Read the table as text or JSON, or as a PNG image |
-| `move`, `flip`, `rotate`, `stack`, `draw`, `deal`, `take`, `layout`, `shuffle`, `roll`, `set_counter`, `lock` | Play, the same moves people make                  |
-| `undo`, `redo`, `get_history`, `reset_table`                                                                  | Its own undo, the history, and a fresh table      |
+| Tools                                                                                                         | What they do                                       |
+| ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `describe_table`, `query_objects`, `snapshot`                                                                 | Read the table as text or JSON, or as a PNG image  |
+| `move`, `flip`, `rotate`, `stack`, `draw`, `deal`, `take`, `layout`, `shuffle`, `roll`, `set_counter`, `lock` | Play, the same moves people make                   |
+| `undo`, `redo`, `get_history`, `reset_table`                                                                  | Its own undo, the history, and a fresh table       |
+| `start_playtest`, `end_playtest`, `add_note`, `list_playtests`, `read_playtest`                               | Record a playtest, note things, read the logs back |
 
 Agents can aim moves at board spots by name, such as `main-board/fields/3`, or deal into a whole drop area such as `main-board/market`; `describe_table` lists every drop area and which spots are free. Face-down cards stay hidden from the agent unless it asks with `reveal: true`. The agent plays as **Claude**, with its own hand (`hand:claude`); it can deal into anyone's hand with `hand:<player>`, but never sees other players' hands. MCP is only offered on your own computer, never to guests. `snapshot` needs the table open in a browser, since the browser draws the picture. Resources give the full table state, the project, each component, the file format schemas and these docs (`trayful://docs`).
+
+### Recording a playtest
+
+A playtest is one sitting at a table, recorded from start to end. Start one from the table (see [Playtests](playing.md#playtests)), or ask the agent to (`start_playtest`), and Trayful writes a log to the project's `playtests/` folder as you play: every change, who came and went, and which version of the components was on the table. That version is the `version` label from `trayful.yaml`, a fingerprint of the project files and, on a git-backed Trayful, the commit; if you edit a component during the game, the log notes the new version from that moment. Ending it (`end_playtest`) keeps the log as `playtests/<day>-<table>-<n>.jsonl`. It also asks the people who played the questions at the end (see [Playtests](playing.md#playtests)); their answers are added to the log as they come in, and `read_playtest` gives them with the average rating. With `at`, `read_playtest` gives the table of a finished playtest at that step instead, every hand included, so an agent can look at the position where a note was written. If Trayful stops in between, the playtest goes on when the table opens again.
+
+The log is a file in your project, so it travels with it in git and in a zip; everyone at the table is recorded, so tell your testers. Ask the agent to read the logs back (`list_playtests`, `read_playtest`), for example to compare how two versions played. The [playtest log reference](../reference/playtest.md) describes the file.
 
 ## Building with an agent
 

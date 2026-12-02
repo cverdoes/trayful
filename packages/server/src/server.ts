@@ -12,7 +12,9 @@ import { registerFileRoutes } from './routes/files.js';
 import { registerGuards } from './routes/guards.js';
 import { registerMcp } from './routes/mcp.js';
 import { registerPlayerRoutes } from './routes/players.js';
-import { registerSocket } from './routes/socket.js';
+import { registerPlaytestRoutes } from './routes/playtests.js';
+import { registerReturning } from './routes/returning.js';
+import { registerSocket, SOCKET_LIMITS } from './routes/socket.js';
 import { registerTableRoutes } from './routes/tables.js';
 import type { TableSession } from './play/session.js';
 import { Workspace } from './projects/workspace.js';
@@ -66,6 +68,8 @@ export interface ServerOptions {
   seed?: number;
   /** Setup for a newly created table. Default: the manifest's `setup`; `false` for none. */
   setup?: string | false;
+  /** Players to set up a new table for, with a setup that takes a count. */
+  players?: number;
   /** Reload projects when their files change. Default true. */
   watch?: boolean;
   /**
@@ -134,7 +138,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const space = openSpace(workspace, git, (own) => limitsWith(extensions, own));
   const app = Fastify({ logger: options.logger ?? false });
   app.decorate('access', access);
-  await app.register(fastifyWebsocket);
+  await app.register(fastifyWebsocket, { options: SOCKET_LIMITS });
 
   const ctx = routeContext(app, spacesWith(extensions, space));
   registerGuards(
@@ -144,8 +148,10 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   for (const extension of extensions) extension.register?.(app);
   registerRepositoryRoutes(ctx);
   registerPlayerRoutes(ctx);
+  registerReturning(ctx);
   registerEngineRoutes(ctx);
   registerTableRoutes(ctx);
+  registerPlaytestRoutes(ctx);
   registerAuthoringRoutes(ctx);
   registerTrayRoutes(ctx);
   registerAssetRoutes(ctx);
@@ -199,6 +205,7 @@ async function openWorkspace(
     table: options.table,
     seed: options.seed,
     setup: options.setup,
+    players: options.players,
     watch: options.watch,
     agentPace: options.agentPace,
     hostName: options.hostName,
