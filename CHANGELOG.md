@@ -2,6 +2,10 @@
 
 What changed in each version of the `trayful` npm package. The Release workflow uses the section for a version as the notes of its GitHub release.
 
+## Unreleased
+
+- **Deal…** in the toolbar deals from the selected pile into everyone's hands, one card at a time round the table, after asking how many each. On a table with seats it deals to the players sitting at them, in the order of the seats.
+
 ## 0.5.0
 
 Projects saved with 0.4.0 open unchanged in 0.5.0, and invite links keep working. One thing a project can no longer do is name a file outside its own folder (see Security): such a file is reported as a problem and not read. If you share tables through a tunnel or a server, update: this release closes several ways past invites and the host's checks.

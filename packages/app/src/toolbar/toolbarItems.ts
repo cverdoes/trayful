@@ -39,6 +39,12 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
       onClick: actions.rotateRight,
     },
     { label: 'Draw', keys: 'D', icon: 'draw', onClick: actions.draw },
+    {
+      label: 'Deal…',
+      title: "Deal cards from the pile into everyone's hands",
+      icon: 'hand',
+      onClick: actions.deal,
+    },
     { label: 'Shuffle', keys: 'S', icon: 'shuffle', onClick: actions.shuffle },
     {
       label: actions.layoutLabel,
