@@ -1444,6 +1444,47 @@ ol.design-layers {
   margin-bottom: var(--tf-space-4);
 }
 
+/* The entries, and beside them the design being edited, which stays in view while the grids scroll. */
+.tray-body {
+  display: flex;
+  gap: var(--tf-space-5);
+  align-items: flex-start;
+}
+
+.tray-entries {
+  flex: 1;
+  min-width: 0;
+}
+
+.tray-preview {
+  position: sticky;
+  top: 0;
+  flex: none;
+  padding: var(--tf-space-3);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-sunken);
+}
+
+.tray-preview-caption {
+  margin: 0 0 var(--tf-space-2);
+  color: var(--tf-text-muted);
+  font-size: 0.85rem;
+}
+
+.tray-preview-sides {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-3);
+  align-items: center;
+}
+
+@media (max-width: 900px) {
+  .tray-preview {
+    display: none;
+  }
+}
+
 /* An entry's deck and copies, and the values of every combination: labelled fields in a row. */
 .tray-fields,
 .tray-each {

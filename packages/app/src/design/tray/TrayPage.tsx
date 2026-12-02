@@ -1,6 +1,6 @@
 // The Tray: what is in the box of the component picked in the list, edited in
 // place and saved to the inventory as you go.
-import { useRef } from 'react';
+import { useState, useRef } from 'react';
 import type { Asset, ComponentType } from '@trayful/formats/browser';
 import { useStore } from '../../store';
 import { IconButton } from '../../ui/Button';
@@ -11,6 +11,7 @@ import { Status, type StatusTone } from '../../ui/Status';
 import { useDesign } from '../store';
 import {
   columnsOf,
+  designData,
   everyTile,
   newEntry,
   replaced,
@@ -19,6 +20,7 @@ import {
   type TrayEntry,
 } from './tray';
 import { TrayEntryCard, type EntryContext } from './TrayEntry';
+import { TrayPreview } from './TrayPreview';
 import { useHistoryKeys } from '../panel/UndoButtons';
 import { useTray, type TrayStatus } from './useTray';
 
@@ -63,6 +65,8 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   useHistoryKeys(undo, redo);
   const image = tiledImage(type, images);
   const entries = tray?.entries ?? [];
+  // The design whose cell was entered last, by entry and row, drawn beside the grids.
+  const [editing, setEditing] = useState<{ entry: number; row: number }>();
   const setEntries = (next: TrayEntry[]) => tray && edit({ ...tray, entries: next });
   const context: EntryContext = {
     columns: columnsOf(type),
@@ -71,7 +75,10 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
     onTable: (file: string, table: CsvTable, alone?: boolean) =>
       tray && edit({ ...tray, tables: { ...tray.tables, [file]: table } }, alone),
     onToCsv: status === 'failed' ? undefined : toCsv,
+    onFocusRow: (entry, row) => setEditing({ entry, row }),
   };
+  const shown = editing && entries[editing.entry];
+  const data = shown && designData(shown, context.tables, context.columns, editing.row);
   return (
     <main className="tray-page" aria-label="Tray">
       <PageHeader title={type.name ?? type.id} subtitle={`${inBox} in the box`}>
@@ -108,16 +115,27 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
           every combination of some values, or read them from a CSV file.
         </EmptyState>
       )}
-      {entries.map((entry, i) => (
-        <TrayEntryCard
-          // Entries have no id of their own; their place is what identifies them here.
-          key={i}
-          entry={entry}
-          index={i}
-          context={context}
-          onChange={(next) => setEntries(replaced(entries, i, next))}
-        />
-      ))}
+      <div className="tray-body">
+        <div className="tray-entries">
+          {entries.map((entry, i) => (
+            <TrayEntryCard
+              // Entries have no id of their own; their place is what identifies them here.
+              key={i}
+              entry={entry}
+              index={i}
+              context={context}
+              onChange={(next) => setEntries(replaced(entries, i, next))}
+            />
+          ))}
+        </div>
+        {editing && data && (
+          <TrayPreview
+            type={type}
+            data={data}
+            caption={`Row ${editing.row + 1} of ${shown.from ?? `entry ${editing.entry + 1}`}`}
+          />
+        )}
+      </div>
     </main>
   );
 }

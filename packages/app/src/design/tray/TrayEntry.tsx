@@ -45,6 +45,8 @@ export interface EntryContext {
    * own. Undefined while a change is not saved: the server moves what it has saved.
    */
   onToCsv?: (entry: number) => void;
+  /** A cell of a design was entered: the entry, by its place, and the design's row. */
+  onFocusRow?: (entry: number, row: number) => void;
 }
 
 /** An entry as a card: what it makes in its header, its deck and copies, then its designs. */
@@ -101,7 +103,12 @@ export function TrayEntryCard({
           />
         </Field>
       </div>
-      <EntryBody entry={entry} context={context} onChange={onChange} />
+      <EntryBody
+        entry={entry}
+        context={context}
+        onChange={onChange}
+        onFocusRow={(row) => context.onFocusRow?.(index, row)}
+      />
     </Card>
   );
 }
@@ -148,10 +155,12 @@ function EntryBody({
   entry,
   context,
   onChange,
+  onFocusRow,
 }: Readonly<{
   entry: TrayEntry;
   context: EntryContext;
   onChange: (entry: TrayEntry) => void;
+  onFocusRow: (row: number) => void;
 }>) {
   switch (shapeOf(entry)) {
     case 'rows':
@@ -163,6 +172,7 @@ function EntryBody({
           image={context.image}
           copies={entry.count ?? 1}
           onRows={(rows) => onChange(withDesignRows(entry, rows))}
+          onFocusRow={onFocusRow}
         />
       );
     case 'each':
@@ -173,6 +183,7 @@ function EntryBody({
           table={context.tables[entry.from!] ?? { header: [], rows: [] }}
           columns={context.columns}
           onChange={(table, alone) => context.onTable(entry.from!, table, alone)}
+          onFocusRow={onFocusRow}
         />
       );
   }
