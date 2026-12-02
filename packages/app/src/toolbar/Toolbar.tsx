@@ -96,12 +96,13 @@ function SelectionButtons() {
   // Re-render when the table or selection changes, since they decide which actions apply.
   useStore((s) => s.table);
   useStore((s) => s.selection);
+  useStore((s) => s.players);
   const buttons = selectionButtons(selectionActions());
   return (
     <>
       <div className="group selection" role="group" aria-label="Selected pieces">
         {buttons.length ? (
-          buttons.map((button) => <ToolButton key={button.keys} {...button} />)
+          buttons.map((button) => <ToolButton key={button.label} {...button} />)
         ) : (
           <span className="muted hint">Select a piece to see what you can do with it</span>
         )}

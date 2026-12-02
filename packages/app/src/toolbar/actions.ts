@@ -7,6 +7,7 @@ import {
   type ComponentType,
   type Control,
 } from '@trayful/formats/browser';
+import { dealAction, dealHands } from './deal';
 import { selectedBagDraw } from '../table/bags';
 import { landing } from '../table/drops';
 import { objectSize, typeOf, type Types } from '../render/geometry';
@@ -20,6 +21,8 @@ export interface Actions {
   shuffle?: () => void;
   roll?: () => void;
   draw?: () => void;
+  /** Deals from the selected pile into everyone's hands, after asking how many each. */
+  deal?: () => void;
   /** Cycles the selected stacks through pile, fan and spread. */
   layout?: () => void;
   layoutLabel: 'Fan' | 'Spread' | 'Pile';
@@ -53,12 +56,13 @@ export function keyTargets(selection: string[], hovered: string | undefined): st
 }
 
 function actionsOn(ids: string[]): Actions {
-  const { table, view, command, me } = useStore.getState();
+  const { table, view, command, me, players } = useStore.getState();
   if (!table || !view) return NO_ACTIONS;
   const actions = actionsFor(table, view.types, ids, command);
+  const deal = dealAction(table, ids, dealHands(table, players, me?.player?.id), command);
   // A bag on the piece draws when nothing else would.
   const bag = actions.draw ? undefined : selectedBagDraw(table, view.types, ids, me?.player?.id);
-  return bag ? { ...actions, draw: () => command(bag) } : actions;
+  return { ...actions, deal, ...(bag ? { draw: () => command(bag) } : {}) };
 }
 
 /** The actions for some objects on a table. Each action sends one command per kind of object. */

@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Deal…** in the toolbar deals from the selected pile into everyone's hands, one card at a time round the table, after asking how many each. On a table with seats it deals to the players sitting at them, in the order of the seats.
 - The examples show the new setups: Harvest Moon's `2-player-farms` gives each player a seat with their own farm and two action cards waiting in their hand, and Six Rows' new `any-count` setup is for one or two players, with the spare sheet in a box. The `deal` example under Player areas in Write a setup is now written the way a setup takes it.
 - **New table** and **Start over** ask how many players to set up for, with a setup that takes a count. When the players sitting at a table are a different number from the one it was set up for, **Set up for the 3 players here** in the **More** menu sets it up again for them, keeping their seats, and the host is offered it in the toolbar while nothing but sitting down has happened.
 - **Setups deal into hands.** In a step for each seat, `deal: { from: actions, to: hand, count: 3 }` deals three cards into each seat's hand, one at a time round the table. Before anyone sits there, the cards wait at the seat, hidden from everyone, and its chip says how many; whoever sits down picks them up. **Start over** deals straight into the hands of the players already seated.
