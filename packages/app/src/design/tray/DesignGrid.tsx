@@ -18,6 +18,7 @@ export function DesignGrid({
   image,
   copies,
   onRows,
+  onFocusRow,
 }: Readonly<{
   rows: Values[];
   columns: Column[];
@@ -26,12 +27,14 @@ export function DesignGrid({
   /** How many copies a row makes when it gives no number of its own. */
   copies: number;
   onRows: (rows: Values[]) => void;
+  onFocusRow?: (row: number) => void;
 }>) {
   const set = (i: number, key: string, value: Scalar | undefined) =>
     onRows(replaced(rows, i, withValue(rows[i], key, value) ?? {}));
   const widths = designWidths(columns, rows);
   return (
     <GridFrame
+      onFocusRow={onFocusRow}
       widths={[...widths, COPIES_WIDTH]}
       size={{ rows: rows.length, cols: columns.length + 1, header: false }}
     >

@@ -231,3 +231,28 @@ export function broughtIn(entry: TrayEntry, table: CsvTable, columns: Column[]):
   );
   return { ...withKey(entry, 'from', undefined), items };
 }
+
+/**
+ * The field values of one design of an entry: a typed row, or a row of its CSV file
+ * read the way its fields say, numbers as numbers. Undefined for a row that is gone.
+ */
+export function designData(
+  entry: TrayEntry,
+  tables: Record<string, CsvTable>,
+  columns: Column[],
+  row: number,
+): Values | undefined {
+  if (shapeOf(entry) === 'rows') return designRows(entry)[row];
+  const table = entry.from === undefined ? undefined : tables[entry.from];
+  const cells = table?.rows[row];
+  if (!table || !cells) return undefined;
+  const values: Values = {};
+  table.header.forEach((name, j) => {
+    const cell = cells[j] ?? '';
+    if (cell === '') return;
+    const type = columns.find((c) => c.name === name)?.field.type;
+    const number = Number(cell);
+    values[name] = (type === 'int' || type === 'number') && Number.isFinite(number) ? number : cell;
+  });
+  return values;
+}

@@ -21,11 +21,13 @@ export function CsvGrid({
   table,
   columns,
   onChange,
+  onFocusRow,
 }: Readonly<{
   table: CsvTable;
   /** The component's fields: new columns are named after them, and a field with choices gets a drop-down. */
   columns: Column[];
   onChange: TableChange;
+  onFocusRow?: (row: number) => void;
 }>) {
   const setRows = (rows: string[][]) => onChange({ ...table, rows });
   // Several cells pasted at once fill the cells from the one pasted in.
@@ -36,6 +38,7 @@ export function CsvGrid({
   };
   return (
     <GridFrame
+      onFocusRow={onFocusRow}
       widths={columnWidths(table)}
       size={{ rows: table.rows.length, cols: table.header.length, header: true }}
       trailing

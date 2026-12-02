@@ -24,6 +24,7 @@ export function GridFrame({
   size,
   trailing = false,
   onPaste,
+  onFocusRow,
   children,
 }: Readonly<{
   /** How wide each column is, in characters. */
@@ -33,6 +34,8 @@ export function GridFrame({
   trailing?: boolean;
   /** Takes text pasted into a cell; true when the grid used it, so the cell's box should not. */
   onPaste?: (at: Cell, text: string) => boolean;
+  /** Says which row a cell was entered in, such as for a picture of that design. */
+  onFocusRow?: (row: number) => void;
   /** The table's head, body and foot. */
   children: ReactNode;
 }>) {
@@ -53,7 +56,15 @@ export function GridFrame({
   };
   return (
     // The keys are handled here for every cell at once; the cells' own boxes take the focus.
-    <div className="tray-grid" onKeyDown={onKeyDown} onPaste={paste}>
+    <div
+      className="tray-grid"
+      onKeyDown={onKeyDown}
+      onPaste={paste}
+      onFocus={(e) => {
+        const at = cellOf(e.target);
+        if (at) onFocusRow?.(at.row);
+      }}
+    >
       <table>
         <colgroup>
           <col className="grid-gutter" />

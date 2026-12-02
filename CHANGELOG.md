@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- The Tray draws the design you are editing beside its grids, both sides, and keeps it up to date as you type, so a change to a card's text or picture shows without going back to **Components**. Click into any cell of a row to see that design.
 - **Save as setup…** in the **More** menu writes the table as it lies now into the project's `setups/` folder, under a name you give: every piece where it lies, the board locked as it was, decks shuffled where they lie face down, and the table's surfaces. New tables and **Start over** can then set up from it. It asks before replacing a setup of the same name. Cards in hands go back in their deck, and a pile made on the table comes back as its cards one by one.
 - The line that says what someone else just did names what came up on a roll: "Bo rolled 4 and 2 (6)" instead of "Bo rolled". Dice in a hand or a bag stay quiet about it. Agents and playtest logs see the same words, one die at a time.
 - **Deal…** in the toolbar deals from the selected pile into everyone's hands, one card at a time round the table, after asking how many each. On a table with seats it deals to the players sitting at them, in the order of the seats.

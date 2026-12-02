@@ -6,6 +6,7 @@ import {
   designRows,
   withDesignRows,
   designCount,
+  designData,
   everyTile,
   newEntry,
   pieceCount,
@@ -18,6 +19,7 @@ import {
   withoutColumn,
   withUsedTables,
   withValue,
+  type TrayEntry,
 } from '../../../src/design/tray/tray';
 
 const terrain: ComponentType = {
@@ -173,5 +175,44 @@ describe('CSV tables', () => {
   it('sends only the CSV files the entries still read', () => {
     const tray = { entries: [{ from: 'a.csv' }], tables: { 'a.csv': table, 'b.csv': table } };
     expect(Object.keys(withUsedTables(tray).tables)).toEqual(['a.csv']);
+  });
+});
+
+describe('the design being edited', () => {
+  const card: ComponentType = {
+    id: 'card',
+    size: [63, 88],
+    is: 'piece',
+    fields: { title: 'string', cost: 'int?' },
+    face: { shape: 'rect' },
+  };
+  const columns = columnsOf(card);
+
+  it('is a typed row as it stands', () => {
+    const entry: TrayEntry = { items: [{ title: 'Harvest' }, { title: 'Raid', cost: 2 }] };
+    expect(designData(entry, {}, columns, 1)).toEqual({ title: 'Raid', cost: 2 });
+    expect(designData({ data: { title: 'Only' } }, {}, columns, 0)).toEqual({ title: 'Only' });
+    expect(designData(entry, {}, columns, 5)).toBeUndefined();
+  });
+
+  it('reads a row of a CSV file the way its fields say, leaving empty cells out', () => {
+    const tables = {
+      'data/cards.csv': {
+        header: ['title', 'cost', 'note'],
+        rows: [
+          ['Plough', '1', ''],
+          ['Storm', 'many', 'wild'],
+        ],
+      },
+    };
+    const entry = { from: 'data/cards.csv' };
+    expect(designData(entry, tables, columns, 0)).toEqual({ title: 'Plough', cost: 1 });
+    expect(designData(entry, tables, columns, 1)).toEqual({
+      title: 'Storm',
+      cost: 'many',
+      note: 'wild',
+    });
+    expect(designData(entry, tables, columns, 2)).toBeUndefined();
+    expect(designData({ from: 'data/gone.csv' }, tables, columns, 0)).toBeUndefined();
   });
 });
