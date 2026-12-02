@@ -8,6 +8,7 @@ import {
   type Activity,
   type Aliases,
   type Command,
+  type HistoryStep,
   type Motion,
   type TableView,
 } from '@trayful/core';
@@ -65,6 +66,17 @@ export function activityText(
     default:
       return 'changed the table';
   }
+}
+
+/**
+ * The words for a change once it has landed: a roll says what came up, unless the die
+ * is hidden from someone, such as in a hand or a bag.
+ */
+export function landedText(text: string, command: HistoryStep, state: TableState): string {
+  if (command.type !== 'roll') return text;
+  const die = state.objects[command.id];
+  if (die?.kind !== 'piece' || die.value === undefined || isHidden(die, undefined)) return text;
+  return `rolled ${die.value}`;
 }
 
 /** Who sat down or stood up where. `whose` says `their` for the player who acted. */

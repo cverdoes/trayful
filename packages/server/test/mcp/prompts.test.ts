@@ -140,7 +140,12 @@ describe('MCP prompt tools', () => {
     unsubscribe();
     const page = (await call('wait_for_events', { since: next, seconds: 0 })).json();
     expect(page.events).toMatchObject([
-      { kind: 'changed', change: 'apply', player: 'claude', text: 'rolled 1 die' },
+      {
+        kind: 'changed',
+        change: 'apply',
+        player: 'claude',
+        text: expect.stringMatching(/^rolled [1-6]$/),
+      },
       { kind: 'joined', player: 'bo' },
       { kind: 'left', player: 'bo' },
     ]);

@@ -129,8 +129,10 @@ export class TableSession {
     engine.subscribe((state, change) => {
       this.revision++;
       this.aliases.follow(change, state);
-      if (this.activity)
-        this.activity = { ...this.activity, from: activities.originsOf(before, state) };
+      if (this.activity) {
+        const text = activities.landedText(this.activity.text, change.command, state);
+        this.activity = { ...this.activity, text, from: activities.originsOf(before, state) };
+      }
       const event = this.events.push({
         kind: 'changed',
         change: change.kind,

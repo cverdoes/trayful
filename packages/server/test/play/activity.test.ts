@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   activityFor,
   activityText,
+  landedText,
   motionOf,
   namedFor,
   originsOf,
@@ -56,6 +57,32 @@ describe('activityText', () => {
     expect(activityText({ type: 'take', id: 'a', to: 'hand:bo' })).toBe(
       'took a piece from a pile into a hand',
     );
+  });
+});
+
+describe('landedText', () => {
+  const die = (more: Record<string, unknown>) =>
+    ({
+      objects: { d6: { kind: 'piece', id: 'd6', type: 'd6', value: 4, ...more } },
+    }) as unknown as TableState;
+
+  it('says what came up on a die everyone can see', () => {
+    expect(landedText('rolled', { type: 'roll', id: 'd6' }, die({}))).toBe('rolled 4');
+    expect(landedText('rolled', { type: 'roll', id: 'd6' }, die({ value: 'sun' }))).toBe(
+      'rolled sun',
+    );
+  });
+
+  it('keeps the value of a die in a hand or a bag to itself', () => {
+    expect(landedText('rolled', { type: 'roll', id: 'd6' }, die({ hand: 'bo' }))).toBe('rolled');
+    expect(landedText('rolled', { type: 'roll', id: 'd6' }, die({ bag: 'sack' }))).toBe('rolled');
+  });
+
+  it('leaves the words for other changes as they are', () => {
+    expect(landedText('flipped 1 piece', { type: 'flip', ids: ['d6'] }, die({}))).toBe(
+      'flipped 1 piece',
+    );
+    expect(landedText('rolled', { type: 'roll', id: 'gone' }, die({}))).toBe('rolled');
   });
 });
 
