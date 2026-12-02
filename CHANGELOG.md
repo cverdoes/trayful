@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- The line that says what someone else just did names what came up on a roll: "Bo rolled 4 and 2 (6)" instead of "Bo rolled". Dice in a hand or a bag stay quiet about it. Agents and playtest logs see the same words, one die at a time.
 - **Deal…** in the toolbar deals from the selected pile into everyone's hands, one card at a time round the table, after asking how many each. On a table with seats it deals to the players sitting at them, in the order of the seats.
 
 ## 0.5.0

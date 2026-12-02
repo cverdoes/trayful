@@ -14,6 +14,7 @@ import {
   type TableView,
 } from '@trayful/core';
 import { create } from 'zustand';
+import { nextActivity, type ShownActivity } from './rolls';
 import type { GroupPick } from './table/groups';
 import type { MarkPick } from './table/marks';
 import { loadHandHeight, loadHandMinimized } from './table/handTray';
@@ -105,7 +106,7 @@ interface TrayfulStore {
   /** The playtest being recorded at this table, if any. */
   playtest?: PlaytestStatus;
   /** The latest change someone else made, shown briefly to people watching. */
-  activity?: { text: string; name: string; agent: boolean; at: number };
+  activity?: ShownActivity;
   /** Dice rolling and piles being shuffled now, by id. */
   moving: Record<string, Moving>;
   /** What someone else just moved or changed, sliding into place and ringed in their colour, by id. */
@@ -179,12 +180,12 @@ export const useStore = create<TrayfulStore>((set, get) => ({
       untouched: message.untouched === true,
       ...(activity && !mine
         ? {
-            activity: {
+            activity: nextActivity(s.activity, {
               text: activity.text,
               name: activity.name ?? (activity.by === 'agent' ? 'Agent' : 'Someone'),
               agent: activity.by === 'agent',
               at: Date.now(),
-            },
+            }),
           }
         : {}),
       // Everyone sees dice tumble and piles riffle, whoever rolled or shuffled them.
