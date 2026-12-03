@@ -256,5 +256,6 @@ export type TableMessage =
   | { type: 'project'; view: { project: string; name: string; table: string; version: number } }
   | { type: 'problems'; problems: string[] }
   | { type: 'playtest'; playtest?: { id: string; started: string; notes: number } }
+  | { type: 'pointed'; player: string; at: [number, number]; surface?: string }
   | { type: 'snapshot-request'; id: string; surface?: string }
   | { type: 'render-request'; id: string; component: unknown };

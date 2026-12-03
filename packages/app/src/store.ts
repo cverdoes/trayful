@@ -16,6 +16,7 @@ import {
 import { create } from 'zustand';
 import { recentAfter, type RecentMove } from './recent';
 import { nextActivity, type ShownActivity } from './rolls';
+import { pointsAfter, type Point } from './table/points';
 import type { GroupPick } from './table/groups';
 import type { MarkPick } from './table/marks';
 import { loadHandHeight, loadHandMinimized } from './table/handTray';
@@ -110,6 +111,8 @@ interface TrayfulStore {
   activity?: ShownActivity;
   /** The last few moves made at this table, by anyone, newest first. */
   recent: readonly RecentMove[];
+  /** Spots players just pointed at, shown for a moment. */
+  points: readonly Point[];
   /** Dice rolling and piles being shuffled now, by id. */
   moving: Record<string, Moving>;
   /** What someone else just moved or changed, sliding into place and ringed in their colour, by id. */
@@ -158,6 +161,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
   status: 'connecting',
   selection: [],
   recent: [],
+  points: [],
   moving: {},
   glides: {},
   redrawKey: 0,
@@ -273,9 +277,11 @@ export function shownNow(
 /** What a message other than a new table changes in the store. */
 function besideTheTable(
   message: Exclude<ServerMessage, { type: 'state' }>,
-  s: Pick<TrayfulStore, 'redrawKey' | 'prompts'>,
+  s: Pick<TrayfulStore, 'redrawKey' | 'prompts' | 'points'>,
 ): Partial<TrayfulStore> {
   switch (message.type) {
+    case 'pointed':
+      return { points: pointsAfter(s.points, message, Date.now()) };
     case 'project':
       return { view: message.view, problems: undefined };
     case 'problems':

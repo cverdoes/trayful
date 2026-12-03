@@ -24,6 +24,7 @@ const SHORTCUTS: [string, string][] = [
     'Hold Space',
     'Show the piece under the pointer large, with what lies on it; a quick tap keeps it open',
   ],
+  ['Alt + click, or P', 'Point at that spot: everyone sees a ripple in your colour for a moment'],
   ['H', 'Shrink your hand to a bubble in the corner, or open it again'],
   ['M', 'Switch to the designer, and back again (the host only)'],
   ['N', 'While a playtest is recorded: add a note about what you noticed'],

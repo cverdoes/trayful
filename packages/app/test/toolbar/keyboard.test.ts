@@ -38,6 +38,10 @@ describe('shortcutFor', () => {
     expect([press('+'), press('='), press('-')]).toEqual(['increment', 'increment', 'decrement']);
   });
 
+  it('points at the spot under the pointer with P', () => {
+    expect(press('p')).toBe('point');
+  });
+
   it('shrinks or opens the hand with H', () => {
     expect([press('h'), press('H', { shift: true })]).toEqual(['hand', 'hand']);
   });

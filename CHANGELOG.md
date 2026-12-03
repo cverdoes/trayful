@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Point at something.** Alt+click a spot on the table, or press **P** with the pointer over it, and everyone at the table sees a ripple there in your colour, with your name, for a moment. For remote playtests without a shared screen; it changes nothing on the table and is not recorded.
 - **Recent moves.** The clock button beside undo and redo lists the last 20 moves at the table, by anyone, with the time each was made, so a player who looked away can catch up. It shows the same words as the line that says what someone just did, which never name a hidden piece.
 - An image field in the Tray shows its picture beside the name, offers the project's images and the paths other designs use as you type, and takes a new picture from its button or dropped onto the cell, adding it to the project's images.
 - The Tray draws the design you are editing beside its grids, both sides, and keeps it up to date as you type, so a change to a card's text or picture shows without going back to **Components**. Click into any cell of a row to see that design.

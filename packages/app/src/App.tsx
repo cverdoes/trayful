@@ -4,6 +4,7 @@ import { GroupPicker } from './table/GroupPicker';
 import { Help } from './toolbar/Help';
 import { useKeyboard } from './toolbar/keyboard';
 import { Magnifier } from './table/Magnifier';
+import { PointRipples } from './table/PointRipples';
 import { MarkDialog } from './table/MarkDialog';
 import { Activity, ErrorToast, Problems } from './Notices';
 import { InviteDialog } from './toolbar/Invite';
@@ -57,6 +58,7 @@ function TableApp() {
   return (
     <>
       <Table />
+      <PointRipples />
       <GroupPicker />
       <MarkDialog />
       <Toolbar />

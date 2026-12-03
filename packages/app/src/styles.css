@@ -2442,3 +2442,61 @@ ol.design-layers {
   font-size: var(--tf-text-sm);
   white-space: nowrap;
 }
+
+/* A spot someone pointed at: rings spreading out in their colour, with their name. */
+.point-ripple {
+  position: fixed;
+  z-index: 15;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.point-ripple::before,
+.point-ripple::after {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border: 3px solid currentColor;
+  border-radius: 50%;
+  animation: point-ripple 1.6s ease-out forwards;
+}
+
+.point-ripple::after {
+  animation-delay: 0.3s;
+  opacity: 0;
+}
+
+.point-ripple span {
+  position: absolute;
+  left: 18px;
+  top: 18px;
+  padding: 2px var(--tf-space-2);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-overlay);
+  color: var(--tf-text);
+  font-size: var(--tf-text-sm);
+  white-space: nowrap;
+  border-left: 3px solid;
+}
+
+@keyframes point-ripple {
+  from {
+    transform: scale(0.3);
+    opacity: 1;
+  }
+  to {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .point-ripple::before,
+  .point-ripple::after {
+    animation: none;
+  }
+}

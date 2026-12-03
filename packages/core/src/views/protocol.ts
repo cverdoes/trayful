@@ -26,6 +26,11 @@ export type ClientMessage =
   /** A note for the playtest being recorded, about the pieces named if any. */
   | { type: 'note'; text: string; about?: string[] }
   /**
+   * A player points at a spot on a surface (the Centre unless named), in millimetres,
+   * for everyone at the table to see for a moment. Not a change to the table.
+   */
+  | { type: 'point'; at: [number, number]; surface?: string }
+  /**
    * An engine asks players something: player ids, or `everyone` (every person at the
    * table). Answered with `asked`, or an `error` with the same `requestId`.
    */
@@ -78,6 +83,8 @@ export type ServerMessage =
   | { type: 'project'; view: ProjectView }
   /** The project files changed but have errors; the table keeps the last good version. */
   | { type: 'problems'; problems: string[] }
+  /** A player pointed at a spot on a surface (the Centre unless named): show it for a moment. */
+  | { type: 'pointed'; player: string; at: [number, number]; surface?: string }
   /** Who is at the table. Sent on connect and whenever someone joins, leaves or renames. */
   | { type: 'players'; players: PlayerInfo[]; you?: string }
   /**
