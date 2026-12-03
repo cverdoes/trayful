@@ -73,6 +73,20 @@ test('a tablet pinches to zoom, slides two fingers to pan, double-taps and long-
   await page.touchscreen.tap(40, 400);
   await expect(magnifier).toBeHidden();
 
+  // Holding a finger on empty table points there for everyone, as Alt+click does.
+  await cdp.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: 60, y: 500 }],
+  });
+  await expect(page.locator('.point-ripple')).toBeAttached();
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+
+  // Buttons are big enough for a finger.
+  expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
+  const undo = await page.getByRole('button', { name: 'Undo' }).boundingBox();
+  expect(undo!.height).toBe(44);
+  await page.screenshot({ path: 'test-results/touch-toolbar.png' });
+
   // Two fingers spreading apart zoom in around the point between them.
   const before = await viewport(page);
   const middle = { x: 600, y: 420 };

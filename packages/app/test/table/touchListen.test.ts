@@ -124,6 +124,24 @@ describe('touch on a tile', () => {
     expect(useStore.getState().magnifier).toBeUndefined();
   });
 
+  it('points at the spot when a finger rests on empty table', () => {
+    const card = new Konva.Group();
+    const canvas = new FakeCanvas(null);
+    listenForTouch('centre', new Map([[CARD, card]]), canvas);
+    const sent: unknown[] = [];
+    const player = { id: 'p1', name: 'Ann', color: 'red', kind: 'person', role: 'host' } as const;
+    useStore.setState({
+      me: { player, host: true, invited: false, joined: true },
+      send: (message) => {
+        sent.push(message);
+      },
+    });
+    canvas.touch('touchstart', [[110, 220]]);
+    vi.advanceTimersByTime(LONG_PRESS_MS);
+    expect(sent).toEqual([{ type: 'point', at: [100, 200], surface: 'centre' }]);
+    expect(useStore.getState().magnifier).toBeUndefined();
+  });
+
   it('stops listening when the tile goes', () => {
     const { canvas, stop } = scene();
     canvas.touch('touchstart', [[100, 100]]);
