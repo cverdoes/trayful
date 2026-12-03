@@ -1,6 +1,7 @@
 import type { FastifyReply } from 'fastify';
 import { addImage, removeImage, setColor, setImage } from '../projects/assets.js';
 import { libraryFiles } from '../projects/authoring.js';
+import { setPlayerColors } from '../projects/kits.js';
 import { renameImage } from '../projects/renaming.js';
 import type { RouteContext } from './context.js';
 import { newName, projectFor, type ProjectQuery, type RenameBody } from './authoring.js';
@@ -97,6 +98,26 @@ export function registerAssetRoutes(ctx: RouteContext): void {
     await setColor(workspace, projectId, request.params.name, undefined);
     return { name: request.params.name };
   });
+
+  registerPlayerColorRoute(ctx);
+}
+
+/** The colours of the player kits, in seat order; an empty list takes them out. */
+function registerPlayerColorRoute(ctx: RouteContext): void {
+  const { app, hostOnly } = ctx;
+  app.put<{ Querystring: ProjectQuery; Body: { colors?: unknown } | undefined }>(
+    '/api/player-colors',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const { workspace, projectId } = projectFor(ctx, request);
+      const colors = request.body?.colors;
+      if (!Array.isArray(colors)) {
+        return badRequest(reply, 'Send the colours as "colors", such as ["red", "green"].');
+      }
+      await setPlayerColors(workspace, projectId, colors);
+      return { colors };
+    },
+  );
 }
 
 /** Rows and columns of tiles from a request, each a whole number from 1, or left out. */

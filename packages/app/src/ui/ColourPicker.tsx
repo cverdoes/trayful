@@ -12,6 +12,8 @@ import { Icon } from './Icon';
 
 const HEX = /^#[0-9a-f]{6}$/i;
 const FIELD = /^\{\{[^}]+\}\}$/;
+/** The colour of the player kit a component is in. */
+const PER_PLAYER = '{{player}}';
 
 /**
  * What a colour value shows as: its words, and a swatch that is a CSS colour or
@@ -23,6 +25,7 @@ export function colourLook(
 ): { swatch: string; text: string } {
   if (value === undefined || value === '') return { swatch: 'none', text: 'none' };
   if (value === 'transparent') return { swatch: 'transparent', text: 'transparent' };
+  if (value === PER_PLAYER) return { swatch: 'field', text: 'Per player' };
   if (FIELD.test(value)) return { swatch: 'field', text: value };
   return { swatch: colours[value] ?? value, text: value };
 }
@@ -44,6 +47,7 @@ export function ColourPicker({
   value,
   colours,
   fields = [],
+  player = false,
   onChange,
 }: Readonly<{
   id?: string;
@@ -54,6 +58,8 @@ export function ColourPicker({
   colours: Readonly<Record<string, string>>;
   /** Fields whose value can give the colour, offered as `{{field}}`. */
   fields?: readonly string[];
+  /** Whether to offer the colour of the component's player kit, `{{player}}`. */
+  player?: boolean;
   onChange: (value: string | undefined) => void;
 }>) {
   // The button the picker hangs from, while it is open.
@@ -87,7 +93,7 @@ export function ColourPicker({
           <PickerBody
             value={value}
             colours={colours}
-            fields={fields}
+            fields={player && !fields.includes('player') ? [...fields, 'player'] : fields}
             onPick={pick}
             onCustom={onChange}
           />
@@ -151,7 +157,10 @@ function PickerBody({
       <ul className="ui-colour-choices">
         {choice(undefined, 'none', 'none')}
         {choice('transparent', 'transparent', 'transparent')}
-        {fields.map((field) => choice(`{{${field}}}`, `{{${field}}}`, 'field'))}
+        {fields.map((field) => {
+          const to = `{{${field}}}`;
+          return choice(to, colourLook(to, colours).text, 'field');
+        })}
       </ul>
       <CustomColour value={value} colours={colours} onChange={onCustom} />
       {named.length === 0 && (

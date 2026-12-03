@@ -1121,6 +1121,24 @@ body.printing #root {
   align-items: center;
 }
 
+/* The player colours, a row each with a button to take it out. */
+.design-kit-colours {
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.design-kit-colours li {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.design-kit-colours li .ui-icon-button {
+  margin-left: auto;
+}
+
 /* A control with a small button after it, kept on one line. */
 .design-inline {
   display: flex;

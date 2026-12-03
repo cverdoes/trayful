@@ -21,4 +21,8 @@ describe('colourLook', () => {
     expect(colourLook('transparent', colours).swatch).toBe('transparent');
     expect(colourLook('{{colour}}', colours)).toEqual({ swatch: 'field', text: '{{colour}}' });
   });
+
+  it('shows the colour of the player kit as per player', () => {
+    expect(colourLook('{{player}}', colours)).toEqual({ swatch: 'field', text: 'Per player' });
+  });
 });

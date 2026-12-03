@@ -1,5 +1,5 @@
 // The server's authoring routes, as the designer calls them.
-import type { ComponentType, Scalar } from '@trayful/formats/browser';
+import type { ComponentType, PlayerColor, Scalar } from '@trayful/formats/browser';
 import { json, post } from '../http';
 import type { TrayData } from './tray/tray';
 
@@ -179,4 +179,9 @@ export async function importCsv(
 /** Moves the designs typed into one entry, by its place, to a new CSV file the entry then reads. */
 export async function moveToCsv(project: string, id: string, entry: number): Promise<TrayData> {
   return post<TrayData>(trayUrl(project, id, '/to-csv'), { entry });
+}
+
+/** Sets the colours of the player kits, in seat order; none takes them out. */
+export async function savePlayerColors(project: string, colors: PlayerColor[]) {
+  return post<{ colors: PlayerColor[] }>(`/api/player-colors${query(project)}`, { colors }, 'PUT');
 }
