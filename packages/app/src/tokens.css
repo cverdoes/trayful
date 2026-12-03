@@ -104,3 +104,12 @@
 
   --tf-shadow-overlay: 0 8px 24px rgb(0 0 0 / 45%);
 }
+
+/* On a touch screen, controls are big enough to hit with a finger: 44 px, as tablets advise. */
+@media (pointer: coarse) {
+  :root {
+    --tf-control-sm: 36px;
+    --tf-control-md: 44px;
+    --tf-control-lg: 48px;
+  }
+}

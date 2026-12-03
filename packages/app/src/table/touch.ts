@@ -1,11 +1,13 @@
 // Touch on a tablet: two fingers pinch to zoom and slide to pan the table, and a
-// finger held still on a piece shows it large, as Space does under a mouse. One
-// finger dragging, a tap and a double tap are the canvas's own mouse events.
+// finger held still shows a piece large, as Space does under a mouse, or points at
+// the spot for everyone, as Alt+click does. One finger dragging, a tap and a double
+// tap are the canvas's own mouse events.
 import type Konva from 'konva';
 import { useEffect, type RefObject } from 'react';
 import { hoverShape } from './hover';
 import { openMagnifier } from './magnify';
-import { pinchTo } from './viewport';
+import { pointAt } from './pointing';
+import { pinchTo, toWorld, viewportOf } from './viewport';
 import { useStore } from '../store';
 
 interface Point {
@@ -13,7 +15,7 @@ interface Point {
   y: number;
 }
 
-/** Holding a finger still this long on a piece shows it large. */
+/** Holding a finger still this long shows a piece large, or points at the spot. */
 export const LONG_PRESS_MS = 500;
 /** A finger that moves further than this, in pixels, is dragging, not holding still. */
 const STILL = 10;
@@ -70,8 +72,8 @@ function pair(points: Point[]): [Point, Point] | undefined {
 }
 
 /**
- * Touch on one tile's canvas: two fingers zoom and pan it, and a long press on a
- * piece magnifies it. It listens to the page's own touch events, beside the canvas
+ * Touch on one tile's canvas: two fingers zoom and pan it, and a long press shows
+ * a piece large, or points at the table or a board in place. It listens to the page's own touch events, beside the canvas
  * library's: that one stops reporting moves once a finger drags, and a pinch must
  * keep it from starting a drag at all.
  */
@@ -105,8 +107,10 @@ export function listenForTouch(
       press = undefined;
       if (canvas.isDragging()) return;
       hoverShape(nodes, canvas.getIntersection(at) ?? undefined);
-      const piece = useStore.getState().hoveredPiece;
-      if (piece) openMagnifier(piece);
+      const { hovered, hoveredPiece } = useStore.getState();
+      // A piece that can be moved shows large; the table or a board in place is pointed at.
+      if (hovered && hoveredPiece) openMagnifier(hoveredPiece);
+      else pointAt(surface, toWorld(viewportOf(useStore.getState(), surface), at));
     }, LONG_PRESS_MS);
     press = { at, timer };
   };

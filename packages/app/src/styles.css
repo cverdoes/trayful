@@ -180,8 +180,8 @@ body,
 
 button {
   font: inherit;
-  min-width: 32px;
-  height: 32px;
+  min-width: var(--tf-control-md);
+  height: var(--tf-control-md);
   padding: 0 10px;
   border: 1px solid var(--tf-outline);
   border-radius: 6px;
