@@ -87,6 +87,10 @@
               ]
             }
           }
+        },
+        "kit": {
+          "description": "Part of the player kit: one set of this entry's components for each of the manifest's `playerColors`, and `count` is copies per player. Each gets its colour as `player`, for `{{player}}` on its faces. Not with `each`.",
+          "type": "boolean"
         }
       },
       "required": [

@@ -58,6 +58,15 @@
           "description": "Setup a new table starts from, by file name without `.yaml` (e.g. `2-player`). Default: everything laid out in rows.",
           "type": "string"
         },
+        "playerColors": {
+          "description": "The colours of the player kits, in seat order. Each inventory entry with `kit: true` makes one set of its components in each colour. See [Player kits](players-and-hands.md#player-kits).",
+          "minItems": 1,
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/PlayerColor"
+          }
+        },
         "playtest": {
           "description": "The questions players answer when a playtest ends, and whether their answers keep their names.",
           "$ref": "#/$defs/PlaytestSettings"
@@ -72,6 +81,35 @@
       "additionalProperties": false,
       "title": "Trayful project manifest",
       "description": "The `trayful.yaml` file at the root of a project folder."
+    },
+    "PlayerColor": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "color": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$",
+              "description": "A name from the assets file's colours, such as `red`, or a CSS colour name."
+            },
+            "name": {
+              "description": "Name shown for it. Default: the colour.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          },
+          "required": [
+            "color"
+          ],
+          "additionalProperties": false
+        }
+      ],
+      "description": "One player's colour: a name from the assets file's colours, such as `red`, or a CSS colour name, or `{ color, name }` to give it a name of its own."
     },
     "PlaytestSettings": {
       "type": "object",

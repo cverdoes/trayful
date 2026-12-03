@@ -3,6 +3,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
 import { checkImageName, setColor, setImage } from '../projects/assets.js';
 import { addAsset, removeType, setInventory, upsertType } from '../projects/authoring.js';
+import { setPlayerColors } from '../projects/kits.js';
 import { migrateFolder } from '../projects/migrate.js';
 import { renameField, renameImage, renameType } from '../projects/renaming.js';
 import { count, failure, projectParam, text, type ToolContext } from './context.js';
@@ -24,6 +25,7 @@ export const EDITING_TOOLS: ReadonlySet<string> = new Set([
   'rename_image',
   'set_color',
   'set_inventory',
+  'set_player_colors',
   'add_asset',
   'migrate_project',
   'create_project',
@@ -36,6 +38,7 @@ export function registerAuthoringTools(server: McpServer, ctx: ToolContext): voi
   registerRenameFieldTool(server, ctx);
   registerAssetNameTools(server, ctx);
   registerBoxTools(server, ctx);
+  registerKitTool(server, ctx);
   registerRender(server, ctx);
   registerMigrate(server, ctx);
 }
@@ -211,6 +214,37 @@ function registerAssetNameTools(server: McpServer, ctx: ToolContext): void {
   );
 }
 
+/** The colours the player kits are made in. */
+function registerKitTool(server: McpServer, ctx: ToolContext): void {
+  const { workspace, session } = ctx;
+  server.registerTool(
+    'set_player_colors',
+    {
+      title: 'Set the player colours',
+      description:
+        "Set the colours of the player kits, in seat order (`playerColors` in trayful.yaml). Inventory entries with `kit: true` make one set of their components in each colour, and faces show it with `{{player}}`, such as `fill: '{{player}}'`. Each colour is a name from the assets file's colours (set_color) or a CSS colour name, or { color, name }. An empty list removes the key. Kits in a colour that is gone leave the box and open tables.",
+      inputSchema: {
+        project: projectParam,
+        colors: z
+          .array(z.unknown())
+          .describe('For example ["red", "green", { "color": "lake", "name": "Blue" }].'),
+      },
+    },
+    async ({ project, colors }) => {
+      try {
+        await setPlayerColors(workspace, project ?? session().projectId, colors);
+        return authored(
+          colors.length
+            ? `The player colours are now ${count(colors.length, 'colour')}.`
+            : 'Removed the player colours.',
+        );
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+}
+
 /** What is in the box, and the files its components use. */
 function registerBoxTools(server: McpServer, ctx: ToolContext): void {
   const { workspace, session } = ctx;
@@ -219,7 +253,7 @@ function registerBoxTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Set what is in the box',
       description:
-        'Replace the inventory entries for one component type. Each entry is like an inventory entry without `component`: { count, deck, data, items: [rows], from: "data/file.csv", each: {...} } (see trayful://docs/reference/inventory.md). An empty list takes the type out of the box. New components appear on open tables.',
+        'Replace the inventory entries for one component type. Each entry is like an inventory entry without `component`: { count, deck, data, items: [rows], from: "data/file.csv", each: {...}, kit } (see trayful://docs/reference/inventory.md). `kit: true` makes one set per player colour (set_player_colors), with `count` copies per player. An empty list takes the type out of the box. New components appear on open tables.',
       inputSchema: {
         project: projectParam,
         type: z.string().describe('Component type id.'),

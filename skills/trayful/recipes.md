@@ -43,20 +43,19 @@ If the back is also an image, add it as its own asset and give the card `flippab
 > "Create a score tracker from 0 to 20 for four players."
 
 1. `add_asset` with an SVG of the track as `text`, `path: assets/score-track.svg`, `name: score-track`. Draw the 21 spaces with their numbers, in a `viewBox` in millimetres, such as `viewBox="0 0 330 30"` for spaces 15 mm apart, the first one centred at `[15, 15]`.
-2. `upsert_type` for the markers first, with the colour as a field. The track's `accepts` names them, and naming a type that does not exist yet is refused.
+2. `set_player_colors` with `["red", "blue", "green", "yellow"]`, unless the project already has player colours.
+3. `upsert_type` for the markers first, drawn in their player's colour. The track's `accepts` names them, and naming a type that does not exist yet is refused.
 
    ```yaml
    id: score-marker
    size: 10
    is: piece
-   fields:
-     color: { enum: [red, blue, green, yellow] }
    face:
      shape: disc
-     fill: '{{color}}'
+     fill: '{{player}}'
    ```
 
-3. `upsert_type` for the track, with one drop spot per space in `group` mode, so several markers can share a space and each can still be picked up:
+4. `upsert_type` for the track, with a drop area whose spots let markers share a space:
 
    ```yaml
    id: score-track
@@ -74,8 +73,8 @@ If the back is also an image, add it as its own asset and give the card `flippab
 
    For a track that bends round a board, use `points:` with the centre of each space in order instead of `grid`.
 
-4. `set_inventory` for `score-track` with `[{}]`, and for `score-marker` with `[{ each: { color: [red, blue, green, yellow] } }]`.
-5. On the table, `move` the markers to `score-track/spaces/0`, and later to `score-track/spaces/7`.
+5. `set_inventory` for `score-track` with `[{}]`, and for `score-marker` with `[{ kit: true }]`: one marker per player colour, `score-marker.red` to `score-marker.yellow`.
+6. On the table, `move` the markers to `score-track/spaces/0`, and later to `score-track/spaces/7`.
 
 A single number per player is simpler as a counter: `{ id: score, size: [30, 20], is: counter, values: { range: [0, 99] } }`, changed with `set_counter`.
 

@@ -18,7 +18,21 @@ Every project folder has a `trayful.yaml` at its root. It names the prototype an
 | `inventory` | text | yes | Path to the inventory file. |
 | `setups` | list of text |  | Setup files, as paths or globs. Default `["setups/*.yaml"]`. |
 | `setup` | text |  | Setup a new table starts from, by file name without `.yaml` (e.g. `2-player`). Default: everything laid out in rows. |
+| `playerColors` | list of [PlayerColor](#playercolor) |  | The colours of the player kits, in seat order. Each inventory entry with `kit: true` makes one set of its components in each colour. See [Player kits](players-and-hands.md#player-kits). |
 | `playtest` | [PlaytestSettings](#playtestsettings) |  | The questions players answer when a playtest ends, and whether their answers keep their names. |
+
+## PlayerColor
+
+One player's colour: a name from the assets file's colours, such as `red`, or a CSS colour name, or `{ color, name }` to give it a name of its own.
+
+Type: text or object
+
+### PlayerColor object form
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `color` | text | yes | A name from the assets file's colours, such as `red`, or a CSS colour name. Pattern: `^[a-z0-9][a-z0-9-]*$`. |
+| `name` | text |  | Name shown for it. Default: the colour. |
 
 ## PlaytestSettings
 
