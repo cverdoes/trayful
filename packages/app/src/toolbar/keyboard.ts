@@ -3,6 +3,7 @@ import { keyActions, type Actions } from './actions';
 import { isModeKey, openDesign } from '../modes';
 import { addNote } from '../playtests/notes';
 import { pointHere } from '../table/pointing';
+import { toggleSoftGrid } from './toolbarItems';
 import { toggleHandTray } from '../table/hand';
 import { closeMagnifier, spaceKey } from '../table/magnify';
 import { useStore } from '../store';
@@ -23,7 +24,7 @@ type ActionName =
   | 'decrement';
 
 export type Shortcut =
-  'undo' | 'redo' | 'escape' | 'help' | 'fit' | 'hand' | 'note' | 'point' | ActionName;
+  'undo' | 'redo' | 'escape' | 'help' | 'fit' | 'hand' | 'note' | 'point' | 'grid' | ActionName;
 
 /** The parts of a key press that decide what it does. */
 type KeyPress = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>;
@@ -44,6 +45,7 @@ const KEYS = new Map<string, Shortcut>([
   ['h', 'hand'],
   ['n', 'note'],
   ['p', 'point'],
+  ['g', 'grid'],
   ['f', 'flip'],
   ['q', 'rotateLeft'],
   ['e', 'rotateRight'],
@@ -136,6 +138,9 @@ function perform(shortcut: Shortcut): boolean {
       return true;
     case 'point':
       return pointHere();
+    case 'grid':
+      toggleSoftGrid();
+      return true;
     case 'note':
       // Only while a playtest runs, for someone who joined the table.
       if (!state.playtest || !state.me?.player) return false;

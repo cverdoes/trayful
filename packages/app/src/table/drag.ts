@@ -102,7 +102,8 @@ export class TableDrag {
     if (hand) this.restore(riders);
     const { table, types } = scene();
     const onto = hand ? undefined : elsewhere(node, surfaceOf(table.objects[id]!));
-    send(moveCommands(table, types, { moved, lead: id, by, ignore, hand, onto }));
+    const grid = useStore.getState().softGrid;
+    send(moveCommands(table, types, { moved, lead: id, by, ignore, hand, onto, grid }));
   }
 
   drawStart(stack: Stack): void {

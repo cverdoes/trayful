@@ -17,6 +17,7 @@ import { create } from 'zustand';
 import { recentAfter, type RecentMove } from './recent';
 import { nextActivity, type ShownActivity } from './rolls';
 import { pointsAfter, type Point } from './table/points';
+import { loadSoftGrid } from './table/softGrid';
 import type { GroupPick } from './table/groups';
 import type { MarkPick } from './table/marks';
 import { loadHandHeight, loadHandMinimized } from './table/handTray';
@@ -121,6 +122,8 @@ interface TrayfulStore {
   redrawKey: number;
   shiftDown: boolean;
   helpOpen: boolean;
+  /** Whether pieces dropped at a free spot land on a 10 mm grid, as this browser remembers. */
+  softGrid: boolean;
   /** While dragging: the snap spots the dragged piece could go to, and the one it would snap to. */
   snapHint?: { surface: string; spots: SnapSpot[]; size: [number, number]; active?: string };
   /** The pieces of a crowded group spot someone clicked, to pick one from. */
@@ -167,6 +170,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
   redrawKey: 0,
   shiftDown: false,
   helpOpen: false,
+  softGrid: loadSoftGrid(),
   viewports: {},
   pulses: {},
   send: dropWhileOffline,

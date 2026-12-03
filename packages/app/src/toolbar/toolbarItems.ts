@@ -2,6 +2,7 @@ import { setupToRepeat, type ProjectView, type TableView } from '@trayful/core';
 import type { Actions } from './actions';
 import { startRecording } from '../playtests/PlaytestChip';
 import { saveAsSetup } from './saveSetup';
+import { GRID_MM, saveSoftGrid } from '../table/softGrid';
 import { go } from '../route';
 import { useStore } from '../store';
 import { confirm, fill } from '../ui/dialogs';
@@ -111,12 +112,19 @@ export function moreItems(
       },
     );
   }
+  const grid = useStore.getState().softGrid;
+  items.push({
+    label: grid ? 'Turn the grid off' : 'Snap to a grid',
+    icon: 'grid',
+    hint: `Pieces dropped at a free spot land on a ${GRID_MM} mm grid, so rows line up (G)`,
+    onSelect: toggleSoftGrid,
+    separated: items.length > 0,
+  });
   items.push({
     label: 'Start over…',
     icon: 'restart',
     hint: 'Start this table over',
     onSelect: () => void startOver(),
-    separated: items.length > 0,
   });
   if (seated !== undefined) {
     items.push({
@@ -168,4 +176,21 @@ function startOverSetup(view: ProjectView, table: TableView): string | undefined
     view.setups.map((s) => s.id),
   );
   return setup ? (view.setups.find((s) => s.id === setup)?.name ?? setup) : undefined;
+}
+
+/** Turns the soft grid on or off in this browser, and says which. */
+export function toggleSoftGrid(): void {
+  const on = !useStore.getState().softGrid;
+  saveSoftGrid(on);
+  useStore.setState({
+    softGrid: on,
+    activity: {
+      name: on ? 'Grid on' : 'Grid off',
+      text: on
+        ? `pieces you drop at a free spot land on a ${GRID_MM} mm grid.`
+        : 'pieces land where you drop them.',
+      agent: false,
+      at: Date.now(),
+    },
+  });
 }

@@ -1,7 +1,7 @@
 import type { Vec2 } from '@trayful/formats/browser';
 import type { StackLayout } from '../table/layout.js';
 import { erase, mark } from './marks.js';
-import { move } from './move.js';
+import { arrange, move } from './move.js';
 import { flip, roll, rotate, setValue } from './pieces.js';
 import { deal, draw, layout, shuffle, stack, take } from './piles.js';
 import { settle } from './settle.js';
@@ -35,6 +35,12 @@ export type Command =
       face?: 'up' | 'down';
       surface?: string;
     }
+  /**
+   * Move each object to a position of its own on the surface it lies on, in one step:
+   * `at[i]` is where `ids[i]` goes. For lining pieces up, spacing them out or laying
+   * them in a grid. Pieces snapped onto a moved object ride along with it.
+   */
+  | { type: 'arrange'; ids: string[]; at: Vec2[] }
   /** Turn objects over. Flipping a stack turns the whole pile over, reversing its order. */
   | { type: 'flip'; ids: string[] }
   /** Rotate by whole steps of the type's `rotationStep` (default 90°), or by free degrees. */
@@ -120,6 +126,9 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
   switch (command.type) {
     case 'move':
       move(tx, command);
+      break;
+    case 'arrange':
+      arrange(tx, command.ids, command.at);
       break;
     case 'flip':
       for (const id of unique(command.ids)) flip(tx, id);

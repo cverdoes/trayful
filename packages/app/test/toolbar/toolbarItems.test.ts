@@ -28,14 +28,15 @@ describe('selectionButtons', () => {
 });
 
 describe('moreItems', () => {
-  it('lets the host print, invite and playtest, with starting over set apart at the end', () => {
+  it('lets the host print, invite and playtest, with the grid and starting over set apart', () => {
     const items = moreItems(view, true);
     expect(items.map((i) => [i.label, i.separated ?? false])).toEqual([
       ['Print and export', false],
       ['Invite players…', false],
       ['Start playtest', false],
       ['Save as setup…', false],
-      ['Start over…', true],
+      ['Snap to a grid', true],
+      ['Start over…', false],
     ]);
     items[1]!.onSelect();
     expect(useStore.getState().inviteOpen).toBe(true);
@@ -46,9 +47,19 @@ describe('moreItems', () => {
     expect(start).toMatchObject({ disabled: true });
   });
 
-  it('only offers starting over to a guest', () => {
+  it('only offers the grid and starting over to a guest', () => {
     expect(moreItems(view, false).map((i) => [i.label, i.separated])).toEqual([
-      ['Start over…', false],
+      ['Snap to a grid', false],
+      ['Start over…', undefined],
     ]);
+  });
+
+  it('turns the grid on and off, and says so', () => {
+    useStore.setState({ softGrid: false });
+    moreItems(view, false)[0]!.onSelect();
+    expect(useStore.getState()).toMatchObject({ softGrid: true, activity: { name: 'Grid on' } });
+    expect(moreItems(view, false)[0]!.label).toBe('Turn the grid off');
+    moreItems(view, false)[0]!.onSelect();
+    expect(useStore.getState().softGrid).toBe(false);
   });
 });

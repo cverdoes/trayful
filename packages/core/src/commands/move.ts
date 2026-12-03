@@ -4,7 +4,7 @@ import { roomIn, roomOn } from '../placement/room.js';
 import { rowEnd, snapOwner, type SnapSpot } from '../placement/snap.js';
 import { handTarget, sizeOf, type Piece, type TableObject } from '../table/state.js';
 import { surfaceOf, surfaceTarget } from '../table/surfaces.js';
-import { CommandError, unique, type Target, type Transaction } from './transaction.js';
+import { CommandError, isVec2, unique, type Target, type Transaction } from './transaction.js';
 
 /** The fields of a `move` command; see `Command` for what each does. */
 interface MoveOptions {
@@ -24,6 +24,20 @@ interface Group {
   byZ: TableObject[];
   /** Every object that moves, riders included. */
   moving: ReadonlySet<string>;
+}
+
+/** Moves each object on the table to its own position, in one step. */
+export function arrange(tx: Transaction, ids: unknown, at: unknown): void {
+  if (!Array.isArray(ids) || !Array.isArray(at) || ids.length !== at.length)
+    throw new CommandError('Give a position in "at" for each id in "ids".');
+  if (new Set(ids).size !== ids.length) throw new CommandError('Name each object once.');
+  ids.forEach((id: unknown, i) => {
+    const to: unknown = at[i];
+    if (typeof id !== 'string') throw new CommandError('"ids" are object ids.');
+    if (!isVec2(to)) throw new CommandError('A position must be an [x, y] pair.');
+    tx.onTable(id);
+    move(tx, { ids: [id], to });
+  });
 }
 
 /** Moves objects by an offset, to a position or snap target, or into or out of a hand. */
