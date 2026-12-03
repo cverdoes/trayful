@@ -1,5 +1,4 @@
 import { randomBytes } from 'node:crypto';
-import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import {
   AliasBook,
@@ -17,7 +16,6 @@ import {
   syncTable,
   type RenderRequest,
   TableEngine,
-  toTableFile,
   type Activity,
   type ClientMessage,
   type ProjectView,
@@ -28,6 +26,7 @@ import { AgentPace } from './pace.js';
 import * as activities from './activity.js';
 import { errorReply } from './errors.js';
 import { EventFeed } from './feed.js';
+import { Looking } from './looking.js';
 import { Pointing } from './pointing.js';
 import { PictureRequests, SnapshotError } from './pictures.js';
 import { AGENT_PLAYER, isHost, tableKey, type PlayerDirectory } from './players.js';
@@ -42,9 +41,8 @@ import {
   promptsFile,
   readOrMakeTable,
   readSavedPrompts,
-  savePrompts,
   tableFile,
-  writeJson,
+  writeTable,
 } from './tableFiles.js';
 
 export { SnapshotError } from './pictures.js';
@@ -98,7 +96,9 @@ export class TableSession {
   );
   /** What happens at this table, for whatever runs the game to follow. */
   readonly events = new EventFeed();
-  private readonly pointing = new Pointing((m) => this.listeners.forEach((_, send) => send(m)));
+  private readonly pointing = new Pointing((m) => this.broadcast(m));
+  /** Piles players are looking through in private. */
+  readonly looking = new Looking(this.listeners);
   /** Questions and messages for players, asked by whatever runs the game. */
   readonly prompts = new PromptBoard(
     this.events,
@@ -148,6 +148,7 @@ export class TableSession {
       this.playtests.changed(event, change.command, state);
       before = state;
       for (const [listener, viewer] of this.listeners) listener(this.stateMessage(viewer));
+      this.looking.follow(change, state, this.aliases);
       // Stand-in ids may have changed, and prompts name pieces by them.
       this.sendPrompts(this.playersWaiting());
       this.scheduleSave();
@@ -415,6 +416,10 @@ export class TableSession {
         case 'point':
           this.pointing.point(player, message, this.engine.state);
           return undefined;
+        case 'look':
+        case 'stop-looking':
+          this.looking.handle(player, message, this.engine.state, this.aliases);
+          return undefined;
         default:
           return {
             type: 'error',
@@ -448,7 +453,10 @@ export class TableSession {
     return () => {
       this.listeners.delete(listener);
       // A player may have the table open in several tabs; they leave with the last.
-      if (viewer && !this.isWatching(viewer)) this.events.push({ kind: 'left', player: viewer });
+      if (viewer && !this.isWatching(viewer)) {
+        this.events.push({ kind: 'left', player: viewer });
+        this.looking.stop(viewer);
+      }
       this.broadcastPlayers();
     };
   }
@@ -478,12 +486,7 @@ export class TableSession {
     clearTimeout(this.saveTimer);
     const state = this.engine.state;
     const open = this.prompts.saved();
-    this.saving = this.saving.then(async () => {
-      const file = this.file;
-      await mkdir(path.dirname(file), { recursive: true });
-      await writeJson(file, toTableFile(state));
-      await savePrompts(promptsFile(this.project, this.tableName), open);
-    });
+    this.saving = this.saving.then(() => writeTable(this.project, this.tableName, state, open));
     return this.saving;
   }
 

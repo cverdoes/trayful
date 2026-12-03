@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Look through a pile in private.** Select a pile and press **Look…** (or **K**) to see the whole pile, or just its top few cards, without the others seeing them. Take a card into your hand, put one on top or at the bottom, or shuffle the pile when you are done. Everyone else sees who is looking through which pile while they do.
 - **Ready-made asks for agents.** The MCP server offers five more prompts, which Claude Code shows as commands: `deck-from-image`, `deck-from-csv`, `score-track`, `board` and `play-a-turn`. Each takes the few details it needs, such as the image and how many rows and columns of cards it has, and spells out the steps and the worked example to follow, ending with a picture to check the result.
 - **Arrange and a soft grid.** With two or more loose pieces selected on one surface, **Arrange** in the toolbar lines them up along an edge or the middle, spaces them out evenly, or lays them out in a grid, in one step you undo at once. **Snap to a grid** in **More**, or **G**, makes pieces dropped at a free spot land on a 10 mm grid; snap spots on boards still win, and each browser remembers it.
 - **Point at something.** Alt+click a spot on the table, or press **P** with the pointer over it, and everyone at the table sees a ripple there in your colour, with your name, for a moment. For remote playtests without a shared screen; it changes nothing on the table and is not recorded.

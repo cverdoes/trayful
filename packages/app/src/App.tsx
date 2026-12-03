@@ -4,6 +4,7 @@ import { GroupPicker } from './table/GroupPicker';
 import { Help } from './toolbar/Help';
 import { useKeyboard } from './toolbar/keyboard';
 import { Magnifier } from './table/Magnifier';
+import { LookPanel, Lookers } from './table/LookPanel';
 import { PointRipples } from './table/PointRipples';
 import { MarkDialog } from './table/MarkDialog';
 import { Activity, ErrorToast, Problems } from './Notices';
@@ -69,6 +70,8 @@ function TableApp() {
       <ConflictBanner />
       <ErrorToast />
       <Activity />
+      <Lookers />
+      <LookPanel />
       <RenderJob />
       <Magnifier />
       {helpOpen && <Help />}

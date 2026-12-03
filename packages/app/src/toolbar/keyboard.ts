@@ -16,6 +16,7 @@ type ActionName =
   | 'rotateLeft'
   | 'rotateRight'
   | 'shuffle'
+  | 'look'
   | 'layout'
   | 'roll'
   | 'draw'
@@ -50,6 +51,7 @@ const KEYS = new Map<string, Shortcut>([
   ['q', 'rotateLeft'],
   ['e', 'rotateRight'],
   ['s', 'shuffle'],
+  ['k', 'look'],
   ['v', 'layout'],
   ['r', 'roll'],
   ['d', 'draw'],

@@ -41,6 +41,7 @@ export function registerSocket({ app, spaceOf, target, sessionFor, identify }: R
         if (problems.length) send({ type: 'problems', problems });
         // The browser starts with none, so only a playtest running needs a message.
         if (session.playtests.current) send(session.playtests.message);
+        if (session.looking.any) send(session.looking.lookersMessage);
         const unsubscribe = session.subscribe(send, viewer);
         const engine = new EngineLink(session, player, send);
         const forget = viewer ? connections.add(viewer, socket) : undefined;

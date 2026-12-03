@@ -1,6 +1,7 @@
 import type { Assets, ComponentType } from '@trayful/formats/browser';
 import type { Command } from '../commands/index.js';
 import type { TableView } from './privacy.js';
+import type { Piece } from '../table/state.js';
 import type { TableEvent } from './events.js';
 import type { PlayerPrompt, PromptAnswer, PromptRequest } from './prompts.js';
 
@@ -30,6 +31,13 @@ export type ClientMessage =
    * for everyone at the table to see for a moment. Not a change to the table.
    */
   | { type: 'point'; at: [number, number]; surface?: string }
+  /**
+   * A player looks through a face-down pile in private: all of it, or its `top` pieces.
+   * Only they see the faces, in a `looking` message; the others hear who is looking.
+   */
+  | { type: 'look'; id: string; top?: number }
+  /** A player is done looking through a pile. */
+  | { type: 'stop-looking' }
   /**
    * An engine asks players something: player ids, or `everyone` (every person at the
    * table). Answered with `asked`, or an `error` with the same `requestId`.
@@ -85,6 +93,13 @@ export type ServerMessage =
   | { type: 'problems'; problems: string[] }
   /** A player pointed at a spot on a surface (the Centre unless named): show it for a moment. */
   | { type: 'pointed'; player: string; at: [number, number]; surface?: string }
+  /**
+   * For one player only: the pieces they are looking through, bottom to top with their
+   * faces, or no `look` once they are done, the pile was shuffled, or none are left in it.
+   */
+  | { type: 'looking'; look?: { pile: string; top?: number; cards: Piece[] } }
+  /** Who is looking through which pile now, for everyone at the table. */
+  | { type: 'lookers'; lookers: Looker[] }
   /** Who is at the table. Sent on connect and whenever someone joins, leaves or renames. */
   | { type: 'players'; players: PlayerInfo[]; you?: string }
   /**
@@ -191,4 +206,12 @@ export interface SetupSummary {
   name: string;
   /** How many players it is for, when it takes a count. */
   players?: { min: number; max: number };
+}
+
+/** A player looking through a pile in private, as everyone at the table hears of it. */
+export interface Looker {
+  player: string;
+  pile: string;
+  /** How many pieces off the top, when not the whole pile. */
+  top?: number;
 }

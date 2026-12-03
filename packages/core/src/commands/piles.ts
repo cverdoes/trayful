@@ -188,6 +188,25 @@ export function layout(tx: Transaction, id: string, layout: StackLayout): void {
   tx.update(stack, { layout: layout === 'pile' ? undefined : layout });
 }
 
+/**
+ * Puts a stack's pieces in a new order, bottom to top, as a player who looked through
+ * it does. `items` must hold exactly the pieces in the stack, so nothing comes or goes.
+ */
+export function order(tx: Transaction, id: string, items: unknown): void {
+  const stack = tx.stackObject(id);
+  const held = new Set(stack.items);
+  const same =
+    Array.isArray(items) &&
+    items.length === stack.items.length &&
+    new Set(items).size === items.length &&
+    items.every((item) => typeof item === 'string' && held.has(item));
+  if (!same)
+    throw new CommandError(
+      `"items" must be the pieces in "${id}", each once, in their new order from bottom to top.`,
+    );
+  tx.update(stack, { items: [...(items as string[])] });
+}
+
 export function shuffle(tx: Transaction, id: string): void {
   const stack = tx.stackObject(id);
   const items = tx.random((rng) => shuffled(stack.items, rng));

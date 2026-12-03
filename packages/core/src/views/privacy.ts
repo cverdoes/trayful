@@ -192,14 +192,14 @@ export class AliasBook implements Aliases {
   }
 
   /**
-   * Keeps the stand-ins in step with a change to the table. After a shuffle, an undo or
-   * a whole new table nobody may follow a hidden piece by its stand-in id, so those get
-   * new ones.
+   * Keeps the stand-ins in step with a change to the table. After a shuffle, a new
+   * order, an undo or a whole new table nobody may follow a hidden piece by its
+   * stand-in id, so those get new ones.
    */
   follow(change: Parameters<Listener>[1], state: TableState): void {
     const { command } = change;
     if (change.kind !== 'apply' || command.type === 'replace') this.clear();
-    else if (command.type === 'shuffle') {
+    else if (command.type === 'shuffle' || command.type === 'order') {
       const stack = state.objects[command.id];
       if (stack?.kind === 'stack') this.forget(stack.items);
     }
@@ -219,6 +219,28 @@ export class AliasBook implements Aliases {
     }
     this.forget(stale);
   }
+}
+
+/**
+ * The pieces of a pile a player looks through in private, bottom to top: those of `ids`
+ * still in the pile, under the names the table knows them by (stand-ins for face-down
+ * ones), with everything on their faces. Undefined when the pile is gone or none are left.
+ */
+export function lookedAt(
+  state: TableState,
+  pile: string,
+  ids: readonly string[],
+  aliases: Aliases,
+): Piece[] | undefined {
+  const stack = state.objects[pile];
+  if (stack?.kind !== 'stack') return undefined;
+  const wanted = new Set(ids);
+  const cards = stack.items.flatMap((id) => {
+    const piece = state.objects[id];
+    if (!wanted.has(id) || piece?.kind !== 'piece') return [];
+    return [{ ...piece, id: isHidden(piece, undefined) ? aliases.alias(id) : id }];
+  });
+  return cards.length > 0 ? cards : undefined;
 }
 
 /**

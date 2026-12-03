@@ -47,6 +47,8 @@ export function activityText(
       return 'spread out a pile';
     case 'shuffle':
       return 'shuffled a pile';
+    case 'order':
+      return 'put a pile in a new order';
     case 'roll':
       return 'rolled';
     case 'setValue':

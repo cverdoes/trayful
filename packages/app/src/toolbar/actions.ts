@@ -9,6 +9,7 @@ import {
 } from '@trayful/formats/browser';
 import { dealAction, dealHands } from './deal';
 import { selectedBagDraw } from '../table/bags';
+import { lookAction } from '../table/looking';
 import { landing } from '../table/drops';
 import { objectSize, typeOf, type Types } from '../render/geometry';
 import { useStore } from '../store';
@@ -23,6 +24,8 @@ export interface Actions {
   draw?: () => void;
   /** Deals from the selected pile into everyone's hands, after asking how many each. */
   deal?: () => void;
+  /** Looks through the selected pile in private, after asking how much of it. */
+  look?: () => void;
   /** Cycles the selected stacks through pile, fan and spread. */
   layout?: () => void;
   layoutLabel: 'Fan' | 'Spread' | 'Pile';
@@ -56,13 +59,14 @@ export function keyTargets(selection: string[], hovered: string | undefined): st
 }
 
 function actionsOn(ids: string[]): Actions {
-  const { table, view, command, me, players } = useStore.getState();
+  const { table, view, command, me, players, send } = useStore.getState();
   if (!table || !view) return NO_ACTIONS;
   const actions = actionsFor(table, view.types, ids, command);
   const deal = dealAction(table, ids, dealHands(table, players, me?.player?.id), command);
+  const look = lookAction(table, ids, me?.player?.id, send);
   // A bag on the piece draws when nothing else would.
   const bag = actions.draw ? undefined : selectedBagDraw(table, view.types, ids, me?.player?.id);
-  return { ...actions, deal, ...(bag ? { draw: () => command(bag) } : {}) };
+  return { ...actions, deal, look, ...(bag ? { draw: () => command(bag) } : {}) };
 }
 
 /** The actions for some objects on a table. Each action sends one command per kind of object. */

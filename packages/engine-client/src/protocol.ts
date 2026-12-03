@@ -127,6 +127,7 @@ export type Command =
   | { type: 'take'; id: string; to: Target; face?: 'up' | 'down'; surface?: string }
   | { type: 'layout'; id: string; layout: 'pile' | 'fan' | 'spread' }
   | { type: 'shuffle'; id: string }
+  | { type: 'order'; id: string; items: string[] }
   | { type: 'roll'; id: string }
   | { type: 'setValue'; id: string; value: number | string }
   | { type: 'lock'; ids: string[]; locked: boolean }
@@ -258,5 +259,7 @@ export type TableMessage =
   | { type: 'problems'; problems: string[] }
   | { type: 'playtest'; playtest?: { id: string; started: string; notes: number } }
   | { type: 'pointed'; player: string; at: [number, number]; surface?: string }
+  | { type: 'looking'; look?: { pile: string; top?: number; cards: Piece[] } }
+  | { type: 'lookers'; lookers: { player: string; pile: string; top?: number }[] }
   | { type: 'snapshot-request'; id: string; surface?: string }
   | { type: 'render-request'; id: string; component: unknown };
