@@ -12,9 +12,8 @@ import { DesignGrid } from './DesignGrid';
 import { ListInput } from './TrayCells';
 import {
   broughtIn,
-  designCount,
   designRows,
-  pieceCount,
+  entrySummary,
   withDesignRows,
   shapeOf,
   withKey,
@@ -35,6 +34,8 @@ const SHAPE_ICON: Record<EntryShape, IconName> = { rows: 'grid', each: 'layers',
 /** What an entry needs to show its designs. */
 export interface EntryContext {
   columns: Column[];
+  /** How many player colours the project has, so how many sets a player kit entry makes. */
+  players: number;
   /** The image the component picks tiles of, if it does. */
   image?: Asset;
   tables: Record<string, CsvTable>;
@@ -63,13 +64,21 @@ export function TrayEntryCard({
   onChange: (entry: TrayEntry | undefined) => void;
 }>) {
   const shape = shapeOf(entry);
-  const designs = designCount(entry, context.tables);
+  const shown = shape === 'csv' ? <Chip>{entry.from}</Chip> : SHAPE_TEXT[shape];
   return (
     <Card
       label={`Entry ${index + 1}`}
       icon={SHAPE_ICON[shape]}
-      title={shape === 'csv' ? <Chip>{entry.from}</Chip> : SHAPE_TEXT[shape]}
-      summary={`${designs} ${designs === 1 ? 'design' : 'designs'} · ${pieceCount(entry, context.tables)} in the box`}
+      title={
+        entry.kit ? (
+          <>
+            {shown} <Chip>Player kit</Chip>
+          </>
+        ) : (
+          shown
+        )
+      }
+      summary={entrySummary(entry, context.tables, context.players)}
       actions={
         <Menu
           label={`Actions for entry ${index + 1}`}
@@ -95,7 +104,7 @@ export function TrayEntryCard({
             onChange={(deck) => onChange(withKey(entry, 'deck', deck))}
           />
         </Field>
-        <Field label="Copies of each">
+        <Field label={entry.kit ? 'Copies of each, per player' : 'Copies of each'}>
           <NumberInput
             value={entry.count}
             placeholder="1"

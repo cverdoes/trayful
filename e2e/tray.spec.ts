@@ -71,6 +71,41 @@ test('a sheet of 24 terrain tiles becomes a deck in a few clicks', async ({ page
   await expect(tray.locator('.ui-header-title')).toContainText('26 in the box');
 });
 
+test('a token in each player colour, three for each player', async ({ page }) => {
+  await page.goto(`/?project=${PROJECT}&design`);
+  await newComponent(page, 'Marker', 'Round token');
+  await page.getByRole('region', { name: 'Face' }).getByLabel('Fill').click();
+  await page.getByRole('button', { name: 'Per player' }).click();
+  await waitSaved(page);
+
+  const kit = page.getByRole('region', { name: 'Player kit' });
+  const member = kit.getByLabel('Part of the player kit');
+  await expect(member).toBeDisabled();
+  await kit.getByLabel('Player colours').selectOption('blue');
+  await expect(kit.getByRole('listitem')).toHaveText(['blue']);
+  await kit.getByLabel('Player colours').selectOption('orange');
+  await expect(kit.getByRole('listitem')).toHaveText(['blue', 'orange']);
+  await member.check();
+  await kit.getByLabel('Copies per player').fill('3');
+  await expect
+    .poll(() => libraryFile(page, PROJECT, 'inventory.yaml'))
+    .toContain('  - component: marker\n    count: 3\n    kit: true\n');
+  await page.screenshot({ path: 'test-results/player-kit.png' });
+
+  await page.getByRole('button', { name: 'Tray' }).click();
+  const tray = page.getByRole('main', { name: 'Tray' });
+  await expect(tray).toContainText('Player kit');
+  await expect(tray).toContainText('3 per player · 6 in the box');
+  await expect(tray.locator('.ui-header-title')).toContainText('6 in the box');
+
+  // Taking a colour out takes its markers out of the box.
+  await page.getByRole('button', { name: 'Components' }).click();
+  await kit.getByRole('button', { name: 'Take out orange' }).click();
+  await expect(kit.getByRole('listitem')).toHaveText(['blue']);
+  await page.getByRole('button', { name: 'Tray' }).click();
+  await expect(tray.locator('.ui-header-title')).toContainText('3 in the box');
+});
+
 test("a CSV file's rows are edited in the Tray", async ({ page }) => {
   await page.goto(`/?project=${PROJECT}&design&tray&type=card`);
   const tray = page.getByRole('main', { name: 'Tray' });

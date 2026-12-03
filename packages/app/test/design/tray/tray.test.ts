@@ -7,6 +7,9 @@ import {
   withDesignRows,
   designCount,
   designData,
+  entrySummary,
+  inKit,
+  withKit,
   everyTile,
   newEntry,
   pieceCount,
@@ -214,5 +217,39 @@ describe('the design being edited', () => {
     });
     expect(designData(entry, tables, columns, 2)).toBeUndefined();
     expect(designData({ from: 'data/gone.csv' }, tables, columns, 0)).toBeUndefined();
+  });
+});
+
+describe('the player kit', () => {
+  const pawn: ComponentType = { id: 'pawn', size: 16, is: 'piece', face: { fill: '{{player}}' } };
+
+  it('gives a pawn no column for its player, which the kit fills in', () => {
+    expect(columnsOf(pawn)).toEqual([]);
+    const own = { ...pawn, fields: { player: 'string' } } satisfies ComponentType;
+    expect(columnsOf(own).map((c) => c.name)).toEqual(['player']);
+  });
+
+  it('puts every entry that can be in the kit, and takes them all out again', () => {
+    const entries: TrayEntry[] = [{ count: 2 }, { each: { size: [1, 2] } }];
+    const kit = withKit(entries, true);
+    expect(kit).toEqual([{ count: 2, kit: true }, { each: { size: [1, 2] } }]);
+    expect(inKit(kit)).toBe(true);
+    expect(withKit(kit, false)).toEqual(entries);
+    expect(inKit(entries)).toBe(false);
+  });
+
+  it('adds one design to the kit when no entry can be in it', () => {
+    expect(withKit([], true)).toEqual([{ kit: true }]);
+    expect(withKit([{ each: { size: [1] } }], true)).toEqual([
+      { each: { size: [1] } },
+      { kit: true },
+    ]);
+  });
+
+  it('counts a kit entry per player and for every player', () => {
+    expect(entrySummary({ kit: true, count: 5 }, {}, 4)).toBe(
+      '1 design · 5 per player · 20 in the box',
+    );
+    expect(entrySummary({ count: 5 }, {}, 4)).toBe('1 design · 5 in the box');
   });
 });

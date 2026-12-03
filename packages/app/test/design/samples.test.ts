@@ -28,6 +28,12 @@ it('makes up a value for each field, or takes its default', () => {
   expect(sampleData({ id: 'x', is: 'piece', size: 16, face: { shape: 'meeple' } })).toEqual({});
 });
 
+it("draws a player kit's piece in the first player's colour, or grey", () => {
+  const pawn: ComponentType = { id: 'pawn', is: 'piece', size: 16, face: { fill: '{{player}}' } };
+  expect(sampleData(pawn, 'red')).toEqual({ player: 'red' });
+  expect(sampleData(pawn)).toEqual({ player: '#888888' });
+});
+
 it('lists each design in the box once, by a readable name', () => {
   const box: BoxComponent[] = [
     { id: 'c1', type: 'card', data: { name: 'Plough', cost: 2 } },

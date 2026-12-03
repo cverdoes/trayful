@@ -1,4 +1,4 @@
-import type { Assets, ComponentType } from '@trayful/formats/browser';
+import type { Assets, ComponentType, KitColor } from '@trayful/formats/browser';
 import type { Command } from '../commands/index.js';
 import type { TableView } from './privacy.js';
 import type { Piece } from '../table/state.js';
@@ -190,6 +190,8 @@ export interface ProjectView {
   table: string;
   /** The images and colours faces refer to by name. */
   assets: Assets;
+  /** The colours of the player kits, in seat order; empty when the project has none. */
+  playerColors: KitColor[];
   /** True while the project is in the first file format, which the designer does not change. */
   legacy: boolean;
   types: Record<string, ComponentType>;

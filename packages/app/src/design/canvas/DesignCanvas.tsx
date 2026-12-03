@@ -230,7 +230,8 @@ function useLastValidDraft(): ComponentType | undefined {
 /** Field values to fill the faces with: the chosen design's, or stand-ins. */
 function useSampleData(type: ComponentType) {
   const sample = useDesign((s) => s.components.find((c) => c.id === s.sample));
-  return sample?.type === type.id ? sample.data : sampleData(type);
+  const player = useStore((s) => s.view?.playerColors[0]?.color);
+  return sample?.type === type.id ? sample.data : sampleData(type, player);
 }
 
 /** An element's size in pixels, kept up to date as the window changes. */

@@ -255,6 +255,7 @@ export function ColorInput({
       value={value}
       colours={colours}
       fields={fields ? colourFields(typeFields) : []}
+      player={fields}
       onChange={onChange}
     />
   );

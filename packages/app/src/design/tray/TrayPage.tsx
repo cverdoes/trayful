@@ -70,6 +70,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   const setEntries = (next: TrayEntry[]) => tray && edit({ ...tray, entries: next });
   const context: EntryContext = {
     columns: columnsOf(type),
+    players: useStore((s) => s.view?.playerColors.length ?? 0),
     image,
     tables: tray?.tables ?? {},
     onTable: (file: string, table: CsvTable, alone?: boolean) =>

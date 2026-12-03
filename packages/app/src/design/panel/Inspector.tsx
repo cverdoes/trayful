@@ -15,6 +15,7 @@ import { Checkbox, NumberInput, PairInput, Row, SizeInput, TextInput } from './c
 import { FieldsSection } from './FieldsSection';
 import { KindDialog } from './KindDialog';
 import { KIND_TEXT } from '../kinds';
+import { KitSection } from './KitSection';
 import { renameDraftType } from '../projectEdits';
 import { Section } from './Section';
 import { SideSection } from './SideSection';
@@ -71,6 +72,7 @@ function MainPage({ type: draft }: Readonly<{ type: ComponentType }>) {
       {draft.flippable !== undefined && <SideSection type={draft} side="back" />}
       <SnapSection type={draft} />
       {draft.is !== 'stamp' && <FieldsSection type={draft} />}
+      {draft.is !== 'stamp' && <KitSection id={draft.id} />}
     </>
   );
 }

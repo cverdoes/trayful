@@ -1,16 +1,23 @@
 // Field values to draw a type with: a design from the box, or stand-ins.
-import { componentFields, type ComponentType, type Scalar } from '@trayful/formats/browser';
+import {
+  componentFields,
+  PLAYER_FIELD,
+  type ComponentType,
+  type Scalar,
+} from '@trayful/formats/browser';
 import type { BoxComponent } from './api';
 import { fieldSpec, type FieldSpec } from './edit';
 
 /**
  * Stand-in values for a type's fields, to draw it before the inventory has any:
- * those it declares, and those its labels and tiles imply.
+ * those it declares, and those its labels and tiles imply. A player kit's colour
+ * is the first player's, or a grey while the project has no player colours.
  */
-export function sampleData(type: ComponentType): Record<string, Scalar> {
+export function sampleData(type: ComponentType, player?: string): Record<string, Scalar> {
   const implied = Object.entries(componentFields(type))
     .filter(([name]) => !(name in (type.fields ?? {})))
     .map(([name, field]): [string, Scalar] => {
+      if (name === PLAYER_FIELD) return [name, player ?? SAMPLE_COLOUR];
       const spec = { type: field.type, values: field.enum ?? [], optional: field.optional };
       return [name, field.default ?? sampleValue(name, spec)];
     });
@@ -21,11 +28,13 @@ export function sampleData(type: ComponentType): Record<string, Scalar> {
   return Object.fromEntries<Scalar>([...implied, ...declared]);
 }
 
+const SAMPLE_COLOUR = '#888888';
+
 const SAMPLE_VALUES: Partial<Record<FieldSpec['type'], Scalar>> = {
   int: 1,
   number: 1,
   bool: true,
-  color: '#888888',
+  color: SAMPLE_COLOUR,
   image: '',
 };
 

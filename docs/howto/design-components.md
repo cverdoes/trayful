@@ -118,4 +118,14 @@ The designer makes the component; the **Tray** says how many of it are in the bo
 
 Each entry is a card. Its header says what it makes and how many of those are in the box, and under it are its **Deck**, which makes its designs start as one pile, and **Copies of each**. The **⋯** menu on the card holds what can be done with the entry. Where an entry keeps its designs can change later: **Move to CSV** writes typed designs to a file of their own in the `data` folder, and **Move to inventory** types a CSV file's rows into `inventory.yaml`, leaving the file in the project. **Remove** takes the entry out of the box. Every change is saved to `inventory.yaml` (and the CSV file) as you go, and the components appear on the table at once. A change that would break the project is not saved, and the Tray says why. **Undo** and **Redo** step through the Tray's changes, a CSV import included, the same way as in the designer.
 
+## Pieces for each player
+
+Meeples, markers and other pieces that every player gets a set of, in their own colour, are a [player kit](../reference/players-and-hands.md#player-kits). Set it up from the **Player kit** section at the bottom of the designer:
+
+1. Under **Player colours**, pick each player's colour from **Add a colour…**, in seat order. The list offers the project's named colours (name more on the **Assets** page); the **×** beside a colour takes it out, and its pieces with it.
+2. Give the component's **Fill** (or any other colour) **Per player**, so each piece is drawn in its player's colour. The designer draws it in the first player's colour.
+3. Tick **Part of the player kit**, and set **Copies per player**.
+
+The Tray marks the component's entry **Player kit** and counts its pieces per player and for every player: five workers for four players read `5 per player · 20 in the box`.
+
 You can also edit `inventory.yaml` by hand as in [Add a deck of cards](add-a-deck.md), load cards from a spreadsheet as in [Load cards from a spreadsheet](cards-from-a-spreadsheet.md), or ask an agent as in [Let an agent build components](agent-builds-components.md).

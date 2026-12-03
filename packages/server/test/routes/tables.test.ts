@@ -221,6 +221,16 @@ describe('renaming and uploading in the designer', () => {
     expect((await send('PUT', '/api/assets/colors/sea', {})).status).toBe(400);
   });
 
+  it('sets and takes out the player colours', async () => {
+    const set = await send('PUT', '/api/player-colors', { colors: ['red', 'green'] });
+    expect(set).toEqual({ status: 200, reply: { colors: ['red', 'green'] } });
+    expect(server.workspace.project().manifest.playerColors).toEqual(['red', 'green']);
+    expect((await send('PUT', '/api/player-colors', { colors: 'red' })).status).toBe(400);
+    expect((await send('PUT', '/api/player-colors', { colors: ['Red Farm'] })).status).toBe(400);
+    expect((await send('PUT', '/api/player-colors', { colors: [] })).status).toBe(200);
+    expect(server.workspace.project().manifest.playerColors).toBeUndefined();
+  });
+
   it('lets only the host rename and upload', async () => {
     const remote = { 'x-forwarded-for': '203.0.113.9' };
     const rename = await send('POST', '/api/types/worker/rename', { to: 'farmer' }, remote);
@@ -233,6 +243,9 @@ describe('renaming and uploading in the designer', () => {
     expect(image.status).toBe(403);
     const color = await send('PUT', '/api/assets/colors/sea', { color: '#fff' }, remote);
     expect(color.status).toBe(403);
+    const kit = await send('PUT', '/api/player-colors', { colors: ['red'] }, remote);
+    expect(kit.status).toBe(403);
+    expect(server.workspace.project().manifest.playerColors).toBeUndefined();
     expect(server.workspace.project().types.worker).toBeDefined();
   });
 });

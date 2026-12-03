@@ -21,7 +21,7 @@ import {
   type ProjectView,
   type ServerMessage,
 } from '@trayful/core';
-import { formatDiagnostic, loadProject, type ResolvedProject } from '@trayful/formats';
+import { formatDiagnostic, kitColors, loadProject, type ResolvedProject } from '@trayful/formats';
 import { AgentPace } from './pace.js';
 import * as activities from './activity.js';
 import { errorReply } from './errors.js';
@@ -226,6 +226,7 @@ export class TableSession {
       name: this.project.manifest.name,
       table: this.tableName,
       assets: this.project.assets,
+      playerColors: kitColors(this.project.manifest),
       legacy: this.project.legacy,
       setups: setupSummaries(this.project),
       ...(this.project.manifest.setup ? { setup: this.project.manifest.setup } : {}),

@@ -4,6 +4,7 @@ import {
   coerceValue,
   componentFields,
   imageRefs,
+  PLAYER_FIELD,
   slugify,
   type Asset,
   type ComponentType,
@@ -21,6 +22,8 @@ export interface TrayEntry {
   items?: Values[];
   from?: string;
   each?: Record<string, Scalar[]>;
+  /** Part of the player kit: one set per player colour, `count` copies per player. */
+  kit?: boolean;
 }
 
 /** A CSV file: its header row, and the rows below it. */
@@ -80,9 +83,14 @@ export interface Column {
   field: NormalizedField;
 }
 
-/** The fields each design fills in: the tile first, when the component picks one. */
+/**
+ * The fields each design fills in: the tile first, when the component picks one.
+ * A player's colour is no column, as the player kit gives it, unless the component
+ * declares a field of that name of its own.
+ */
 export function columnsOf(type: ComponentType): Column[] {
   return Object.entries(componentFields(type))
+    .filter(([name]) => name !== PLAYER_FIELD || type.fields?.[name] !== undefined)
     .map(([name, field]) => ({ name, field }))
     .sort((a, b) => Number(b.name === 'tile') - Number(a.name === 'tile'));
 }
@@ -104,6 +112,23 @@ export function everyTile(type: ComponentType, image: Asset): TrayEntry {
 /** A deck name that suits the component: its name as a slug. */
 function deckName(type: ComponentType): string {
   return slugify(type.name ?? type.id) || 'deck';
+}
+
+/** Whether any of a component's entries is part of the player kit. */
+export function inKit(entries: readonly TrayEntry[]): boolean {
+  return entries.some((entry) => entry.kit);
+}
+
+/**
+ * A component's entries put in the player kit, or taken out of it. Every entry
+ * that can be goes in, since a kit cannot make every combination; a component
+ * with none such gets one design in the kit.
+ */
+export function withKit(entries: readonly TrayEntry[], kit: boolean): TrayEntry[] {
+  if (!kit) return entries.map((entry) => withKey(entry, 'kit', undefined));
+  const fits = entries.filter((entry) => !entry.each);
+  if (fits.length === 0) return [...entries, { kit: true }];
+  return entries.map((entry) => (entry.each ? entry : { ...entry, kit: true }));
 }
 
 /** A new, empty entry of a shape: one design to fill in, or no values to combine yet. */
@@ -203,6 +228,23 @@ export function pieceCount(entry: TrayEntry, tables: Record<string, CsvTable>): 
       );
     }
   }
+}
+
+/**
+ * What an entry makes, in a few words: its designs, and the pieces in the box, which
+ * for the player kit are its pieces for one player times the number of players.
+ */
+export function entrySummary(
+  entry: TrayEntry,
+  tables: Record<string, CsvTable>,
+  players: number,
+): string {
+  const designs = designCount(entry, tables);
+  const pieces = pieceCount(entry, tables);
+  const made = `${designs} ${designs === 1 ? 'design' : 'designs'}`;
+  return entry.kit
+    ? `${made} · ${pieces} per player · ${pieces * players} in the box`
+    : `${made} · ${pieces} in the box`;
 }
 
 /** A CSV cell as a value of its field's kind; a row's `count` is a number. */
