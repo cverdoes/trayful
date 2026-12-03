@@ -1444,6 +1444,48 @@ ol.design-layers {
   margin-bottom: var(--tf-space-4);
 }
 
+/* An image field's cell: the picture small, its name or path, and a button to add one. */
+.tray-image-cell {
+  display: flex;
+  gap: var(--tf-space-1);
+  align-items: center;
+  padding-left: var(--tf-space-1);
+}
+
+.tray-image-cell input[type='text'] {
+  flex: 1;
+  min-width: 0;
+}
+
+.tray-image-thumb {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface);
+}
+
+.tray-image-add {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--tf-radius-sm);
+  background: transparent;
+  color: var(--tf-text-muted);
+  cursor: pointer;
+}
+
+.tray-image-add:hover,
+.tray-image-add:focus-visible {
+  color: var(--tf-text);
+  background: var(--tf-surface-raised);
+}
+
 /* The entries, and beside them the design being edited, which stays in view while the grids scroll. */
 .tray-body {
   display: flex;

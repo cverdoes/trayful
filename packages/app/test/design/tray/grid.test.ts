@@ -153,4 +153,12 @@ describe('the columns of a grid', () => {
     expect(designWidths(columns, rows)).toEqual([18, 12, 6]);
     expect(designWidths(columns, [{}])).toEqual([14, 12, 6]);
   });
+
+  it('leave room beside an image for its picture and add button', () => {
+    const art = { name: 'art', field: { type: 'image' as const, optional: false } };
+    expect(designWidths([art], [{ art: 'assets/art/harvest.svg' }])).toEqual([34]);
+    expect(columnWidths({ header: ['art'], rows: [['assets/art/harvest.svg']] }, [art])).toEqual([
+      34,
+    ]);
+  });
 });

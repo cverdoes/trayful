@@ -119,15 +119,29 @@ const HEADER_ROOM = 5;
 /** Room beside a drop-down's choice for its arrow, in characters. */
 const ARROW_ROOM = 3;
 
-/** How wide a column with these texts is drawn, in characters: enough for the longest, within limits. */
-function widthFor(lengths: number[]): number {
-  return Math.min(WIDTH.max, Math.max(WIDTH.min, Math.max(...lengths) + 2));
+/** Room beside an image's name or path for its picture and add button, in characters. */
+const PICTURE_ROOM = 10;
+
+/**
+ * How wide a column with these texts is drawn, in characters: enough for the longest,
+ * plus room for what sits beside the text, within limits.
+ */
+function widthFor(lengths: number[], room = 0): number {
+  return Math.min(WIDTH.max, Math.max(WIDTH.min, Math.max(...lengths) + 2 + room));
 }
 
-/** How wide each column of a CSV file is drawn, in characters. */
-export function columnWidths(table: CsvTable): number[] {
+/** Room an image field's cells need beside their text. */
+function roomFor(field: Column['field'] | undefined): number {
+  return field?.type === 'image' ? PICTURE_ROOM : 0;
+}
+
+/** How wide each column of a CSV file is drawn, in characters; `columns` are the component's fields. */
+export function columnWidths(table: CsvTable, columns: readonly Column[] = []): number[] {
   return table.header.map((name, j) =>
-    widthFor([name.length + HEADER_ROOM, ...table.rows.map((row) => (row[j] ?? '').length)]),
+    widthFor(
+      [name.length + HEADER_ROOM, ...table.rows.map((row) => (row[j] ?? '').length)],
+      roomFor(columns.find((c) => c.name === name)?.field),
+    ),
   );
 }
 
@@ -144,11 +158,14 @@ const EMPTY_ROOM: Partial<Record<Column['field']['type'], number>> = {
 /** How wide each field's column is drawn for designs in rows, in characters. */
 export function designWidths(columns: Column[], rows: Values[]): number[] {
   return columns.map(({ name, field }) =>
-    widthFor([
-      name.length,
-      EMPTY_ROOM[field.type] ?? 0,
-      ...(field.enum ?? []).map((option) => String(option).length + ARROW_ROOM),
-      ...rows.map((row) => String(row[name] ?? '').length),
-    ]),
+    widthFor(
+      [
+        name.length,
+        EMPTY_ROOM[field.type] ?? 0,
+        ...(field.enum ?? []).map((option) => String(option).length + ARROW_ROOM),
+        ...rows.map((row) => String(row[name] ?? '').length),
+      ],
+      roomFor(field),
+    ),
   );
 }

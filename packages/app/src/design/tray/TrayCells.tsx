@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ColorInput, NumberInput, TextInput } from '../panel/controls';
 import { parseValues } from '../edit';
 import { TilePicker } from '../assets/TilePicker';
+import { ImageCell } from './ImageCell';
 import type { Column } from './tray';
 
 /** A field's value for one design, edited the way its kind of field suits. */
@@ -62,8 +63,26 @@ export function FieldInput({
       />
     );
   }
+  return <TextualInput column={column} value={value} label={label} onChange={onChange} />;
+}
+
+/** A field typed as text: a colour, an image's name or path, or any other words. */
+function TextualInput({
+  column,
+  value,
+  label,
+  onChange,
+}: Readonly<{
+  column: Column;
+  value: Scalar | undefined;
+  label: string;
+  onChange: (value: string | undefined) => void;
+}>) {
   const text = value === undefined ? undefined : String(value);
-  return field.type === 'color' ? (
+  if (column.field.type === 'image') {
+    return <ImageCell field={column.name} value={text} label={label} onChange={onChange} />;
+  }
+  return column.field.type === 'color' ? (
     <ColorInput label={label} value={text} onChange={onChange} />
   ) : (
     <TextInput label={label} value={text} onChange={onChange} />
