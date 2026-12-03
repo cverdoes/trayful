@@ -33,6 +33,7 @@ const SHORTCUTS: [string, string][] = [
   ['Q / E', 'Rotate left / right'],
   ['D', 'Draw the top card of the selected pile'],
   ['S', 'Shuffle the selected pile'],
+  ['K', 'Look through the selected pile in private, then take cards or put them back in order'],
   ['V', 'Show the selected pile as a pile, a fan or spread out'],
   ['R', 'Roll the selected dice'],
   ['+ / −', 'Change the selected counters'],

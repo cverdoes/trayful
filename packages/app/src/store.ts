@@ -2,6 +2,7 @@ import {
   onTable,
   type Activity,
   type ClientMessage,
+  type Looker,
   type PlayerInfo,
   type PlayerPrompt,
   type PlaytestStatus,
@@ -17,6 +18,7 @@ import { create } from 'zustand';
 import { recentAfter, type RecentMove } from './recent';
 import { nextActivity, type ShownActivity } from './rolls';
 import { pointsAfter, type Point } from './table/points';
+import type { Looking } from './table/looking';
 import { loadSoftGrid } from './table/softGrid';
 import type { GroupPick } from './table/groups';
 import type { MarkPick } from './table/marks';
@@ -114,6 +116,10 @@ interface TrayfulStore {
   recent: readonly RecentMove[];
   /** Spots players just pointed at, shown for a moment. */
   points: readonly Point[];
+  /** The pile this player is looking through in private, with the faces only they see. */
+  look?: Looking;
+  /** Who is looking through which pile now. */
+  lookers: readonly Looker[];
   /** Dice rolling and piles being shuffled now, by id. */
   moving: Record<string, Moving>;
   /** What someone else just moved or changed, sliding into place and ringed in their colour, by id. */
@@ -165,6 +171,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
   selection: [],
   recent: [],
   points: [],
+  lookers: [],
   moving: {},
   glides: {},
   redrawKey: 0,
@@ -286,6 +293,10 @@ function besideTheTable(
   switch (message.type) {
     case 'pointed':
       return { points: pointsAfter(s.points, message, Date.now()) };
+    case 'looking':
+      return { look: message.look };
+    case 'lookers':
+      return { lookers: message.lookers };
     case 'project':
       return { view: message.view, problems: undefined };
     case 'problems':

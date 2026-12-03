@@ -128,6 +128,16 @@ describe('receive', () => {
     ]);
   });
 
+  it('keeps the pile this player looks through, and who else is looking', () => {
+    const { receive } = useStore.getState();
+    receive({ type: 'looking', look: { pile: 'deck:actions', top: 1, cards: [] } });
+    receive({ type: 'lookers', lookers: [{ player: 'bo', pile: 'deck:actions' }] });
+    expect(useStore.getState().look).toEqual({ pile: 'deck:actions', top: 1, cards: [] });
+    expect(useStore.getState().lookers).toEqual([{ player: 'bo', pile: 'deck:actions' }]);
+    receive({ type: 'looking' });
+    expect(useStore.getState().look).toBeUndefined();
+  });
+
   it('makes the chip of a hidden surface pulse when someone else changes it', () => {
     const split = after(
       project,

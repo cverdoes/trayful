@@ -1,10 +1,11 @@
-import { readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
   createTable,
   fromTableFile,
   SetupError,
   syncTable,
+  toTableFile,
   type NewTableOptions,
   type TableState,
 } from '@trayful/core';
@@ -57,14 +58,27 @@ export function promptsFile(project: ResolvedProject, name: string): string {
 }
 
 /** Writes JSON to a temporary file first, so a crash never leaves half a file. */
-export async function writeJson(file: string, value: unknown): Promise<void> {
+async function writeJson(file: string, value: unknown): Promise<void> {
   const tmp = `${file}.tmp`;
   await writeFile(tmp, JSON.stringify(value, null, 2) + '\n');
   await rename(tmp, file);
 }
 
+/** Writes a table, and the prompts still open beside it. */
+export async function writeTable(
+  project: ResolvedProject,
+  name: string,
+  state: TableState,
+  open: readonly PromptStatus[],
+): Promise<void> {
+  const file = tableFile(project, name);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeJson(file, toTableFile(state));
+  await savePrompts(promptsFile(project, name), open);
+}
+
 /** Keeps the open prompts with the table, and removes the file once there are none. */
-export async function savePrompts(file: string, open: readonly PromptStatus[]): Promise<void> {
+async function savePrompts(file: string, open: readonly PromptStatus[]): Promise<void> {
   if (open.length > 0) await writeJson(file, { prompts: open });
   else await rm(file, { force: true });
 }

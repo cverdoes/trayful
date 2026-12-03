@@ -3,7 +3,7 @@ import type { StackLayout } from '../table/layout.js';
 import { erase, mark } from './marks.js';
 import { arrange, move } from './move.js';
 import { flip, roll, rotate, setValue } from './pieces.js';
-import { deal, draw, layout, shuffle, stack, take } from './piles.js';
+import { deal, draw, layout, order, shuffle, stack, take } from './piles.js';
 import { settle } from './settle.js';
 import { addSurface, editSurface, removeSurface, sit } from './surfaces.js';
 import type { Catalog, TableState } from '../table/state.js';
@@ -77,6 +77,8 @@ export type Command =
   /** Change how a stack's pieces lie: in a pile, a fan, or spread out side by side. */
   | { type: 'layout'; id: string; layout: StackLayout }
   | { type: 'shuffle'; id: string }
+  /** Put a stack's pieces in a new order, bottom to top: exactly the pieces it holds. */
+  | { type: 'order'; id: string; items: string[] }
   | { type: 'roll'; id: string }
   /** Set a counter's number or a die's face. */
   | { type: 'setValue'; id: string; value: number | string }
@@ -153,6 +155,9 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       break;
     case 'shuffle':
       shuffle(tx, command.id);
+      break;
+    case 'order':
+      order(tx, command.id, command.items);
       break;
     case 'roll':
       roll(tx, command.id);

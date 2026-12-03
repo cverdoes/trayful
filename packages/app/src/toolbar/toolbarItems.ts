@@ -49,6 +49,13 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
     },
     { label: 'Shuffle', keys: 'S', icon: 'shuffle', onClick: actions.shuffle },
     {
+      label: 'Look…',
+      title: 'Look through the pile without the others seeing the cards',
+      keys: 'K',
+      icon: 'eye',
+      onClick: actions.look,
+    },
+    {
       label: actions.layoutLabel,
       title: `${actions.layoutLabel} the pile`,
       keys: 'V',

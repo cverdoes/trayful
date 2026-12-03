@@ -2500,3 +2500,46 @@ ol.design-layers {
     animation: none;
   }
 }
+
+/* Who else is looking through a pile in private, above the activity line. */
+.lookers {
+  position: fixed;
+  left: 16px;
+  bottom: 184px;
+  max-width: calc(100% - 32px);
+  z-index: 20;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-1);
+}
+
+.lookers strong {
+  margin-right: var(--tf-space-1);
+  color: var(--tf-primary);
+}
+
+/* The cards of a pile this player is looking through, top first. */
+.look-cards {
+  margin: var(--tf-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-space-4);
+  max-height: 60vh;
+  overflow: auto;
+}
+
+.look-cards li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tf-space-1);
+}
+
+.look-card-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-1);
+}
