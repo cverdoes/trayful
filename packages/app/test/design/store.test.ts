@@ -109,6 +109,16 @@ describe('editing a type', () => {
     expect(server.sent[1]).toMatchObject({ definition: { size: [63, 90], face: { corner: 3 } } });
   });
 
+  it('saves a comment typed into the YAML pane, though the type is the same', async () => {
+    openType(card);
+    const text = '# A card\nid: card\n';
+    editFromPane(text, card);
+    await vi.runAllTimersAsync();
+    expect(server.sent).toEqual([{ text, baseHash: 'v1' }]);
+    await saveDraft();
+    expect(server.sent).toHaveLength(1);
+  });
+
   it('does not save a type with problems', async () => {
     openType(card);
     setValue(['face', 'corner'])(-1);

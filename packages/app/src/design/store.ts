@@ -62,9 +62,9 @@ interface DesignStore {
   /**
    * The YAML pane's text and the type it reads as, from the last time typing there
    * changed the draft. While the draft is still that type, it is saved as this text,
-   * so the comments typed reach its file.
+   * so the comments typed reach its file. `saved` once this very text is in the file.
    */
-  paneText?: { text: string; type: ComponentType };
+  paneText?: { text: string; type: ComponentType; saved?: boolean };
 }
 
 /** A page of the inspector that takes the whole panel, with a way back to the main one. */
@@ -222,8 +222,8 @@ export async function saveDraft(): Promise<void> {
   if (saving) return saving;
   const { draft, saved, status } = useDesign.getState();
   if (!draft || status === 'invalid') return;
-  // Undoing back to the saved version leaves nothing to save.
-  if (sameValue(draft, saved)) {
+  // Undoing back to the saved version leaves nothing to save, unless a comment was typed.
+  if (sameValue(draft, saved) && !panePending()) {
     if (status === 'unsaved') useDesign.setState({ status: 'saved' });
     return;
   }
@@ -237,9 +237,10 @@ async function send(draft: ComponentType): Promise<void> {
   const sentFor = opened;
   useDesign.setState({ status: 'saving' });
   // A type already in a file, last changed by typing its YAML, is saved as that text.
-  const text = library?.types[draft.id] && paneText && sameValue(paneText.type, draft);
+  const text =
+    library?.types[draft.id] && paneText && sameValue(paneText.type, draft) && paneText.text;
   const result = text
-    ? await saveTypeText(projectId(), draft.id, { text: paneText.text, baseHash })
+    ? await saveTypeText(projectId(), draft.id, { text, baseHash })
     : await saveType(projectId(), draft, { baseHash, file });
   if (sentFor !== opened) return;
   if (!result.ok) {
@@ -255,8 +256,16 @@ async function send(draft: ComponentType): Promise<void> {
     baseHash: fileHash(result.library, draft.id),
     status: 'saved',
   });
+  const pane = useDesign.getState().paneText;
+  if (text && pane?.text === text) useDesign.setState({ paneText: { ...pane, saved: true } });
   // Changes made while the save was on its way are saved in turn.
-  if (!sameValue(useDesign.getState().draft, draft)) editDraft((type) => type);
+  if (!sameValue(useDesign.getState().draft, draft) || panePending()) editDraft((type) => type);
+}
+
+/** Text typed into the YAML pane that the file does not have yet, such as a new comment. */
+function panePending(): boolean {
+  const { paneText, draft } = useDesign.getState();
+  return !!paneText && !paneText.saved && !!draft && sameValue(paneText.type, draft);
 }
 
 /**
