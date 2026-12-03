@@ -2,6 +2,7 @@ import type { FastifyReply, FastifyRequest } from 'fastify';
 import { libraryFiles, removeType, upsertType } from '../projects/authoring.js';
 import { migrateFolder } from '../projects/migrate.js';
 import { renameField, renameType } from '../projects/renaming.js';
+import { saveTypeText, typeText } from '../projects/typeText.js';
 import type { Workspace } from '../projects/workspace.js';
 import type { RouteContext } from './context.js';
 
@@ -56,6 +57,33 @@ function registerTypeRoutes(ctx: RouteContext): void {
     }
     const result = await upsertType(workspace, projectId, definition, { file, baseHash });
     return { file: result.file, created: result.created, ...result.library };
+  });
+
+  // A type as its file has it, comments and all, for the YAML pane, and saving that text back.
+  app.get<{ Params: { id: string }; Querystring: ProjectQuery }>(
+    '/api/types/:id/text',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const { workspace, projectId } = projectFor(ctx, request);
+      return typeText(workspace, projectId, request.params.id);
+    },
+  );
+
+  app.put<{
+    Params: { id: string };
+    Querystring: ProjectQuery;
+    Body: { text?: unknown; baseHash?: unknown } | undefined;
+  }>('/api/types/:id/text', async (request, reply) => {
+    if (hostOnly(request, reply)) return;
+    const { workspace, projectId } = projectFor(ctx, request);
+    const { text, baseHash } = request.body ?? {};
+    if (typeof text !== 'string')
+      return reply.code(400).send({ error: 'Send the YAML as "text".' });
+    const library = await saveTypeText(workspace, projectId, request.params.id, {
+      text,
+      ...(typeof baseHash === 'string' ? { baseHash } : {}),
+    });
+    return { file: library.types[request.params.id], created: false, ...library };
   });
 
   app.delete<{ Params: { id: string }; Querystring: ProjectQuery }>(

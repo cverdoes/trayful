@@ -49,9 +49,19 @@ test('a person builds a card type in the designer and deals it onto the table', 
     written.indexOf('face:', written.indexOf('season-card')),
   );
 
-  // The YAML pane shows the same type.
-  await page.getByRole('button', { name: 'Show YAML' }).click();
-  await expect(page.getByLabel('YAML')).toContainText('title: string');
+  // The YAML pane shows the same type, and what is typed there is saved, comments too.
+  await page.getByRole('button', { name: 'Edit YAML' }).click();
+  const pane = page.getByLabel('YAML');
+  await expect(pane).toHaveValue(/title: string/);
+  const typed = (await pane.inputValue()).replace(
+    'name: Season card',
+    '# One for each season\nname: Season card',
+  );
+  await pane.fill(typed);
+  await waitSaved(page);
+  await expect
+    .poll(() => libraryFile(page, PROJECT, file))
+    .toContain('    # One for each season\n    name: Season card\n');
 
   // Components of the new type appear on the table.
   const claude = await agent(baseURL!);

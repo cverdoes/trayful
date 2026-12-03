@@ -97,7 +97,7 @@ export async function readDocument(dir: string, file: string): Promise<Document>
   return parseYaml(await readFile(inside(dir, file), 'utf8'));
 }
 
-function check<T>(
+export function check<T>(
   schema: {
     safeParse(
       v: unknown,
@@ -115,7 +115,7 @@ function check<T>(
 }
 
 /** Identifies one version of a file's contents, so an editor can tell whether it changed. */
-function contentHash(content: string | Buffer): string {
+export function contentHash(content: string | Buffer): string {
   return createHash('sha256').update(content).digest('hex').slice(0, 16);
 }
 

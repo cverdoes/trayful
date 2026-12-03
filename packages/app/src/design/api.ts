@@ -44,6 +44,32 @@ export async function saveType(
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ definition: type, baseHash, file }),
   });
+  return saveResult(response);
+}
+
+/** A type as its library file has it, comments and all, and the version of that file. */
+export async function fetchTypeText(
+  project: string,
+  id: string,
+): Promise<{ text: string; baseHash: string }> {
+  return json(await fetch(`/api/types/${encodeURIComponent(id)}/text${query(project)}`));
+}
+
+/** Saves a type from the YAML pane's text, so the comments in it reach its file. */
+export async function saveTypeText(
+  project: string,
+  id: string,
+  { text, baseHash }: { text: string; baseHash?: string },
+): Promise<SaveResult> {
+  const response = await fetch(`/api/types/${encodeURIComponent(id)}/text${query(project)}`, {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text, baseHash }),
+  });
+  return saveResult(response);
+}
+
+async function saveResult(response: Response): Promise<SaveResult> {
   const body = (await response.json()) as Library & { error?: string };
   if (response.ok) return { ok: true, library: { files: body.files, types: body.types } };
   return {

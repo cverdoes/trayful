@@ -99,7 +99,7 @@ When the component has fields, **Sample design** above the preview chooses whose
 
 There is no save button. A change is saved a moment after you make it, as long as the component is valid; the status above the canvas says **Saved** when it is done, next to the name of the file the component is in. While something is wrong, such as a negative corner or a field name with a space in it, the status says so, the problem is listed at the top of the inspector and next to the value that causes it, and nothing is written until it is fixed.
 
-Only the keys you change are rewritten, so comments, blank lines and the order of everything else in the file stay as they were. **Show YAML** shows the component as the file holds it, to check or copy.
+Only the keys you change are rewritten, so comments, blank lines and the order of everything else in the file stay as they were. **Edit YAML** shows the component as the file holds it, comments included, to check, copy or edit. What you type there changes the component as soon as it reads as a valid one, and is saved as you typed it, comments and all; while it does not, the problems are listed under the text, with their line numbers, and nothing is saved. Change a component's id with **Rename**, not here.
 
 If the file changes while you edit (you saved it in your editor, or an agent changed the component), the designer does not overwrite it. It says the file changed and offers **Reload** to take the newer version or **Keep mine** to save yours over it. When you have no unsaved changes, it simply shows the newer version.
 
