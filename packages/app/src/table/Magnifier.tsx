@@ -90,19 +90,24 @@ function Rider({
 }
 
 /**
- * Closes the magnifier on a click, and keeps the click from reaching the table.
+ * Closes the magnifier on a click or a touch, and keeps it from reaching the table.
  * The magnifier lets the pointer through to the table, so the piece under it
  * stays hovered and can be magnified again without moving the mouse.
  */
 function useCloseOnClick(open: boolean) {
   useEffect(() => {
     if (!open) return;
-    const onMouseDown = (e: MouseEvent) => {
+    const onDown = (e: Event) => {
       e.stopPropagation();
       e.preventDefault();
       closeMagnifier();
     };
-    window.addEventListener('mousedown', onMouseDown, { capture: true });
-    return () => window.removeEventListener('mousedown', onMouseDown, { capture: true });
+    const options = { capture: true, passive: false };
+    window.addEventListener('mousedown', onDown, options);
+    window.addEventListener('touchstart', onDown, options);
+    return () => {
+      window.removeEventListener('mousedown', onDown, options);
+      window.removeEventListener('touchstart', onDown, options);
+    };
   }, [open]);
 }

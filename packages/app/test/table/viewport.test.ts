@@ -8,6 +8,7 @@ import { tilesFor, TOOLBAR_HEIGHT, type Tile } from '../../src/table/surfaces';
 import {
   fitTile,
   outOfView,
+  pinchTo,
   tableBounds,
   toWorld,
   viewportOf,
@@ -102,6 +103,18 @@ describe('zoomAt', () => {
     zoomAt('alice', { x: 0, y: 0 }, 2);
     expect(viewportOf(useStore.getState(), 'alice').scale).toBe(2);
     expect(centre().scale).toBe(1);
+  });
+});
+
+describe('pinchTo', () => {
+  it('moves the table point under the fingers along with them as it zooms', () => {
+    useStore.setState({ viewports: { centre: { x: 100, y: 50, scale: 2 } } });
+    const before = toWorld(centre(), { x: 300, y: 200 });
+    pinchTo('centre', { x: 300, y: 200 }, { x: 340, y: 180 }, 2);
+    expect(centre().scale).toBe(4);
+    const [x, y] = toWorld(centre(), { x: 340, y: 180 });
+    expect(x).toBeCloseTo(before[0]);
+    expect(y).toBeCloseTo(before[1]);
   });
 });
 

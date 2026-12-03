@@ -34,6 +34,11 @@ export function spaceKey(down: boolean, repeat: boolean, now: number): boolean {
   return true;
 }
 
+/** Shows a piece large until the next click or touch, as a quick tap of Space does. */
+export function openMagnifier(piece: string): void {
+  useStore.setState({ magnifier: { piece, opened: Date.now(), sticky: true } });
+}
+
 export function closeMagnifier(): void {
   if (useStore.getState().magnifier) useStore.setState({ magnifier: undefined });
 }

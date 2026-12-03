@@ -22,7 +22,7 @@ interface ObjectViewProps {
   assets: Assets;
   highlight?: Highlight;
   register: (node: Konva.Group | null) => void;
-  onClick: (evt: MouseEvent) => void;
+  onClick: (click: Click) => void;
   onDoubleClick: () => void;
   onDragStart: () => void;
   onDragMove: (node: Konva.Group) => void;
@@ -72,9 +72,7 @@ function TypedPieceView({
       ref={register}
       {...placed(piece, glide)}
       draggable={!piece.locked}
-      onClick={(e) => events.onClick(e.evt)}
-      onTap={(e) => events.onClick(e.evt as unknown as MouseEvent)}
-      onDblClick={events.onDoubleClick}
+      {...clicks(events)}
       onDragStart={events.onDragStart}
       onDragMove={(e) => events.onDragMove(e.currentTarget as Konva.Group)}
       onDragEnd={(e) => events.onDragEnd(e.currentTarget as Konva.Group)}
@@ -155,8 +153,7 @@ export function StackView({
       ref={register}
       {...placed(stack, glide)}
       draggable={wholeStack && !stack.locked}
-      onClick={(e) => events.onClick(e.evt)}
-      onDblClick={events.onDoubleClick}
+      {...clicks(events)}
       onDragStart={(e) => e.target === e.currentTarget && events.onDragStart()}
       onDragMove={(e) =>
         e.target === e.currentTarget && events.onDragMove(e.currentTarget as Konva.Group)
@@ -287,4 +284,39 @@ export function SnapHints({ surface }: Readonly<{ surface: string }>) {
       })}
     </Group>
   );
+}
+
+/** A click or a tap on an object: the keys held, and where on the page. */
+export interface Click {
+  altKey: boolean;
+  shiftKey: boolean;
+  metaKey: boolean;
+  ctrlKey: boolean;
+  clientX: number;
+  clientY: number;
+}
+
+/** A click and a tap on a touch screen do the same, as do a double click and a double tap. */
+function clicks(events: Pick<ObjectViewProps, 'onClick' | 'onDoubleClick'>) {
+  const click = (e: { evt: MouseEvent | TouchEvent }) => events.onClick(clickOf(e.evt));
+  return {
+    onClick: click,
+    onTap: click,
+    onDblClick: events.onDoubleClick,
+    onDblTap: events.onDoubleClick,
+  };
+}
+
+/** A click from a mouse or a finger; a finger's place is where it lifted. */
+export function clickOf(evt: MouseEvent | TouchEvent): Click {
+  const at = 'changedTouches' in evt ? evt.changedTouches[0] : evt;
+  const { altKey, shiftKey, metaKey, ctrlKey } = evt;
+  return {
+    altKey,
+    shiftKey,
+    metaKey,
+    ctrlKey,
+    clientX: at?.clientX ?? 0,
+    clientY: at?.clientY ?? 0,
+  };
 }
