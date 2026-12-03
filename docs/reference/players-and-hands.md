@@ -27,6 +27,8 @@ Anywhere a command takes a place to go, `hand:<player id>` puts pieces into that
 | `take`  | `{ "type": "take", "id": "action-card.harvest.2", "to": "hand:alice" }`        |
 | `move`  | `{ "type": "move", "ids": ["action-card.storm"], "to": "hand:claude" }`        |
 
+`order` with `hand:<player id>` as its `id` puts the cards in a hand in a new order, left to right, as the hand tray shows them: `{ "type": "order", "id": "hand:alice", "items": ["action-card.storm", "action-card.raid.1"] }`. `items` must name every card in the hand once.
+
 A [setup](setup.md) can deal into the hands of seats before anyone sits there. Those cards wait at the seat as `hand: seat:<seat id>` in the saved table, hidden from everyone, the host and agents included; whoever sits at the seat first picks them up.
 
 Moving a pile into a hand puts each of its cards there. Zones and locked pieces, such as a board a setup locked, cannot go in a hand.

@@ -26,6 +26,7 @@ describe('activityText', () => {
       [{ type: 'take', id: 'a', to: [0, 0] }, 'took a piece from a pile'],
       [{ type: 'layout', id: 'deck', layout: 'fan' }, 'spread out a pile'],
       [{ type: 'shuffle', id: 'deck' }, 'shuffled a pile'],
+      [{ type: 'order', id: 'hand:bo', items: [] }, 'put their hand in a new order'],
       [{ type: 'roll', id: 'd6' }, 'rolled'],
       [{ type: 'setValue', id: 'coins', value: 3 }, 'set a value'],
       [{ type: 'lock', ids: ['a'], locked: false }, 'unlocked 1 piece'],

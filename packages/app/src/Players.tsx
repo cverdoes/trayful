@@ -6,6 +6,7 @@ import { forgetJoin } from './route';
 import { Mark } from './Mark';
 import { Thumbnail } from './render/Thumbnail';
 import { HAND_DRAG, toggleHandTray } from './table/hand';
+import { movedInHand, orderHand, sortedHand } from './table/handOrder';
 import { clampHandHeight, HAND_HEIGHT, handCardHeight, saveHandHeight } from './table/handTray';
 import { clickForPrompt, promptMarks } from './table/promptTargets';
 import { useStore } from './store';
@@ -227,6 +228,10 @@ export function HandTray() {
   const minimized = useStore((s) => s.handMinimized);
   if (!table || !view || !me) return null;
   const hand = handOf(table, me);
+  const ids = hand.map((piece) => piece.id);
+  const reorder = (items: string[] | undefined) => {
+    if (items) useStore.getState().command(orderHand(me, items));
+  };
   const className = `hand-tray${minimized ? ' minimized' : ''}${over ? ' over' : ''}`;
   if (minimized) {
     return (
@@ -244,6 +249,14 @@ export function HandTray() {
     >
       <ResizeHandle height={height} />
       <span className="hand-minimize">
+        {hand.length > 1 && (
+          <IconButton
+            icon="sort"
+            label="Sort your hand"
+            title="Sort your hand, so cards of a kind sit together"
+            onClick={() => reorder(sortedHand(ids))}
+          />
+        )}
         <IconButton
           icon="minus"
           label="Shrink your hand"
@@ -257,8 +270,15 @@ export function HandTray() {
             Your hand: drag cards here to keep them hidden from the other players.
           </p>
         ) : (
-          hand.map((piece) => (
-            <HandCard key={piece.id} piece={piece} length={handCardHeight(height)} />
+          hand.map((piece, i) => (
+            <HandCard
+              key={piece.id}
+              piece={piece}
+              length={handCardHeight(height)}
+              onDropCard={(moving, after) =>
+                reorder(movedInHand(ids, moving, after ? ids[i + 1] : piece.id))
+              }
+            />
           ))
         )}
       </div>
@@ -327,7 +347,19 @@ function ResizeHandle({ height }: Readonly<{ height: number }>) {
   );
 }
 
-function HandCard({ piece, length }: Readonly<{ piece: Piece; length: number }>) {
+/**
+ * A card in the player's hand. Another card from the hand dropped on it goes just
+ * before it, or just after it when dropped on its right half.
+ */
+function HandCard({
+  piece,
+  length,
+  onDropCard,
+}: Readonly<{
+  piece: Piece;
+  length: number;
+  onDropCard: (moving: string, after: boolean) => void;
+}>) {
   const marked = useStore((s) => promptMarks(s.prompts[0]).has(piece.id));
   const picked = useStore((s) => s.picked.includes(piece.id));
   const play = () => {
@@ -345,6 +377,16 @@ function HandCard({ piece, length }: Readonly<{ piece: Piece; length: number }>)
       onDragStart={(e) => {
         e.dataTransfer.setData(HAND_DRAG, piece.id);
         e.dataTransfer.effectAllowed = 'move';
+      }}
+      onDragOver={(e) => {
+        if (e.dataTransfer.types.includes(HAND_DRAG)) e.preventDefault();
+      }}
+      onDrop={(e) => {
+        const moving = e.dataTransfer.getData(HAND_DRAG);
+        if (!moving) return;
+        e.preventDefault();
+        const box = e.currentTarget.getBoundingClientRect();
+        onDropCard(moving, e.clientX > box.left + box.width / 2);
       }}
       onClick={() => clickForPrompt(piece.id, 'pick')}
       onDoubleClick={play}

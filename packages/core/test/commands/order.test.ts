@@ -2,7 +2,7 @@ import { loadProject, type ResolvedProject } from '@trayful/formats';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, type Command } from '../../src/commands/index.js';
 import { createTable } from '../../src/setup.js';
-import { checkIntegrity, type Stack, type TableState } from '../../src/table/state.js';
+import { checkIntegrity, handOf, type Stack, type TableState } from '../../src/table/state.js';
 import { AliasBook, lookedAt } from '../../src/views/privacy.js';
 import { examplePath } from '../paths.js';
 
@@ -69,5 +69,31 @@ describe('the cards a player looks through', () => {
     const book = new AliasBook(() => 'y');
     expect(lookedAt(setUp, 'coins', ['coins'], book)).toBeUndefined();
     expect(lookedAt(setUp, DECK, ['coins'], book)).toBeUndefined();
+  });
+});
+
+describe('putting a hand in a new order', () => {
+  const dealt = () => run(setUp, { type: 'draw', from: DECK, count: 3, to: 'hand:alice' });
+  const handIds = (state: TableState) => handOf(state, 'alice').map((p) => p.id);
+
+  it('puts the cards in the order given, left to right, and touches nothing else', () => {
+    const state = dealt();
+    const items = [...handIds(state)].reverse();
+    const after = run(state, { type: 'order', id: 'hand:alice', items });
+    expect(handIds(after)).toEqual(items);
+    expect(itemsOf(after)).toEqual(itemsOf(state));
+    expect(checkIntegrity(after)).toEqual([]);
+  });
+
+  it('refuses a card that is not in the hand, or one left out', () => {
+    const state = dealt();
+    const [a, b] = handIds(state);
+    expect(() => run(state, { type: 'order', id: 'hand:alice', items: [a!, b!] })).toThrow(
+      'left to right',
+    );
+    const other = itemsOf(state)[0]!;
+    expect(() => run(state, { type: 'order', id: 'hand:alice', items: [a!, b!, other] })).toThrow(
+      'left to right',
+    );
   });
 });
