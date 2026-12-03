@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Ready-made asks for agents.** The MCP server offers five more prompts, which Claude Code shows as commands: `deck-from-image`, `deck-from-csv`, `score-track`, `board` and `play-a-turn`. Each takes the few details it needs, such as the image and how many rows and columns of cards it has, and spells out the steps and the worked example to follow, ending with a picture to check the result.
 - **Arrange and a soft grid.** With two or more loose pieces selected on one surface, **Arrange** in the toolbar lines them up along an edge or the middle, spaces them out evenly, or lays them out in a grid, in one step you undo at once. **Snap to a grid** in **More**, or **G**, makes pieces dropped at a free spot land on a 10 mm grid; snap spots on boards still win, and each browser remembers it.
 - **Point at something.** Alt+click a spot on the table, or press **P** with the pointer over it, and everyone at the table sees a ripple there in your colour, with your name, for a moment. For remote playtests without a shared screen; it changes nothing on the table and is not recorded.
 - **Recent moves.** The clock button beside undo and redo lists the last 20 moves at the table, by anyone, with the time each was made, so a player who looked away can catch up. It shows the same words as the line that says what someone just did, which never name a hidden piece.

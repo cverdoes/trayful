@@ -253,4 +253,37 @@ describe('MCP prompt tools', () => {
     expect(first.text).toContain('rules.md');
     expect(first.text).toContain('wait_for_events');
   });
+
+  it('offers starters for the common design asks, filled in with what was given', async () => {
+    const { prompts } = await client.listPrompts();
+    expect(prompts.map((p) => p.name)).toEqual(
+      expect.arrayContaining([
+        'deck-from-image',
+        'deck-from-csv',
+        'score-track',
+        'board',
+        'play-a-turn',
+      ]),
+    );
+    const deck = prompts.find((p) => p.name === 'deck-from-image')!;
+    expect(deck.arguments?.map((a) => [a.name, a.required])).toEqual([
+      ['image', true],
+      ['rows', true],
+      ['cols', true],
+      ['size', false],
+    ]);
+    const got = await client.getPrompt({
+      name: 'deck-from-image',
+      arguments: { image: 'art/creatures.png', rows: '3', cols: '4' },
+    });
+    const text = (got.messages[0]!.content as { text: string }).text;
+    expect(text).toContain('Make a deck from art/creatures.png, a sheet of 4 × 3 cards.');
+    expect(text).toContain('skill://trayful/recipes.md');
+    expect(text).toContain('render_component');
+    const csv = await client.getPrompt({
+      name: 'deck-from-csv',
+      arguments: { file: 'data/e.csv' },
+    });
+    expect((csv.messages[0]!.content as { text: string }).text).toContain('from: data/e.csv');
+  });
 });
