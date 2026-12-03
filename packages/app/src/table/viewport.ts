@@ -79,17 +79,29 @@ function setViewport(surface: string, viewport: Viewport): void {
   useStore.setState((s) => ({ viewports: { ...s.viewports, [surface]: viewport } }));
 }
 
+interface Point {
+  x: number;
+  y: number;
+}
+
 /** Zooms a surface by `factor`, keeping the point under `screen` on its canvas fixed. */
-export function zoomAt(surface: string, screen: { x: number; y: number }, factor: number): void {
+export function zoomAt(surface: string, screen: Point, factor: number): void {
+  pinchTo(surface, screen, screen, factor);
+}
+
+/**
+ * Zooms a surface by `factor` and moves it so the table point that was under `from`
+ * on its canvas is now under `to`: two fingers pinching and sliding at once.
+ */
+export function pinchTo(surface: string, from: Point, to: Point, factor: number): void {
   const viewport = viewportOf(useStore.getState(), surface);
   const scale = clamp(viewport.scale * factor, MIN_SCALE, MAX_SCALE);
-  const worldX = (screen.x - viewport.x) / viewport.scale;
-  const worldY = (screen.y - viewport.y) / viewport.scale;
-  setViewport(surface, { scale, x: screen.x - worldX * scale, y: screen.y - worldY * scale });
+  const [worldX, worldY] = toWorld(viewport, from);
+  setViewport(surface, { scale, x: to.x - worldX * scale, y: to.y - worldY * scale });
 }
 
 /** The table point, in millimetres, under a point on a canvas. */
-export function toWorld(viewport: Viewport, screen: { x: number; y: number }): [number, number] {
+export function toWorld(viewport: Viewport, screen: Point): [number, number] {
   return [(screen.x - viewport.x) / viewport.scale, (screen.y - viewport.y) / viewport.scale];
 }
 

@@ -1850,6 +1850,8 @@ ol.design-layers {
 /* The table: one tile per surface shown, each a canvas of its own. */
 .surface-tile {
   position: absolute;
+  /* The table handles pinch and pan itself, not the browser zooming the page. */
+  touch-action: none;
 }
 
 /* A copy of the pieces being dragged, above every tile, while outside their own tile. */
