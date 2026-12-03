@@ -53,6 +53,8 @@ For example:
 - "Deal three cards each and play a round against me."
 - "Walk us through the first round of the rules in `rules.md`, and tell each of us when it is our turn."
 
+Clients that offer an MCP server's prompts as commands have these asks ready made, with blanks to fill in. In Claude Code they are `/trayful:deck-from-image`, `/trayful:deck-from-csv`, `/trayful:score-track`, `/trayful:board`, `/trayful:play-a-turn` and `/trayful:run-game`.
+
 Since the prototype is in the agent's workspace, it can copy your images straight into `prototype/assets/`, which works for files of any size, and write setups, which have no tool of their own. The table reloads as soon as a file changes.
 
 The agent can also run the game for you and the people you play with. It asks players with prompts that appear in a panel above their hand: a message, a yes or no question, a choice, pieces or a place to click on the table, or a number or a few words to type. A tutorial step can show as a bubble next to the piece it explains. The agent follows every move and answer as it happens, so it can explain the rules, say whose turn it is or ask "Take 2 coins or draw a card?". In Claude Code, `/trayful:run-game` starts this. It never stops anyone from moving pieces; it only advises.

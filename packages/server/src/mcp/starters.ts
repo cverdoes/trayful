@@ -1,5 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
+import { registerDesignStarters } from './designStarters.js';
 
 /**
  * MCP prompts: ready-made asks that clients offer as slash commands, such as
@@ -30,6 +31,7 @@ export function registerStarters(server: McpServer): void {
       messages: [{ role: 'user', content: { type: 'text', text: runGame(rules, style) } }],
     }),
   );
+  registerDesignStarters(server);
 }
 
 function runGame(rules: string | undefined, style: 'referee' | 'tutorial' | undefined): string {
