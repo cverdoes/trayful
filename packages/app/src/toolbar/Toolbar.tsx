@@ -3,6 +3,7 @@ import { ModeTitle } from '../ModeTitle';
 import { PlayerList } from '../Players';
 import { PlaytestChip } from '../playtests/PlaytestChip';
 import { PlaytestNudge } from '../playtests/PlaytestNudge';
+import { RecentMoves } from './RecentMoves';
 import { useStore } from '../store';
 import { RepositoryChip } from '../repository/RepositoryChip';
 import { TableMenu } from './TableMenu';
@@ -18,7 +19,8 @@ import { Menu } from '../ui/Menu';
 /**
  * The bar along the top. From left to right: the project and the switch to the
  * designer (for the host), the table and who is at it, what can be done with the
- * selected pieces, then undo, fit, help and a menu for the less frequent things.
+ * selected pieces, then undo and the recent moves, fit, help and a menu for the less
+ * frequent things.
  */
 export function Toolbar() {
   const status = useStore((s) => s.status);
@@ -84,6 +86,7 @@ function HistoryButtons() {
         disabled={!canRedo}
         onClick={() => send({ type: 'redo' })}
       />
+      <RecentMoves />
     </div>
   );
 }

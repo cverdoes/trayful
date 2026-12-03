@@ -14,6 +14,7 @@ import {
   type TableView,
 } from '@trayful/core';
 import { create } from 'zustand';
+import { recentAfter, type RecentMove } from './recent';
 import { nextActivity, type ShownActivity } from './rolls';
 import type { GroupPick } from './table/groups';
 import type { MarkPick } from './table/marks';
@@ -107,6 +108,8 @@ interface TrayfulStore {
   playtest?: PlaytestStatus;
   /** The latest change someone else made, shown briefly to people watching. */
   activity?: ShownActivity;
+  /** The last few moves made at this table, by anyone, newest first. */
+  recent: readonly RecentMove[];
   /** Dice rolling and piles being shuffled now, by id. */
   moving: Record<string, Moving>;
   /** What someone else just moved or changed, sliding into place and ringed in their colour, by id. */
@@ -154,6 +157,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
   untouched: false,
   status: 'connecting',
   selection: [],
+  recent: [],
   moving: {},
   glides: {},
   redrawKey: 0,
@@ -172,22 +176,24 @@ export const useStore = create<TrayfulStore>((set, get) => ({
     const objects = message.state.objects;
     const { activity } = message;
     const mine = activity?.player !== undefined && activity.player === get().me?.player?.id;
+    const shown = activity && {
+      text: activity.text,
+      name: activity.name ?? (activity.by === 'agent' ? 'Agent' : 'Someone'),
+      agent: activity.by === 'agent',
+      at: Date.now(),
+    };
     set((s) => ({
       table: message.state,
       revision: message.revision,
       canUndo: message.canUndo,
       canRedo: message.canRedo,
       untouched: message.untouched === true,
-      ...(activity && !mine
-        ? {
-            activity: nextActivity(s.activity, {
-              text: activity.text,
-              name: activity.name ?? (activity.by === 'agent' ? 'Agent' : 'Someone'),
-              agent: activity.by === 'agent',
-              at: Date.now(),
-            }),
-          }
-        : {}),
+      ...(shown && !mine ? { activity: nextActivity(s.activity, shown) } : {}),
+      recent: recentAfter(
+        s.recent,
+        s.table?.table === message.state.table,
+        shown && { ...shown, mine },
+      ),
       // Everyone sees dice tumble and piles riffle, whoever rolled or shuffled them.
       ...(activity?.motion
         ? { moving: startMotion(s.moving, activity.motion, performance.now()) }
