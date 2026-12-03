@@ -8,6 +8,7 @@ import {
   type Control,
 } from '@trayful/formats/browser';
 import { dealAction, dealHands } from './deal';
+import { drawAction } from './draw';
 import { selectedBagDraw } from '../table/bags';
 import { lookAction } from '../table/looking';
 import { landing } from '../table/drops';
@@ -109,7 +110,10 @@ export function actionsFor(
       objects.filter((o) => o.kind === 'piece' && has(controls('roll'))(o)),
       (list) => list.map((o) => ({ type: 'roll', id: o.id })),
     ),
-    draw: when(stacks.length === 1 ? stacks : [], ([stack]) => [drawBeside(table, types, stack!)]),
+    draw:
+      stacks.length === 1
+        ? drawAction(drawBeside(table, types, stacks[0]!), stacks[0]!.items.length, command)
+        : undefined,
     layout: when(stacks, (list) => list.map((o) => ({ type: 'layout', id: o.id, layout: next }))),
     layoutLabel: LAYOUT_LABEL[next],
     lock: () => command({ type: 'lock', ids: ids(objects), locked: !allLocked }),
@@ -120,7 +124,11 @@ export function actionsFor(
 }
 
 /** Deals the top card of a pile just to the right of it, on the pile's surface. */
-function drawBeside(table: TableState, types: Types, stack: TableObject): Command {
+function drawBeside(
+  table: TableState,
+  types: Types,
+  stack: TableObject,
+): Extract<Command, { type: 'draw' }> {
   const [w] = objectSize(table, types, stack);
   const beside: [number, number] = [stack.pos[0] + w + 4, stack.pos[1]];
   return { type: 'draw', from: stack.id, ...landing(beside, surfaceOf(stack)) };

@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Draw several, or from the bottom.** Hold Shift as you press **D** or **Draw** to pick how many cards, from the top or the bottom of the pile, and whether they land beside it or in your hand. Agents' `draw` tool takes `bottom` too.
 - On a touch screen, hold a finger still on empty table or a board to point there for everyone, and buttons grow to 44 px so a finger can hit them.
 - **Tablets.** Pinch with two fingers to zoom the table and slide two fingers to pan it, double-tap a card to flip it or a die to roll it, and hold a finger on a piece to see it large, as **Space** does with a mouse.
 - **Player kits.** List the players' colours once, as `playerColors` in `trayful.yaml`, and mark an inventory entry `kit: true`: the box then holds one set of its components in each colour, `count` copies per player, with ids such as `worker.red.2`. A face drawn with `fill: '{{player}}'` takes the colour of its kit. Agents set the colours with the new `set_player_colors` tool and `kit` with `set_inventory`. In the designer, the **Player kit** section sets the colours, puts the component in the kit with how many each player gets, and **Per player** in a colour picker draws it in its player's colour; the Tray counts kit pieces per player.

@@ -72,19 +72,22 @@ function asStack(tx: Transaction, object: TableObject): Stack {
 interface DrawOptions {
   from: string;
   count?: number;
+  /** Off the bottom of the stack instead of its top. */
+  bottom?: boolean;
   to: Target;
   face?: Face;
   surface?: string;
 }
 
 /**
- * Takes cards off the top of a stack to a target, or pieces at random out of a bag
- * (`owner/target`). Several land as a new stack.
+ * Takes cards off the top of a stack, or its bottom, to a target, or pieces at
+ * random out of a bag (`owner/target`). Several land as a new stack.
  */
 export function draw(tx: Transaction, options: DrawOptions): void {
-  const { from, count = 1, to, face, surface } = options;
+  const { from, count = 1, bottom, to, face, surface } = options;
   requireCount(count);
   if (from.includes('/')) {
+    if (bottom) throw new CommandError(`"${from}" is a bag; it has no bottom to draw from.`);
     drawFromBag(tx, { ...options, count });
     return;
   }
@@ -93,8 +96,10 @@ export function draw(tx: Transaction, options: DrawOptions): void {
     throw new CommandError(`"${from}" holds ${source.items.length} pieces; cannot draw ${count}.`);
   }
   // The top piece lands first, so the drawn pile keeps the stack's order reversed,
-  // as when dealing cards one at a time onto a pile.
-  const drawn = source.items.slice(source.items.length - count).reverse();
+  // as when dealing cards one at a time onto a pile. From the bottom, the bottom one does.
+  const drawn = bottom
+    ? source.items.slice(0, count)
+    : source.items.slice(source.items.length - count).reverse();
   const place = tx.place(
     to,
     drawn.map((id) => tx.stackItem(id)),

@@ -31,7 +31,10 @@ const SHORTCUTS: [string, string][] = [
   ['N', 'While a playtest is recorded: add a note about what you noticed'],
   ['F', 'Flip'],
   ['Q / E', 'Rotate left / right'],
-  ['D', 'Draw the top card of the selected pile'],
+  [
+    'D',
+    'Draw the top card of the selected pile; with Shift, choose how many, from the top or the bottom',
+  ],
   ['S', 'Shuffle the selected pile'],
   ['K', 'Look through the selected pile in private, then take cards or put them back in order'],
   ['V', 'Show the selected pile as a pile, a fan or spread out'],
