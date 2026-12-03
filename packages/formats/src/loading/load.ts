@@ -8,6 +8,8 @@ import {
   kitColors,
   kitDesigns,
   kitProblem,
+  kitSeatProblems,
+  withKitSeats,
   type Design,
   type KitColor,
 } from '../project/kits.js';
@@ -30,7 +32,6 @@ import {
   ManifestFile,
   SetupFile,
   type InventoryEntry,
-  type Scalar,
 } from '../schemas/index.js';
 import { setupProblems, type Known } from '../project/setup-checks.js';
 import type { SourceFile } from './source.js';
@@ -218,9 +219,9 @@ class ProjectLoader {
 
   /** Adds `count` copies of a design, or of each player colour's copy of it in a kit. */
   private addCopies(entry: InventoryEntry, design: Design, count: number, usedIds: Set<string>) {
-    for (const { baseId, data } of entry.kit ? kitDesigns(design, this.kitColors) : [design]) {
-      for (const id of componentIds(baseId, count, usedIds))
-        this.addComponent(id, entry.component, data, entry.deck);
+    for (const copy of entry.kit ? kitDesigns(design, this.kitColors) : [design]) {
+      for (const id of componentIds(copy.baseId, count, usedIds))
+        this.addComponent(id, entry.component, copy, entry.deck);
     }
   }
 
@@ -331,10 +332,11 @@ class ProjectLoader {
   private addComponent(
     id: string,
     type: string,
-    data: Record<string, Scalar>,
+    { data, kit }: Pick<Design, 'data' | 'kit'>,
     deck: string | undefined,
   ): void {
-    this.components.push({ id, type, data: { ...data }, ...(deck ? { deck } : {}) });
+    const extra = { ...(deck ? { deck } : {}), ...(kit ? { kit } : {}) };
+    this.components.push({ id, type, data: { ...data }, ...extra });
     if (!deck) return;
     const ids = this.decks[deck] ?? [];
     ids.push(id);
@@ -400,6 +402,7 @@ class ProjectLoader {
       decks: this.decks,
       brokenTypes: this.library.brokenTypes,
       brokenDecks: this.brokenDecks,
+      kitColors: this.kitColors,
     };
   }
 
@@ -410,10 +413,11 @@ class ProjectLoader {
     this.diagnostics.push(...diagnostics);
     if (!data) return;
     const name = path.basename(file).replace(/\.ya?ml$/, '');
-    for (const problem of setupProblems(data, known)) {
+    const seated = withKitSeats(data, this.kitColors);
+    for (const problem of kitSeatProblems(setupProblems(seated, known), data)) {
       this.diagnostics.push(source.diagnostic(problem.path, problem.message));
     }
-    const setup = this.legacy ? upgradeSetup(data, this.library.boards) : data;
+    const setup = this.legacy ? upgradeSetup(seated, this.library.boards) : seated;
     this.setups[name] = { ...setup, file };
   }
 }

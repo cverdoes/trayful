@@ -263,9 +263,19 @@ export const SetupSurface = z
   });
 
 const Ref = z
-  .union([z.string(), z.strictObject({ deck: z.string() })])
+  .union([
+    z.string(),
+    z.strictObject({ deck: z.string() }),
+    z.strictObject({
+      kit: z
+        .string()
+        .describe(
+          "A player colour from the manifest's `playerColors`, or its number among them from 1. `{seat}` names it in a `for: seat` step when the seats are the player colours.",
+        ),
+    }),
+  ])
   .describe(
-    'A component id from a library (places every one of them in the inventory), the id of one of them, the start of their ids up to a dot (`worker.red` places `worker.red.1`, `worker.red.2`, …), or `{ deck: <name> }`.',
+    "A component id from a library (places every one of them in the inventory), the id of one of them, the start of their ids up to a dot (`worker.red` places `worker.red.1`, `worker.red.2`, …), `{ deck: <name> }`, or `{ kit: <colour> }` for that player's kit: every component of it no earlier step has placed.",
   );
 
 export const PlaceStep = z
@@ -322,7 +332,7 @@ export const SetupFile = z
       .array(SetupSeat)
       .optional()
       .describe(
-        'Seats for the players, in order. Those in play come first among the surfaces, made before the steps run. With no `players`, the setup is for as many players as it has seats.',
+        "Seats for the players, in order. Those in play come first among the surfaces, made before the steps run. With no `players`, the setup is for as many players as it has seats. With `players` or a `for` step, and no seats, there is one seat for each of the manifest's `playerColors`, with the colour as its id.",
       ),
     surfaces: z
       .array(SetupSurface)

@@ -362,7 +362,7 @@ describe('MCP over HTTP', () => {
     await client.connect(new StreamableHTTPClientTransport(new URL(`${server.url}/mcp`)));
     const picture = await call(client, 'render_component', { type: 'worker', face: 'up' });
     expect(picture.content[0]).toMatchObject({ type: 'image', mimeType: 'image/png' });
-    expect(requests).toEqual([{ type: 'worker', data: { color: 'red' }, face: 'up' }]);
+    expect(requests).toEqual([{ type: 'worker', data: { player: 'red' }, face: 'up' }]);
     expect((await call(client, 'render_component', { type: 'nope' })).isError).toBe(true);
     await client.close();
     browser.close();

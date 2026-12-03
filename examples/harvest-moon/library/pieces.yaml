@@ -37,22 +37,18 @@ components:
     size: 16
     is: piece
     rotates: true
-    fields:
-      color: { enum: [red, green] }
     face:
       shape: meeple
-      fill: '{{color}}'
+      fill: '{{player}}'
   - id: score-marker
     size: 12
     is: piece
     flippable: true
     rotates: true
     stackable: true
-    fields:
-      color: { enum: [red, green] }
     face:
       shape: disc
-      fill: '{{color}}'
+      fill: '{{player}}'
   - id: coins
     size: 22
     is: counter

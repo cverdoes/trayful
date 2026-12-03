@@ -66,5 +66,6 @@ units: mm
 assets: assets.yaml
 libraries: [library/*.yaml]
 inventory: inventory.yaml
+playerColors: [red, green]
 setup: 2-player
 ```

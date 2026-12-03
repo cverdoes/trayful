@@ -23,6 +23,7 @@ const known: Known = {
   decks: { main: ['card.a', 'card.b'] },
   brokenTypes: new Set(['typo']),
   brokenDecks: new Set(['broken']),
+  kitColors: [],
 };
 
 /** Problems with a setup of these steps, at paths inside its first step. */

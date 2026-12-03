@@ -81,7 +81,7 @@ describe('describe and query', () => {
     });
     expect(card!.top.data).toMatchObject({ suit: expect.any(String) });
     expect(
-      queryObjects(e.state, project.types, { type: 'worker', where: { color: 'red' } }),
+      queryObjects(e.state, project.types, { type: 'worker', where: { player: 'red' } }),
     ).toHaveLength(5);
     const inside = queryObjects(e.state, project.types, { inside: DECK });
     expect(inside).toHaveLength(9);

@@ -1,7 +1,13 @@
 // Player kits: the manifest's player colours, and the copies of a design made for each.
 import { PLAYER_FIELD, usesPlayer } from '../components/component.js';
 import type { Problem } from '../diagnostics.js';
-import type { InventoryEntry, ManifestFile, PlayerColor, Scalar } from '../schemas/index.js';
+import type {
+  InventoryEntry,
+  ManifestFile,
+  PlayerColor,
+  Scalar,
+  SetupFile,
+} from '../schemas/index.js';
 import type { ResolvedType } from './resolved.js';
 
 /** One player's colour in the kit, with the name shown for it. */
@@ -44,10 +50,54 @@ export function kitColorProblems(
   return problems;
 }
 
-/** A design to make copies of: the start of their ids, and their data. */
+/**
+ * The player colour a setup's `kit` names: one of the colours, or its number among
+ * them from 1, as `{n}` gives it in a step for each seat.
+ */
+export function kitColorOf(name: string, colors: readonly KitColor[]): string | undefined {
+  if (/^\d+$/.test(name)) return colors[Number(name) - 1]?.color;
+  return colors.find((c) => c.color === name)?.color;
+}
+
+/**
+ * A setup for players with a seat for each player colour, in their order, when it
+ * lists no seats of its own. A setup is for players when it has `players` or a step
+ * `for` the seats; any other setup stays as it is, without seats.
+ */
+export function withKitSeats<S extends SetupFile>(setup: S, colors: readonly KitColor[]): S {
+  const forPlayers = setup.players !== undefined || setup.steps.some((s) => s.for);
+  if (setup.seats || colors.length === 0 || !forPlayers) return setup;
+  return {
+    ...setup,
+    seats: colors.map(({ color, name }) => ({
+      id: color,
+      ...(name === color ? {} : { name }),
+      color,
+    })),
+  };
+}
+
+/**
+ * A setup's problems, saying where its seats came from when there are too few of
+ * them for its players and the setup did not list them itself.
+ */
+export function kitSeatProblems(problems: Problem[], listed: SetupFile): Problem[] {
+  if (listed.seats) return problems;
+  return problems.map((p) =>
+    p.path.join('.') === 'players' && p.message.includes(' seats; there are ')
+      ? {
+          ...p,
+          message: `${p.message} Without "seats", there is one for each of the "playerColors" in trayful.yaml.`,
+        }
+      : p,
+  );
+}
+
+/** A design to make copies of: the start of their ids, their data, and its kit's colour. */
 export interface Design {
   baseId: string;
   data: Record<string, Scalar>;
+  kit?: string;
 }
 
 /** One design per player colour, each with the colour as `player` and in its id. */
@@ -55,6 +105,7 @@ export function kitDesigns(design: Design, colors: KitColor[]): Design[] {
   return colors.map(({ color }) => ({
     baseId: `${design.baseId}.${color}`,
     data: { ...design.data, [PLAYER_FIELD]: color },
+    kit: color,
   }));
 }
 

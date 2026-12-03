@@ -1,9 +1,12 @@
 import {
   TABLE_FORMAT,
+  kitColorOf,
+  kitColors,
   planSetup,
   playerRange,
   sidesOf,
   type PlannedStep,
+  type KitColor,
   type PlanOptions,
   type Problem,
   type SetupSurface,
@@ -12,6 +15,7 @@ import type { ResolvedProject } from '@trayful/formats';
 import {
   BOX_WIDTH,
   deckStackId,
+  groupedRows,
   MARGIN,
   newDeck,
   newPiece,
@@ -138,7 +142,7 @@ function outOfTheBox(project: ResolvedProject, name: string, seed: number): Tabl
     objects[spec.id] = { ...newPiece(spec, type, 'up'), z: z++ };
     sized.push({ id: spec.id, size: sizeOf(type) });
   }
-  for (const [id, pos] of rows(sized, [0, 0], BOX_WIDTH)) {
+  for (const [id, pos] of groupedRows(byKit(sized, kitsOf(project)), [0, 0], BOX_WIDTH)) {
     objects[id] = { ...objects[id]!, pos };
   }
   return { format: TABLE_FORMAT, table: name, seed, rng: seedState(seed), objects };
@@ -160,7 +164,10 @@ export function applySetup(
   const plan = planSetup(setup, options);
   const [problem] = plan.problems;
   if (problem) throw new SetupError(`Setup "${name}"${stepOf(problem)}: ${problem.message}`);
-  const runner = new SetupRunner(initial, project.types);
+  const runner = new SetupRunner(initial, project.types, {
+    colors: kitColors(project.manifest),
+    of: kitsOf(project),
+  });
   for (const { id, ...fields } of plan.surfaces) {
     try {
       runner.addSurface(id, fields);
@@ -221,6 +228,7 @@ class SetupRunner {
   constructor(
     public state: TableState,
     private readonly catalog: Catalog,
+    private readonly kits: Kits,
   ) {}
 
   addSurface(id: string, fields: Omit<SetupSurface, 'id'>): void {
@@ -321,8 +329,9 @@ class SetupRunner {
   }
 
   /** The table objects a `place` reference names, taking single cards out of their decks. */
-  private placeIds(ref: string | { deck: string }): string[] {
-    if (typeof ref !== 'string') return [this.deckId(ref.deck)];
+  private placeIds(ref: Extract<PlannedStep, { place: unknown }>['place']): string[] {
+    if (typeof ref !== 'string')
+      return 'kit' in ref ? this.kitIds(ref.kit) : [this.deckId(ref.deck)];
     const object = this.state.objects[ref];
     if (object) {
       if (object.kind === 'piece' && object.parent) {
@@ -337,6 +346,18 @@ class SetupRunner {
     let found = loose.filter((o) => o.type === ref);
     if (found.length === 0) found = loose.filter((o) => o.id.startsWith(`${ref}.`));
     if (found.length === 0) throw new SetupError(`No "${ref}" left to place.`);
+    return found.map((o) => o.id);
+  }
+
+  /** The loose pieces of a player's kit that no step has placed yet. */
+  private kitIds(name: string): string[] {
+    const color = kitColorOf(name, this.kits.colors);
+    if (color === undefined) throw new SetupError(`"${name}" is not a player colour.`);
+    const found = Object.values(this.state.objects)
+      .filter((o) => o.kind === 'piece' && !o.parent && !this.used.has(o.id))
+      .filter((o) => this.kits.of.get(o.id) === color)
+      .sort((a, b) => a.z - b.z);
+    if (found.length === 0) throw new SetupError(`Nothing of the ${color} kit is left to place.`);
     return found.map((o) => o.id);
   }
 
@@ -381,8 +402,8 @@ function tidyLeftovers(
   const box = boundsOf(state, project.types, placed);
   const sized = leftover.map((o) => ({ id: o.id, size: objectSize(state, project.types, o) }));
   const objects = { ...state.objects };
-  for (const [id, pos] of rows(
-    sized,
+  for (const [id, pos] of groupedRows(
+    byKit(sized, kitsOf(project)),
     [box.x0, box.y1 + MARGIN],
     Math.max(BOX_WIDTH, box.x1 - box.x0),
   )) {
@@ -391,4 +412,26 @@ function tidyLeftovers(
     objects[id] = next;
   }
   return { ...state, objects };
+}
+
+/** The player colours, and the colour of the kit each component is part of. */
+interface Kits {
+  colors: KitColor[];
+  of: ReadonlyMap<string, string>;
+}
+
+function kitsOf(project: ResolvedProject): ReadonlyMap<string, string> {
+  return new Map(project.components.flatMap((c) => (c.kit ? [[c.id, c.kit] as const] : [])));
+}
+
+/** Objects outside any kit, then each kit's, in the order their colours first come. */
+function byKit(items: Sized[], kits: ReadonlyMap<string, string>): Sized[][] {
+  const groups = new Map<string, Sized[]>([['', []]]);
+  for (const item of items) {
+    const kit = kits.get(item.id) ?? '';
+    const group = groups.get(kit) ?? [];
+    group.push(item);
+    groups.set(kit, group);
+  }
+  return [...groups.values()];
 }

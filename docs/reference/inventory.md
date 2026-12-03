@@ -60,10 +60,10 @@ components:
     deck: actions
     from: data/actions.csv
   - component: worker
-    each: { color: [red, green] }
+    kit: true
     count: 5
   - component: score-marker
-    each: { color: [red, green] }
+    kit: true
   - component: coins
   - component: d6
     count: 2

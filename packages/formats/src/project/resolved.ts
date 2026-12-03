@@ -18,6 +18,8 @@ export interface ComponentSpec {
   type: string;
   data: Record<string, Scalar>;
   deck?: string;
+  /** The player colour whose kit it is part of. */
+  kit?: string;
 }
 
 export interface ResolvedSetup extends SetupFile {

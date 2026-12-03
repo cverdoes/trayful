@@ -125,7 +125,7 @@ describe('MCP play tools', () => {
   it('renames a type everywhere it is used, and explains a name that is taken', async () => {
     const renamed = await call('rename_type', { type: 'worker', to: 'farmer' });
     expect(renamed.text).toMatch(
-      /^Renamed type "worker" to "farmer" in library\/pieces\.yaml, inventory\.yaml, setups\/2-player-farms\.yaml, setups\/2-player\.yaml\./,
+      /^Renamed type "worker" to "farmer" in library\/pieces\.yaml, inventory\.yaml, setups\/2-player\.yaml\./,
     );
     expect(piece('farmer.red.1').type).toBe('farmer');
     const taken = await call('rename_type', { type: 'farmer', to: 'd6' });
@@ -136,9 +136,9 @@ describe('MCP play tools', () => {
   });
 
   it('renames fields and images, and names colours', async () => {
-    const field = await call('rename_field', { type: 'worker', field: 'color', to: 'colour' });
-    expect(field.text).toMatch(/^Renamed field "color" of "worker" to "colour" in /);
-    expect(piece('worker.red.1').data).toEqual({ colour: 'red' });
+    const field = await call('rename_field', { type: 'action-card', field: 'suit', to: 'family' });
+    expect(field.text).toMatch(/^Renamed field "suit" of "action-card" to "family" in /);
+    expect(piece('action-card.harvest.1').data).toMatchObject({ family: 'green' });
 
     const image = await call('rename_image', { image: 'dice', to: 'die-faces' });
     expect(image.text).toMatch(/^Renamed image "dice" to "die-faces" in assets\.yaml, /);

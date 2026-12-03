@@ -3,6 +3,7 @@ import type { ComponentSpec, ResolvedType } from './resolved.js';
 import { planSetup, playerRange, type PlannedStep } from './setup-plan.js';
 import type { SetupFile, SnapTarget } from '../schemas/index.js';
 import type { Problem } from '../diagnostics.js';
+import { kitColorOf, type KitColor } from './kits.js';
 
 /** What setups may refer to, as loaded from the libraries and the inventory. Read only. */
 export interface Known {
@@ -12,6 +13,8 @@ export interface Known {
   /** Types and decks that failed validation. References to them are not reported again. */
   readonly brokenTypes: ReadonlySet<string>;
   readonly brokenDecks: ReadonlySet<string>;
+  /** The player colours, which `kit` places name. */
+  readonly kitColors: readonly KitColor[];
 }
 
 /**
@@ -84,11 +87,22 @@ function placeProblems(step: Extract<PlannedStep, { place: unknown }>, known: Kn
         message: `"${ref}" is not a component in the library or the inventory.`,
       });
     }
-    if (step.shuffle) problems.push({ path: ['shuffle'], message: 'Only a deck can be shuffled.' });
+  } else if ('kit' in ref) {
+    if (kitColorOf(ref.kit, known.kitColors) === undefined)
+      problems.push({ path: ['place', 'kit'], message: kitMessage(ref.kit, known.kitColors) });
   } else {
     problems.push(...deckProblems(ref.deck, ['place', 'deck'], known));
   }
+  if (step.shuffle && (typeof ref === 'string' || 'kit' in ref))
+    problems.push({ path: ['shuffle'], message: 'Only a deck can be shuffled.' });
   return [...problems, ...targetProblems(step.at, ['at'], known)];
+}
+
+function kitMessage(name: string, colors: readonly KitColor[]): string {
+  if (colors.length === 0)
+    return 'There are no player colours to place kits of. List them as "playerColors" in trayful.yaml.';
+  const list = colors.map((c) => c.color).join(', ');
+  return `"${name}" is not a player colour. Name one of ${list}, or its number from 1.`;
 }
 
 function deckProblems(name: string, path: (string | number)[], known: Known): Problem[] {
