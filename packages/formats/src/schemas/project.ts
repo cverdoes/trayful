@@ -53,6 +53,27 @@ export const PlaytestSettings = z
   })
   .meta({ id: 'PlaytestSettings', description: 'What happens when a playtest ends.' });
 
+export const PlayerColor = z
+  .union([
+    Slug,
+    z.strictObject({
+      color: Slug.describe(
+        "A name from the assets file's colours, such as `red`, or a CSS colour name.",
+      ),
+      name: z
+        .string()
+        .min(1)
+        .max(40)
+        .optional()
+        .describe('Name shown for it. Default: the colour.'),
+    }),
+  ])
+  .meta({
+    id: 'PlayerColor',
+    description:
+      "One player's colour: a name from the assets file's colours, such as `red`, or a CSS colour name, or `{ color, name }` to give it a name of its own.",
+  });
+
 export const ManifestFile = z
   .strictObject({
     name: z.string().min(1).describe('Name of the prototype.'),
@@ -87,6 +108,14 @@ export const ManifestFile = z
       .optional()
       .describe(
         'Setup a new table starts from, by file name without `.yaml` (e.g. `2-player`). Default: everything laid out in rows.',
+      ),
+    playerColors: z
+      .array(PlayerColor)
+      .min(1)
+      .max(12)
+      .optional()
+      .describe(
+        'The colours of the player kits, in seat order. Each inventory entry with `kit: true` makes one set of its components in each colour. See [Player kits](players-and-hands.md#player-kits).',
       ),
     playtest: PlaytestSettings.optional().describe(
       'The questions players answer when a playtest ends, and whether their answers keep their names.',
@@ -135,6 +164,12 @@ export const InventoryEntry = z
       .optional()
       .describe(
         'Make one design per combination of these field values, e.g. `{ color: [red, blue] }`.',
+      ),
+    kit: z
+      .boolean()
+      .optional()
+      .describe(
+        "Part of the player kit: one set of this entry's components for each of the manifest's `playerColors`, and `count` is copies per player. Each gets its colour as `player`, for `{{player}}` on its faces. Not with `each`.",
       ),
   })
   .meta({
@@ -304,6 +339,7 @@ export const SetupFile = z
   });
 
 export type PlaytestQuestion = z.infer<typeof PlaytestQuestion>;
+export type PlayerColor = z.infer<typeof PlayerColor>;
 export type ManifestFile = z.infer<typeof ManifestFile>;
 export type InventoryEntry = z.infer<typeof InventoryEntry>;
 export type InventoryFile = z.infer<typeof InventoryFile>;

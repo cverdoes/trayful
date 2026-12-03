@@ -3,6 +3,14 @@ import { parse as parseCsv } from 'csv-parse/sync';
 import { glob } from 'tinyglobby';
 import { isStackable, stacksWith } from '../components/component.js';
 import { cartesian, componentIds, resolveRow, type Row } from '../project/inventory.js';
+import {
+  kitColorProblems,
+  kitColors,
+  kitDesigns,
+  kitProblem,
+  type Design,
+  type KitColor,
+} from '../project/kits.js';
 import { LibraryLoader, tileChoices } from './library-loader.js';
 import { byCodeUnit } from '../order.js';
 import { outsideMessage } from './paths.js';
@@ -63,6 +71,7 @@ class ProjectLoader {
   /** The components each deck holds so far, to check that they can share its stack. */
   private deckKinds: Record<string, ResolvedType[]> = {};
   private libraryFiles: string[] = [];
+  private kitColors: KitColor[] = [];
 
   constructor(private readonly dir: string) {
     this.files = new ProjectFiles(dir);
@@ -90,6 +99,9 @@ class ProjectLoader {
     if (this.legacy) await this.library.loadLegacy(libraryFiles);
     else
       await this.library.load(libraryFiles, await this.assetsFile(manifest.assets, manifestSource));
+    this.kitColors = kitColors(manifest);
+    for (const problem of kitColorProblems(this.kitColors, this.library.assets.colors))
+      this.diagnostics.push(manifestSource.diagnostic(problem.path, problem.message));
 
     await this.loadInventory(manifest.inventory, manifestSource);
     await this.loadSetups(manifest, manifestSource);
@@ -200,9 +212,15 @@ class ProjectLoader {
         continue;
       }
       const baseId = resolved.key ? `${type.id}.${resolved.key}` : type.id;
-      for (const id of componentIds(baseId, resolved.count, usedIds)) {
-        this.addComponent(id, type.id, resolved.data, entry.deck);
-      }
+      this.addCopies(entry, { baseId, data: resolved.data }, resolved.count, usedIds);
+    }
+  }
+
+  /** Adds `count` copies of a design, or of each player colour's copy of it in a kit. */
+  private addCopies(entry: InventoryEntry, design: Design, count: number, usedIds: Set<string>) {
+    for (const { baseId, data } of entry.kit ? kitDesigns(design, this.kitColors) : [design]) {
+      for (const id of componentIds(baseId, count, usedIds))
+        this.addComponent(id, entry.component, data, entry.deck);
     }
   }
 
@@ -236,11 +254,28 @@ class ProjectLoader {
       report([...entryPath, modes[1]!], `Use only one of "items", "from" or "each" in an entry.`);
       return undefined;
     }
+    if (!this.kitFits(entry, type, source, entryPath)) return undefined;
     // A deck that cannot stack is reported, but the rows are still checked, so their
     // problems show up in the same run.
     const problem = entry.deck ? this.deckProblem(entry.deck, type) : undefined;
     if (problem) report([...entryPath, 'deck'], problem);
     return type;
+  }
+
+  /** Reports what is wrong with the entry's place in the player kit; false when it cannot be made. */
+  private kitFits(
+    entry: InventoryEntry,
+    type: ResolvedType,
+    source: SourceFile,
+    entryPath: (string | number)[],
+  ): boolean {
+    const kit = kitProblem(entry, type, this.kitColors);
+    if (!kit) return true;
+    const at = entry.kit ? [...entryPath, 'kit'] : entryPath;
+    this.diagnostics.push(source.diagnostic(at, kit.message, kit.severity));
+    if (kit.severity === 'warning') return true;
+    if (entry.deck) this.brokenDecks.add(entry.deck);
+    return false;
   }
 
   /** Why a component cannot join a deck: it does not stack, or not with what the deck holds. */

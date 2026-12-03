@@ -76,6 +76,7 @@ face:
 ```
 
 - Every placeholder must name a field of the component; the validator reports any that do not.
+- `{{player}}` is the colour of the [player kit](players-and-hands.md#player-kits) the component is in, such as `fill: '{{player}}'`; it needs no field.
 - A field without a value (an optional field left out) becomes empty text.
 - Quote values that start with `{{` in YAML, as in `'{{suit}}'`, or YAML reads them as a map.
 

@@ -166,13 +166,25 @@ export function picksTile(type: ComponentType): boolean {
   return imageRefs(type).some(({ ref }) => typeof ref === 'object' && ref.tile === 'instance');
 }
 
-/** Fields a component uses without declaring them: label fields, and `tile` when it picks one. */
+/** The field a player kit component's colour is given as, for `{{player}}` on its faces. */
+export const PLAYER_FIELD = 'player';
+
+/** Whether a component's faces use `{{player}}`, the colour of the kit it is in. */
+export function usesPlayer(type: ComponentType): boolean {
+  return /\{\{\s*player\s*\}\}/.test(JSON.stringify([type.face, type.flippable]));
+}
+
+/**
+ * Fields a component uses without declaring them: label fields, `tile` when it picks
+ * one, and `player` when its faces take the colour of its player kit.
+ */
 function implicitFields(type: ComponentType): Record<string, NormalizedField> {
   const implicit: Record<string, NormalizedField> = {};
   for (const label of [...(type.face?.labels ?? []), ...(backOf(type)?.labels ?? [])]) {
     if (label.field) implicit[label.field] = { type: 'string', optional: true };
   }
   if (picksTile(type)) implicit.tile = { type: 'int', optional: false, default: 0 };
+  if (usesPlayer(type)) implicit[PLAYER_FIELD] = { type: 'string', optional: true };
   return implicit;
 }
 

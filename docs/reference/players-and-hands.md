@@ -33,6 +33,29 @@ Moving a pile into a hand puts each of its cards there. Zones and locked pieces,
 
 To play pieces from a hand, `move` them `to` a position or a spot of a drop area (not in the same command as pieces on the table). They come out face up unless the command says `"face": "down"`; several pieces played together land side by side. `stack` a hand piece onto a pile to put it on top. Only the hand's owner can move, flip or play its pieces.
 
+## Player kits
+
+Pieces that every player gets one set of, each in their own colour (meeples, score markers, a player's own cards), are a **player kit**. List the colours once in `trayful.yaml`, in seat order:
+
+```yaml
+playerColors: [red, green, lake, mustard]
+```
+
+Each is a name from the assets file's `colors` or a CSS colour name such as `blue`; write `{ color: lake, name: Blue }` to show it under another name. Then mark the components' inventory entries `kit: true`. Their `count` is copies per player:
+
+```yaml
+components:
+  - component: worker
+    kit: true
+    count: 5 # worker.red.1 to worker.red.5, worker.green.1 …
+  - component: score-marker
+    kit: true # score-marker.red, score-marker.green …
+```
+
+Each kit component has its colour as `player`, so a face drawn with `fill: '{{player}}'` takes the colour of its kit; `{{player}}` works anywhere else a [template](faces-and-templates.md#templates) does too. An entry with `items` or `from` puts the colour after the design, as in `role-card.farmer.red`, and cannot also use `each`.
+
+The box always holds a kit in every colour, as tables follow the inventory. A setup decides which ones are in play, with `for: seat` steps such as `place: worker.{seat}` when the seat ids are the colours, and `for: other-seats` steps for the rest (see [Setup](setup.md)). Taking a colour out of `playerColors` takes its kit out of the box, and off open tables.
+
 ## What each player sees
 
 Every player gets their own view of the table from the server:

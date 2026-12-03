@@ -92,6 +92,7 @@ describe('MCP tools', () => {
         'set_color',
         'set_counter',
         'set_inventory',
+        'set_player_colors',
         'shuffle',
         'sit',
         'snapshot',

@@ -21,13 +21,13 @@ Trayful does not know any game's rules. You bring them, usually from the game's 
 Work in small steps, and look at each one:
 
 1. `upsert_type` writes one component type into the library. Calling it again with the same `id` replaces it, so send the whole definition each time.
-2. `set_inventory` says how many of it are in the box, as `items` (one row per design), `each` (one per combination of values), or `from` (a CSV file). Give cards a `deck` to make them one stack on the table.
+2. `set_inventory` says how many of it are in the box, as `items` (one row per design), `each` (one per combination of values), or `from` (a CSV file). Give cards a `deck` to make them one stack on the table. `kit: true` makes it part of the player kit: one set in each player colour, with `count` copies per player.
 3. `render_component` returns a picture of the type, front and back. Look at it, fix what is off (text overflowing, labels overlapping, colours), and render again. Pass `data` to try a long title or an edge case.
 4. `snapshot` shows the whole table when placement matters.
 
 Every edit is checked before it is written. A change that would break the project is refused with the file, line and column, and nothing is written. Read the error, fix the definition and send it again.
 
-Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename things everywhere they are used; `set_color` names a colour (`fill: sea`); `remove_type` deletes a type once `set_inventory` has emptied it; `add_asset` writes an image or CSV file into the project.
+Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename things everywhere they are used; `set_color` names a colour (`fill: sea`); `set_player_colors` sets the colours of the player kits; `remove_type` deletes a type once `set_inventory` has emptied it; `add_asset` writes an image or CSV file into the project.
 
 ### Rules of thumb
 
@@ -35,9 +35,10 @@ Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename t
 - **Behaviours are off unless written.** Cards need `flippable: true` and `stackable: true`; tokens usually also `rotates: true`. A board is a large `piece` with a `container` and none of these.
 - **Ids** are lowercase letters, digits and dashes. Components get ids such as `worker.red.1`; decks become stacks named `deck:<deck>`.
 - **Fields** feed `{{field}}` placeholders in labels, layers and colours. A face's own `image` takes no placeholder; use `tile: instance` to vary a tiled image per card.
+- **Pieces in each player's colour** (meeples, markers, a player's own cards): set the colours once with `set_player_colors`, draw the face with `fill: '{{player}}'`, and put it in the box with `kit: true`. Ids get the colour, such as `worker.red.2`.
 - **Boards and tracks** declare drop areas under `container`: `grid` for regular spots, `points` for a track that bends, `area` for a free space. `mode: group` lets several markers share a spot; `row` lines cards up; `bag` hides what goes in. Name a spot `board/area/3` and a whole area `board/area`.
 - **Score sheets** for roll-and-write games are pieces whose spots have `mode: stamp` (boxes to tick with a stamp it `accepts`) or `mode: text` (boxes to write in). Stamps are components with `is: stamp` and only a `face`; they are never put in the inventory, since any number can be pressed.
-- **Setups** (`setups/*.yaml`) and the manifest (`trayful.yaml`) have no tools. Edit them as files when the project folder is in your workspace, then run `validate_project`, or tell the person what to add.
+- **Setups** (`setups/*.yaml`) and the rest of the manifest (`trayful.yaml`) have no tools. Edit them as files when the project folder is in your workspace, then run `validate_project`, or tell the person what to add.
 
 ### Images
 

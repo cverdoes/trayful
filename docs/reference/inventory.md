@@ -26,6 +26,7 @@ A group of components of one kind. Use at most one of `items`, `from` or `each`;
 | `items` | list of [InventoryRow](#inventoryrow) |  | One row per design, each with its own field values. |
 | `from` | text |  | CSV file with one row per design. The header row names the fields; a `count` column is allowed. |
 | `each` | map of text to list of text or number or true or false |  | Make one design per combination of these field values, e.g. `{ color: [red, blue] }`. |
+| `kit` | true or false |  | Part of the player kit: one set of this entry's components for each of the manifest's `playerColors`, and `count` is copies per player. Each gets its colour as `player`, for `{{player}}` on its faces. Not with `each`. |
 
 ## InventoryRow
 

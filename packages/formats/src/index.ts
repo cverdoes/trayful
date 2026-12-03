@@ -7,6 +7,7 @@ export { backFields } from './components/templates.js';
 export * from './components/drawing.js';
 export * from './order.js';
 export * from './project/presets.js';
+export { kitColors, type KitColor } from './project/kits.js';
 export * from './project/setup-plan.js';
 export * from './loading/load.js';
 export * from './loading/upgrade.js';
