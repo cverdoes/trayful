@@ -41,6 +41,22 @@ describe('moveCommands', () => {
     ]);
   });
 
+  it('lands on the soft grid when it is on, unless a spot takes the piece', () => {
+    // worker.red.1 starts at [-270, 240]: shifted by [3, 104] it would be at [-267, 344].
+    const grid = (by: [number, number]) =>
+      moveCommands(table, types(), {
+        moved: ['worker.red.1'],
+        lead: 'worker.red.1',
+        by,
+        ignore: new Set(['worker.red.1']),
+        grid: true,
+      });
+    expect(grid([3, 104])).toEqual([{ type: 'move', ids: ['worker.red.1'], by: [0, 100] }]);
+    expect(grid([78, -238])).toEqual([
+      { type: 'move', ids: ['worker.red.1'], to: 'main-board/fields/0' },
+    ]);
+  });
+
   it('records the free area a group lands in, but does not snap a group into spots', () => {
     // The supply area is centred on [210, 50].
     expect(move(['worker.red.1', 'worker.red.2'], [480, -190])).toEqual([

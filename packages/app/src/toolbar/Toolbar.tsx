@@ -1,4 +1,5 @@
 import { selectionActions } from './actions';
+import { ArrangeMenu } from './ArrangeMenu';
 import { ModeTitle } from '../ModeTitle';
 import { PlayerList } from '../Players';
 import { PlaytestChip } from '../playtests/PlaytestChip';
@@ -110,7 +111,8 @@ function SelectionButtons() {
           <span className="muted hint">Select a piece to see what you can do with it</span>
         )}
       </div>
-      {/* Outside the scrolling row of actions, so its list is not cut off. */}
+      {/* Outside the scrolling row of actions, so their lists are not cut off. */}
+      <ArrangeMenu />
       <SendTo />
     </>
   );

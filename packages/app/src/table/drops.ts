@@ -12,6 +12,7 @@ import {
 } from '@trayful/core';
 import { sidesOf, valuesOf } from '@trayful/formats/browser';
 import { dropTarget, facePiece, pieceSize, type Types } from '../render/geometry';
+import { onGrid } from './softGrid';
 import { toSurface } from './surfaces';
 
 export type Vec = [number, number];
@@ -94,6 +95,8 @@ export interface Move {
   hand?: string;
   /** Dropped on another surface. */
   onto?: Elsewhere;
+  /** Whether the soft grid is on: a drop at a free spot lands on the nearest grid point. */
+  grid?: boolean;
 }
 
 /**
@@ -116,10 +119,15 @@ export function moveCommands(table: TableState, types: Types, move: Move): Comma
   const spot = snapAt(table, types, { object: lead, point, surface, ignore: move.ignore, group });
   if (spot && !spot.area) return [{ type: 'move', ids: [move.lead], to: spot.ref }];
   const into = spot ? { into: spot.ref } : {};
-  if (!onto) return [{ type: 'move', ids: ordered, by: move.by, ...into }];
+  const at = move.grid && !spot ? onGrid(point) : undefined;
+  if (!onto) {
+    const by: Vec = at ? [at[0] - lead.pos[0], at[1] - lead.pos[1]] : move.by;
+    return [{ type: 'move', ids: ordered, by, ...into }];
+  }
   // The first object named goes to the position; the others keep their place around it.
   const ids = [move.lead, ...ordered.filter((id) => id !== move.lead)];
-  return [{ type: 'move', ids, to: [round(point[0]), round(point[1])], surface, ...into }];
+  const to: Vec = at ?? [round(point[0]), round(point[1])];
+  return [{ type: 'move', ids, to, surface, ...into }];
 }
 
 /** A card dragged off a stack and let go at `local`, its position inside the stack. */

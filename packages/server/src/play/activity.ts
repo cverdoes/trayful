@@ -29,6 +29,8 @@ export function activityText(
   switch (command.type) {
     case 'move':
       return `moved ${n(command.ids.length, 'piece')}${into(command.to)}${command.surface ? ` to ${command.surface}` : ''}`;
+    case 'arrange':
+      return `arranged ${n(command.ids.length, 'piece')}`;
     case 'flip':
       return `flipped ${n(command.ids.length, 'piece')}`;
     case 'rotate':

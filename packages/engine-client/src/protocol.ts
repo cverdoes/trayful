@@ -104,6 +104,7 @@ export type Command =
       /** With a position in `to`: the surface it is on. */
       surface?: string;
     }
+  | { type: 'arrange'; ids: string[]; at: Vec2[] }
   | { type: 'flip'; ids: string[] }
   | { type: 'rotate'; ids: string[]; steps?: number; degrees?: number }
   | { type: 'stack'; ids: string[]; onto: string }
