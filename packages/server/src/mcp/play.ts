@@ -102,7 +102,7 @@ function registerDrawAndDeal(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Draw',
       description:
-        'Take cards off the top of a stack, or pieces at random out of a bag, to a position, drop spot or hand. Several land there as a new pile. Nobody sees what is in a bag until it is drawn.',
+        'Take cards off the top of a stack (or its bottom), or pieces at random out of a bag, to a position, drop spot or hand. Several land there as a new pile. Nobody sees what is in a bag until it is drawn.',
       inputSchema: {
         from: z
           .string()
@@ -110,14 +110,18 @@ function registerDrawAndDeal(server: McpServer, ctx: ToolContext): void {
             'Stack id, such as `deck:actions`, or a bag as `owner/area`, such as `sack/bag`.',
           ),
         count: z.int().positive().optional().describe('Default 1.'),
+        bottom: z
+          .boolean()
+          .optional()
+          .describe('Take them off the bottom of the stack instead of its top. Not for bags.'),
         to: Target,
         surface: OnSurface,
         face: Face.optional().describe('Turn the drawn cards up or down. Default: as they were.'),
       },
     },
-    ({ from, count: n, to, face, surface }) =>
+    ({ from, count: n, bottom, to, face, surface }) =>
       play(`drew ${count(n ?? 1, from.includes('/') ? 'piece' : 'card')}`, [
-        { type: 'draw', from, count: n, to, face, surface },
+        { type: 'draw', from, count: n, bottom, to, face, surface },
       ]),
   );
 

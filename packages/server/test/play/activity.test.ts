@@ -18,6 +18,10 @@ describe('activityText', () => {
       [{ type: 'stack', ids: ['a', 'b'], onto: 'c' }, 'stacked 2 pieces'],
       [{ type: 'draw', from: 'deck', to: [0, 0] }, 'drew 1 piece'],
       [{ type: 'draw', from: 'sack/bag', to: 'hand:bo' }, 'drew 1 piece from a bag into a hand'],
+      [
+        { type: 'draw', from: 'deck:actions', count: 2, bottom: true, to: [0, 0] },
+        'drew 2 pieces from the bottom of a pile',
+      ],
       [{ type: 'deal', from: 'deck', to: [[0, 0]], count: 3 }, 'dealt 3 pieces each'],
       [{ type: 'take', id: 'a', to: [0, 0] }, 'took a piece from a pile'],
       [{ type: 'layout', id: 'deck', layout: 'fan' }, 'spread out a pile'],

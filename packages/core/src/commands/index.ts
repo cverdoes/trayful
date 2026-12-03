@@ -48,13 +48,14 @@ export type Command =
   /** Put objects on top of a piece or stack, in the order given (last ends on top). */
   | { type: 'stack'; ids: string[]; onto: string }
   /**
-   * Take cards off the top of a stack to a target, or pieces at random out of a
-   * bag, named `owner/target`. Several land as a new stack.
+   * Take cards off the top of a stack, or its bottom with `bottom`, to a target, or
+   * pieces at random out of a bag, named `owner/target`. Several land as a new stack.
    */
   | {
       type: 'draw';
       from: string;
       count?: number;
+      bottom?: boolean;
       to: Target;
       face?: 'up' | 'down';
       surface?: string;

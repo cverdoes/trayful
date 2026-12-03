@@ -40,7 +40,13 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
       iconOnly: true,
       onClick: actions.rotateRight,
     },
-    { label: 'Draw', keys: 'D', icon: 'draw', onClick: actions.draw },
+    {
+      label: 'Draw',
+      title: 'Draw; hold Shift to draw several, or from the bottom',
+      keys: 'D',
+      icon: 'draw',
+      onClick: actions.draw,
+    },
     {
       label: 'Deal…',
       title: "Deal cards from the pile into everyone's hands",

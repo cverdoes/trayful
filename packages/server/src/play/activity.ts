@@ -38,7 +38,7 @@ export function activityText(
     case 'stack':
       return `stacked ${n(command.ids.length, 'piece')}`;
     case 'draw':
-      return `drew ${n(command.count ?? 1, 'piece')}${command.from.includes('/') ? ' from a bag' : ''}${into(command.to)}`;
+      return `drew ${n(command.count ?? 1, 'piece')}${drewFrom(command)}${into(command.to)}`;
     case 'deal':
       return `dealt ${n(command.count ?? 1, 'piece')} each`;
     case 'take':
@@ -167,4 +167,10 @@ export function changedInSight(before: TableState, after: TableState): string[] 
     const [was, is] = [before.objects[id], after.objects[id]];
     return was !== is && (inSight(was) || inSight(is));
   });
+}
+
+/** Where a draw took its pieces from, when that is worth saying: a bag, or a pile's bottom. */
+function drewFrom(command: Extract<Command, { type: 'draw' }>): string {
+  if (command.from.includes('/')) return ' from a bag';
+  return command.bottom ? ' from the bottom of a pile' : '';
 }

@@ -112,6 +112,7 @@ export type Command =
       type: 'draw';
       from: string;
       count?: number;
+      bottom?: boolean;
       to: Target;
       face?: 'up' | 'down';
       surface?: string;
