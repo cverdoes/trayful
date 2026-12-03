@@ -5,6 +5,7 @@ import type { Library } from '../../src/design/api';
 import {
   createType,
   duplicateType,
+  editFromPane,
   isFolded,
   openType,
   projectChanged,
@@ -19,7 +20,8 @@ const card: ComponentType = { id: 'card', is: 'piece', size: [63, 88] };
 const FILE = 'library/cards.yaml';
 
 interface Sent {
-  definition: ComponentType;
+  definition?: ComponentType;
+  text?: string;
   baseHash?: string;
   file?: string;
 }
@@ -96,6 +98,17 @@ describe('editing a type', () => {
     });
   });
 
+  it('saves a type typed into the YAML pane as its text, until the draft changes elsewhere', async () => {
+    openType(card);
+    const text = '# A card\nid: card\nis: piece\nsize: [63, 90]\n';
+    editFromPane(text, { ...card, size: [63, 90] });
+    await vi.runAllTimersAsync();
+    expect(server.sent).toEqual([{ text, baseHash: 'v1' }]);
+    setValue(['face', 'corner'])(3);
+    await vi.runAllTimersAsync();
+    expect(server.sent[1]).toMatchObject({ definition: { size: [63, 90], face: { corner: 3 } } });
+  });
+
   it('does not save a type with problems', async () => {
     openType(card);
     setValue(['face', 'corner'])(-1);
@@ -121,7 +134,7 @@ describe('editing a type', () => {
     expect(server.sent).toHaveLength(1);
     server.release();
     await vi.runAllTimersAsync();
-    expect(server.sent.map((s) => [s.definition.face?.corner, s.baseHash])).toEqual([
+    expect(server.sent.map((s) => [s.definition?.face?.corner, s.baseHash])).toEqual([
       [3, 'v1'],
       [4, 'v2'],
     ]);
@@ -184,7 +197,7 @@ describe('new types', () => {
     const [sent] = server.sent;
     expect(sent!.baseHash).toBeUndefined();
     expect(sent!.definition).toMatchObject({ id: 'card-2', name: 'Card', is: 'piece' });
-    expect(Object.keys(sent!.definition).slice(0, 2)).toEqual(['id', 'name']);
+    expect(Object.keys(sent!.definition ?? {}).slice(0, 2)).toEqual(['id', 'name']);
     expect(useDesign.getState().status).toBe('saved');
   });
 

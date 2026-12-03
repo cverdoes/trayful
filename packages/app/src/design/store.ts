@@ -13,6 +13,7 @@ import {
   fetchComponents,
   fetchLibrary,
   saveType,
+  saveTypeText,
   type BoxComponent,
   type Library,
 } from './api';
@@ -58,6 +59,12 @@ interface DesignStore {
   future: ComponentType[];
   /** Inspector sections folded (true) or unfolded (false) by hand, by title. */
   folded: Record<string, boolean>;
+  /**
+   * The YAML pane's text and the type it reads as, from the last time typing there
+   * changed the draft. While the draft is still that type, it is saved as this text,
+   * so the comments typed reach its file.
+   */
+  paneText?: { text: string; type: ComponentType };
 }
 
 /** A page of the inspector that takes the whole panel, with a way back to the main one. */
@@ -135,7 +142,14 @@ export function openType(type: ComponentType | undefined): void {
     message: undefined,
     past: [],
     future: [],
+    paneText: undefined,
   });
+}
+
+/** Changes the draft to the type typed into the YAML pane, keeping the text to save. */
+export function editFromPane(text: string, type: ComponentType): void {
+  useDesign.setState({ paneText: { text, type } });
+  editDraft(() => type, true);
 }
 
 /** Typed edits closer together than this are one step to undo, so typing a word is one step. */
@@ -218,11 +232,15 @@ export async function saveDraft(): Promise<void> {
 }
 
 async function send(draft: ComponentType): Promise<void> {
-  const { baseHash, library } = useDesign.getState();
+  const { baseHash, library, paneText } = useDesign.getState();
   const file = library?.types[draft.id] ?? newTypeFile;
   const sentFor = opened;
   useDesign.setState({ status: 'saving' });
-  const result = await saveType(projectId(), draft, { baseHash, file });
+  // A type already in a file, last changed by typing its YAML, is saved as that text.
+  const text = library?.types[draft.id] && paneText && sameValue(paneText.type, draft);
+  const result = text
+    ? await saveTypeText(projectId(), draft.id, { text: paneText.text, baseHash })
+    : await saveType(projectId(), draft, { baseHash, file });
   if (sentFor !== opened) return;
   if (!result.ok) {
     useDesign.setState({

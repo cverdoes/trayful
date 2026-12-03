@@ -123,6 +123,28 @@ describe('designing types', () => {
     const removed = await fetch(`${server.url}/api/types/coin`, { method: 'DELETE' });
     expect(((await removed.json()) as { types: object }).types).not.toHaveProperty('coin');
   });
+
+  it('gives a type as text and saves text back', async () => {
+    const got = (await (await fetch(`${server.url}/api/types/worker/text`)).json()) as {
+      text: string;
+      baseHash: string;
+    };
+    expect(got.text).toMatch(/^id: worker\n/);
+    const text = `# Little people\n${got.text.replace('size: 16', 'size: 18')}`;
+    const saved = await fetch(`${server.url}/api/types/worker/text`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ text, baseHash: got.baseHash }),
+    });
+    expect(await saved.json()).toMatchObject({ file: 'library/pieces.yaml', created: false });
+    expect(server.workspace.project().types.worker?.size).toBe(18);
+    const none = await fetch(`${server.url}/api/types/worker/text`, {
+      method: 'PUT',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    expect(none.status).toBe(400);
+  });
 });
 
 describe('renaming and uploading in the designer', () => {
