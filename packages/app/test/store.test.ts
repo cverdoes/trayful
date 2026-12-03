@@ -120,6 +120,14 @@ describe('receive', () => {
     ]);
   });
 
+  it('shows the spots players point at', () => {
+    const { receive } = useStore.getState();
+    receive({ type: 'pointed', player: 'alice', at: [1, 2] });
+    expect(useStore.getState().points).toMatchObject([
+      { player: 'alice', surface: 'centre', at: [1, 2] },
+    ]);
+  });
+
   it('makes the chip of a hidden surface pulse when someone else changes it', () => {
     const split = after(
       project,

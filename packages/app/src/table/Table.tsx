@@ -9,10 +9,11 @@ import { HAND_DRAG, overHandTray } from './hand';
 import { useHover } from './hover';
 import { clickForPrompt, promptMarks } from './promptTargets';
 import { PromptPlaces } from './PromptPlaces';
+import { followPointer, pointAt } from './pointing';
 import { DrawScale, type Highlight } from '../render/Component';
 import { topLevel } from '../render/geometry';
 import { setSnapshotStage } from '../snapshot';
-import { shownNow, useStore } from '../store';
+import { shownNow, useStore, type Viewport } from '../store';
 import { ChipRow } from './ChipRow';
 import { hasSurfaces, surfaceColor, tilesFor, type Tile } from './surfaces';
 import { BagBadges, PieceView, SnapHints, StackView } from './TableObjects';
@@ -91,12 +92,20 @@ function SurfaceTile({
         onDragEnd={(e) => {
           if (e.target.nodeType === 'Stage') panned(surface, e.target.x(), e.target.y());
         }}
-        onMouseDown={marquee.onMouseDown}
+        onMouseDown={(e) => {
+          // Alt+click points at the spot for everyone, and does nothing else.
+          if (e.evt.altKey && pointAt(surface, worldAt(e, viewport))) return;
+          marquee.onMouseDown(e);
+        }}
         onMouseMove={(e) => {
           pointer.onMouseMove(e);
           marquee.onMouseMove(e);
+          followPointer(surface, worldAt(e, viewport));
         }}
-        onMouseLeave={pointer.onMouseLeave}
+        onMouseLeave={() => {
+          pointer.onMouseLeave();
+          followPointer(surface, undefined);
+        }}
         onMouseUp={() => marquee.onMouseUp(topLevel(table, surface))}
         onWheel={(e) => onWheel(e, surface)}
       >
@@ -234,6 +243,8 @@ function highlightOf(
 
 /** Selects what was clicked; a plain click on a piece in a crowded group also lists the group. */
 function click(object: TableObject, evt: MouseEvent) {
+  // Alt+click points at the piece; see the canvas's mouse down.
+  if (evt.altKey) return;
   const { table, view, select, hoveredPiece } = useStore.getState();
   // A prompt asking for pieces takes the click: the card pointed at, or the whole object.
   if (hoveredPiece && clickForPrompt(hoveredPiece, 'pick')) return;
@@ -249,6 +260,11 @@ function doubleClick(object: TableObject) {
   const { table, view, command } = useStore.getState();
   const action = table && view && doubleClickCommand(table, view.types, object);
   if (action) command(action);
+}
+
+/** The spot on the surface under the mouse, in millimetres. */
+function worldAt(e: Konva.KonvaEventObject<MouseEvent>, viewport: Viewport): [number, number] {
+  return toWorld(viewport, e.target.getStage()?.getPointerPosition() ?? { x: 0, y: 0 });
 }
 
 /** Shift-dragging on an empty surface selects everything in a box; a click there clears the selection. */

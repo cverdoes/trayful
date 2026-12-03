@@ -28,6 +28,7 @@ import { AgentPace } from './pace.js';
 import * as activities from './activity.js';
 import { errorReply } from './errors.js';
 import { EventFeed } from './feed.js';
+import { Pointing } from './pointing.js';
 import { PictureRequests, SnapshotError } from './pictures.js';
 import { AGENT_PLAYER, isHost, tableKey, type PlayerDirectory } from './players.js';
 import { componentsOf } from './playtest.js';
@@ -97,6 +98,7 @@ export class TableSession {
   );
   /** What happens at this table, for whatever runs the game to follow. */
   readonly events = new EventFeed();
+  private readonly pointing = new Pointing((m) => this.listeners.forEach((_, send) => send(m)));
   /** Questions and messages for players, asked by whatever runs the game. */
   readonly prompts = new PromptBoard(
     this.events,
@@ -409,6 +411,9 @@ export class TableSession {
           return undefined;
         case 'note':
           this.playtests.note(player, message.text, resolveAliases(message.about, this.aliases));
+          return undefined;
+        case 'point':
+          this.pointing.point(player, message, this.engine.state);
           return undefined;
         default:
           return {
