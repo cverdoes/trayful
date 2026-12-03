@@ -2396,3 +2396,49 @@ ol.design-layers {
     animation: none;
   }
 }
+
+/* The last few moves at the table, under the button beside undo and redo. */
+.recent-moves-list {
+  width: min(360px, calc(100vw - 32px));
+  max-height: 60vh;
+  overflow: auto;
+  padding: var(--tf-space-3);
+  gap: var(--tf-space-2);
+}
+
+.recent-moves-list h2 {
+  margin: 0;
+  font-size: var(--tf-text-sm);
+  color: var(--tf-text-muted);
+}
+
+.recent-moves-list p {
+  margin: 0;
+}
+
+.recent-moves-list ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+}
+
+.recent-moves-list li {
+  display: flex;
+  gap: var(--tf-space-1);
+  align-items: baseline;
+}
+
+.recent-moves-list strong {
+  color: var(--tf-primary);
+}
+
+.recent-moves-list time {
+  margin-left: auto;
+  padding-left: var(--tf-space-2);
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-sm);
+  white-space: nowrap;
+}

@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Recent moves.** The clock button beside undo and redo lists the last 20 moves at the table, by anyone, with the time each was made, so a player who looked away can catch up. It shows the same words as the line that says what someone just did, which never name a hidden piece.
 - An image field in the Tray shows its picture beside the name, offers the project's images and the paths other designs use as you type, and takes a new picture from its button or dropped onto the cell, adding it to the project's images.
 - The Tray draws the design you are editing beside its grids, both sides, and keeps it up to date as you type, so a change to a card's text or picture shows without going back to **Components**. Click into any cell of a row to see that design.
 - **Save as setup…** in the **More** menu writes the table as it lies now into the project's `setups/` folder, under a name you give: every piece where it lies, the board locked as it was, decks shuffled where they lie face down, and the table's surfaces. New tables and **Start over** can then set up from it. It asks before replacing a setup of the same name. Cards in hands go back in their deck, and a pile made on the table comes back as its cards one by one.

@@ -114,6 +114,10 @@ describe('receive', () => {
       state(2, table, { text: 'flipped a card', by: 'person', player: 'alice', name: 'Alice' }),
     );
     expect(useStore.getState().activity?.text).toBe('drew a card');
+    expect(useStore.getState().recent).toMatchObject([
+      { name: 'Alice', text: 'flipped a card', mine: true },
+      { name: 'Agent', text: 'drew a card', mine: false },
+    ]);
   });
 
   it('makes the chip of a hidden surface pulse when someone else changes it', () => {
