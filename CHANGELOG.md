@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Tablets.** Pinch with two fingers to zoom the table and slide two fingers to pan it, double-tap a card to flip it or a die to roll it, and hold a finger on a piece to see it large, as **Space** does with a mouse.
 - **Player kits.** List the players' colours once, as `playerColors` in `trayful.yaml`, and mark an inventory entry `kit: true`: the box then holds one set of its components in each colour, `count` copies per player, with ids such as `worker.red.2`. A face drawn with `fill: '{{player}}'` takes the colour of its kit. Agents set the colours with the new `set_player_colors` tool and `kit` with `set_inventory`.
 - **Edit a component's YAML in the designer.** **Edit YAML** (it was **Show YAML**) shows the component as its library file holds it, comments included, and you can now type in it. A valid change shows in the preview and inspector at once and is saved as you typed it, so comments you write there reach the file; while the text has a mistake, it is listed under the text and nothing is saved.
 - **Look through a pile in private.** Select a pile and press **Look…** (or **K**) to see the whole pile, or just its top few cards, without the others seeing them. Take a card into your hand, put one on top or at the bottom, or shuffle the pile when you are done. Everyone else sees who is looking through which pile while they do.

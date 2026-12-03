@@ -7,6 +7,7 @@ import { doubleClickCommand, handDropCommands, inBox, type Vec } from './drops';
 import { pickFor } from './groups';
 import { HAND_DRAG, overHandTray } from './hand';
 import { useHover } from './hover';
+import { useTouch } from './touch';
 import { clickForPrompt, promptMarks } from './promptTargets';
 import { PromptPlaces } from './PromptPlaces';
 import { followPointer, pointAt } from './pointing';
@@ -16,7 +17,7 @@ import { setSnapshotStage } from '../snapshot';
 import { shownNow, useStore, type Viewport } from '../store';
 import { ChipRow } from './ChipRow';
 import { hasSurfaces, surfaceColor, tilesFor, type Tile } from './surfaces';
-import { BagBadges, PieceView, SnapHints, StackView } from './TableObjects';
+import { BagBadges, PieceView, SnapHints, StackView, type Click } from './TableObjects';
 import { toggleFocus } from './tiles';
 import { fitTile, toWorld, viewportOf, zoomAt } from './viewport';
 import { Icon } from '../ui/Icon';
@@ -60,6 +61,7 @@ function SurfaceTile({
   const stage = useRef<Konva.Stage | null>(null);
   const marquee = useMarquee(surface);
   const pointer = useHover(drag.nodes, stage);
+  useTouch(surface, drag.nodes, stage);
   const color = useSurfaceColor(surface);
   return (
     <div
@@ -202,7 +204,7 @@ function Objects({ drag, surface }: Readonly<{ drag: TableDrag; surface: string 
         if (node) drag.nodes.set(object.id, node);
         else drag.nodes.delete(object.id);
       },
-      onClick: (evt: MouseEvent) => click(object, evt),
+      onClick: (evt: Click) => click(object, evt),
       onDoubleClick: () => doubleClick(object),
       onDragStart: () => drag.start(object.id),
       onDragMove: (node: Konva.Group) => drag.move(object.id, node),
@@ -242,7 +244,7 @@ function highlightOf(
 }
 
 /** Selects what was clicked; a plain click on a piece in a crowded group also lists the group. */
-function click(object: TableObject, evt: MouseEvent) {
+function click(object: TableObject, evt: Click) {
   // Alt+click points at the piece; see the canvas's mouse down.
   if (evt.altKey) return;
   const { table, view, select, hoveredPiece } = useStore.getState();
