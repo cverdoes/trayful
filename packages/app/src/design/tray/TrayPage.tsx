@@ -16,7 +16,7 @@ import {
   newEntry,
   replaced,
   tiledImage,
-  type CsvTable,
+  type TrayData,
   type TrayEntry,
 } from './tray';
 import { TrayEntryCard, type EntryContext } from './TrayEntry';
@@ -67,14 +67,15 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   const entries = tray?.entries ?? [];
   // The design whose cell was entered last, by entry and row, drawn beside the grids.
   const [editing, setEditing] = useState<{ entry: number; row: number }>();
-  const setEntries = (next: TrayEntry[]) => tray && edit({ ...tray, entries: next });
+  // An edit to the Tray's entries or CSV files; `alone` makes it a step of its own to undo.
+  const change = (part: Partial<TrayData>, alone?: boolean) =>
+    tray && edit({ ...tray, ...part }, alone);
   const context: EntryContext = {
     columns: columnsOf(type),
     players: useStore((s) => s.view?.playerColors.length ?? 0),
     image,
     tables: tray?.tables ?? {},
-    onTable: (file: string, table: CsvTable, alone?: boolean) =>
-      tray && edit({ ...tray, tables: { ...tray.tables, [file]: table } }, alone),
+    onTable: (file, table, alone) => change({ tables: { ...tray?.tables, [file]: table } }, alone),
     onToCsv: status === 'failed' ? undefined : toCsv,
     onFocusRow: (entry, row) => setEditing({ entry, row }),
   };
@@ -105,7 +106,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
           <AddMenu
             type={type}
             image={image}
-            onAdd={(entry) => setEntries([...entries, entry])}
+            onAdd={(entry) => change({ entries: [...entries, entry] })}
             onCsv={addCsv}
           />
         )}
@@ -125,7 +126,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
               entry={entry}
               index={i}
               context={context}
-              onChange={(next) => setEntries(replaced(entries, i, next))}
+              onChange={(next, alone) => change({ entries: replaced(entries, i, next) }, alone)}
             />
           ))}
         </div>

@@ -212,6 +212,60 @@ test('designs in rows share the grid, and a field with choices is a drop-down', 
   await expect(suit).toHaveValue('green');
 });
 
+test('cells are picked and copied out, pasted into designs, and columns resized', async ({
+  page,
+}) => {
+  await page.goto('/?project=harvest-moon&design&tray&type=action-card');
+  const tray = page.getByRole('main', { name: 'Tray' });
+  const rows = tray.getByRole('region', { name: 'Entry 1' });
+  const cell = (name: string) => rows.getByLabel(name, { exact: true });
+
+  // Shift with the arrows picks a block of cells, which copies out as a spreadsheet's does.
+  await cell('name, row 1').click();
+  await page.keyboard.press('Shift+ArrowRight');
+  await page.keyboard.press('Shift+ArrowDown');
+  await expect(rows.locator('.grid-picked')).toHaveCount(4);
+  const copied = await cell('name, row 1').evaluate((box) => {
+    const clipboard = new DataTransfer();
+    box.dispatchEvent(
+      new ClipboardEvent('copy', { clipboardData: clipboard, bubbles: true, cancelable: true }),
+    );
+    return clipboard.getData('text/plain');
+  });
+  expect(copied).toBe('Harvest\tGain 2 grain.\nRaid\tSteal 1 grain from a neighbour.');
+
+  // A click picks one cell again. Pasted there, the cells fill the second design and add a
+  // third, as one step to undo.
+  await cell('name, row 2').click();
+  await expect(rows.locator('.grid-picked')).toHaveCount(0);
+  await cell('name, row 2').evaluate((box) => {
+    const clipboard = new DataTransfer();
+    clipboard.setData('text/plain', 'Raid\tSteal 1 grain.\nFeast\tEat well.\n');
+    box.dispatchEvent(
+      new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true, cancelable: true }),
+    );
+  });
+  await expect(cell('text, row 2')).toHaveValue('Steal 1 grain.');
+  await expect(cell('name, row 3')).toHaveValue('Feast');
+  await tray.getByRole('button', { name: 'Undo' }).click();
+  await expect(rows.getByRole('rowheader')).toHaveCount(2);
+  await expect(cell('text, row 2')).toHaveValue('Steal 1 grain from a neighbour.');
+  await waitSaved(page);
+
+  // A column's edge drags it wider, and a double-click fits it to its texts again.
+  const header = rows.getByRole('columnheader', { name: 'name' });
+  const before = (await header.boundingBox())!.width;
+  const edge = (await rows.getByRole('separator', { name: 'Resize column name' }).boundingBox())!;
+  await page.mouse.move(edge.x + edge.width / 2, edge.y + edge.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(edge.x + edge.width / 2 + 80, edge.y + edge.height / 2, { steps: 4 });
+  await page.mouse.up();
+  const width = async () => (await header.boundingBox())!.width;
+  await expect.poll(width).toBeCloseTo(before + 80, -1);
+  await rows.getByRole('separator', { name: 'Resize column name' }).dblclick();
+  await expect.poll(width).toBeLessThan(before + 20);
+});
+
 test('designs move between the inventory and a CSV file', async ({ page }) => {
   await page.goto(`/?project=${PROJECT}&design&tray`);
   await page.getByRole('button', { name: /^Token/ }).click();

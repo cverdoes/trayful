@@ -1,12 +1,13 @@
 // The frame the Tray's grids share: a ruled table that looks and moves like a
-// spreadsheet, whatever is in its cells. A cell is a `td` or `th` marked with
-// `cellName`, holding a box to type in, a drop-down or a picker.
+// spreadsheet, whatever is in its cells. A cell is a GridCell, holding a box to
+// type in, a drop-down or a picker. Blocks of cells are picked as in
+// usePicking.ts, and columns are resized by their header's edge.
 import type { ClipboardEvent, KeyboardEvent, ReactNode } from 'react';
 import { Icon } from '../../ui/Icon';
 import { cellAfterKey, type Cell, type CellKey, type GridSize } from './grid';
-
-/** The attribute that marks a cell of the grid, for the keys to find it by. */
-export const cellName = (at: Cell) => ({ 'data-cell': `${at.row}:${at.col}` });
+import { cellOf, GridContext } from './GridCell';
+import { useColumnSizes } from './useColumnSizes';
+import { usePicking } from './usePicking';
 
 /** What a cell can hold that takes the focus. */
 const FOCUSABLE = 'input, select, summary, .ui-colour-button';
@@ -14,16 +15,21 @@ const FOCUSABLE = 'input, select, summary, .ui-colour-button';
 /** What the keys move the focus from: a box to type in or tick, or a colour's button. */
 const MOVES_FROM = "input:not([type='color']), .ui-colour-button";
 
+/** Keys that leave a picked block as it is: the ones held for Shift-picking or a copy. */
+const KEEPS_PICKED = new Set(['Shift', 'Control', 'Meta', 'Alt']);
+
 /**
  * A grid of cells: the arrow keys and Enter move between its text boxes and
- * tick boxes, as in a spreadsheet. A drop-down keeps its keys, which pick from it,
- * and a colour's button keeps Enter, which opens its picker.
+ * tick boxes, as in a spreadsheet, and Shift with an arrow picks a block of cells
+ * to copy. A drop-down keeps its keys, which pick from it, and a colour's button
+ * keeps Enter, which opens its picker.
  */
 export function GridFrame({
   widths,
   size,
   trailing = false,
   onPaste,
+  cellText,
   onFocusRow,
   children,
 }: Readonly<{
@@ -34,57 +40,66 @@ export function GridFrame({
   trailing?: boolean;
   /** Takes text pasted into a cell; true when the grid used it, so the cell's box should not. */
   onPaste?: (at: Cell, text: string) => boolean;
+  /** A cell's text, as a block of cells picked is copied out. */
+  cellText: (at: Cell) => string;
   /** Says which row a cell was entered in, such as for a picture of that design. */
   onFocusRow?: (row: number) => void;
   /** The table's head, body and foot. */
   children: ReactNode;
 }>) {
+  const picking = usePicking();
+  const sized = useColumnSizes(widths.length);
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     const box = e.target;
     if (!(box instanceof HTMLElement) || !box.matches(MOVES_FROM)) return;
     if (box instanceof HTMLButtonElement && e.key === 'Enter') return;
     const at = cellOf(box);
     if (!at || e.nativeEvent.isComposing) return;
-    const next = cellAfterKey(keyIn(e, box), at, size);
+    const pressed = keyIn(e, box);
+    const picks = pressed.shift && e.key.startsWith('Arrow');
+    if (!picks && !KEEPS_PICKED.has(e.key) && !e.ctrlKey && !e.metaKey) picking.clear();
+    const next = cellAfterKey(pressed, picks ? (picking.range?.focus ?? at) : at, size);
     if (!next) return;
     e.preventDefault();
-    focusCell(e.currentTarget, next);
+    if (picks) picking.pick({ anchor: picking.range?.anchor ?? at, focus: next });
+    else focusCell(e.currentTarget, next);
   };
   const paste = (e: ClipboardEvent<HTMLDivElement>) => {
     const at = e.target instanceof Element ? cellOf(e.target) : undefined;
-    if (at && onPaste?.(at, e.clipboardData.getData('text/plain'))) e.preventDefault();
+    if (!at || !onPaste?.(picking.pasteAt(at), e.clipboardData.getData('text/plain'))) return;
+    e.preventDefault();
+    picking.clear();
   };
   return (
-    // The keys are handled here for every cell at once; the cells' own boxes take the focus.
-    <div
-      className="tray-grid"
-      onKeyDown={onKeyDown}
-      onPaste={paste}
-      onFocus={(e) => {
-        const at = cellOf(e.target);
-        if (at) onFocusRow?.(at.row);
-      }}
-    >
-      <table>
-        <colgroup>
-          <col className="grid-gutter" />
-          {widths.map((width, j) => (
-            <col key={j} style={{ width: `${width}ch` }} />
-          ))}
-          {trailing && <col className="grid-gutter" />}
-        </colgroup>
-        {children}
-      </table>
-    </div>
+    <GridContext.Provider value={{ picked: picking.bounds, resize: sized.resize }}>
+      {/* The keys are handled here for every cell at once; the cells' own boxes take the focus. */}
+      <div
+        className="tray-grid"
+        onKeyDown={onKeyDown}
+        onPaste={paste}
+        onCopy={(e) => picking.copy(e, cellText)}
+        {...picking.pointer}
+        onFocus={(e) => {
+          const at = cellOf(e.target);
+          if (at) onFocusRow?.(at.row);
+        }}
+      >
+        <table ref={sized.table} className={sized.widths.some(Boolean) ? 'grid-sized' : undefined}>
+          <colgroup>
+            <col className="grid-gutter" />
+            {widths.map((width, j) => (
+              <col
+                key={j}
+                style={{ width: sized.widths[j] ? `${sized.widths[j]}px` : `${width}ch` }}
+              />
+            ))}
+            {trailing && <col className="grid-gutter" />}
+          </colgroup>
+          {children}
+        </table>
+      </div>
+    </GridContext.Provider>
   );
-}
-
-/** The cell an element is in, if it is in one. */
-function cellOf(element: Element): Cell | undefined {
-  const name = element.closest<HTMLElement>('[data-cell]')?.dataset.cell;
-  if (name === undefined) return undefined;
-  const [row = 0, col = 0] = name.split(':').map(Number);
-  return { row, col };
 }
 
 /** A key pressed in a cell's box, with where its caret is. A tick box or a button has no text to move in. */

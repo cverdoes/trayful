@@ -60,8 +60,8 @@ export function TrayEntryCard({
   entry: TrayEntry;
   index: number;
   context: EntryContext;
-  /** The changed entry, or undefined to take it out. */
-  onChange: (entry: TrayEntry | undefined) => void;
+  /** The changed entry, or undefined to take it out; `alone` makes the change a step of its own to undo. */
+  onChange: (entry: TrayEntry | undefined, alone?: boolean) => void;
 }>) {
   const shape = shapeOf(entry);
   const shown = shape === 'csv' ? <Chip>{entry.from}</Chip> : SHAPE_TEXT[shape];
@@ -168,7 +168,7 @@ function EntryBody({
 }: Readonly<{
   entry: TrayEntry;
   context: EntryContext;
-  onChange: (entry: TrayEntry) => void;
+  onChange: (entry: TrayEntry, alone?: boolean) => void;
   onFocusRow: (row: number) => void;
 }>) {
   switch (shapeOf(entry)) {
@@ -180,7 +180,7 @@ function EntryBody({
           columns={context.columns}
           image={context.image}
           copies={entry.count ?? 1}
-          onRows={(rows) => onChange(withDesignRows(entry, rows))}
+          onRows={(rows, alone) => onChange(withDesignRows(entry, rows), alone)}
           onFocusRow={onFocusRow}
         />
       );
