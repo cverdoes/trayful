@@ -14,7 +14,7 @@ import { packagedVersion, resourceDir } from '../shipped/resources.js';
 import { adoptPlayers, markBase, projectDirs, resolveBase } from './base.js';
 import { FilePlayerStore, Players, type Player, type PlayerStore } from '../play/players.js';
 import { checkTableName, ProjectLoadError, TableSession, tableFile } from '../play/session.js';
-import { notDefinition } from '../play/projectFiles.js';
+import { notDefinition, projectFingerprint } from '../play/projectFiles.js';
 import type { GitVersion, Playtest } from '../play/playtest.js';
 import { PlaytestReplays } from '../play/playtestReplay.js';
 import { promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
@@ -418,19 +418,24 @@ export class Workspace {
   // -------------------------------------------------------------------------
 
   private async load(id: string, dir: string): Promise<ProjectEntry> {
+    const sessions = () =>
+      [...this.sessions.entries()].filter(([key]) => key.startsWith(`${id}/`)).map(([, s]) => s);
+    // Read before the files are loaded, so a file saved in between gives a fingerprint
+    // older than the components, and the next reload records the change again. Only a
+    // playtest needs it, and it reads every image of the project.
+    const fingerprint = sessions().some((s) => s.playtests.current)
+      ? await projectFingerprint(dir)
+      : undefined;
     const { project, diagnostics } = await loadProject(dir);
     const entry = this.entries.get(id) ?? { id, dir, problems: [], version: 0 };
     this.entries.set(id, entry);
     entry.problems = errors(diagnostics);
-    const sessions = [...this.sessions.entries()]
-      .filter(([key]) => key.startsWith(`${id}/`))
-      .map(([, s]) => s);
     if (project) {
       entry.project = project;
       entry.version++;
-      for (const session of sessions) session.setProject(project, entry.version);
+      for (const session of sessions()) session.setProject(project, entry.version, fingerprint);
     } else {
-      for (const session of sessions) session.reportProblems(entry.problems);
+      for (const session of sessions()) session.reportProblems(entry.problems);
     }
     for (const listener of this.listeners) listener(entry);
     return entry;

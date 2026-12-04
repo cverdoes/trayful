@@ -42,7 +42,8 @@ describe('a server in a container', () => {
   });
 
   it('treats the computer running it as the host, and no one else', async () => {
-    const dir = await tempDir();
+    // A folder of its own, so its folder of projects holds only this one.
+    const dir = path.join(await tempDir(), 'game');
     await cp(example, dir, { recursive: true, filter: (src) => path.basename(src) !== 'tables' });
     server = await startServer({
       projectDir: dir,

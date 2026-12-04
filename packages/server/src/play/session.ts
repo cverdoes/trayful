@@ -199,12 +199,13 @@ export class TableSession {
   /**
    * Switches to freshly loaded project files: new type definitions apply at once,
    * and the table picks up changed, added and removed components as one undoable step.
+   * `fingerprint` is of the files as they were read, for a playtest running here.
    */
-  setProject(project: ResolvedProject, version: number): void {
+  setProject(project: ResolvedProject, version: number, fingerprint?: string): void {
     this.current = project;
     this.version = version;
     this.engine.setCatalog(project.types);
-    this.playtests.projectChanged();
+    this.playtests.projectChanged(fingerprint);
     this.broadcast({ type: 'project', view: this.view() });
     const synced = syncTable(this.engine.state, project);
     if (synced !== this.engine.state) this.engine.replace(synced);

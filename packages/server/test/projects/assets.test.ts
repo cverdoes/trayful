@@ -77,7 +77,9 @@ describe('the assets file', () => {
   });
 
   it('makes the assets file when the project has none', async () => {
-    const dir = await mkdtemp(path.join(os.tmpdir(), 'trayful-assets-'));
+    // A folder of its own, so its folder of projects holds only this one.
+    const dir = path.join(await mkdtemp(path.join(os.tmpdir(), 'trayful-assets-')), 'bare');
+    await mkdir(dir);
     const manifest =
       'name: Bare\nformat: trayful/2\nlibraries: [library/*.yaml]\ninventory: inventory.yaml\n';
     await writeFile(path.join(dir, 'trayful.yaml'), manifest);

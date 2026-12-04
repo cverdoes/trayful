@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- A playtest log no longer records an extra version of the components, or one that does not match its fingerprint, when a project file is saved while Trayful is reading the files.
 - **Order the cards in your hand.** Drag a card onto another in your hand to move it there, or press the sort button to put cards of a kind together. The `order` command takes `hand:<player id>` for this.
 - **Draw several, or from the bottom.** Hold Shift as you press **D** or **Draw** to pick how many cards, from the top or the bottom of the pile, and whether they land beside it or in your hand. Agents' `draw` tool takes `bottom` too.
 - On a touch screen, hold a finger still on empty table or a board to point there for everyone, and buttons grow to 44 px so a finger can hit them.

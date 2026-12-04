@@ -89,8 +89,8 @@ export class PlaytestRecorder {
     this.announce(this.message);
   }
 
-  projectChanged(): void {
-    this.recording?.projectChanged();
+  projectChanged(fingerprint?: string): void {
+    this.recording?.projectChanged(fingerprint);
   }
 
   /** Writes what is left; a running playtest picks up again when the table next opens. */

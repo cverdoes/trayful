@@ -236,27 +236,29 @@ export class Playtest {
   }
 
   /**
-   * Records a new version of the components, if the project files really changed. Both
-   * are read when the line is written, so the files and the definitions always match.
+   * Records a new version of the components, if the project files really changed. The
+   * components are those loaded now, and `fingerprint` is of the files read before
+   * them; without one, such as after a restart, the files are read here.
    */
-  projectChanged(): void {
+  projectChanged(fingerprint?: string): void {
     const at = now();
+    const components = componentsOf(this.table.project);
+    const { dir } = this.table.project;
     this.queue(async () => {
-      const fingerprint = await projectFingerprint(this.table.project.dir);
-      if (fingerprint === this.fingerprint) return;
-      const components = componentsOf(this.table.project);
+      const files = fingerprint ?? (await projectFingerprint(dir));
+      if (files === this.fingerprint) return;
       const changed = Object.fromEntries(
         Object.entries(components).filter(
           ([id, type]) => JSON.stringify(type) !== JSON.stringify(this.components[id]),
         ),
       );
       const removed = Object.keys(this.components).filter((id) => !components[id]);
-      this.fingerprint = fingerprint;
+      this.fingerprint = files;
       this.components = components;
       await this.append({
         kind: 'project-changed',
         at,
-        fingerprint,
+        fingerprint: files,
         components: changed,
         ...(removed.length ? { removed } : {}),
       });
