@@ -18,6 +18,7 @@ import { KIND_TEXT } from '../kinds';
 import { KitSection } from './KitSection';
 import { renameDraftType } from '../projectEdits';
 import { Section } from './Section';
+import { HELP } from './help';
 import { SideSection } from './SideSection';
 import { SnapSection } from './SnapSection';
 import { pageFits, SubPage } from './SubPage';
@@ -110,7 +111,7 @@ async function askRename(id: string): Promise<void> {
 /** Its name, id, kind and size. */
 function BasicsSection({ type }: Readonly<{ type: ComponentType }>) {
   return (
-    <Section title="Basics">
+    <Section title="Basics" help={HELP.basics}>
       <Row label="Name" path={['name']}>
         {(id) => (
           <TextInput
@@ -190,7 +191,7 @@ function BehaviourSection({ type }: Readonly<{ type: ComponentType }>) {
   const partners = typeof type.stackable === 'object' ? type.stackable.with : undefined;
   const types = useStore((s) => s.view?.types ?? NO_TYPES);
   return (
-    <Section title="Behaviour">
+    <Section title="Behaviour" help={HELP.behaviour}>
       <Checkbox
         label="Flippable (has a back)"
         checked={type.flippable !== undefined}
@@ -260,7 +261,7 @@ function ValueSection({ type }: Readonly<{ type: ComponentType }>) {
     />
   );
   return (
-    <Section title="Values">
+    <Section title="Values" help={HELP.values}>
       <Row label="Range" path={['values', 'range']}>
         {(id) => (
           <PairInput

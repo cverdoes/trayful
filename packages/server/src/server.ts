@@ -5,6 +5,7 @@ import { isLocalOrigin, localAccess } from './play/access.js';
 import { resourceDir } from './shipped/resources.js';
 import { routeContext, targetIn, type TableQuery } from './routes/context.js';
 import { registerAssetRoutes } from './routes/assets.js';
+import { registerDocRoutes } from './routes/docs.js';
 import { registerAuthoringRoutes } from './routes/authoring.js';
 import { registerTrayRoutes } from './routes/tray.js';
 import { registerEngineRoutes } from './routes/engines.js';
@@ -155,6 +156,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   registerAuthoringRoutes(ctx);
   registerTrayRoutes(ctx);
   registerAssetRoutes(ctx);
+  registerDocRoutes(ctx);
   await registerFileRoutes(ctx, options.appDir ?? defaultAppDir());
   registerSocket(ctx);
   registerMcp(ctx);

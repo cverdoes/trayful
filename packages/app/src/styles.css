@@ -1416,6 +1416,17 @@ ol.design-layers {
   border-top: 1px solid var(--tf-outline);
 }
 
+.design-section {
+  position: relative;
+}
+
+/* The question mark sits at the end of the heading's line. */
+.design-section > .ui-help {
+  position: absolute;
+  top: 16px;
+  right: 0;
+}
+
 .design-section > details > summary {
   display: flex;
   align-items: center;
@@ -2621,4 +2632,76 @@ ol.design-layers {
   display: flex;
   align-items: center;
   gap: var(--tf-space-1);
+}
+
+/* A page of the documentation, at `?docs=`: plain reading, one column. */
+.docs-page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  padding: var(--tf-space-5) var(--tf-space-4) var(--tf-space-6);
+  background: var(--tf-surface);
+  color: var(--tf-text);
+}
+
+.docs-nav,
+.docs-text {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.docs-nav {
+  font-size: var(--tf-text-sm);
+}
+
+.docs-page a {
+  color: var(--tf-focus);
+}
+
+.docs-text {
+  line-height: 1.6;
+}
+
+.docs-text h1,
+.docs-text h2,
+.docs-text h3 {
+  font-family: var(--tf-font-heading);
+  line-height: 1.25;
+}
+
+.docs-text code {
+  padding: 0 0.25em;
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-raised);
+  font-family: var(--tf-font-mono);
+  font-size: 0.9em;
+}
+
+.docs-text pre {
+  overflow-x: auto;
+  padding: var(--tf-space-3);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-raised);
+}
+
+.docs-text pre code {
+  padding: 0;
+}
+
+.docs-text table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.docs-text th,
+.docs-text td {
+  padding: var(--tf-space-1) var(--tf-space-2);
+  border: 1px solid var(--tf-outline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-text :target {
+  scroll-margin-top: var(--tf-space-4);
 }

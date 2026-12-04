@@ -20,6 +20,8 @@ export function route(): {
   expiredInvite: boolean;
   /** The page that shows every shared component, which nothing links to. */
   ui: boolean;
+  /** A page of the documentation, such as `howto/design-components.md`. */
+  docs?: string;
 } {
   const params = new URLSearchParams(location.search);
   return {
@@ -35,6 +37,8 @@ export function route(): {
     join: params.has('join'),
     expiredInvite: params.get('invite') === 'expired',
     ui: params.has('ui'),
+    // A bare `?docs` opens the docs' first page.
+    docs: params.get('docs')?.replace(/^$/, 'README.md') ?? undefined,
   };
 }
 

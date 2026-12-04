@@ -18,6 +18,7 @@ import { setIn } from '../edit';
 import { NumberInput, PairInput, Row, Select, SizeInput, TextInput } from './controls';
 import { PageLink } from './PageLink';
 import { Section } from './Section';
+import { HELP } from './help';
 import { newTarget, spotsOf, targetKind, type NewTargetKind } from '../canvas/snaps';
 import { editDraft, setValue, useDesign } from '../store';
 
@@ -43,7 +44,7 @@ export function SnapSection({ type }: Readonly<{ type: ComponentType }>) {
   if (!takesDropAreas(type)) return null;
   const targets = type.container ?? [];
   return (
-    <Section title="Drop areas">
+    <Section title="Drop areas" help={HELP.dropAreas}>
       <PageLink
         title="Drop areas"
         count={targets.length}
