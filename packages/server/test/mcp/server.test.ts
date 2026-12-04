@@ -89,6 +89,7 @@ describe('MCP tools', () => {
         'reset_table',
         'roll',
         'rotate',
+        'save_setup',
         'set_color',
         'set_counter',
         'set_inventory',
@@ -254,6 +255,18 @@ describe('MCP tools', () => {
       /^Created project "x"/,
     );
     expect((await call(client, 'validate_project')).text).toMatch(/loads cleanly/);
+  });
+
+  it('saves the table as a setup, and asks before replacing one', async () => {
+    const saved = await call(client, 'save_setup', { name: 'Mid game' });
+    expect(saved.text).toMatch(/^Saved the table as setup "mid-game" \(setups\/mid-game\.yaml\)/);
+    expect(workspace.project(session.projectId).setups['mid-game']).toBeDefined();
+    const again = await call(client, 'save_setup', { name: 'Mid game' });
+    expect(again.isError).toBe(true);
+    expect(again.text).toMatch(/already a setup "mid-game"/);
+    expect(
+      (await call(client, 'save_setup', { name: 'Mid game', replace: true })).isError,
+    ).toBeFalsy();
   });
 
   it('designs a component type and puts it in the box', async () => {

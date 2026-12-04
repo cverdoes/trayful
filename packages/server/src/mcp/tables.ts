@@ -1,7 +1,9 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { describeTable } from '@trayful/core';
 import { z } from 'zod';
+import { saveSetup } from '../projects/savedSetups.js';
 import {
+  count,
   failure,
   playersParam,
   projectParam,
@@ -75,7 +77,7 @@ function registerProjectList(server: McpServer, ctx: ToolContext): void {
   );
 }
 
-/** Copying and deleting saved tables. */
+/** Copying and deleting saved tables, and saving one as a setup. */
 function registerTableFiles(server: McpServer, ctx: ToolContext): void {
   const { workspace, session } = ctx;
   server.registerTool(
@@ -95,6 +97,36 @@ function registerTableFiles(server: McpServer, ctx: ToolContext): void {
         const projectId = project ?? session().projectId;
         await workspace.duplicateTable(projectId, from ?? session().tableName, to);
         return text(`Copied to table "${to}". Open it with open_table.`);
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    'save_setup',
+    {
+      title: 'Save the table as a setup',
+      description:
+        'Write the active table as it lies now into setups/<name>.yaml, as Save as setup… in the More menu does: every piece where it lies, locked pieces locked, face-down decks shuffled where they lie. New tables (open_table with `setup`) and Start over can then set up from it. Cards in hands go back in their deck. Refuses to replace a setup of the same name unless `replace` is true.',
+      inputSchema: {
+        name: z.string().min(1).describe('Name of the setup, such as "Two players".'),
+        replace: z.boolean().optional().describe('Replace a setup of the same name.'),
+      },
+    },
+    async ({ name, replace }) => {
+      try {
+        const table = session();
+        const saved = await saveSetup(workspace, table.projectId, table.engine.state, {
+          name,
+          replace,
+        });
+        const hands = saved.inHands
+          ? ` ${count(saved.inHands, 'piece')} in hands went back in their deck.`
+          : '';
+        return text(
+          `Saved the table as setup "${saved.id}" (${saved.file}).${hands} Start a table from it with open_table { table: "<new name>", setup: "${saved.id}" }.`,
+        );
       } catch (err) {
         return failure(err);
       }
