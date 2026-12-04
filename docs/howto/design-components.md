@@ -65,7 +65,7 @@ You can also work on the preview directly. Drag a label or layer to move it, dra
 
 Drop a picture file from your computer onto a face to make it that side's image: it is saved into the project's `assets/` folder (next to any file of the same name, never over it) and named in `assets.yaml` after its file.
 
-Colour boxes take any CSS colour, a `{{field}}`, or a colour named in the project's `assets.yaml`; those colours appear as swatches next to the box, and the square opens a colour picker.
+A colour button opens a picker: the colours named in the project's `assets.yaml`, none, transparent, a field's value (`{{field}}`), or any CSS colour, typed or picked. At its foot, **Name a colour on Assets** goes to the **Assets** page, where colours get their names.
 
 ## Images and colours
 
