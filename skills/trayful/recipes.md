@@ -8,7 +8,8 @@ Worked examples for common asks. Each shows the tool calls in order. Definitions
 
 1. Get the image into the project and name it, with its tiles:
    - If the project folder is in your workspace, copy the file to `<project>/assets/creatures.png`, add `creatures: { file: assets/creatures.png, rows: 3, cols: 4 }` under `images:` in `assets.yaml`, and run `validate_project`.
-   - Otherwise, if the file is small, `add_asset` with `path: assets/creatures.png`, `base64`, `name: creatures`, `rows: 3`, `cols: 4`.
+   - Otherwise, if the file is on the same computer as Trayful, `add_asset` with `path: assets/creatures.png`, `from: art/creatures.png`, `name: creatures`, `rows: 3`, `cols: 4`.
+   - Otherwise, if the file is small, the same with `base64` instead of `from`.
 2. `upsert_type` with a card that shows one tile per card:
 
    ```yaml

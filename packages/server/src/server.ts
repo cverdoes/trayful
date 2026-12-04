@@ -78,6 +78,11 @@ export interface ServerOptions {
    * of agent moves shows one at a time. Default true.
    */
   agentPace?: boolean;
+  /**
+   * Folders on this computer an agent here may copy images from, by path, with
+   * add_asset. Never offered to an agent elsewhere, such as the owner's. Default: none.
+   */
+  agentFiles?: readonly string[];
   logger?: boolean;
 }
 
@@ -159,7 +164,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   registerDocRoutes(ctx);
   await registerFileRoutes(ctx, options.appDir ?? defaultAppDir());
   registerSocket(ctx);
-  registerMcp(ctx);
+  registerMcp(ctx, options.agentFiles);
 
   const address = await app.listen({
     port: options.port ?? DEFAULT_PORT,

@@ -216,6 +216,13 @@ describe('players and hands', () => {
     expect(join.status).toBe(403);
     const mcp = await fetch(`${server.url}/mcp`, { method: 'POST', headers: REMOTE });
     expect(mcp.status).toBe(403);
+    // Turned away before the body is read, however large it is.
+    const large = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: { ...REMOTE, 'content-type': 'application/json' },
+      body: JSON.stringify({ padding: 'x'.repeat(21 * 1024 * 1024) }),
+    });
+    expect(large.status).toBe(403);
   });
 
   it('lets an invited guest join, and keeps host-only actions for the host', async () => {

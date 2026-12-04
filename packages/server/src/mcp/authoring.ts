@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { checkImageName, setColor, setImage } from '../projects/assets.js';
 import { addAsset, removeType, setInventory, upsertType } from '../projects/authoring.js';
 import { setPlayerColors } from '../projects/kits.js';
+import { readLocalImage } from '../projects/localImage.js';
 import { migrateFolder } from '../projects/migrate.js';
 import { renameField, renameImage, renameType } from '../projects/renaming.js';
 import { count, failure, projectParam, text, type ToolContext } from './context.js';
@@ -282,12 +283,18 @@ function registerBoxTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Add an image or data file',
       description:
-        'Write an SVG, PNG, JPEG, GIF, WebP or CSV file into the project, as card data (`from` in the inventory) or as an image. Give an image a `name` to use it on faces (`image: <name>`), and `rows` and `cols` to cut it into tiles, as on a sheet of cards or a die strip; that names it in the assets file. SVG and CSV can be given as text, anything as base64. Replaces a file with the same path.',
+        'Write an SVG, PNG, JPEG, GIF, WebP or CSV file into the project, as card data (`from` in the inventory) or as an image. Give an image a `name` to use it on faces (`image: <name>`), and `rows` and `cols` to cut it into tiles, as on a sheet of cards or a die strip; that names it in the assets file. SVG and CSV can be given as text, anything as base64; an image on this computer can be given by its path as `from`, which saves sending it. Replaces a file with the same path.',
       inputSchema: {
         project: projectParam,
         path: z.string().describe('Path inside the project folder, such as `assets/storm.svg`.'),
         text: z.string().optional().describe('File contents as text (SVG or CSV).'),
         base64: z.string().optional().describe('File contents as base64 (images).'),
+        from: z
+          .string()
+          .optional()
+          .describe(
+            'An image file on this computer to copy, such as `art/creatures.png`: absolute, or relative to the folder Trayful was started in. Only inside that folder, and only for agents on this computer.',
+          ),
         name: z
           .string()
           .optional()
@@ -296,12 +303,13 @@ function registerBoxTools(server: McpServer, ctx: ToolContext): void {
         cols: z.int().positive().optional().describe('With `name`: columns of tiles. Default 1.'),
       },
     },
-    async ({ project, path: file, text: body, base64, name, rows, cols }) => {
+    async ({ project, path: file, text: body, base64, from, name, rows, cols }) => {
       try {
         const projectId = project ?? session().projectId;
         // A bad name is refused before the file is written.
         if (name !== undefined) checkImageName(name);
-        const result = await addAsset(workspace, projectId, file, { text: body, base64 });
+        const bytes = from === undefined ? undefined : await readLocalImage(from, file, ctx.files);
+        const result = await addAsset(workspace, projectId, file, { text: body, base64, bytes });
         if (name !== undefined) await setImage(workspace, projectId, name, { file, rows, cols });
         const named = name === undefined ? '' : ` Faces use it as "${name}".`;
         return authored(`Wrote ${result.file} (${result.bytes} bytes).${named}`);

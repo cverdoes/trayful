@@ -44,6 +44,8 @@ export async function mcp(
     return relay(`http://127.0.0.1:${port}/mcp`, io);
   }
 
+  // The agent runs on this computer, so it may copy images from where it started Trayful.
+  const files = [process.cwd()];
   // stdin carries the protocol, so there is nobody to ask.
   const start = await checkedBase(options.dir, options.project, {
     yes: options.yes ?? false,
@@ -58,12 +60,13 @@ export async function mcp(
     setup: options.setup,
     players: options.players,
     agentPace: options.pace,
+    agentFiles: files,
     hostName: process.env.TRAYFUL_HOST_NAME,
   });
   err(`${server.session.project.manifest.name}: watch the table at ${server.url}`);
   const stdio = new StdioServerTransport(io.stdin, io.stdout);
   const closed = new Promise<void>((resolve) => (stdio.onclose = resolve));
-  await createMcpServer(server.workspace, { url: server.url }).connect(stdio);
+  await createMcpServer(server.workspace, { url: server.url, files }).connect(stdio);
   io.stdin.once('end', () => void stdio.close());
   await closed;
   await server.close();

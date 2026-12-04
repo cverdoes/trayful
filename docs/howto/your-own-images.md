@@ -137,4 +137,4 @@ A face's image fills the face. An image layer's `at` is its top-left corner and 
 - Paths are relative to the project folder and use `/`, even on Windows.
 - Trayful checks that every image in the assets file exists, and that faces name images the assets file has. A misspelt path in a card's data shows as an empty box on the table.
 - Edited images show up on the table when you save them, like any other file.
-- An agent can add artwork for you with the `add_asset` tool, which takes SVG text or a base64 PNG, and names it in the assets file when given a `name`.
+- An agent can add artwork for you with the `add_asset` tool, which takes SVG text, a base64 image, or the path of an image on your computer, and names it in the assets file when given a `name`. It only reads images inside the folder you started Trayful in, such as your game's repository, and only for an agent on your computer.

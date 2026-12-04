@@ -31,9 +31,11 @@ export interface ToolContext {
   play: (activity: string, commands: Command[]) => Promise<CallToolResult>;
   /** The objects that changed between two states, as a tool's JSON reply. */
   changes: (before: TableState, after: TableState) => string;
+  /** Folders on this computer the agent may copy images from; none for an agent elsewhere. */
+  files: readonly string[];
 }
 
-export function toolContext(workspace: Workspace): ToolContext {
+export function toolContext(workspace: Workspace, files: readonly string[] = []): ToolContext {
   const session = () => workspace.active;
   const engine = () => workspace.active.engine;
   const types = () => workspace.active.project.types;
@@ -77,7 +79,7 @@ export function toolContext(workspace: Workspace): ToolContext {
     return result;
   };
 
-  return { workspace, session, engine, types, play, changes };
+  return { workspace, session, engine, types, play, changes, files };
 }
 
 export function text(value: string): CallToolResult {

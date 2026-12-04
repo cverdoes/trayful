@@ -110,6 +110,8 @@ describe('MCP play tools', () => {
       rows: 1,
       cols: 6,
     });
+    const fromPath = await call('add_asset', { path: 'assets/x.svg', from: 'assets/art/raid.svg' });
+    expect(fromPath).toMatchObject({ isError: true, text: expect.stringMatching(/as base64/) });
     const badName = await call('add_asset', { path: 'assets/x.svg', text: '<svg/>', name: 'X Y' });
     expect(badName).toMatchObject({
       isError: true,
@@ -120,6 +122,22 @@ describe('MCP play tools', () => {
     const render = await call('render_component', { type: 'lantern' });
     expect(render.text).toBe('There is no type "lantern" in this project.');
     expect((await call('render_component', { type: 'coins' })).text).toMatch(/No browser/);
+  });
+
+  it('copies an image from a folder on this computer it may read', async () => {
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const dir = workspace.project(session.projectId).dir;
+    await createMcpServer(workspace, { files: [dir] }).connect(a);
+    const local = new Client({ name: 'local', version: '0' });
+    await local.connect(b);
+    const result = (await local.callTool({
+      name: 'add_asset',
+      arguments: { path: 'assets/copy.svg', from: 'assets/art/raid.svg', name: 'copy' },
+    })) as ToolResult;
+    expect(result.isError).toBeFalsy();
+    expect(result.content[0]?.text).toMatch(/Wrote assets\/copy\.svg/);
+    expect(workspace.project(session.projectId).assets.images.copy?.file).toBe('assets/copy.svg');
+    await local.close();
   });
 
   it('renames a type everywhere it is used, and explains a name that is taken', async () => {
