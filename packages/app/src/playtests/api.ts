@@ -93,3 +93,10 @@ export async function fetchReplay(project: string, id: string, step: number): Pr
     await fetch(`/api/playtests/${encodeURIComponent(id)}/replay${query(project)}&step=${step}`),
   );
 }
+
+/** Deletes a finished playtest's log from the project. */
+export async function deletePlaytest(project: string, id: string): Promise<void> {
+  await json(
+    await fetch(`/api/playtests/${encodeURIComponent(id)}${query(project)}`, { method: 'DELETE' }),
+  );
+}

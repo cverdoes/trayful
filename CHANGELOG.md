@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Delete a playtest.** On the **Playtests** page, the bin in a playtest's row, or **Delete** on its own page, deletes a finished playtest's log after you confirm.
 - A card you turn over stays selected, so pressing **F** again turns it back. Before, turning a card face up or down dropped it from the selection.
 - A playtest's timeline lines up each time with its line of text.
 - Agents can save the table as a setup with the new `save_setup` tool, as **Save as setup…** in the **More** menu does.
