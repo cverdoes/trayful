@@ -42,14 +42,15 @@ Every change is written to your project files, so you can read, edit or commit i
 
 ## Tools for projects and tables
 
-| Tool                                                                                                                   | What it does                                                    |
-| ---------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `list_projects`                                                                                                        | Every project with its tables and any problems in its files     |
-| `open_table`, `duplicate_table`, `delete_table`                                                                        | Switch to, copy or delete a table; a new table name creates one |
-| `create_project`                                                                                                       | A new project from the starter template                         |
-| `validate_project`                                                                                                     | Reload the files and report problems, after editing by hand     |
-| `upsert_type`, `rename_type`, `rename_field`, `remove_type`, `set_inventory`, `add_asset`, `rename_image`, `set_color` | Change the components                                           |
-| `migrate_project`                                                                                                      | Rewrite a `trayful/1` project in the current file format        |
-| `render_component`                                                                                                     | A picture of one component                                      |
+| Tool                                                                                                                   | What it does                                                        |
+| ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `list_projects`                                                                                                        | Every project with its tables and any problems in its files         |
+| `open_table`, `duplicate_table`, `delete_table`                                                                        | Switch to, copy or delete a table; a new table name creates one     |
+| `save_setup`                                                                                                           | Write the table as it lies into a setup, as **Save as setup…** does |
+| `create_project`                                                                                                       | A new project from the starter template                             |
+| `validate_project`                                                                                                     | Reload the files and report problems, after editing by hand         |
+| `upsert_type`, `rename_type`, `rename_field`, `remove_type`, `set_inventory`, `add_asset`, `rename_image`, `set_color` | Change the components                                               |
+| `migrate_project`                                                                                                      | Rewrite a `trayful/1` project in the current file format            |
+| `render_component`                                                                                                     | A picture of one component                                          |
 
 `render_component` and `snapshot` need the table open in a browser, since the browser draws the pictures.

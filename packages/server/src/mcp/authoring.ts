@@ -29,6 +29,7 @@ export const EDITING_TOOLS: ReadonlySet<string> = new Set([
   'add_asset',
   'migrate_project',
   'create_project',
+  'save_setup',
 ]);
 
 /** Tools for designing components: the library, the inventory and assets. */
