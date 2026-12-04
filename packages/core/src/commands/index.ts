@@ -78,7 +78,10 @@ export type Command =
   /** Change how a stack's pieces lie: in a pile, a fan, or spread out side by side. */
   | { type: 'layout'; id: string; layout: StackLayout }
   | { type: 'shuffle'; id: string }
-  /** Put a stack's pieces in a new order, bottom to top: exactly the pieces it holds. */
+  /**
+   * Put a stack's pieces in a new order, bottom to top, or a hand's (`hand:<player>`)
+   * left to right: exactly the pieces it holds.
+   */
   | { type: 'order'; id: string; items: string[] }
   | { type: 'roll'; id: string }
   /** Set a counter's number or a die's face. */

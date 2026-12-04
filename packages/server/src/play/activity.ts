@@ -48,7 +48,9 @@ export function activityText(
     case 'shuffle':
       return 'shuffled a pile';
     case 'order':
-      return 'put a pile in a new order';
+      return command.id.startsWith(HAND_PREFIX)
+        ? 'put their hand in a new order'
+        : 'put a pile in a new order';
     case 'roll':
       return 'rolled';
     case 'setValue':

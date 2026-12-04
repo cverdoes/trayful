@@ -1,7 +1,7 @@
 import { isStackable, stacksWith, type ComponentType } from '@trayful/formats/browser';
 import type { StackLayout } from '../table/layout.js';
 import { shuffled } from '../table/rng.js';
-import type { Stack, TableObject } from '../table/state.js';
+import { HAND_PREFIX, handOf, type Stack, type TableObject } from '../table/state.js';
 import {
   CommandError,
   isVec2,
@@ -195,21 +195,43 @@ export function layout(tx: Transaction, id: string, layout: StackLayout): void {
 
 /**
  * Puts a stack's pieces in a new order, bottom to top, as a player who looked through
- * it does. `items` must hold exactly the pieces in the stack, so nothing comes or goes.
+ * it does, or the cards in a hand (`hand:<player>`), left to right. `items` must hold
+ * exactly the pieces there, so nothing comes or goes.
  */
 export function order(tx: Transaction, id: string, items: unknown): void {
+  if (id.startsWith(HAND_PREFIX)) {
+    const hand = handOf(tx.current(), id.slice(HAND_PREFIX.length));
+    requireSame(
+      id,
+      hand.map((piece) => piece.id),
+      items,
+      'left to right',
+    );
+    items.forEach((piece, z) => tx.update(tx.get(piece), { z }));
+    return;
+  }
   const stack = tx.stackObject(id);
-  const held = new Set(stack.items);
+  requireSame(id, stack.items, items, 'from bottom to top');
+  tx.update(stack, { items: [...items] });
+}
+
+/** Throws unless `items` names exactly the pieces `held`, each once. */
+function requireSame(
+  id: string,
+  held: readonly string[],
+  items: unknown,
+  direction: string,
+): asserts items is string[] {
+  const set = new Set(held);
   const same =
     Array.isArray(items) &&
-    items.length === stack.items.length &&
+    items.length === held.length &&
     new Set(items).size === items.length &&
-    items.every((item) => typeof item === 'string' && held.has(item));
+    items.every((item) => typeof item === 'string' && set.has(item));
   if (!same)
     throw new CommandError(
-      `"items" must be the pieces in "${id}", each once, in their new order from bottom to top.`,
+      `"items" must be the pieces in "${id}", each once, in their new order ${direction}.`,
     );
-  tx.update(stack, { items: [...(items as string[])] });
 }
 
 export function shuffle(tx: Transaction, id: string): void {

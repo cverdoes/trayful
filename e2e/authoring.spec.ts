@@ -12,7 +12,11 @@ async function projectDir(page: Page): Promise<string> {
 
 async function openWorkshop(page: Page, table = 'table-1') {
   await page.goto(`/?project=${PROJECT}&table=${table}`);
-  await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
+  // Online comes before the table itself, which the tests read straight away.
+  await page.waitForFunction(() => {
+    const state = window.__trayful?.store.getState() as { status?: string; table?: unknown };
+    return state.status === 'online' && state.table !== undefined;
+  });
 }
 
 /** Ids of the objects the browser shows. */
