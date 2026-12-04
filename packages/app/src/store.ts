@@ -214,7 +214,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
         ? { moving: startMotion(s.moving, activity.motion, performance.now()) }
         : {}),
       ...(activity && !mine ? othersMoves(s, message.state, activity) : {}),
-      ...withoutVanished(s, objects),
+      ...withoutVanished(renamedIn(s, message.renamed), objects),
       ...surfaceNews(s, message.state, !mine),
     }));
   },
@@ -316,6 +316,23 @@ function besideTheTable(
       // Picture requests are answered by the connection itself.
       return {};
   }
+}
+
+/**
+ * The selection and the hover under the new ids of pieces this player turned over: a
+ * card turned face down goes by a stand-in id, and one turned face up by its own.
+ */
+function renamedIn<S extends Pick<TrayfulStore, 'selection' | 'hovered' | 'hoveredPiece'>>(
+  s: S,
+  renamed: Record<string, string> = {},
+): S {
+  const name = (id: string) => (Object.hasOwn(renamed, id) ? renamed[id]! : id);
+  return {
+    ...s,
+    selection: s.selection.map(name),
+    hovered: s.hovered && name(s.hovered),
+    hoveredPiece: s.hoveredPiece && name(s.hoveredPiece),
+  };
 }
 
 /**

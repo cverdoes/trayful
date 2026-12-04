@@ -16,7 +16,7 @@ Every player looks at the same table, but not the same view of it. Drawing a car
    - the drawing player sees the card, face and all;
    - everyone else does not get the card at all, only that this player now holds one more, in the view's `hands` counts ([[core:handCounts]]);
    - face-down pieces on the table keep only the fields their back shows ([[core:backData]]) and get a stand-in id, so neither their text nor their id gives them away.
-5. **Stand-in ids stay consistent.** The session's alias book ([[core:Aliases]]) hands out the stand-in ids and turns them back into real ones when a player sends a command naming a hidden piece ([[core:resolveAliases]]). After a shuffle or an undo the old stand-ins are forgotten, so nobody can follow a card through it.
+5. **Stand-in ids stay consistent.** The session's alias book ([[core:Aliases]]) hands out the stand-in ids and turns them back into real ones when a player sends a command naming a hidden piece ([[core:resolveAliases]]). After a shuffle or an undo the old stand-ins are forgotten, so nobody can follow a card through it. When a player turns a piece over, its id in their view changes (real id to stand-in, or back); the alias book returns that renaming, and only that player's [[message:state]] message carries it as `renamed`, so the browser keeps the piece selected.
 6. **The activity says what, not which.** Others see "drew a card" from [[server:activityText]], which never names a hidden piece.
 7. **The hand is drawn.** In the drawing player's browser, [[app:HandTray]] shows their hand from the view; the other browsers show the new count next to the player's name ([[app/Players.tsx]]).
 

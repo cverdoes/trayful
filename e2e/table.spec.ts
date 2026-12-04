@@ -30,6 +30,19 @@ test('plays a hand: draw, flip, undo, shuffle and restack', async ({ page }) => 
     .poll(async () => ((await table(page)).objects[top] as Piece).face)
     .not.toBe(faceBefore);
   await page.screenshot({ path: 'test-results/flipped.png' });
+  // Turning it over changes the id the page knows it by (face down, a stand-in), and
+  // it stays selected under the new one: pointing elsewhere, F flips it back.
+  await expect.poll(() => selectedOneOnTable(page)).toBe(true);
+  const away = await screen(page, drawn.pos[0], drawn.pos[1] + 150);
+  await page.mouse.move(away.x, away.y);
+  await expect.poll(() => hovered(page)).toBeUndefined();
+  await page.keyboard.press('f');
+  await expect.poll(async () => ((await table(page)).objects[top] as Piece).face).toBe(faceBefore);
+  await expect.poll(() => selectedOneOnTable(page)).toBe(true);
+  await page.keyboard.press('f');
+  await expect
+    .poll(async () => ((await table(page)).objects[top] as Piece).face)
+    .not.toBe(faceBefore);
   await page.keyboard.press('Control+z');
   await expect.poll(async () => ((await table(page)).objects[top] as Piece).face).toBe(faceBefore);
 
@@ -97,3 +110,11 @@ const hoveredFace = (page: Page) =>
     };
     return hovered === undefined ? undefined : table?.objects[hovered]?.face;
   });
+
+/** Whether one piece is selected, under an id the page's table knows it by. */
+function selectedOneOnTable(page: Page): Promise<boolean> {
+  return page.evaluate(() => {
+    const { selection, table } = window.__trayful!.store.getState();
+    return selection.length === 1 && table?.objects[selection[0]!] !== undefined;
+  });
+}
