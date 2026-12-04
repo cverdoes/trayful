@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { route, showDesignPage, showTypeInAddress, type DesignPage } from '../route';
+import { route, showDesignPage, showTypeInAddress, useAddress } from '../route';
 import { useStore } from '../store';
 import { migrateProject } from './api';
 import { ModeTitle } from '../ModeTitle';
@@ -34,7 +34,8 @@ export function Designer() {
   const view = useStore((s) => s.view);
   const host = useStore((s) => s.me?.host);
   const newTypeOpen = useDesign((s) => s.newTypeOpen);
-  const [page, setPage] = useState(() => route().page);
+  useAddress();
+  const { page } = route();
   useFollowProject();
   usePlayKey();
   const shown = useDesign((s) => s.draft?.id);
@@ -45,10 +46,6 @@ export function Designer() {
   if (!view) return <div className="loading">Loading…</div>;
   if (!host) return <div className="loading">Only the host can design components.</div>;
   if (view.legacy) return <MigrateNotice project={view.project} />;
-  const show = (to: DesignPage) => {
-    showDesignPage(to);
-    setPage(to);
-  };
   const tab = (label: string, chosen: boolean, onClick: () => void) => (
     <button
       type="button"
@@ -64,9 +61,9 @@ export function Designer() {
       <header className="toolbar">
         <ModeTitle mode="design" />
         <nav className="design-tabs" aria-label="Pages">
-          {tab('Components', page === 'components', () => show('components'))}
-          {tab('Tray', page === 'tray', () => show('tray'))}
-          {tab('Assets', page === 'assets', () => show('assets'))}
+          {tab('Components', page === 'components', () => showDesignPage('components'))}
+          {tab('Tray', page === 'tray', () => showDesignPage('tray'))}
+          {tab('Assets', page === 'assets', () => showDesignPage('assets'))}
         </nav>
       </header>
       {page === 'assets' && <AssetsPage />}

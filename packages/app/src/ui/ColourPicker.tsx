@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type ReactNode,
 } from 'react';
+import { Button } from './Button';
 import { Icon } from './Icon';
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -48,6 +49,7 @@ export function ColourPicker({
   colours,
   fields = [],
   player = false,
+  onNameColours,
   onChange,
 }: Readonly<{
   id?: string;
@@ -60,6 +62,8 @@ export function ColourPicker({
   fields?: readonly string[];
   /** Whether to offer the colour of the component's player kit, `{{player}}`. */
   player?: boolean;
+  /** Takes the person to where the project's colours are named. */
+  onNameColours?: () => void;
   onChange: (value: string | undefined) => void;
 }>) {
   // The button the picker hangs from, while it is open.
@@ -96,6 +100,7 @@ export function ColourPicker({
             fields={player && !fields.includes('player') ? [...fields, 'player'] : fields}
             onPick={pick}
             onCustom={onChange}
+            onNameColours={onNameColours}
           />
         </Popover>
       )}
@@ -122,12 +127,14 @@ function PickerBody({
   fields,
   onPick,
   onCustom,
+  onNameColours,
 }: Readonly<{
   value: string | undefined;
   colours: Readonly<Record<string, string>>;
   fields: readonly string[];
   onPick: (value: string | undefined) => void;
   onCustom: (value: string | undefined) => void;
+  onNameColours?: () => void;
 }>) {
   const named = Object.entries(colours);
   const choice = (to: string | undefined, text: string, look: string) => (
@@ -163,8 +170,16 @@ function PickerBody({
         })}
       </ul>
       <CustomColour value={value} colours={colours} onChange={onCustom} />
-      {named.length === 0 && (
-        <p className="ui-colour-hint">Name colours on the Assets page to list them here.</p>
+      {onNameColours ? (
+        <p className="ui-colour-hint">
+          <Button variant="quiet" onClick={onNameColours}>
+            {named.length === 0 ? 'Name colours on the Assets page' : 'Name a colour on Assets'}
+          </Button>
+        </p>
+      ) : (
+        named.length === 0 && (
+          <p className="ui-colour-hint">Name colours on the Assets page to list them here.</p>
+        )
       )}
     </>
   );

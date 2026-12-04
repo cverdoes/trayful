@@ -129,13 +129,14 @@ export function showPlaytest(id?: string): void {
   addressChanged();
 }
 
-/** Puts the design page shown in the address, without reloading. */
+/** Shows another design page, putting it in the address without reloading. */
 export function showDesignPage(page: DesignPage): void {
   const params = new URLSearchParams(location.search);
   params.delete('assets');
   params.delete('tray');
   if (page !== 'components') params.set(page, '');
   history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
+  addressChanged();
 }
 
 /** Puts the type shown in design mode in the address, so a reload or a shared link shows it again. */

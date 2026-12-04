@@ -2,6 +2,7 @@
 // problems found at its path in the type.
 import { formatPath, type ComponentType } from '@trayful/formats/browser';
 import { useId, useState, type ReactNode } from 'react';
+import { showDesignPage } from '../../route';
 import { useStore } from '../../store';
 import { ColourPicker } from '../../ui/ColourPicker';
 import { useDesign } from '../store';
@@ -256,6 +257,7 @@ export function ColorInput({
       colours={colours}
       fields={fields ? colourFields(typeFields) : []}
       player={fields}
+      onNameColours={() => showDesignPage('assets')}
       onChange={onChange}
     />
   );

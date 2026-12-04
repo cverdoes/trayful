@@ -155,6 +155,15 @@ test('a colour is picked from the project colours, or typed in', async ({ page }
   await expect(picker).toBeHidden();
   await waitSaved(page);
   await expect.poll(async () => (await savedType(page, 'tile'))?.face?.fill).toBe('#123456');
+
+  // The picker leads to the Assets page, where colours get their names.
+  await face.getByRole('button', { name: 'Fill' }).click();
+  await picker.getByRole('button', { name: 'Name a colour on Assets' }).click();
+  await expect(page).toHaveURL(/[?&]assets/);
+  await expect(page.getByRole('button', { name: 'Assets', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 test('labels have a page of their own, opened from the main page or the canvas', async ({
