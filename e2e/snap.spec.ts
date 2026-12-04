@@ -67,7 +67,8 @@ test('a pile spreads out and any card can be taken from it', async ({ page }) =>
   await drag(page, [deck.pos[0], deck.pos[1]], [deck.pos[0], deck.pos[1]]);
   await page.keyboard.press('v');
   await expect.poll(async () => ((await table(page)).objects[DECK] as Stack).layout).toBe('fan');
-  await page.getByRole('button', { name: 'Spread' }).click();
+  await page.getByRole('button', { name: 'More for the selection' }).click();
+  await page.getByRole('menuitem', { name: 'Spread' }).click();
   await expect.poll(async () => ((await table(page)).objects[DECK] as Stack).layout).toBe('spread');
   await page.screenshot({ path: 'test-results/spread.png' });
 

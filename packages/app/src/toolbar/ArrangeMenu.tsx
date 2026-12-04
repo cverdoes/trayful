@@ -39,11 +39,6 @@ export function ArrangeMenu() {
     };
   });
   return (
-    <Menu
-      label="Arrange"
-      button={{ kind: 'secondary', icon: 'grid', text: 'Arrange' }}
-      align="start"
-      items={items}
-    />
+    <Menu label="Arrange" button={{ kind: 'icon', icon: 'grid' }} align="start" items={items} />
   );
 }

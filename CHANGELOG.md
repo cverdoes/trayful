@@ -7,6 +7,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 - **Delete a playtest.** On the **Playtests** page, the bin in a playtest's row, or **Delete** on its own page, deletes a finished playtest's log after you confirm.
 - A card you turn over stays selected, so pressing **F** again turns it back. Before, turning a card face up or down dropped it from the selection.
 - A playtest's timeline lines up each time with its line of text.
+- **A calmer toolbar.** The actions for what you selected are icons, named with their keys in their tooltips; the ones used now and then (**Deal…**, **Look…**, fan or pile, lock) wait in a menu after them, and **Arrange** and **Send to** are icons too. The table's name is a quiet menu after the project's, for the host only, and on a window up to 1200 px wide the Design, Play and Playtests switch shows only its icons.
 - Agents can save the table as a setup with the new `save_setup` tool, as **Save as setup…** in the **More** menu does.
 - A playtest log no longer records an extra version of the components, or one that does not match its fingerprint, when a project file is saved while Trayful is reading the files.
 - **Order the cards in your hand.** Drag a card onto another in your hand to move it there, or press the sort button to put cards of a kind together. The `order` command takes `hand:<player id>` for this.
