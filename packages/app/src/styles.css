@@ -98,11 +98,44 @@ body,
   white-space: nowrap;
 }
 
+/*
+ * The table's name, after the project's: a quiet word that opens the host's list of
+ * tables, rather than a form field.
+ */
+.table-toolbar .table-menu {
+  /* As wide as the name, not as the longest table in the list. */
+  field-sizing: content;
+  max-width: 160px;
+  padding: 0 var(--tf-space-1);
+  border-color: transparent;
+  background: transparent;
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-sm);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.table-toolbar .table-menu:hover,
+.table-toolbar .table-menu:focus-visible {
+  border-color: var(--tf-outline);
+  color: var(--tf-text);
+}
+
+.table-toolbar span.table-menu {
+  cursor: default;
+}
+
 .table-toolbar .selection {
-  flex: 1;
+  /* As wide as its icons, so the menu of further actions follows right after them. */
+  flex: 0 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
+}
+
+/* Undo and what follows keep to the right end of the bar. */
+.table-toolbar .history {
+  margin-left: auto;
 }
 
 .table-toolbar .group > button {
@@ -123,6 +156,13 @@ body,
   border-left: 1px solid var(--tf-outline);
 }
 
+/* Leave room for the selection's actions: the modes show only their icons on the table. */
+@media (max-width: 1200px) {
+  .table-toolbar .ui-mode-switch .ui-mode-label {
+    display: none;
+  }
+}
+
 /* Narrow windows: players show as coloured dots (their names are in the tooltips). */
 @media (max-width: 900px) {
   .table-toolbar .players {
@@ -141,8 +181,8 @@ body,
     display: none;
   }
 
-  .table-toolbar .table-and-players select {
-    max-width: 120px;
+  .table-toolbar .table-menu {
+    max-width: 100px;
   }
 }
 
@@ -1376,6 +1416,17 @@ ol.design-layers {
   border-top: 1px solid var(--tf-outline);
 }
 
+.design-section {
+  position: relative;
+}
+
+/* The question mark sits at the end of the heading's line. */
+.design-section > .ui-help {
+  position: absolute;
+  top: 16px;
+  right: 0;
+}
+
 .design-section > details > summary {
   display: flex;
   align-items: center;
@@ -2253,6 +2304,8 @@ ol.design-layers {
 
 .playtest-timeline li {
   display: flex;
+  /* The small time and the larger text sit on one line, so they share a baseline. */
+  align-items: baseline;
   gap: var(--tf-space-3);
   padding: var(--tf-space-1) 0;
 }
@@ -2263,7 +2316,6 @@ ol.design-layers {
   font-family: var(--tf-font-mono);
   font-size: var(--tf-text-xs);
   font-style: normal;
-  line-height: 20px;
 }
 
 .playtest-timeline li:not(.playtest-change, .playtest-note) {
@@ -2580,4 +2632,76 @@ ol.design-layers {
   display: flex;
   align-items: center;
   gap: var(--tf-space-1);
+}
+
+/* A page of the documentation, at `?docs=`: plain reading, one column. */
+.docs-page {
+  position: fixed;
+  inset: 0;
+  overflow-y: auto;
+  padding: var(--tf-space-5) var(--tf-space-4) var(--tf-space-6);
+  background: var(--tf-surface);
+  color: var(--tf-text);
+}
+
+.docs-nav,
+.docs-text {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.docs-nav {
+  font-size: var(--tf-text-sm);
+}
+
+.docs-page a {
+  color: var(--tf-focus);
+}
+
+.docs-text {
+  line-height: 1.6;
+}
+
+.docs-text h1,
+.docs-text h2,
+.docs-text h3 {
+  font-family: var(--tf-font-heading);
+  line-height: 1.25;
+}
+
+.docs-text code {
+  padding: 0 0.25em;
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-surface-raised);
+  font-family: var(--tf-font-mono);
+  font-size: 0.9em;
+}
+
+.docs-text pre {
+  overflow-x: auto;
+  padding: var(--tf-space-3);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-raised);
+}
+
+.docs-text pre code {
+  padding: 0;
+}
+
+.docs-text table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.docs-text th,
+.docs-text td {
+  padding: var(--tf-space-1) var(--tf-space-2);
+  border: 1px solid var(--tf-outline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.docs-text :target {
+  scroll-margin-top: var(--tf-space-4);
 }

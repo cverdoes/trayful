@@ -10,6 +10,7 @@ import { MarkDialog } from './table/MarkDialog';
 import { Activity, ErrorToast, Problems } from './Notices';
 import { InviteDialog } from './toolbar/Invite';
 import { Designer } from './design/Designer';
+import { DocsPage } from './docs/DocsPage';
 import { ClosedScreen, ExpiredInviteScreen, HandTray, JoinScreen } from './Players';
 import { PlaytestsPage } from './playtests/PlaytestsPage';
 import { PrintPage } from './print/PrintPage';
@@ -30,6 +31,8 @@ export function App() {
   const gate = useStore((s) => s.gate);
   // The components page needs no table, so it shows whatever the connection says.
   if (route().ui) return <UiPage />;
+  // The documentation needs no table either.
+  if (route().docs) return <DocsPage />;
   // Where the server sends an invite link it does not know.
   if (route().expiredInvite) return <ExpiredInviteScreen />;
   if (fatal) return <div className="loading">{fatal}</div>;

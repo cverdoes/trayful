@@ -8,7 +8,7 @@ import {
   type TableObject,
   type TableState,
 } from '../table/state.js';
-import type { Listener } from '../engine.js';
+import type { HistoryStep, Listener } from '../engine.js';
 
 /**
  * What one player may know about a table. Pieces in other players' hands and in
@@ -195,15 +195,44 @@ export class AliasBook implements Aliases {
    * Keeps the stand-ins in step with a change to the table. After a shuffle, a new
    * order, an undo or a whole new table nobody may follow a hidden piece by its
    * stand-in id, so those get new ones.
+   *
+   * Returns the pieces the change named that `actor` now knows by another name, old
+   * name to new: a card they turned face up loses its stand-in, and one they turned
+   * face down gets one. They know which piece they acted on, so this tells them
+   * nothing new, and lets them keep it selected.
    */
-  follow(change: Parameters<Listener>[1], state: TableState): void {
+  follow(
+    change: Parameters<Listener>[1],
+    state: TableState,
+    before: TableState,
+    actor?: string,
+  ): Record<string, string> {
     const { command } = change;
+    const named = change.kind === 'apply' && actor ? idsIn(command) : [];
+    const old = this.namesOf(before, named, actor);
     if (change.kind !== 'apply' || command.type === 'replace') this.clear();
     else if (command.type === 'shuffle' || command.type === 'order') {
       const stack = state.objects[command.id];
       if (stack?.kind === 'stack') this.forget(stack.items);
     }
     this.prune(state);
+    const now = this.namesOf(state, named, actor);
+    return Object.fromEntries(
+      [...old].flatMap(([id, name]) => {
+        const renamed = now.get(id);
+        return renamed && renamed !== name ? [[name, renamed]] : [];
+      }),
+    );
+  }
+
+  /** How `viewer` knows each of the pieces `ids` on a table: by its stand-in while hidden. */
+  private namesOf(state: TableState, ids: readonly string[], viewer: string | undefined) {
+    const names = new Map<string, string>();
+    for (const id of ids) {
+      const piece = state.objects[id];
+      if (piece?.kind === 'piece') names.set(id, isHidden(piece, viewer) ? this.alias(id) : id);
+    }
+    return names;
   }
 
   /**
@@ -263,4 +292,11 @@ export function withoutOtherHands(state: TableState, viewer: string | undefined)
     ),
   );
   return { ...state, objects, ...counts(state, (id) => id) };
+}
+
+/** The objects a command names by id, such as the pieces it flips or moves. */
+function idsIn(command: HistoryStep): readonly string[] {
+  if ('ids' in command) return command.ids;
+  if ('id' in command) return [command.id];
+  return [];
 }

@@ -94,7 +94,8 @@ function HistoryButtons() {
 
 /**
  * What can be done with the selected objects. Only the actions that apply are
- * shown, so the bar stays short; the help lists all of them with their keys.
+ * shown, so the bar stays short: the common ones as icons, the rest in a menu after
+ * them. The help lists all of them with their keys.
  */
 function SelectionButtons() {
   // Re-render when the table or selection changes, since they decide which actions apply.
@@ -102,16 +103,33 @@ function SelectionButtons() {
   useStore((s) => s.selection);
   useStore((s) => s.players);
   const buttons = selectionButtons(selectionActions());
+  // The rare ones wait in the menu only beside common ones, so a lone Lock still shows.
+  const common = buttons.filter((button) => !button.rare);
+  const shown = common.length ? common : buttons;
+  const rare = common.length ? buttons.filter((button) => button.rare) : [];
   return (
     <>
       <div className="group selection" role="group" aria-label="Selected pieces">
-        {buttons.length ? (
-          buttons.map((button) => <ToolButton key={button.label} {...button} />)
+        {shown.length ? (
+          shown.map((button) => <ToolButton key={button.label} {...button} />)
         ) : (
           <span className="muted hint">Select a piece to see what you can do with it</span>
         )}
       </div>
       {/* Outside the scrolling row of actions, so their lists are not cut off. */}
+      {rare.length > 0 && (
+        <Menu
+          label="More for the selection"
+          button={{ kind: 'icon', icon: 'down' }}
+          align="start"
+          items={rare.map((button) => ({
+            label: button.label,
+            icon: button.icon,
+            hint: tipOf(button),
+            onSelect: () => button.onClick?.(),
+          }))}
+        />
+      )}
       <ArrangeMenu />
       <SendTo />
     </>
@@ -128,7 +146,7 @@ function SendTo() {
   return (
     <Menu
       label="Send to"
-      button={{ kind: 'secondary', icon: 'move', text: 'Send to' }}
+      button={{ kind: 'icon', icon: 'move' }}
       align="start"
       items={to.map((surface) => ({
         label: surface.name,
@@ -153,20 +171,23 @@ function MoreActions() {
   );
 }
 
-/** A quiet button for an action on the selection: its icon, and its name unless the icon says it. */
-function ToolButton({ label, title, keys, icon, iconOnly, onClick }: Readonly<ButtonProps>) {
-  const tip = [title ?? label, keys && `(${keys})`].filter(Boolean).join(' ');
+/** What an action's tooltip says: its name, or what it does, and its key. */
+function tipOf({ label, title, keys }: ButtonProps): string {
+  return [title ?? label, keys && `(${keys})`].filter(Boolean).join(' ');
+}
+
+/** An icon button for an action on the selection; its tooltip names it, with its key. */
+function ToolButton(button: Readonly<ButtonProps>) {
   return (
     <button
       type="button"
-      className={iconOnly ? 'ui-icon-button' : 'ui-button ui-button-quiet'}
-      title={tip}
-      aria-label={title ?? label}
-      disabled={!onClick}
-      onClick={onClick}
+      className="ui-icon-button"
+      title={tipOf(button)}
+      aria-label={button.label}
+      disabled={!button.onClick}
+      onClick={button.onClick}
     >
-      {icon && <Icon name={icon} size={iconOnly ? 20 : 16} />}
-      {!iconOnly && label}
+      <Icon name={button.icon} size={20} />
     </button>
   );
 }

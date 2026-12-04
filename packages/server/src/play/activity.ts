@@ -9,6 +9,7 @@ import {
   type Aliases,
   type Command,
   type HistoryStep,
+  type Listener,
   type Motion,
   type TableView,
 } from '@trayful/core';
@@ -161,7 +162,7 @@ export function originsOf(before: TableState, after: TableState): Record<string,
  * The pieces and stacks on the table that a change touched, as a spectator sees them:
  * nothing in a hand or a bag, and no face-down piece, so the list gives nothing away.
  */
-export function changedInSight(before: TableState, after: TableState): string[] {
+function changedInSight(before: TableState, after: TableState): string[] {
   const inSight = (o: TableObject | undefined) =>
     o !== undefined && onTable(o) && !(o.kind === 'piece' && isHidden(o, undefined));
   const ids = new Set([...Object.keys(before.objects), ...Object.keys(after.objects)]);
@@ -169,6 +170,22 @@ export function changedInSight(before: TableState, after: TableState): string[] 
     const [was, is] = [before.objects[id], after.objects[id]];
     return was !== is && (inSight(was) || inSight(is));
   });
+}
+
+/** The event feed's entry for a change to the table, in the words of what made it. */
+export function changedEvent(
+  activity: Activity | undefined,
+  change: Parameters<Listener>[1]['kind'],
+  before: TableState,
+  after: TableState,
+) {
+  return {
+    kind: 'changed' as const,
+    change,
+    ...(activity?.player ? { player: activity.player, name: activity.name } : {}),
+    text: activity?.text ?? 'caught up with the project files',
+    objects: changedInSight(before, after),
+  };
 }
 
 /** Where a draw took its pieces from, when that is worth saying: a bag, or a pile's bottom. */

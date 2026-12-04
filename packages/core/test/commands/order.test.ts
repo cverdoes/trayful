@@ -49,7 +49,7 @@ describe('putting a pile in a new order', () => {
     const before = book.alias(top);
     const command: Command = { type: 'order', id: DECK, items: [...itemsOf(setUp)] };
     const after = run(setUp, command);
-    book.follow({ kind: 'apply', command }, after);
+    book.follow({ kind: 'apply', command }, after, setUp);
     expect(book.alias(top)).not.toBe(before);
   });
 });

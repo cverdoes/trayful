@@ -32,6 +32,8 @@ export function TableMenu() {
       .then((p: ProjectSummary[]) => setProjects(p));
   useEffect(refresh, []);
   if (!view) return null;
+  // Switching and making tables is the host's: a guest plays at the table they were invited to.
+  if (!host) return <span className="table-menu muted">{view.table}</span>;
   const tables = projects.find((p) => p.id === view.project)?.tables ?? [view.table];
   const onChange = (value: string) =>
     choose(value, view, tables).catch((err: unknown) => {
@@ -41,6 +43,7 @@ export function TableMenu() {
 
   return (
     <select
+      className="table-menu"
       aria-label="Table"
       value={`${view.project}/${view.table}`}
       onFocus={refresh}
@@ -62,19 +65,15 @@ export function TableMenu() {
           ))}
         </optgroup>
       ))}
-      {host && (
-        <optgroup label="This table">
-          <option value={NEW}>New table…</option>
-          <option value={DUPLICATE}>Duplicate this table…</option>
-          <option value={RENAME}>Rename this table…</option>
-          <option value={DELETE}>Delete this table…</option>
-        </optgroup>
-      )}
-      {host && (
-        <optgroup label="Projects">
-          <option value={NEW_PROJECT}>New project…</option>
-        </optgroup>
-      )}
+      <optgroup label="This table">
+        <option value={NEW}>New table…</option>
+        <option value={DUPLICATE}>Duplicate this table…</option>
+        <option value={RENAME}>Rename this table…</option>
+        <option value={DELETE}>Delete this table…</option>
+      </optgroup>
+      <optgroup label="Projects">
+        <option value={NEW_PROJECT}>New project…</option>
+      </optgroup>
     </select>
   );
 }

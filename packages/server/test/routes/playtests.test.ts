@@ -93,4 +93,22 @@ describe('the host playtests', () => {
     });
     expect(guest.status).toBe(403);
   });
+  it('delete a playtest that has ended, to the host only', async () => {
+    const { id } = (await (await post('/api/playtest/start')).json()) as { id: string };
+    const remove = (headers: Record<string, string> = {}, which = id) =>
+      fetch(`${server.url}/api/playtests/${which}`, { method: 'DELETE', headers });
+
+    const recording = await remove();
+    expect(recording.status).toBe(400);
+    expect(await recording.json()).toEqual({ error: 'End the playtest before you delete it.' });
+    await post('/api/playtest/end');
+    expect(await get(`/api/playtests/${id}/replay`)).toMatchObject({ id });
+
+    expect((await remove({ 'x-forwarded-for': '203.0.113.9' })).status).toBe(403);
+    expect(await (await remove()).json()).toEqual({ id });
+    expect(await get('/api/playtests')).toEqual({ playtests: [] });
+    expect((await fetch(`${server.url}/api/playtests/${id}/replay`)).status).toBe(400);
+    expect((await remove()).status).toBe(400);
+    expect((await remove({}, '..%2Ftrayful.yaml')).status).toBe(400);
+  });
 });

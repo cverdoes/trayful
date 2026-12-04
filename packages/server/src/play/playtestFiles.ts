@@ -1,5 +1,5 @@
 // Where playtest logs live in a project, and reading them back.
-import { lstat, readdir, readFile } from 'node:fs/promises';
+import { lstat, readdir, readFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { PlaytestLine, type ComponentType, type PlaytestStart } from '@trayful/formats';
 
@@ -43,6 +43,18 @@ export async function playtestFiles(projectDir: string): Promise<PlaytestFile[]>
       return { id, file: path.join(dir, name), recording };
     })
     .sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
+}
+
+/**
+ * Deletes a finished playtest's log, found by id among the project's own logs, and
+ * returns its file. One still recording is refused, since the table writes to it.
+ */
+export async function deletePlaytest(projectDir: string, id: string): Promise<string> {
+  const log = (await playtestFiles(projectDir)).find((f) => f.id === id);
+  if (!log) throw new PlaytestError(`There is no playtest "${id}".`);
+  if (log.recording) throw new PlaytestError('End the playtest before you delete it.');
+  await rm(log.file);
+  return log.file;
 }
 
 /** The file a finished playtest's log moves to. */

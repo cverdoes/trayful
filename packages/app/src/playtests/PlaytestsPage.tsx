@@ -5,11 +5,12 @@ import { ModeTitle } from '../ModeTitle';
 import { openPlay } from '../modes';
 import { route, showPlaytest } from '../route';
 import { useStore } from '../store';
-import { Button } from '../ui/Button';
+import { Button, IconButton } from '../ui/Button';
 import { EmptyState } from '../ui/EmptyState';
 import { PageHeader } from '../ui/PageHeader';
 import { fetchPlaytests, type PlaytestSummary } from './api';
 import { duration, versionOf, when } from './format';
+import { removePlaytest } from './remove';
 import { startRecording } from './PlaytestChip';
 import { PlaytestView } from './PlaytestView';
 
@@ -40,7 +41,7 @@ type Listing = { playtests: PlaytestSummary[]; unreadable?: string[] } | { error
 
 /** Every playtest of the project, newest first, and a way to start one at this table. */
 function PlaytestList({ project, table }: Readonly<{ project: string; table: string }>) {
-  const listing = useListing(project);
+  const [listing, reload] = useListing(project);
   const recording = useStore((s) => !!s.playtest);
   const start = () => {
     startRecording({ project, table });
@@ -78,7 +79,10 @@ function PlaytestList({ project, table }: Readonly<{ project: string; table: str
           Start one here or from the table's More menu. Every move is recorded until you end it.
         </EmptyState>
       ) : (
-        <PlaytestTable playtests={[...listing.playtests].reverse()} />
+        <PlaytestTable
+          playtests={[...listing.playtests].reverse()}
+          onDelete={(p) => void removePlaytest(project, p).then((gone) => gone && reload())}
+        />
       )}
       {listing.unreadable && (
         <p className="muted">Some logs could not be read: {listing.unreadable.join(', ')}.</p>
@@ -87,9 +91,10 @@ function PlaytestList({ project, table }: Readonly<{ project: string; table: str
   );
 }
 
-/** The project's playtests, fetched again whenever one starts or ends. */
-function useListing(project: string): Listing | undefined {
+/** The project's playtests, fetched again whenever one starts or ends, or on `reload`. */
+function useListing(project: string): [Listing | undefined, () => void] {
   const [listing, setListing] = useState<Listing>();
+  const [asked, setAsked] = useState(0);
   const running = useStore((s) => s.playtest?.id);
   useEffect(() => {
     let current = true;
@@ -100,11 +105,14 @@ function useListing(project: string): Listing | undefined {
     return () => {
       current = false;
     };
-  }, [project, running]);
-  return listing;
+  }, [project, running, asked]);
+  return [listing, () => setAsked((n) => n + 1)];
 }
 
-function PlaytestTable({ playtests }: Readonly<{ playtests: PlaytestSummary[] }>) {
+function PlaytestTable({
+  playtests,
+  onDelete,
+}: Readonly<{ playtests: PlaytestSummary[]; onDelete: (playtest: PlaytestSummary) => void }>) {
   return (
     <table className="playtest-table">
       <thead>
@@ -117,6 +125,7 @@ function PlaytestTable({ playtests }: Readonly<{ playtests: PlaytestSummary[] }>
           <th scope="col">Notes</th>
           <th scope="col">Rating</th>
           <th scope="col">Version</th>
+          <th scope="col" aria-label="Actions" />
         </tr>
       </thead>
       <tbody>
@@ -134,6 +143,16 @@ function PlaytestTable({ playtests }: Readonly<{ playtests: PlaytestSummary[] }>
             <td>{p.notes}</td>
             <td>{p.rating ?? '–'}</td>
             <td className="playtest-version">{versionOf(p)}</td>
+            <td>
+              {!p.recording && (
+                <IconButton
+                  icon="trash"
+                  label={`Delete the playtest from ${when(p.started)}`}
+                  title="Delete playtest"
+                  onClick={() => onDelete(p)}
+                />
+              )}
+            </td>
           </tr>
         ))}
       </tbody>

@@ -73,6 +73,11 @@ export type ServerMessage =
       untouched?: true;
       /** Who made this change and what it was, so people watching can follow along. */
       activity?: Activity;
+      /**
+       * Only to the player who made the change: pieces of theirs that now go by another
+       * id, old to new, such as a card they turned face down, so it stays selected.
+       */
+      renamed?: Record<string, string>;
     }
   | { type: 'error'; message: string; requestId?: string }
   /** A command sent with a `requestId` was applied. */

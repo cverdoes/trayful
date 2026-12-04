@@ -12,7 +12,7 @@ The components page has three parts:
 
 - **Components** on the left lists every component in the project, grouped by what it is (pieces, zones, dice and counters), with how many of each are in the box.
 - The **preview** in the middle draws the component at its real proportions, front and back, on a 5 mm grid.
-- The **panel** on the right builds the component up step by step, top to bottom: **Basics**, **What it is**, its **Face**, what it does, its **Back** once it has one, and its drop areas. Click a section's heading to fold it away when you are done with it; it stays folded as you move between components, until you reload the page.
+- The **panel** on the right builds the component up step by step, top to bottom: **Basics**, **What it is**, its **Face**, what it does, its **Back** once it has one, and its drop areas. Click a section's heading to fold it away when you are done with it; it stays folded as you move between components, until you reload the page. The **?** at the end of a section's heading says in a sentence or two what the section is for; click it to keep it open, and **Learn more** opens the page of this guide that says more, in a new tab. The pages come from the Trayful you run, so they match its version and work without the internet.
 
 ## Make a new component
 

@@ -11,6 +11,7 @@ import { projectId, useDesign } from '../store';
 import { inKit, withKit, withKey, type TrayData } from '../tray/tray';
 import { Checkbox, NumberInput, Row, Select } from './controls';
 import { Section } from './Section';
+import { HELP } from './help';
 
 const NO_KIT: KitColor[] = [];
 const NO_COLOURS: Record<string, string> = {};
@@ -18,7 +19,7 @@ const NO_COLOURS: Record<string, string> = {};
 export function KitSection({ id }: Readonly<{ id: string }>) {
   const colors = useStore((s) => s.view?.playerColors ?? NO_KIT);
   return (
-    <Section title="Player kit">
+    <Section title="Player kit" help={HELP.playerKit}>
       <KitColors colors={colors} />
       <KitMembership id={id} players={colors.length} />
     </Section>
