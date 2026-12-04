@@ -30,7 +30,12 @@ describe('loading a project in the first format', () => {
     const old = (await loadProject(legacy)).project!;
     const current = (await loadProject(example)).project!;
     expect(current.legacy).toBe(false);
-    expect(old.components).toEqual(current.components);
+    // By hand, the example's workers and score markers became player kits: the colour
+    // they had as `color` is now their kit's, as `player`.
+    const firstFormat = current.components.map(({ kit, ...spec }) =>
+      kit ? { ...spec, data: { color: kit } } : spec,
+    );
+    expect(old.components).toEqual(firstFormat);
     expect(old.decks).toEqual(current.decks);
     // The first format had only the two-player setup; later setups came after it.
     expect(old.setups).toEqual({ '2-player': current.setups['2-player'] });
@@ -46,7 +51,12 @@ describe('loading a project in the first format', () => {
     const current = (await loadProject(example)).project!;
     expect(Object.keys(old.types).sort()).toEqual(Object.keys(current.types).sort());
     for (const id of ['worker', 'score-marker']) {
-      expect(written(old.types[id]!), id).toEqual(written(current.types[id]!));
+      const type = written(current.types[id]!);
+      expect(written(old.types[id]!), id).toEqual({
+        ...type,
+        fields: { color: { enum: ['red', 'green'] } },
+        face: { ...type.face, fill: '{{color}}' },
+      });
     }
     // By hand, the example's coin counter became a gold disc.
     const coins = written(current.types.coins!);

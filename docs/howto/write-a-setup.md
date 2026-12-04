@@ -105,7 +105,26 @@ steps:
 - `players: [3, 4]` runs a step only with those counts.
 - `to: hand` in a `for: seat` step deals into each seat's hand, one card at a time round the table. Nobody needs to sit down first: the cards wait at the seat, hidden from everyone, and the seat's chip says how many. Whoever sits there picks them up, and **Start over** deals straight into the hands of the players already seated.
 
-Two examples ship with Trayful: Harvest Moon's `2-player-farms` gives each seat a farm and deals two cards into each seat's hand, and Six Rows' `any-count` is for one or two players, with the spare sheet in a box.
+### Seats from the player kits
+
+When the project lists [player colours](../reference/players-and-hands.md#player-kits), a setup with `players` or a `for` step can leave out `seats`: it gets one seat for each colour, with the colour as its id, name and tint. `place: { kit: '{seat}' }` in a `for: seat` step then puts each player's kit at their seat, every piece of it that no earlier step placed:
+
+```yaml
+kind: setup
+players: { min: 2, max: 4 } # needs four player colours
+steps:
+  - for: seat
+    place: score-marker.{seat}
+    at: main-board/score-track/0
+  - for: seat
+    place: { kit: '{seat}' } # the rest of the kit: the workers
+    at: [0, 0]
+    surface: '{seat}'
+```
+
+`kit` takes a colour, or its number among the player colours from 1, so `kit: '{n}'` works with seats of your own too. Without a setup, a fresh table lays each player's kit out on rows of its own.
+
+Two examples ship with Trayful: Harvest Moon's `2-player-farms` gives each seat a farm with its player's kit on it and deals two cards into each seat's hand, and Six Rows' `any-count` is for one or two players, with the spare sheet in a box.
 
 **New table** and **Start over** ask how many players to set up for. Once people have sat down at a table set up for another count, **Set up for the 3 players here** in the **More** menu sets it up again for them, keeping everyone in their seat; while nothing but sitting down has happened, the host is offered the same in the toolbar.
 

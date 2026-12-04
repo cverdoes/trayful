@@ -169,12 +169,14 @@ describe('renaming and uploading in the designer', () => {
     expect(type.reply).toMatchObject({ id: 'farmer', types: { farmer: 'library/pieces.yaml' } });
     expect(type.reply.types).not.toHaveProperty('worker');
 
-    const field = await send('POST', '/api/types/farmer/fields/color/rename', { to: 'colour' });
-    expect(field.reply).toMatchObject({
-      field: 'colour',
-      types: { farmer: 'library/pieces.yaml' },
+    const field = await send('POST', '/api/types/action-card/fields/suit/rename', {
+      to: 'family',
     });
-    expect(server.workspace.project().types.farmer!.fields).toHaveProperty('colour');
+    expect(field.reply).toMatchObject({
+      field: 'family',
+      types: { 'action-card': 'library/cards.yaml' },
+    });
+    expect(server.workspace.project().types['action-card']!.fields).toHaveProperty('family');
   });
 
   it('explains a rename it cannot make', async () => {
@@ -222,20 +224,25 @@ describe('renaming and uploading in the designer', () => {
   });
 
   it('sets and takes out the player colours', async () => {
-    const set = await send('PUT', '/api/player-colors', { colors: ['red', 'green'] });
-    expect(set).toEqual({ status: 200, reply: { colors: ['red', 'green'] } });
-    expect(server.workspace.project().manifest.playerColors).toEqual(['red', 'green']);
+    const colors = ['red', 'green', 'blue'];
+    const set = await send('PUT', '/api/player-colors', { colors });
+    expect(set).toEqual({ status: 200, reply: { colors } });
+    expect(server.workspace.project().manifest.playerColors).toEqual(colors);
+    expect(server.workspace.project().components.map((c) => c.id)).toContain('worker.blue.5');
     expect((await send('PUT', '/api/player-colors', { colors: 'red' })).status).toBe(400);
     expect((await send('PUT', '/api/player-colors', { colors: ['Red Farm'] })).status).toBe(400);
-    expect((await send('PUT', '/api/player-colors', { colors: [] })).status).toBe(200);
-    expect(server.workspace.project().manifest.playerColors).toBeUndefined();
+    // The workers and score markers are player kits, which need colours to be made in.
+    const none = await send('PUT', '/api/player-colors', { colors: [] });
+    expect(none.status).toBe(400);
+    expect(none.reply.error).toMatch(/no player colours/);
+    expect(server.workspace.project().manifest.playerColors).toEqual(colors);
   });
 
   it('lets only the host rename and upload', async () => {
     const remote = { 'x-forwarded-for': '203.0.113.9' };
     const rename = await send('POST', '/api/types/worker/rename', { to: 'farmer' }, remote);
     expect(rename.status).toBe(403);
-    const field = await send('POST', '/api/types/worker/fields/color/rename', { to: 'c' }, remote);
+    const field = await send('POST', '/api/types/d6/fields/value/rename', { to: 'v' }, remote);
     expect(field.status).toBe(403);
     const upload = await send('POST', '/api/assets/images', { file: 'a.svg', base64: '' }, remote);
     expect(upload.status).toBe(403);
@@ -245,7 +252,7 @@ describe('renaming and uploading in the designer', () => {
     expect(color.status).toBe(403);
     const kit = await send('PUT', '/api/player-colors', { colors: ['red'] }, remote);
     expect(kit.status).toBe(403);
-    expect(server.workspace.project().manifest.playerColors).toBeUndefined();
+    expect(server.workspace.project().manifest.playerColors).toEqual(['red', 'green']);
     expect(server.workspace.project().types.worker).toBeDefined();
   });
 });

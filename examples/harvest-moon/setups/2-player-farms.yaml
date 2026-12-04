@@ -17,12 +17,13 @@ steps:
   - for: seat
     deal: { from: actions, to: hand, count: 2 }
   - for: seat
-    place: worker.{seat}
-    at: [0, 0]
-    surface: '{seat}'
-  - for: seat
     place: score-marker.{seat}
     at: main-board/score-track/0
+  # The rest of each player's kit, their workers, goes to their farm.
+  - for: seat
+    place: { kit: '{seat}' }
+    at: [0, 0]
+    surface: '{seat}'
   - place: coins
     at: main-board/supply
   - place: d6

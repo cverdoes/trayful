@@ -29,16 +29,12 @@ describe('renaming a type', () => {
   it('renames it in the library, the inventory and the setups, and nowhere else', async () => {
     const cards = await read('library/cards.yaml');
     const pieces = await read('library/pieces.yaml');
+    const farms = await read('setups/2-player-farms.yaml');
     const result = await renameType(workspace, projectId(), 'worker', 'farmer');
 
     expect(result).toEqual({
       id: 'farmer',
-      files: [
-        'library/pieces.yaml',
-        'inventory.yaml',
-        'setups/2-player-farms.yaml',
-        'setups/2-player.yaml',
-      ],
+      files: ['library/pieces.yaml', 'inventory.yaml', 'setups/2-player.yaml'],
     });
     expect(await read('library/pieces.yaml')).toBe(
       pieces.replace('accepts: [worker]', 'accepts: [farmer]').replace('id: worker', 'id: farmer'),
@@ -46,7 +42,8 @@ describe('renaming a type', () => {
     expect(await read('library/cards.yaml')).toBe(cards);
     expect(await read('inventory.yaml')).toContain('  - component: farmer\n');
     expect(await read('setups/2-player.yaml')).toContain('  - place: farmer\n');
-    expect(await read('setups/2-player-farms.yaml')).toContain('    place: farmer.{seat}\n');
+    // It places the workers as part of each player's kit, which names no type.
+    expect(await read('setups/2-player-farms.yaml')).toBe(farms);
     expect(workspace.project().types.worker).toBeUndefined();
     expect(componentsOf('farmer').map((c) => c.id)).toContain('farmer.red.1');
     expect(componentsOf('worker')).toEqual([]);
@@ -183,14 +180,32 @@ describe('renaming a field', () => {
   });
 
   it('renames the keys of `each` entries', async () => {
-    const result = await renameField(workspace, projectId(), 'worker', {
+    const flag = [
+      '  - id: flag',
+      '    size: 10',
+      '    is: piece',
+      '    fields:',
+      '      color: { enum: [red, green] }',
+      '    face:',
+      "      fill: '{{color}}'",
+      '',
+    ].join('\n');
+    await writeFile(
+      path.join(dir, 'library/pieces.yaml'),
+      (await read('library/pieces.yaml')) + flag,
+    );
+    const entry = '  - component: flag\n    each: { color: [red, green] }\n    count: 2\n';
+    await writeFile(path.join(dir, 'inventory.yaml'), (await read('inventory.yaml')) + entry);
+    await workspace.reload(projectId());
+
+    const result = await renameField(workspace, projectId(), 'flag', {
       from: 'color',
       to: 'colour',
     });
     expect(result.files).toEqual(['library/pieces.yaml', 'inventory.yaml']);
-    expect(await read('inventory.yaml')).toContain('each: { colour: [red, green] }\n    count: 5');
+    expect(await read('inventory.yaml')).toContain('each: { colour: [red, green] }\n    count: 2');
     expect(await read('library/pieces.yaml')).toContain("fill: '{{colour}}'");
-    expect(componentsOf('worker')[0]!.data).toEqual({ colour: 'red' });
+    expect(componentsOf('flag')[0]!.data).toEqual({ colour: 'red' });
   });
 
   it('refuses names that are taken, invalid or unknown', async () => {

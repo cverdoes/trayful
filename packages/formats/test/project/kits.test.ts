@@ -1,11 +1,11 @@
-import { mkdtemp, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { componentFields } from '../../src/components/component.js';
 import { formatDiagnostic } from '../../src/diagnostics.js';
 import { loadProject } from '../../src/loading/load.js';
-import { kitColorProblems, kitColors } from '../../src/project/kits.js';
+import { kitColorOf, kitColorProblems, kitColors, withKitSeats } from '../../src/project/kits.js';
 
 const LIBRARY = [
   'kind: library',
@@ -19,8 +19,8 @@ const LIBRARY = [
   '  - { id: coin, size: 10, is: piece, fields: { player: string } }',
 ].join('\n');
 
-/** Loads a project with these player colours and inventory entries. */
-async function load(colors: string | undefined, entries: string[]) {
+/** Loads a project with these player colours and inventory entries, and setups. */
+async function load(colors: string | undefined, entries: string[], setups: string[] = []) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'trayful-kits-'));
   const files: Record<string, string> = {
     'trayful.yaml': [
@@ -38,12 +38,14 @@ async function load(colors: string | undefined, entries: string[]) {
       ...entries,
     ].join('\n'),
   };
+  await mkdir(path.join(dir, 'setups'));
+  for (const [i, setup] of setups.entries()) files[`setups/s${i + 1}.yaml`] = setup;
   for (const [file, text] of Object.entries(files)) await writeFile(path.join(dir, file), text);
   return loadProject(dir);
 }
 
-const messages = async (colors: string | undefined, entries: string[]) =>
-  (await load(colors, entries)).diagnostics.map((d) => formatDiagnostic(d));
+const messages = async (colors: string | undefined, entries: string[], setups?: string[]) =>
+  (await load(colors, entries, setups)).diagnostics.map((d) => formatDiagnostic(d));
 
 describe('player kits', () => {
   it('make one set per player colour, with count copies each and the colour as player', async () => {
@@ -122,5 +124,73 @@ describe('kitColors', () => {
     expect(
       componentFields({ id: 'w', size: 1, is: 'piece', face: { fill: '{{player}}' } }).player,
     ).toEqual({ type: 'string', optional: true });
+  });
+});
+
+describe('setups with player kits', () => {
+  const worker = ['  - { component: worker, kit: true, count: 2 }'];
+  const forSeats = "kind: setup\nsteps:\n  - { for: seat, place: { kit: '{seat}' }, at: [0, 0] }\n";
+
+  it('seat a player at each colour when a setup for players lists no seats', async () => {
+    const result = await load('[red, { color: forest, name: Forest farm }]', worker, [
+      forSeats,
+      'kind: setup\nsteps:\n  - { place: worker, at: [0, 0] }\n',
+    ]);
+    expect(result.diagnostics).toEqual([]);
+    expect(result.project!.setups.s1!.seats).toEqual([
+      { id: 'red', color: 'red' },
+      { id: 'forest', name: 'Forest farm', color: 'forest' },
+    ]);
+    expect(result.project!.setups.s2!.seats).toBeUndefined();
+    expect(result.project!.components[0]!.kit).toBe('red');
+  });
+
+  it('report a kit placed with no player colours', async () => {
+    expect(
+      await messages(
+        undefined,
+        [],
+        ['kind: setup\nsteps:\n  - { place: { kit: red }, at: [0, 0] }\n'],
+      ),
+    ).toEqual([
+      'setups/s1.yaml:3:16  error  There are no player colours to place kits of. List them as "playerColors" in trayful.yaml. (at steps[0].place.kit)',
+    ]);
+  });
+
+  it('report a kit that is no colour, and more players than colours', async () => {
+    expect(
+      await messages('[red]', worker, [
+        'kind: setup\nplayers: { min: 1, max: 2 }\nsteps:\n  - { place: { kit: blue }, at: [0, 0] }\n',
+      ]),
+    ).toEqual([
+      'setups/s1.yaml:2:1  error  2 players need 2 seats; there are 1. Without "seats", there is one for each of the "playerColors" in trayful.yaml. (at players)',
+    ]);
+    expect(
+      await messages('[red]', worker, [
+        'kind: setup\nsteps:\n  - { place: { kit: blue }, at: [0, 0], shuffle: true }\n',
+      ]),
+    ).toEqual([
+      'setups/s1.yaml:3:16  error  "blue" is not a player colour. Name one of red, or its number from 1. (at steps[0].place.kit)',
+      'setups/s1.yaml:3:41  error  Only a deck can be shuffled. (at steps[0].shuffle)',
+    ]);
+  });
+});
+
+describe('kit seats and colours', () => {
+  const colors = kitColors({ playerColors: ['red', 'blue'] });
+
+  it('names a colour by itself or by its number from 1', () => {
+    expect(kitColorOf('blue', colors)).toBe('blue');
+    expect(kitColorOf('1', colors)).toBe('red');
+    expect(kitColorOf('3', colors)).toBeUndefined();
+    expect(kitColorOf('green', colors)).toBeUndefined();
+  });
+
+  it("leaves a setup's own seats, and a setup without colours, as they are", () => {
+    const seats = [{ id: 'north' }];
+    const setup = { kind: 'setup' as const, players: 1, seats, steps: [] };
+    expect(withKitSeats(setup, colors).seats).toBe(seats);
+    expect(withKitSeats({ ...setup, seats: undefined }, []).seats).toBeUndefined();
+    expect(withKitSeats({ ...setup, seats: undefined }, colors).seats).toHaveLength(2);
   });
 });

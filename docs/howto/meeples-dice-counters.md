@@ -11,24 +11,30 @@ Small pieces are components like any other: a meeple or a token is a `piece` wit
   size: 16
   is: piece
   rotates: true
-  fields:
-    color: { enum: [red, green] }
   face:
     shape: meeple
-    fill: '{{color}}'
+    fill: '{{player}}'
 ```
 
-`shape: meeple` draws a meeple silhouette, filled with `fill`. Here the colour is a field, so one component covers both players. A meeple has one side and does not stack, so it leaves out `flippable` and `stackable`. In the inventory, `each` makes one design per value, and `count` copies of each:
+`shape: meeple` draws a meeple silhouette, filled with `fill`. `{{player}}` is the colour of the player whose kit the meeple is part of, so one component covers every player. A meeple has one side and does not stack, so it leaves out `flippable` and `stackable`. The player colours are listed once, in `trayful.yaml`:
+
+<!-- example: examples/harvest-moon/trayful.yaml -->
+
+```yaml
+playerColors: [red, green]
+```
+
+In the inventory, `kit: true` makes the meeple part of the player kit, with `count` copies for each player:
 
 <!-- example: examples/harvest-moon/inventory.yaml -->
 
 ```yaml
 - component: worker
-  each: { color: [red, green] }
+  kit: true
   count: 5
 ```
 
-That is ten workers: `worker.red.1` to `worker.red.5` and `worker.green.1` to `worker.green.5`.
+That is ten workers: `worker.red.1` to `worker.red.5` and `worker.green.1` to `worker.green.5`. A colour added to `playerColors` later gets five workers of its own. See [Player kits](../reference/players-and-hands.md#player-kits) for the rest.
 
 ## Tokens
 

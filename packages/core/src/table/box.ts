@@ -57,3 +57,24 @@ export function rows(items: Sized[], origin: Vec2, width: number): Map<string, V
   }
   return out;
 }
+
+/**
+ * Lays groups of objects out as `rows` does, each group starting on a row of its own
+ * below the one before, such as every player's kit on rows of its own.
+ */
+export function groupedRows(groups: Sized[][], origin: Vec2, width: number): Map<string, Vec2> {
+  const out = new Map<string, Vec2>();
+  let top = origin[1];
+  for (const group of groups) {
+    if (group.length === 0) continue;
+    const placed = rows(group, [origin[0], top], width);
+    let bottom = top;
+    for (const { id, size } of group) {
+      const pos = placed.get(id)!;
+      out.set(id, pos);
+      bottom = Math.max(bottom, pos[1] + size[1] / 2);
+    }
+    top = bottom + GAP;
+  }
+  return out;
+}

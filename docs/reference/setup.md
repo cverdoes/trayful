@@ -12,7 +12,7 @@ Setups are scripted starting layouts in `setups/*.yaml`. A new table runs the se
 | `name` | text |  | Display name. Default: the file name. |
 | `description` | text |  |  |
 | `players` | [SetupPlayers](#setupplayers) |  | How many players the setup is for: a number, or `{ min, max }` for a range. A new table is set up for `min` players unless asked for another count. |
-| `seats` | list of [SetupSeat](#setupseat) |  | Seats for the players, in order. Those in play come first among the surfaces, made before the steps run. With no `players`, the setup is for as many players as it has seats. |
+| `seats` | list of [SetupSeat](#setupseat) |  | Seats for the players, in order. Those in play come first among the surfaces, made before the steps run. With no `players`, the setup is for as many players as it has seats. With `players` or a `for` step, and no seats, there is one seat for each of the manifest's `playerColors`, with the colour as its id. |
 | `surfaces` | list of [SetupSurface](#setupsurface) |  | Surfaces besides the Centre and the seats, such as a box for what is not played, made before the steps run. Default: only the Centre. |
 | `steps` | list of [SetupStep](#setupstep) | yes | Run in order on an empty table. |
 
@@ -62,7 +62,7 @@ Put components or a deck somewhere on the table.
 
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
-| `place` | text or object | yes | A component id from a library (places every one of them in the inventory), the id of one of them, the start of their ids up to a dot (`worker.red` places `worker.red.1`, `worker.red.2`, …), or `{ deck: <name> }`. |
+| `place` | text or object or object | yes | A component id from a library (places every one of them in the inventory), the id of one of them, the start of their ids up to a dot (`worker.red` places `worker.red.1`, `worker.red.2`, …), `{ deck: <name> }`, or `{ kit: <colour> }` for that player's kit: every component of it no earlier step has placed. |
 | `at` | [Target](#target) or map of text to [Target](#target) | yes | Where it goes, or a place for each player count, such as `{ 2: [0, 0], 3: [100, 0] }`. |
 | `face` | `"up"`, `"down"` |  | Turn face up or down. |
 | `surface` | text or `"{seat}"` |  | Surface an `[x, y]` position in `at` or `to` is on, from the setup's `surfaces` or `seats`, or `{seat}` for the seat a `for` step is repeated for. Default: the Centre. |

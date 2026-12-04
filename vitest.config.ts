@@ -34,7 +34,7 @@ export default defineConfig({
       thresholds: {
         autoUpdate: (measured, previous) => Math.max(previous, Math.floor(measured) - 2),
         'packages/core/src/**': { statements: 95, branches: 92, functions: 97, lines: 96 },
-        'packages/formats/src/**': { statements: 95, branches: 93, functions: 97, lines: 96 },
+        'packages/formats/src/**': { statements: 95, branches: 94, functions: 97, lines: 96 },
         'packages/server/src/**': { statements: 92, branches: 83, functions: 94, lines: 94 },
         'packages/owner/src/**': { statements: 90, branches: 77, functions: 93, lines: 93 },
         'packages/cli/src/**': { statements: 92, branches: 88, functions: 87, lines: 94 },

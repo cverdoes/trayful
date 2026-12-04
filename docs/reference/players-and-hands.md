@@ -56,7 +56,7 @@ components:
 
 Each kit component has its colour as `player`, so a face drawn with `fill: '{{player}}'` takes the colour of its kit; `{{player}}` works anywhere else a [template](faces-and-templates.md#templates) does too. An entry with `items` or `from` puts the colour after the design, as in `role-card.farmer.red`, and cannot also use `each`.
 
-The box always holds a kit in every colour, as tables follow the inventory. A setup decides which ones are in play, with `for: seat` steps such as `place: worker.{seat}` when the seat ids are the colours, and `for: other-seats` steps for the rest (see [Setup](setup.md)). Taking a colour out of `playerColors` takes its kit out of the box, and off open tables.
+The box always holds a kit in every colour, as tables follow the inventory; a table without a setup lays each kit out on rows of its own. A setup decides which ones are in play. One with `players` or a `for` step and no `seats` gets a seat for each colour, in order, and `place: { kit: '{seat}' }` in a `for: seat` step puts the kit of each seat in play there; `for: other-seats` steps deal with the rest (see [Write a setup](../howto/write-a-setup.md#seats-from-the-player-kits)). Taking a colour out of `playerColors` takes its kit out of the box, and off open tables.
 
 ## What each player sees
 

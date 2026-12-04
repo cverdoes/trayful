@@ -170,6 +170,24 @@ describe('applySetup', () => {
   });
 });
 
+describe('a table out of the box', () => {
+  it("lays each player's kit out on rows of its own, below everything else", () => {
+    const table = box();
+    const ys = (match: (id: string) => boolean) =>
+      Object.values(table.objects)
+        .filter((o) => !(o.kind === 'piece' && o.parent) && match(o.id))
+        .map((o) => o.pos[1]);
+    const kit = (color: string) => (id: string) =>
+      id.endsWith(`.${color}`) || id.includes(`.${color}.`);
+    const others = ys((id) => !kit('red')(id) && !kit('green')(id));
+    const red = ys(kit('red'));
+    const green = ys(kit('green'));
+    expect(red).toHaveLength(6);
+    expect(Math.max(...others)).toBeLessThan(Math.min(...red));
+    expect(Math.max(...red)).toBeLessThan(Math.min(...green));
+  });
+});
+
 describe('setups with surfaces', () => {
   const surfaces: SetupSurface[] = [
     { id: 'red', name: 'Red player', seat: true },
@@ -203,6 +221,41 @@ describe('setups with surfaces', () => {
     expect(red).toHaveLength(5);
     expect(red.every((o) => o.surface === 'red')).toBe(true);
     expect(piece(table, 'worker.green.1').surface).toBeUndefined();
+  });
+
+  it("places what is left of a player's kit, named by its colour or its number", () => {
+    const table = runWith(
+      surfaces,
+      { place: 'worker.red.1', at: [0, 0] },
+      { place: { kit: 'red' }, at: [0, 0], surface: 'red' },
+      { place: { kit: '2' }, at: [0, 0], surface: 'blue' },
+    );
+    const on = (surface: string) =>
+      Object.values(table.objects)
+        .filter((o) => o.surface === surface)
+        .map((o) => o.id)
+        .sort();
+    expect(on('red')).toEqual([
+      'score-marker.red',
+      'worker.red.2',
+      'worker.red.3',
+      'worker.red.4',
+      'worker.red.5',
+    ]);
+    expect(on('blue')).toEqual([
+      'score-marker.green',
+      ...[1, 2, 3, 4, 5].map((n) => `worker.green.${n}`),
+    ]);
+    expect(piece(table, 'worker.red.1').surface).toBeUndefined();
+  });
+
+  it('says when a kit is not a player colour, or has nothing left to place', () => {
+    expect(() => run({ place: { kit: 'blue' }, at: [0, 0] })).toThrow(
+      /step 1: "blue" is not a player colour/,
+    );
+    expect(() =>
+      run({ place: { kit: 'red' }, at: [0, 0] }, { place: { kit: '1' }, at: [0, 0] }),
+    ).toThrow(/step 2: Nothing of the red kit is left to place/);
   });
 
   it('deals cards onto a surface', () => {
