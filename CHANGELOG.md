@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- A card you turn over stays selected, so pressing **F** again turns it back. Before, turning a card face up or down dropped it from the selection.
 - A playtest's timeline lines up each time with its line of text.
 - Agents can save the table as a setup with the new `save_setup` tool, as **Save as setup…** in the **More** menu does.
 - A playtest log no longer records an extra version of the components, or one that does not match its fingerprint, when a project file is saved while Trayful is reading the files.

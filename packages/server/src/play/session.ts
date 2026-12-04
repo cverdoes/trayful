@@ -130,24 +130,21 @@ export class TableSession {
     let before = engine.state;
     engine.subscribe((state, change) => {
       this.revision++;
-      this.aliases.follow(change, state);
+      // Whoever sees everything knows every piece by its own id, so nothing is renamed.
+      const player = this.activity?.player;
+      const actor = player && !this.seesEverything(player) ? player : undefined;
+      const renamed = this.aliases.follow(change, state, before, actor);
       if (this.activity) {
         const text = activities.landedText(this.activity.text, change.command, state);
         this.activity = { ...this.activity, text, from: activities.originsOf(before, state) };
       }
-      const event = this.events.push({
-        kind: 'changed',
-        change: change.kind,
-        ...(this.activity?.player
-          ? { player: this.activity.player, name: this.activity.name }
-          : {}),
-        text: this.activity?.text ?? 'caught up with the project files',
-        revision: this.revision,
-        objects: activities.changedInSight(before, state),
-      });
+      const changed = activities.changedEvent(this.activity, change.kind, before, state);
+      const event = this.events.push({ ...changed, revision: this.revision });
       this.playtests.changed(event, change.command, state);
       before = state;
-      for (const [listener, viewer] of this.listeners) listener(this.stateMessage(viewer));
+      for (const [listener, viewer] of this.listeners) {
+        listener(this.stateMessage(viewer, viewer === actor ? renamed : undefined));
+      }
       this.looking.follow(change, state, this.aliases);
       // Stand-in ids may have changed, and prompts name pieces by them.
       this.sendPrompts(this.playersWaiting());
@@ -236,8 +233,8 @@ export class TableSession {
     };
   }
 
-  /** The table as one player may see it. */
-  stateMessage(viewer?: string): ServerMessage {
+  /** The table as one player may see it, with the pieces of theirs that changed name. */
+  stateMessage(viewer?: string, renamed: Record<string, string> = {}): ServerMessage {
     const state = this.viewFor(viewer);
     return {
       type: 'state',
@@ -250,6 +247,7 @@ export class TableSession {
       ...(this.activity
         ? { activity: activities.activityFor(this.activity, state, this.namesFor(viewer)) }
         : {}),
+      ...(Object.keys(renamed).length ? { renamed } : {}),
     };
   }
 

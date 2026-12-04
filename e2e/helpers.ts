@@ -9,7 +9,14 @@ declare global {
   // The test hook the app installs; see packages/app/src/App.tsx.
   interface Window {
     __trayful?: {
-      store: { getState(): { status: string; selection: string[]; hovered?: string } };
+      store: {
+        getState(): {
+          status: string;
+          selection: string[];
+          hovered?: string;
+          table?: { objects: Record<string, unknown> };
+        };
+      };
       worldToScreen(x: number, y: number, surface?: string): { x: number; y: number };
       faceToScreen?(side: 'front' | 'back', x: number, y: number): { x: number; y: number };
     };
