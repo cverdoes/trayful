@@ -58,7 +58,7 @@ function registerProjectViews({
   });
 }
 
-/** New projects, and new, duplicated and deleted tables, for the table menu in the browser. */
+/** New projects, and new, duplicated, renamed and deleted tables, for the table menu in the browser. */
 function registerTableMenu({ app, spaceOf, sessionFor, hostOnly }: RouteContext): void {
   app.post<{ Body: { name?: string } | undefined }>('/api/projects', async (request, reply) => {
     if (hostOnly(request, reply)) return;
@@ -86,6 +86,17 @@ function registerTableMenu({ app, spaceOf, sessionFor, hostOnly }: RouteContext)
         });
     return { project: session.projectId, table: session.tableName };
   });
+  app.post<{ Body: { project?: string; from?: string; to?: string } | undefined }>(
+    '/api/tables/rename',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const { workspace } = spaceOf(request);
+      const { project = workspace.active.projectId, from, to } = request.body ?? {};
+      if (!from || !to) return reply.code(400).send({ error: 'Give the table and its new name.' });
+      const session = await workspace.renameTable(project, from, to);
+      return { project: session.projectId, table: session.tableName };
+    },
+  );
   // The table as it lies now, written down as a setup in the project's files.
   app.post<{ Body: (TableQuery & { name?: string; replace?: boolean }) | undefined }>(
     '/api/setups',

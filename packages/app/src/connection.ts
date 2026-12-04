@@ -108,6 +108,13 @@ function open(previousAttempts: number): void {
       setTimeout(() => sendSnapshot(socket, message.id, message.surface), wait);
       return;
     }
+    if (message.type === 'moved') {
+      // The host renamed the table: follow it to its new name, keeping the rest of the address.
+      const params = new URLSearchParams(location.search);
+      params.set('table', message.table);
+      location.search = params.toString();
+      return;
+    }
     if (message.type === 'render-request') {
       // An agent asked to see a component; RenderJob draws it and answers.
       useStore.setState({ renderJob: { id: message.id, component: message.component } });

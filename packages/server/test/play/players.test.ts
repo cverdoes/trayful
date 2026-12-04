@@ -88,6 +88,29 @@ describe('Players', () => {
     await expect(players.welcomeBack(AGENT_PLAYER)).rejects.toThrow('No guest "claude"');
   });
 
+  it("moves a renamed table's invite, guests, engines and return links to its new name", async () => {
+    const players = await Players.open(new MemoryPlayerStore());
+    await players.host();
+    await players.join('Anna', 'guest');
+    const invite = await players.invite('game', 'table-1');
+    const old = await players.invite('game', 'later');
+    await players.grant('anna', ['game/table-1', 'game/later', 'other/table-1']);
+    await players.admitEngine('Referee', 'game/table-1', true);
+    const comeBack = await players.returnToken('anna', 'game', 'table-1');
+
+    await players.renameTable('game', 'table-1', 'later');
+    expect(players.byToken(invite.token)).toEqual({ ...invite, table: 'later' });
+    // The invite the new name had before, from a table deleted since, no longer lets anyone in.
+    expect(players.byToken(old.token)).toBeUndefined();
+    expect(players.tablesOf('anna')).toEqual(['game/later', 'other/table-1']);
+    expect(players.seesEverything('referee', 'game/later')).toBe(true);
+    expect(players.seesEverything('referee', 'game/table-1')).toBe(false);
+    expect(await players.useReturnToken(comeBack)).toMatchObject({
+      project: 'game',
+      table: 'later',
+    });
+  });
+
   it('lists the guests invited to a table', async () => {
     const players = await Players.open(new MemoryPlayerStore());
     await players.host();

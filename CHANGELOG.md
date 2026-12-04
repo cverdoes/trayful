@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Rename a table.** **Rename this table…** in the table menu gives the table a new name. Everyone at it follows it there, and its invite link and the guests let into it move along. Agents have a `rename_table` tool.
 - Agents can save the table as a setup with the new `save_setup` tool, as **Save as setup…** in the **More** menu does.
 - A playtest log no longer records an extra version of the components, or one that does not match its fingerprint, when a project file is saved while Trayful is reading the files.
 - **Order the cards in your hand.** Drag a card onto another in your hand to move it there, or press the sort button to put cards of a kind together. The `order` command takes `hand:<player id>` for this.

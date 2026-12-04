@@ -340,11 +340,6 @@ export class TableSession {
     }
   }
 
-  /** Number of browsers (or other clients) watching the table. */
-  get watchers(): number {
-    return this.listeners.size;
-  }
-
   /**
    * Asks the watching browsers to render the whole of a surface (the Centre unless
    * named), and resolves with the first PNG back.
@@ -492,12 +487,14 @@ export class TableSession {
     return this.saving;
   }
 
-  async close(): Promise<void> {
-    this.pictures.cancelAll('The server is stopping.');
+  /** Closes the table, saved. `movedTo` tells everyone at it the table's new name. */
+  async close(movedTo?: string): Promise<void> {
+    this.pictures.cancelAll(movedTo ? 'The table was renamed.' : 'The server is stopping.');
     this.prompts.dispose();
     this.events.close();
     await this.playtests.close();
     await this.save();
+    if (movedTo) this.broadcast({ type: 'moved', table: movedTo });
     this.listeners.clear();
   }
 }

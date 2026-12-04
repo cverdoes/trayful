@@ -45,7 +45,7 @@ Every change is written to your project files, so you can read, edit or commit i
 | Tool                                                                                                                   | What it does                                                        |
 | ---------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `list_projects`                                                                                                        | Every project with its tables and any problems in its files         |
-| `open_table`, `duplicate_table`, `delete_table`                                                                        | Switch to, copy or delete a table; a new table name creates one     |
+| `open_table`, `duplicate_table`, `rename_table`, `delete_table`                                                        | Switch to, copy or delete a table; a new table name creates one     |
 | `save_setup`                                                                                                           | Write the table as it lies into a setup, as **Save as setup…** does |
 | `create_project`                                                                                                       | A new project from the starter template                             |
 | `validate_project`                                                                                                     | Reload the files and report problems, after editing by hand         |

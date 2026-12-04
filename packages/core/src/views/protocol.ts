@@ -114,6 +114,8 @@ export type ServerMessage =
    * and whenever one starts or ends; left out when none is running.
    */
   | { type: 'playtest'; playtest?: PlaytestStatus }
+  /** The host renamed the table: it goes on under this name, and this one is closed. */
+  | { type: 'moved'; table: string }
   /**
    * For an engine following the table: what happened, and the `next` to pass as `since`
    * when it reconnects. `missed` says older events were dropped before it caught up.

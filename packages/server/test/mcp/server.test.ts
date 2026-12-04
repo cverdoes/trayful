@@ -82,6 +82,7 @@ describe('MCP tools', () => {
         'redo',
         'remove_surface',
         'remove_type',
+        'rename_table',
         'rename_field',
         'rename_image',
         'rename_type',
@@ -250,7 +251,10 @@ describe('MCP tools', () => {
     expect(list.active.table).toBe('empty');
     expect(list.projects[0].tables).toEqual(['copy', 'empty', 'table-1']);
     expect((await call(client, 'delete_table', { table: 'empty' })).text).toMatch(/open another/);
-    expect((await call(client, 'delete_table', { table: 'copy' })).isError).toBeFalsy();
+    expect((await call(client, 'rename_table', { from: 'copy', to: 'spare' })).text).toBe(
+      'Renamed table "copy" to "spare".',
+    );
+    expect((await call(client, 'delete_table', { table: 'spare' })).isError).toBeFalsy();
     expect((await call(client, 'create_project', { name: 'X' })).text).toMatch(
       /^Created project "x"/,
     );

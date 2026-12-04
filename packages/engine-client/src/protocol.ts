@@ -259,6 +259,7 @@ export type TableMessage =
   | { type: 'project'; view: { project: string; name: string; table: string; version: number } }
   | { type: 'problems'; problems: string[] }
   | { type: 'playtest'; playtest?: { id: string; started: string; notes: number } }
+  | { type: 'moved'; table: string }
   | { type: 'pointed'; player: string; at: [number, number]; surface?: string }
   | { type: 'looking'; look?: { pile: string; top?: number; cards: Piece[] } }
   | { type: 'lookers'; lookers: { player: string; pile: string; top?: number }[] }

@@ -7,7 +7,7 @@ import { GitError } from '../../src/git/git.js';
 import { GitLink } from '../../src/git/link.js';
 import { FreshError, Repository } from '../../src/git/repository.js';
 import { playtestFiles, readPlaytest } from '../../src/play/playtestFiles.js';
-import { createProjectFolder } from '../../src/projects/workspace.js';
+import { createProjectFolder } from '../../src/projects/starter.js';
 import { makeRemote, pushFromLaptop, sh, type Remote } from './remote.js';
 
 async function connected(
