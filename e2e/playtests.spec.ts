@@ -108,3 +108,35 @@ test('a guest who joins brings the offer to record, adds a note with N and answe
   await expect(answers).toContainText('Nora: A bigger market');
   await context.close();
 });
+
+test('the host deletes a finished playtest, from its page and from the list', async ({ page }) => {
+  const at = { project: PROJECT, table: 'table-1' };
+  for (let i = 0; i < 2; i++) {
+    expect((await page.request.post('/api/playtest/start', { data: at })).ok()).toBe(true);
+    expect((await page.request.post('/api/playtest/end', { data: at })).ok()).toBe(true);
+  }
+  await page.goto(`/?project=${PROJECT}&playtests`);
+  const rows = page.locator('.playtest-table tbody tr');
+  await expect(rows.nth(1)).toBeVisible();
+  const before = await rows.count();
+  expect(before).toBeGreaterThanOrEqual(2);
+
+  // From its own page: asked first, then back to the list without it.
+  await page.locator('.playtest-open').first().click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: 'Delete this playtest?' });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Playtests' })).toBeVisible();
+  await expect(rows).toHaveCount(before - 1);
+
+  // From the list.
+  await rows
+    .first()
+    .getByRole('button', { name: /^Delete the playtest from/ })
+    .click();
+  await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(rows).toHaveCount(before - 2);
+});

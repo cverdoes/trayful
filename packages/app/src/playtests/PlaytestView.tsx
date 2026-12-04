@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import { PageHeader } from '../ui/PageHeader';
 import { fetchPlaytest, type PlaytestReading, type QuestionAnswers } from './api';
 import { duration, moment, toMarkdown, versionOf, when } from './format';
+import { removePlaytest } from './remove';
 import { Replay } from './Replay';
 
 /** A playtest's summary and timeline, with a way to copy it out as Markdown. */
@@ -44,6 +45,17 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
           <Button icon={copied ? 'check' : 'copy'} onClick={copy}>
             {copied ? 'Copied' : 'Copy as Markdown'}
           </Button>
+          {!reading.recording && (
+            <Button
+              variant="danger"
+              icon="trash"
+              onClick={() =>
+                void removePlaytest(project, reading).then((gone) => gone && showPlaytest())
+              }
+            >
+              Delete
+            </Button>
+          )}
         </div>
       </PageHeader>
       <div className={replayable ? 'playtest-replay' : undefined}>

@@ -71,6 +71,11 @@ export class PlaytestReplays {
     };
   }
 
+  /** Drops a log's replay, such as one of a playtest that was deleted. */
+  forget(file: string): void {
+    this.cache.delete(file);
+  }
+
   private async replayOf(file: string): Promise<Replay> {
     const { size, mtimeMs } = await stat(file);
     const stamp = `${size}:${mtimeMs}`;

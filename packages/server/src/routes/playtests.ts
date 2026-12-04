@@ -1,9 +1,11 @@
+import { deletePlaytest } from '../play/playtestFiles.js';
 import { listPlaytests, readPlaytestLog } from '../play/playtestReading.js';
 import type { RouteContext, TableQuery } from './context.js';
 
 /**
  * The host's playtests: starting and ending one at a table, and reading the logs back on
- * the Playtests page. Guests see only that a playtest is running, over the socket.
+ * the Playtests page, or deleting them. Guests see only that a playtest is running, over
+ * the socket.
  */
 export function registerPlaytestRoutes({
   app,
@@ -37,6 +39,19 @@ export function registerPlaytestRoutes({
       if (hostOnly(request, reply)) return;
       const dir = spaceOf(request).workspace.project(request.query.project).dir;
       return readPlaytestLog(dir, request.params.id, { moves: true });
+    },
+  );
+  app.delete<{ Params: { id: string }; Querystring: { project?: string } }>(
+    '/api/playtests/:id',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const { workspace } = spaceOf(request);
+      const file = await deletePlaytest(
+        workspace.project(request.query.project).dir,
+        request.params.id,
+      );
+      workspace.replays.forget(file);
+      return { id: request.params.id };
     },
   );
   app.get<{ Params: { id: string }; Querystring: { project?: string; step?: string } }>(
