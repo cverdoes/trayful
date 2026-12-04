@@ -3,7 +3,8 @@
 // pasting work as in a spreadsheet; see GridFrame.tsx and grid.ts.
 import { Icon } from '../../ui/Icon';
 import { columnWidths, pastedInto, type Cell } from './grid';
-import { AddRow, cellName, GridFrame, RowHead } from './GridFrame';
+import { ColumnEdge, GridCell } from './GridCell';
+import { AddRow, GridFrame, RowHead } from './GridFrame';
 import { ImageCell } from './ImageCell';
 import {
   nextColumn,
@@ -44,6 +45,7 @@ export function CsvGrid({
       size={{ rows: table.rows.length, cols: table.header.length, header: true }}
       trailing
       onPaste={paste}
+      cellText={({ row, col }) => (row < 0 ? table.header : (table.rows[row] ?? []))[col] ?? ''}
     >
       <CsvHeader table={table} columns={columns} onChange={onChange} />
       <tbody>
@@ -52,14 +54,14 @@ export function CsvGrid({
           <tr key={i}>
             <RowHead index={i} onRemove={() => setRows(replaced(table.rows, i, undefined))} />
             {table.header.map((name, j) => (
-              <td key={j} {...cellName({ row: i, col: j })}>
+              <GridCell key={j} at={{ row: i, col: j }}>
                 <CsvCell
                   column={columns.find((c) => c.name === name)}
                   label={`${columnName(table, j)}, row ${i + 1}`}
                   value={row[j] ?? ''}
                   onChange={(cell) => setRows(replaced(table.rows, i, replaced(row, j, cell)))}
                 />
-              </td>
+              </GridCell>
             ))}
             <td />
           </tr>
@@ -133,7 +135,7 @@ function CsvHeader({
         <th aria-hidden="true" />
         {table.header.map((h, j) => (
           // A column's name changes as it is typed, so its place identifies it here.
-          <th key={j} {...cellName({ row: -1, col: j })}>
+          <GridCell key={j} at={{ row: -1, col: j }} header>
             <div className="grid-head">
               <input
                 type="text"
@@ -153,7 +155,8 @@ function CsvHeader({
                 <Icon name="x" />
               </button>
             </div>
-          </th>
+            <ColumnEdge col={j} name={columnName(table, j)} />
+          </GridCell>
         ))}
         <th>
           <button

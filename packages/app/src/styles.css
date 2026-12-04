@@ -1698,6 +1698,40 @@ ol.design-layers {
   padding: 0;
 }
 
+/* A column's header has an edge to drag, to make the column wider or narrower. */
+.tray-grid thead th {
+  position: relative;
+}
+
+.grid-resize {
+  position: absolute;
+  top: 0;
+  right: -4px;
+  z-index: 1;
+  width: 7px;
+  height: 100%;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.grid-resize:hover,
+.grid-resize:active {
+  background: var(--tf-focus);
+  background-clip: content-box;
+  padding: 0 3px;
+}
+
+/* Once a column is dragged, the columns are as wide as they are set. */
+.tray-grid table.grid-sized {
+  width: max-content;
+  min-width: 0;
+}
+
+/* A block of cells picked with Shift or a drag, to copy or paste over. */
+.tray-grid .grid-picked {
+  background: var(--tf-selected);
+}
+
 .tray-grid .grid-gutter {
   width: 3em;
 }

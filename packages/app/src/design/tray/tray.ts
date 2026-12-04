@@ -248,7 +248,7 @@ export function entrySummary(
 }
 
 /** A CSV cell as a value of its field's kind; a row's `count` is a number. */
-function typedValue(name: string, text: string, field: NormalizedField | undefined): Scalar {
+export function typedValue(name: string, text: string, field: NormalizedField | undefined): Scalar {
   const kind: NormalizedField | undefined =
     name === 'count' ? { type: 'int', optional: true } : field;
   const coerced = kind ? coerceValue(kind, text, true) : { value: text };

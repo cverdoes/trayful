@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **The Tray's grids work more like a spreadsheet.** Pick a block of cells with Shift and the arrows, Shift-click or a drag, and copy it out; paste cells from a spreadsheet into designs typed in rows, as into a CSV file; and drag a column's edge to resize it.
 - The colour picker in the designer and the Tray leads to the **Assets** page, to name a colour there.
 - A git-backed Trayful whose fetch takes longer than its fetch interval no longer queues fetches up, which held back its commits.
 - **Rename a table.** **Rename this table…** in the table menu gives the table a new name. Everyone at it follows it there, and its invite link and the guests let into it move along. Agents have a `rename_table` tool.
