@@ -811,3 +811,55 @@
     display: none;
   }
 }
+
+/* A question mark with a word of explanation beside it, and a link to the docs. */
+.ui-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.ui-help-button {
+  display: inline-flex;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--tf-radius-sm);
+  background: none;
+  color: var(--tf-text-muted);
+  cursor: help;
+}
+
+.ui-help-button:hover,
+.ui-help-button[aria-expanded='true'] {
+  color: var(--tf-text);
+}
+
+.ui-help-button:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 1px;
+}
+
+.ui-help-text {
+  position: absolute;
+  top: calc(100% + var(--tf-space-1));
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-2);
+  width: 260px;
+  padding: var(--tf-space-3);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-overlay);
+  box-shadow: var(--tf-shadow-overlay);
+  color: var(--tf-text);
+  font-size: var(--tf-text-sm);
+  font-weight: normal;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.ui-help-text a {
+  align-self: flex-start;
+  color: var(--tf-focus);
+}
