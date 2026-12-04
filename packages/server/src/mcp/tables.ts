@@ -16,6 +16,7 @@ import {
 export function registerTableTools(server: McpServer, ctx: ToolContext): void {
   registerProjectList(server, ctx);
   registerTableFiles(server, ctx);
+  registerSaveSetup(server, ctx);
   registerProjectTools(server, ctx);
 }
 
@@ -77,7 +78,7 @@ function registerProjectList(server: McpServer, ctx: ToolContext): void {
   );
 }
 
-/** Copying and deleting saved tables, and saving one as a setup. */
+/** Copying, renaming and deleting saved tables. */
 function registerTableFiles(server: McpServer, ctx: ToolContext): void {
   const { workspace, session } = ctx;
   server.registerTool(
@@ -104,6 +105,52 @@ function registerTableFiles(server: McpServer, ctx: ToolContext): void {
   );
 
   server.registerTool(
+    'rename_table',
+    {
+      title: 'Rename a table',
+      description:
+        'Give a table a new name. Its invite link and the guests let into it move with it, and everyone at it follows it in their browser. Not while a playtest is recorded there.',
+      inputSchema: {
+        project: projectParam,
+        from: tableName.optional().describe('Table to rename. Default: the active table.'),
+        to: tableName,
+      },
+    },
+    async ({ project, from, to }) => {
+      try {
+        const projectId = project ?? session().projectId;
+        const renamed = from ?? session().tableName;
+        await workspace.renameTable(projectId, renamed, to);
+        return text(`Renamed table "${renamed}" to "${to}".`);
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+
+  server.registerTool(
+    'delete_table',
+    {
+      title: 'Delete a table',
+      description: 'Delete a saved table for good. The active table cannot be deleted.',
+      inputSchema: { project: projectParam, table: tableName },
+      annotations: { destructiveHint: true },
+    },
+    async ({ project, table }) => {
+      try {
+        await workspace.deleteTable(project ?? session().projectId, table);
+        return text(`Deleted table "${table}".`);
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+}
+
+/** Writing the table down as a setup in the project's files. */
+function registerSaveSetup(server: McpServer, ctx: ToolContext): void {
+  const { workspace, session } = ctx;
+  server.registerTool(
     'save_setup',
     {
       title: 'Save the table as a setup',
@@ -127,24 +174,6 @@ function registerTableFiles(server: McpServer, ctx: ToolContext): void {
         return text(
           `Saved the table as setup "${saved.id}" (${saved.file}).${hands} Start a table from it with open_table { table: "<new name>", setup: "${saved.id}" }.`,
         );
-      } catch (err) {
-        return failure(err);
-      }
-    },
-  );
-
-  server.registerTool(
-    'delete_table',
-    {
-      title: 'Delete a table',
-      description: 'Delete a saved table for good. The active table cannot be deleted.',
-      inputSchema: { project: projectParam, table: tableName },
-      annotations: { destructiveHint: true },
-    },
-    async ({ project, table }) => {
-      try {
-        await workspace.deleteTable(project ?? session().projectId, table);
-        return text(`Deleted table "${table}".`);
       } catch (err) {
         return failure(err);
       }

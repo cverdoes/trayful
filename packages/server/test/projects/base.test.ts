@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { adoptPlayers, markBase, resolveBase, otherFilesIn } from '../../src/projects/base.js';
-import { createProjectFolder } from '../../src/projects/workspace.js';
+import { createProjectFolder } from '../../src/projects/starter.js';
 
 /** A base folder with one project, `game`, in it. */
 async function scratchBase(): Promise<string> {

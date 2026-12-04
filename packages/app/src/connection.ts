@@ -1,7 +1,7 @@
 import type { ProjectView, ServerMessage } from '@trayful/core';
 import { landIn } from './motion/glides';
 import { settleIn } from './motion/motions';
-import { forgetJoin, route, tableQuery } from './route';
+import { followTable, forgetJoin, route, tableQuery } from './route';
 import { waitingForRepository } from './repository/api';
 import { snapshotTable } from './snapshot';
 import { dropWhileOffline, useStore, type Me } from './store';
@@ -106,6 +106,10 @@ function open(previousAttempts: number): void {
       const now = performance.now();
       const wait = Math.max(settleIn(moving, now), landIn(glides, now));
       setTimeout(() => sendSnapshot(socket, message.id, message.surface), wait);
+      return;
+    }
+    if (message.type === 'moved') {
+      followTable(message.table);
       return;
     }
     if (message.type === 'render-request') {

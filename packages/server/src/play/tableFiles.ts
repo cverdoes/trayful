@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import {
@@ -55,6 +56,26 @@ export const PROMPTS_SUFFIX = '.prompts.json';
 /** Where a table's open prompts wait while the server is stopped, beside the table file. */
 export function promptsFile(project: ResolvedProject, name: string): string {
   return path.join(project.dir, 'tables', `${name}${PROMPTS_SUFFIX}`);
+}
+
+/**
+ * Saves a table's file under another name, which the table then carries. `move` takes
+ * its open prompts along and removes the old file.
+ */
+export async function copyTableFile(
+  project: ResolvedProject,
+  from: string,
+  to: string,
+  { move = false } = {},
+): Promise<void> {
+  const state = fromTableFile(JSON.parse(await readFile(tableFile(project, from), 'utf8')));
+  await mkdir(path.dirname(tableFile(project, to)), { recursive: true });
+  await writeJson(tableFile(project, to), toTableFile({ ...state, table: to }));
+  if (!move) return;
+  if (existsSync(promptsFile(project, from))) {
+    await rename(promptsFile(project, from), promptsFile(project, to));
+  }
+  await rm(tableFile(project, from), { force: true });
 }
 
 /** Writes JSON to a temporary file first, so a crash never leaves half a file. */

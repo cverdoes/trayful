@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { createProjectFolder } from '../../src/projects/workspace.js';
+import { createProjectFolder } from '../../src/projects/starter.js';
 
 const identity = {
   ...process.env,

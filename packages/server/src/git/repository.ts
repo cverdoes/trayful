@@ -4,7 +4,7 @@ import path from 'node:path';
 import { slugify } from '@trayful/formats';
 import { projectDirs } from '../projects/base.js';
 import type { GitVersion } from '../play/playtest.js';
-import { createProjectFolder } from '../projects/workspace.js';
+import { createProjectFolder } from '../projects/starter.js';
 import { addToCone, baseIn, projectFolders, setCone } from './cone.js';
 import { git, GitError, writeAskpass, type GitAuthor, type GitOptions } from './git.js';
 import { checkOutBranch, commitTables, listBranches, startBranch } from './branches.js';

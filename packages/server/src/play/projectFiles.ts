@@ -12,8 +12,13 @@ import path from 'node:path';
 const NOT_DEFINITION = /(?:^|[\\/])(?:tables|playtests|node_modules|\.[^\\/]*)(?:[\\/]|$)/;
 
 /** Whether a file, by its path in the project, has no part in what the project defines. */
-export function notDefinition(file: string): boolean {
+function notDefinition(file: string): boolean {
   return NOT_DEFINITION.test(file);
+}
+
+/** Whether a change to `file` can be skipped. `.tmp` files are editors' half-written saves. */
+export function unwatched(file: string): boolean {
+  return notDefinition(file) || file.endsWith('.tmp');
 }
 
 /**

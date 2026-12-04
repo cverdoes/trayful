@@ -178,6 +178,31 @@ export class Players {
     return invite;
   }
 
+  /**
+   * Moves everything that names a table over to its new name: its invite, the guests
+   * and engines let into it, and return links to it. Whatever named the new name
+   * before, such as the invite of a table deleted earlier, goes.
+   */
+  async renameTable(project: string, from: string, to: string): Promise<void> {
+    const [was, now] = [tableKey(project, from), tableKey(project, to)];
+    const moved = (keys: string[] | undefined) =>
+      keys
+        ?.filter((key) => key !== now)
+        .map((key) => (key === was ? now : key))
+        .sort(byCodeUnit);
+    this.data.invites = this.data.invites
+      .filter((i) => i.project !== project || i.table !== to)
+      .map((i) => (i.project === project && i.table === from ? { ...i, table: to } : i));
+    for (const player of this.data.players) {
+      if (player.tables) player.tables = moved(player.tables);
+      if (player.fullView) player.fullView = moved(player.fullView);
+      if (player.comeBack?.project === project && player.comeBack.table === from) {
+        player.comeBack = { ...player.comeBack, table: to };
+      }
+    }
+    await this.store.save(this.data);
+  }
+
   /** The invite a token belongs to, if it is still valid. */
   byToken(token: string): Invite | undefined {
     return token ? this.data.invites.find((i) => i.token === token) : undefined;

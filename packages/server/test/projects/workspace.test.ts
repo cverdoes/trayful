@@ -14,7 +14,8 @@ import {
   setInventory,
   upsertType,
 } from '../../src/projects/authoring.js';
-import { createProjectFolder, Workspace } from '../../src/projects/workspace.js';
+import { createProjectFolder } from '../../src/projects/starter.js';
+import { Workspace } from '../../src/projects/workspace.js';
 import { examplePath } from '../paths.js';
 
 const example = examplePath('harvest-moon');
@@ -117,6 +118,41 @@ describe('Workspace', () => {
       /no table/,
     );
     await expect(ws.table('starter-game', 'Bad Name')).rejects.toThrow();
+  });
+
+  it('renames a table, and tells everyone at it where it went', async () => {
+    const ws = await open({ project: 'starter-game' });
+    const first = ws.active;
+    first.engine.dispatch({ type: 'shuffle', id: 'deck:cards' });
+    const told: ServerMessage[] = [];
+    first.subscribe((message) => told.push(message));
+    const invite = await ws.players.invite('starter-game', 'table-1');
+    await ws.duplicateTable('starter-game', 'table-1', 'branch');
+
+    await expect(ws.renameTable('starter-game', 'table-1', 'branch')).rejects.toThrow(
+      /already has/,
+    );
+    await expect(ws.renameTable('starter-game', 'missing', 'other')).rejects.toThrow(/no table/);
+    const renamed = await ws.renameTable('starter-game', 'table-1', 'final');
+    expect(told.at(-1)).toEqual({ type: 'moved', table: 'final' });
+    expect(renamed.engine.state.objects).toEqual(first.engine.state.objects);
+    expect(renamed.engine.state.table).toBe('final');
+    // Agents were playing on it, and go on playing on it under its new name.
+    expect(ws.active).toBe(renamed);
+    expect(await ws.tables('starter-game')).toEqual(['branch', 'final']);
+    expect(ws.players.byToken(invite.token)?.table).toBe('final');
+
+    // A table nobody has open moves too.
+    await ws.renameTable('starter-game', 'branch', 'trunk');
+    expect(await ws.tables('starter-game')).toEqual(['final', 'trunk']);
+  });
+
+  it('keeps a playtest from losing its table to a rename', async () => {
+    const ws = await open({ project: 'starter-game' });
+    await ws.startPlaytest(ws.active);
+    await expect(ws.renameTable('starter-game', 'table-1', 'final')).rejects.toThrow(
+      /End the playtest/,
+    );
   });
 
   it('creates projects from the starter', async () => {

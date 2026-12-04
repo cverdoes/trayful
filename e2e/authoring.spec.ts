@@ -134,11 +134,22 @@ test('the table menu switches projects and makes new tables', async ({ page }) =
   await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
   await expect(menu).toHaveValue(`${PROJECT}/second`);
 
-  await menu.selectOption({ label: 'Delete this table…' });
-  await agree(page, 'Delete');
-  await page.waitForURL((url) => !url.search.includes('second'));
+  // Someone else at the table follows it to its new name.
+  const other = await page.context().newPage();
+  await openWorkshop(other, 'second');
+  await menu.selectOption({ label: 'Rename this table…' });
+  await answer(page, 'third', 'Rename');
+  await page.waitForURL(/table=third/);
+  await other.waitForURL(/table=third/);
   await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
   await expect(menu.locator(`option[value="${PROJECT}/second"]`)).toHaveCount(0);
+  await other.close();
+
+  await menu.selectOption({ label: 'Delete this table…' });
+  await agree(page, 'Delete');
+  await page.waitForURL((url) => !url.search.includes('third'));
+  await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
+  await expect(menu.locator(`option[value="${PROJECT}/third"]`)).toHaveCount(0);
 
   await menu.selectOption('harvest-moon/table-1');
   await page.waitForURL(/project=harvest-moon/);

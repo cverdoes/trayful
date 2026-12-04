@@ -55,11 +55,11 @@ Agents can also build your prototype with you: ask Claude for "an event card wit
 
 Trayful also serves a [skill](../../skills/trayful/SKILL.md) that teaches agents how to work with it: the design loop, recipes for decks, tracks and boards, and the things that trip agents up. Agents that support skills over MCP find it on their own, as `skill://trayful/SKILL.md`, always in the version of the Trayful they are connected to; the server instructions point other agents to it. For agents that do neither, `npx trayful skill` copies it into your game's repository. See [Use Trayful from your game's repository](../howto/game-repository.md).
 
-| Projects and authoring tools                                              | What they do                                                      |
-| ------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `list_projects`, `open_table`, `duplicate_table`, `delete_table`          | Find projects and tables, and switch the table the agent plays on |
-| `create_project`, `validate_project`                                      | Start a project from the starter template; check one after edits  |
-| `save_setup`                                                              | Write the table as it lies into a setup new tables can start from |
-| `migrate_project`                                                         | Rewrite a `trayful/1` project in the current file format          |
-| `upsert_type`, `rename_type`, `remove_type`, `set_inventory`, `add_asset` | Change components, what is in the box, and artwork                |
-| `render_component`                                                        | A picture of one component, as people will see it                 |
+| Projects and authoring tools                                                     | What they do                                                      |
+| -------------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| `list_projects`, `open_table`, `duplicate_table`, `rename_table`, `delete_table` | Find projects and tables, and switch the table the agent plays on |
+| `create_project`, `validate_project`                                             | Start a project from the starter template; check one after edits  |
+| `save_setup`                                                                     | Write the table as it lies into a setup new tables can start from |
+| `migrate_project`                                                                | Rewrite a `trayful/1` project in the current file format          |
+| `upsert_type`, `rename_type`, `remove_type`, `set_inventory`, `add_asset`        | Change components, what is in the box, and artwork                |
+| `render_component`                                                               | A picture of one component, as people will see it                 |

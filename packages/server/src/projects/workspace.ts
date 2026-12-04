@@ -1,7 +1,7 @@
 import { existsSync, watch, type FSWatcher } from 'node:fs';
-import { cp, readdir, readFile, rm, writeFile, mkdir } from 'node:fs/promises';
+import { readdir, rm } from 'node:fs/promises';
 import path from 'node:path';
-import { fromTableFile, toTableFile, type NewTableOptions } from '@trayful/core';
+import type { NewTableOptions } from '@trayful/core';
 import {
   formatDiagnostic,
   loadProject,
@@ -10,14 +10,14 @@ import {
   type Diagnostic,
   type ResolvedProject,
 } from '@trayful/formats';
-import { packagedVersion, resourceDir } from '../shipped/resources.js';
+import { createProjectFolder } from './starter.js';
 import { adoptPlayers, markBase, projectDirs, resolveBase } from './base.js';
 import { FilePlayerStore, Players, type Player, type PlayerStore } from '../play/players.js';
 import { checkTableName, ProjectLoadError, TableSession, tableFile } from '../play/session.js';
-import { notDefinition, projectFingerprint } from '../play/projectFiles.js';
+import { projectFingerprint, unwatched } from '../play/projectFiles.js';
 import type { GitVersion, Playtest } from '../play/playtest.js';
 import { PlaytestReplays } from '../play/playtestReplay.js';
-import { promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
+import { copyTableFile, promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
 import { checkLimits, noLimits, type Limits } from '../play/limits.js';
 
 /** One project folder in the workspace. */
@@ -65,16 +65,7 @@ export interface OpenOptions extends WorkspaceOptions {
   players?: number;
 }
 
-/** Where `trayful new` and `create_project` copy a fresh project from. */
-export function starterDir(): string {
-  return resourceDir('starter');
-}
-
 const DEFAULT_TABLE = 'table-1';
-/** Whether a change to `file` can be skipped. `.tmp` files are editors' half-written saves. */
-function ignored(file: string): boolean {
-  return notDefinition(file) || file.endsWith('.tmp');
-}
 
 /**
  * The projects Trayful serves and their open tables. The root is a base folder whose
@@ -234,8 +225,11 @@ export class Workspace {
     // A page asks for its table over HTTP and the socket at once; open it only once.
     const pending = this.opening.get(key);
     if (pending) return pending;
-    const project = this.project(projectId);
-    const opening = this.openTable(projectId, project, name, options);
+    return this.opened(key, this.openTable(projectId, this.project(projectId), name, options));
+  }
+
+  /** Keeps a table being opened where others asking for it meanwhile wait for it. */
+  private async opened(key: string, opening: Promise<TableSession>): Promise<TableSession> {
     this.opening.set(key, opening);
     try {
       const session = await opening;
@@ -243,6 +237,14 @@ export class Workspace {
       return session;
     } finally {
       this.opening.delete(key);
+    }
+  }
+
+  /** Refuses a new name for a table when the project has a table of that name. */
+  private refuseTaken(projectId: string, project: ResolvedProject, name: string): void {
+    const key = `${projectId}/${name}`;
+    if (existsSync(tableFile(project, name)) || this.sessions.has(key) || this.opening.has(key)) {
+      throw new ProjectLoadError(`Project "${projectId}" already has a table "${name}".`);
     }
   }
 
@@ -298,19 +300,46 @@ export class Workspace {
   async duplicateTable(projectId: string, from: string, to: string): Promise<TableSession> {
     checkTableName(to);
     const project = this.project(projectId);
-    if (existsSync(tableFile(project, to)) || this.sessions.has(`${projectId}/${to}`)) {
-      throw new ProjectLoadError(`Project "${projectId}" already has a table "${to}".`);
-    }
+    this.refuseTaken(projectId, project, to);
     await checkLimits(this.limits, { kind: 'table', project: projectId });
-    const source = await this.table(projectId, from, { create: false });
-    await source.save();
-    const state = fromTableFile(JSON.parse(await readFile(source.file, 'utf8')));
-    await mkdir(path.dirname(tableFile(project, to)), { recursive: true });
-    await writeFile(
-      tableFile(project, to),
-      JSON.stringify(toTableFile({ ...state, table: to }), null, 2) + '\n',
-    );
+    await (await this.table(projectId, from, { create: false })).save();
+    await copyTableFile(project, from, to);
     return this.table(projectId, to, { create: false });
+  }
+
+  /**
+   * Gives a table a new name, with its invite and the guests let into it. Everyone at
+   * it is told the new name; a page asking for it meanwhile waits for the move.
+   */
+  async renameTable(projectId: string, from: string, to: string): Promise<TableSession> {
+    checkTableName(to);
+    const project = this.project(projectId);
+    const open = this.sessions.get(`${projectId}/${from}`);
+    if (!open && !existsSync(tableFile(project, from))) {
+      throw new ProjectLoadError(`Project "${projectId}" has no table "${from}".`);
+    }
+    this.refuseTaken(projectId, project, to);
+    // A playtest's log names its table, so a running one would be lost on the way.
+    if (open?.playtests.current) {
+      throw new ProjectLoadError(`End the playtest at "${from}" before renaming it.`);
+    }
+    return this.opened(`${projectId}/${to}`, this.moveTable(projectId, from, to));
+  }
+
+  private async moveTable(projectId: string, from: string, to: string): Promise<TableSession> {
+    const project = this.project(projectId);
+    const key = `${projectId}/${from}`;
+    const open = this.sessions.get(key);
+    const wasActive = open !== undefined && open === this.activeTable;
+    if (open) {
+      await open.close(to);
+      this.sessions.delete(key);
+    }
+    await copyTableFile(project, from, to, { move: true });
+    await this.players.renameTable(projectId, from, to);
+    const session = await this.openTable(projectId, project, to, { create: false });
+    if (wasActive) this.activeTable = session;
+    return session;
   }
 
   /** Deletes a saved table. The table agents are playing on cannot be deleted. */
@@ -470,7 +499,7 @@ export class Workspace {
     this.watched.add(entry.id);
     try {
       const watcher = watch(entry.dir, { recursive: true }, (_event, file) => {
-        if (file && ignored(file)) return;
+        if (file && unwatched(file)) return;
         // Editors often write a file in several steps; reload once they settle.
         clearTimeout(this.timers.get(entry.id));
         this.timers.set(
@@ -487,38 +516,4 @@ export class Workspace {
 
 function errors(diagnostics: Diagnostic[]): string[] {
   return diagnostics.filter((d) => d.severity === 'error').map(formatDiagnostic);
-}
-
-/** Where packaged Trayful releases are served from, file by file, for editor schema hints. */
-const RELEASE_FILES = 'https://cdn.jsdelivr.net/npm/trayful';
-
-/**
- * Where a YAML file in `dir` finds the JSON Schemas for editor hints: the published
- * release this copy of Trayful came from, or this repository's schemas.
- */
-function schemaFolder(dir: string): string {
-  const version = packagedVersion();
-  if (version) return `${RELEASE_FILES}@${version}/resources/schemas`;
-  return path.relative(dir, resourceDir('schemas')).split(path.sep).join('/');
-}
-
-/** Copies the starter project into `dir` and gives it a name. */
-export async function createProjectFolder(dir: string, name: string): Promise<void> {
-  if (existsSync(path.join(dir, MANIFEST_FILE))) {
-    throw new ProjectLoadError(`There is already a project in ${dir}.`);
-  }
-  const starter = starterDir();
-  await cp(starter, dir, {
-    recursive: true,
-    // The starter's README describes the template, not the new game.
-    filter: (src) => !['tables', 'README.md'].includes(path.basename(src)) || src === starter,
-  });
-  const files = (await readdir(dir, { recursive: true })).filter((f) => /\.ya?ml$/.test(f));
-  for (const file of files) {
-    const full = path.join(dir, file);
-    let text = await readFile(full, 'utf8');
-    text = text.replace(/\$schema=\S*\/schema\//, `$schema=${schemaFolder(path.dirname(full))}/`);
-    if (file === MANIFEST_FILE) text = text.replace(/^name: .*$/m, `name: ${JSON.stringify(name)}`);
-    await writeFile(full, text);
-  }
 }

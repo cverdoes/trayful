@@ -70,7 +70,7 @@ pnpm trayful new games/moon-market
 pnpm trayful play games
 ```
 
-The menu next to the game's name in the toolbar switches between projects and their tables. **New table** starts a fresh table (for a second playtest, say), **Duplicate this table** copies the current one so you can try two moves from the same position, and **Delete this table** removes a saved table.
+The menu next to the game's name in the toolbar switches between projects and their tables. **New table** starts a fresh table (for a second playtest, say), **Duplicate this table** copies the current one so you can try two moves from the same position, **Rename this table** gives it a new name (everyone at it moves along, and its invite link keeps working; not while a playtest is recorded there), and **Delete this table** removes a saved table.
 
 ## Next
 

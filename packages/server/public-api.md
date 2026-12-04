@@ -354,6 +354,7 @@ export declare class Workspace {
   ): Promise<TableSession>;
   tables(projectId: string): Promise<string[]>;
   duplicateTable(projectId: string, from: string, to: string): Promise<TableSession>;
+  renameTable(projectId: string, from: string, to: string): Promise<TableSession>;
   deleteTable(projectId: string, name: string): Promise<void>;
   startPlaytest(session: TableSession, by?: string): Promise<Playtest>;
   createProject(name: string): Promise<ProjectEntry>;

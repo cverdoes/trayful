@@ -8,7 +8,7 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Repository } from '../../src/git/repository.js';
 import { EDITING_TOOLS } from '../../src/mcp/authoring.js';
-import { createProjectFolder } from '../../src/projects/workspace.js';
+import { createProjectFolder } from '../../src/projects/starter.js';
 import { startServer, type RunningServer, type ServerOptions } from '../../src/server.js';
 import { makeRemote, pushFromLaptop, sh, type Remote } from '../git/remote.js';
 

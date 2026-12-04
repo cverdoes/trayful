@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ProjectView } from '@trayful/core';
-import { go } from '../route';
+import { followTable, go } from '../route';
 import { useStore } from '../store';
 import { suggestName, tableChoices } from '../tables';
 import { countChoices } from './playerCount';
@@ -15,6 +15,7 @@ interface ProjectSummary {
 
 const NEW = '\u0000new';
 const DUPLICATE = '\u0000duplicate';
+const RENAME = '\u0000rename';
 const DELETE = '\u0000delete';
 const NEW_PROJECT = '\u0000new-project';
 /** The setup choice that lays everything out in rows, sent as `false`. */
@@ -67,6 +68,7 @@ export function TableMenu() {
       <optgroup label="This table">
         <option value={NEW}>New table…</option>
         <option value={DUPLICATE}>Duplicate this table…</option>
+        <option value={RENAME}>Rename this table…</option>
         <option value={DELETE}>Delete this table…</option>
       </optgroup>
       <optgroup label="Projects">
@@ -76,9 +78,10 @@ export function TableMenu() {
   );
 }
 
-/** Acts on an option picked in the menu: another table, or a new, copied or deleted one. */
+/** Acts on an option picked in the menu: another table, or a new, copied, renamed or deleted one. */
 async function choose(value: string, view: ProjectView, tables: string[]): Promise<void> {
   if (value === NEW || value === DUPLICATE) await createTable(view, tables, value === DUPLICATE);
+  else if (value === RENAME) await renameTable(view);
   else if (value === DELETE) await deleteTable(view, tables);
   else if (value === NEW_PROJECT) await createProject();
   else {
@@ -141,6 +144,20 @@ async function createProject(): Promise<void> {
   if (!name) return;
   const { id } = (await api('POST', '/api/projects', { name })) as { id: string };
   go({ project: id });
+}
+
+/** A new name for this table; everyone at it follows it there. */
+async function renameTable(view: ProjectView): Promise<void> {
+  const name = await ask({
+    title: `Rename ${view.table}`,
+    text: 'Everyone at the table moves with it, and invite links keep working.',
+    label: 'New name',
+    value: view.table,
+    action: 'Rename',
+  });
+  if (!name || name === view.table) return;
+  await api('POST', '/api/tables/rename', { project: view.project, from: view.table, to: name });
+  followTable(name);
 }
 
 async function deleteTable(view: ProjectView, tables: string[]): Promise<void> {

@@ -7,6 +7,7 @@ export * from './public.js';
 export * from './play/session.js';
 export * from './mcp/server.js';
 export * from './projects/workspace.js';
+export * from './projects/starter.js';
 export * from './projects/migrate.js';
 export {
   markBase,
