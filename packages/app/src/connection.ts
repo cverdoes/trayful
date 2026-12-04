@@ -1,7 +1,7 @@
 import type { ProjectView, ServerMessage } from '@trayful/core';
 import { landIn } from './motion/glides';
 import { settleIn } from './motion/motions';
-import { forgetJoin, route, tableQuery } from './route';
+import { followTable, forgetJoin, route, tableQuery } from './route';
 import { waitingForRepository } from './repository/api';
 import { snapshotTable } from './snapshot';
 import { dropWhileOffline, useStore, type Me } from './store';
@@ -109,10 +109,7 @@ function open(previousAttempts: number): void {
       return;
     }
     if (message.type === 'moved') {
-      // The host renamed the table: follow it to its new name, keeping the rest of the address.
-      const params = new URLSearchParams(location.search);
-      params.set('table', message.table);
-      location.search = params.toString();
+      followTable(message.table);
       return;
     }
     if (message.type === 'render-request') {

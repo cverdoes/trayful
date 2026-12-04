@@ -52,6 +52,22 @@ export function tableQuery(): string {
   return query ? `?${query}` : '';
 }
 
+/** Whether this page is on its way to a renamed table's new address. */
+let following = false;
+
+/**
+ * Follows this page's table to its new name, keeping the rest of the address. The
+ * renaming page hears of it twice, from its own request and from the server, and a
+ * second navigation would only cut the first one short.
+ */
+export function followTable(table: string): void {
+  if (following) return;
+  following = true;
+  const params = new URLSearchParams(location.search);
+  params.set('table', table);
+  location.search = params.toString();
+}
+
 /** Opens another table (or its print sheets) in this window. */
 export function go(to: { project: string; table?: string; print?: boolean }): void {
   const params = new URLSearchParams({ project: to.project });

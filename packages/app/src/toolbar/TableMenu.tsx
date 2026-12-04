@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ProjectView } from '@trayful/core';
-import { go } from '../route';
+import { followTable, go } from '../route';
 import { useStore } from '../store';
 import { suggestName, tableChoices } from '../tables';
 import { countChoices } from './playerCount';
@@ -157,7 +157,7 @@ async function renameTable(view: ProjectView): Promise<void> {
   });
   if (!name || name === view.table) return;
   await api('POST', '/api/tables/rename', { project: view.project, from: view.table, to: name });
-  go({ project: view.project, table: name });
+  followTable(name);
 }
 
 async function deleteTable(view: ProjectView, tables: string[]): Promise<void> {
