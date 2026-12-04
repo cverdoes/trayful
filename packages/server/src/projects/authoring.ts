@@ -312,15 +312,19 @@ export async function addAsset(
   workspace: Workspace,
   projectId: string,
   file: string,
-  content: { text?: string; base64?: string },
+  content: { text?: string; base64?: string; bytes?: Buffer },
 ): Promise<{ file: string; bytes: number }> {
   checkAssetFile(file);
-  if ((content.text === undefined) === (content.base64 === undefined)) {
-    throw new AuthoringError('Give exactly one of "text" or "base64".');
+  const given = [content.text, content.base64, content.bytes].filter((c) => c !== undefined);
+  if (given.length !== 1) {
+    throw new AuthoringError('Give exactly one of "text", "base64" or "from".');
   }
   const project = workspace.project(projectId);
   const data =
-    content.text !== undefined ? Buffer.from(content.text) : Buffer.from(content.base64!, 'base64');
+    content.bytes ??
+    (content.text !== undefined
+      ? Buffer.from(content.text)
+      : Buffer.from(content.base64!, 'base64'));
   inside(project.dir, file);
   await checkLimits(workspace.limits, { kind: 'file', project: projectId, bytes: data.length });
   await commit(workspace, projectId, [{ file, content: data }]);

@@ -284,6 +284,7 @@ export interface ServerOptions {
   players?: number;
   watch?: boolean;
   agentPace?: boolean;
+  agentFiles?: readonly string[];
   logger?: boolean;
 }
 ```

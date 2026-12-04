@@ -39,6 +39,8 @@ beforeEach(async () => {
     port: 0,
     appDir,
     extensions: [ownerMode(SECRET)],
+    // Folders for an agent on this computer, which the owner's agent from elsewhere never reads.
+    agentFiles: [dir],
   });
 });
 
@@ -256,6 +258,14 @@ describe('owner mode', () => {
       new StreamableHTTPClientTransport(new URL(`${server.url}/mcp`), { requestInit: { headers } }),
     );
     expect((await client.listTools()).tools.length).toBeGreaterThan(0);
+    const copied = await client.callTool({
+      name: 'add_asset',
+      arguments: { path: 'assets/copy.svg', from: 'assets/art/raid.svg' },
+    });
+    expect(copied).toMatchObject({
+      isError: true,
+      content: [{ text: expect.stringMatching(/does not read files on the computer/) }],
+    });
     await client.close();
   });
 

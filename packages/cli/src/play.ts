@@ -92,6 +92,10 @@ async function startTable(
       container: options.container ? inContainer() : undefined,
       extensions: options.owner ? [ownerMode(ownerSecret())] : [],
       agentPace: options.pace,
+      // Agents on this computer may copy images from where Trayful was started, such as
+      // a game's repository. Not on a server in owner mode, nor in a container, whose
+      // folders are not the person's.
+      agentFiles: options.owner || options.container ? [] : [process.cwd()],
       // In a container the account is not the person's, so compose.yaml names them.
       hostName: process.env.TRAYFUL_HOST_NAME,
     });

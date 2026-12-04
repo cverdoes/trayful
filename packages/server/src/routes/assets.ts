@@ -7,7 +7,7 @@ import type { RouteContext } from './context.js';
 import { newName, projectFor, type ProjectQuery, type RenameBody } from './authoring.js';
 
 /** Images arrive as base64, a third larger than the file. */
-const IMAGE_BODY_LIMIT = 20 * 1024 * 1024;
+export const IMAGE_BODY_LIMIT = 20 * 1024 * 1024;
 
 interface ImageBody {
   file?: unknown;

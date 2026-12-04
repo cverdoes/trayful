@@ -21,6 +21,11 @@ export interface McpOptions {
   url?: string;
   /** A git-backed Trayful: offer the repository tools. */
   git?: GitLink;
+  /**
+   * Folders on this computer that add_asset may copy images from, given as a path. Only
+   * for an agent on this computer. Default: none.
+   */
+  files?: readonly string[];
 }
 
 /**
@@ -49,7 +54,7 @@ export function createMcpServer(workspace: Workspace, options: McpOptions = {}):
       ].join('\n'),
     },
   );
-  const ctx = toolContext(workspace);
+  const ctx = toolContext(workspace, options.files);
   registerReadingTools(server, ctx);
   registerPlayTools(server, ctx);
   registerSurfaceTools(server, ctx);

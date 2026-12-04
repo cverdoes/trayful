@@ -42,8 +42,8 @@ Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename t
 
 ### Images
 
-- `add_asset` takes SVG or CSV as `text`, and any image as `base64`. Give it a `name` to use the image on faces, and `rows` and `cols` to cut a sheet into tiles (numbered from 0, left to right, then down).
-- Large images do not fit through MCP. Over HTTP a request is limited to 1 MiB, so an image over about 700 KB fails once in base64, and any base64 image costs a lot of context. When the project folder is in your workspace, copy the file into its `assets/` folder with your own file tools instead, name it in `assets.yaml` (`creatures: { file: assets/creatures.png, rows: 3, cols: 4 }`), and run `validate_project`. Open tables pick up the file at once.
+- `add_asset` takes SVG or CSV as `text`, any image as `base64`, or the path of an image on the computer Trayful runs on as `from` (absolute, or relative to the folder Trayful was started in; only files inside that folder). Give it a `name` to use the image on faces, and `rows` and `cols` to cut a sheet into tiles (numbered from 0, left to right, then down).
+- Prefer `from` to `base64`: a base64 image costs a lot of context, and a request is limited to 20 MB. `from` is refused for an agent on another computer, such as on a Trayful hosted on a server. When the project folder is in your workspace, you can also copy the file into its `assets/` folder with your own file tools instead, name it in `assets.yaml` (`creatures: { file: assets/creatures.png, rows: 3, cols: 4 }`), and run `validate_project`. Open tables pick up the file at once.
 - Prefer SVG with a `viewBox` in millimetres for boards you draw yourself, such as `viewBox="0 0 600 400"`, so the drawing lines up with the drop areas. Trayful does not draw the spots; put them in the artwork.
 
 See [recipes.md](recipes.md) for worked examples: a deck from a tiled image, a score track, a board with drop areas, a roll-and-write score sheet, and a deck from a spreadsheet.
