@@ -19,10 +19,10 @@ describe('selectionButtons', () => {
       layout: noop,
       flip: noop,
     });
-    expect(buttons.map((b) => [b.label, b.title, b.keys])).toEqual([
-      ['Flip', undefined, 'F'],
-      ['Spread', 'Spread the pile', 'V'],
-      ['Unlock', undefined, 'L'],
+    expect(buttons.map((b) => [b.label, b.title, b.keys, b.rare ?? false])).toEqual([
+      ['Flip', undefined, 'F', false],
+      ['Spread', 'Spread the pile', 'V', true],
+      ['Unlock', undefined, 'L', true],
     ]);
   });
 });

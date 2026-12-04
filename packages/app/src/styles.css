@@ -98,11 +98,44 @@ body,
   white-space: nowrap;
 }
 
+/*
+ * The table's name, after the project's: a quiet word that opens the host's list of
+ * tables, rather than a form field.
+ */
+.table-toolbar .table-menu {
+  /* As wide as the name, not as the longest table in the list. */
+  field-sizing: content;
+  max-width: 160px;
+  padding: 0 var(--tf-space-1);
+  border-color: transparent;
+  background: transparent;
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-sm);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.table-toolbar .table-menu:hover,
+.table-toolbar .table-menu:focus-visible {
+  border-color: var(--tf-outline);
+  color: var(--tf-text);
+}
+
+.table-toolbar span.table-menu {
+  cursor: default;
+}
+
 .table-toolbar .selection {
-  flex: 1;
+  /* As wide as its icons, so the menu of further actions follows right after them. */
+  flex: 0 1 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
+}
+
+/* Undo and what follows keep to the right end of the bar. */
+.table-toolbar .history {
+  margin-left: auto;
 }
 
 .table-toolbar .group > button {
@@ -123,6 +156,13 @@ body,
   border-left: 1px solid var(--tf-outline);
 }
 
+/* Leave room for the selection's actions: the modes show only their icons on the table. */
+@media (max-width: 1200px) {
+  .table-toolbar .ui-mode-switch .ui-mode-label {
+    display: none;
+  }
+}
+
 /* Narrow windows: players show as coloured dots (their names are in the tooltips). */
 @media (max-width: 900px) {
   .table-toolbar .players {
@@ -141,8 +181,8 @@ body,
     display: none;
   }
 
-  .table-toolbar .table-and-players select {
-    max-width: 120px;
+  .table-toolbar .table-menu {
+    max-width: 100px;
   }
 }
 
