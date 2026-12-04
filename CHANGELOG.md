@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- A git-backed Trayful whose fetch takes longer than its fetch interval no longer queues fetches up, which held back its commits.
 - **Rename a table.** **Rename this table…** in the table menu gives the table a new name. Everyone at it follows it there, and its invite link and the guests let into it move along. Agents have a `rename_table` tool.
 - **Delete a playtest.** On the **Playtests** page, the bin in a playtest's row, or **Delete** on its own page, deletes a finished playtest's log after you confirm.
 - A card you turn over stays selected, so pressing **F** again turns it back. Before, turning a card face up or down dropped it from the selection.
