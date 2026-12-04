@@ -27,12 +27,14 @@ export interface SyncSteps {
 /**
  * The timers of a git-backed workspace. `changed` restarts the wait for the files
  * to settle; a fetch runs every `fetchEveryMs`, and pushes when the last push is
- * `pushEveryMs` or more ago.
+ * `pushEveryMs` or more ago. A beat that comes while the last fetch is still running
+ * is skipped, so slow fetches never queue up ahead of commits.
  */
 export class AutoSync {
   private saveTimer: NodeJS.Timeout | undefined;
   private fetchTimer: NodeJS.Timeout | undefined;
   private lastPush: number;
+  private fetching = false;
 
   constructor(
     private readonly steps: SyncSteps,
@@ -69,12 +71,16 @@ export class AutoSync {
   }
 
   private async fetch(): Promise<void> {
+    if (this.fetching) return;
+    this.fetching = true;
     const push = this.now() - this.lastPush >= this.times.pushEveryMs;
     try {
       await this.steps.sync(push);
       if (push) this.lastPush = this.now();
     } catch {
       // Kept as the repository's last error, which the status shows; try again next time.
+    } finally {
+      this.fetching = false;
     }
   }
 }

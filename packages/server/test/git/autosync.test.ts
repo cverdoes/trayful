@@ -48,6 +48,26 @@ describe('AutoSync', () => {
     expect(syncs).toEqual([false, false, true]);
   });
 
+  it('skips a beat while the last fetch is still running, so fetches never pile up', async () => {
+    let started = 0;
+    const slow = new AutoSync(
+      {
+        save: () => Promise.resolve(),
+        // Each fetch takes two and a half beats.
+        sync: async () => {
+          started++;
+          await new Promise((resolve) => setTimeout(resolve, 12_500));
+        },
+      },
+      TIMES,
+    );
+    slow.start();
+    await vi.advanceTimersByTimeAsync(30_000);
+    slow.stop();
+    // Beats at 5, 10, ... 30 s: the fetch at 5 s runs until 17.5 s, the next starts at 20 s.
+    expect(started).toBe(2);
+  });
+
   it('waits a whole push interval after a push someone asked for', async () => {
     auto.start();
     await vi.advanceTimersByTimeAsync(9000);
