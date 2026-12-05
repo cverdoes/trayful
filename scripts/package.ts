@@ -1,8 +1,9 @@
 /**
- * Builds the `trayful` npm package in `packages/cli/dist`: the CLI and the server's
- * public API for extensions (`trayful/server`), bundled together with core and formats
- * so both share one copy of the server code; a launcher that checks the Node version;
- * the engine client (`trayful/engine`); type declarations for both; and the resources
+ * Builds the `trayful` npm package in `packages/cli/dist`: the CLI, the server's
+ * public API for extensions (`trayful/server`) and owner mode (`trayful/owner`), bundled
+ * together with core and formats so all share one copy of the server code; a launcher
+ * that checks the Node version; the engine client (`trayful/engine`); type declarations
+ * for each; and the resources
  * the server reads at run time (see packages/server/src/shipped/resources.ts).
  * Run it through `pnpm package`, which builds the browser app first.
  */
@@ -22,6 +23,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const cli = path.join(root, 'packages/cli');
 const engineClient = path.join(root, 'packages/engine-client/src/index.ts');
 const serverApi = path.join(root, 'packages/server/src/public.ts');
+const ownerApi = path.join(root, 'packages/owner/src/index.ts');
 const out = path.join(cli, 'dist');
 
 /** The oldest Node.js the bundle runs on: `engines.node` in the root package.json. */
@@ -46,6 +48,7 @@ const metafile = await bundle();
 await bundleEngineClient();
 declareEngineClient();
 const typePeers = await declareServer();
+await declareOwner();
 await writeLauncher();
 for (const [name, from] of Object.entries(RESOURCE_SOURCES)) {
   await cp(path.join(root, from), path.join(out, 'resources', name), { recursive: true });
@@ -64,14 +67,14 @@ await writeFile(
 console.log(`Built trayful ${version} in ${path.relative(root, out)}`);
 
 /**
- * Bundles the CLI (`trayful.mjs`) and the server's public API (`server.mjs`) with
- * everything they import, except Node's own modules. The code they share goes into
- * chunks beside them, so an extension and the CLI run the same server code. Chunks
+ * Bundles the CLI (`trayful.mjs`), the server's public API (`server.mjs`) and owner
+ * mode (`owner.mjs`) with everything they import, except Node's own modules. The code they share goes into
+ * chunks beside them, so an extension, owner mode and the CLI run the same server code. Chunks
  * sit next to the entries because the server finds its resources from its own file.
  */
 async function bundle(): Promise<Metafile> {
   const result = await build({
-    entryPoints: { trayful: path.join(cli, 'src/main.ts'), server: serverApi },
+    entryPoints: { trayful: path.join(cli, 'src/main.ts'), server: serverApi, owner: ownerApi },
     outdir: out,
     outExtension: { '.js': '.mjs' },
     chunkNames: 'shared-[hash]',
@@ -169,6 +172,26 @@ async function declareServer(): Promise<Record<string, string>> {
 }
 
 /**
+ * Type declarations for `trayful/owner`. Its own types are bundled into one file; the
+ * server's, which owner mode only uses, stay an import of `trayful/server`, so the two
+ * name the same types, and Fastify's stay an import as they do there.
+ */
+async function declareOwner(): Promise<void> {
+  const bundled = await rollup({
+    input: ownerApi,
+    external: (id) => id === 'fastify' || id.startsWith('@trayful/server'),
+    plugins: [dts({ tsconfig: path.join(root, 'tsconfig.json'), respectExternal: true })],
+    logLevel: 'silent',
+  });
+  await bundled.write({
+    file: path.join(out, 'owner/index.d.ts'),
+    format: 'es',
+    paths: { '@trayful/server/public': 'trayful/server' },
+  });
+  await bundled.close();
+}
+
+/**
  * TypeScript paths from each workspace package's exports straight to its source.
  * Reached through the links in node_modules, TypeScript counts core and formats as
  * external libraries, and the dts plugin then builds a whole TypeScript program for
@@ -233,6 +256,7 @@ function manifest(version: string, typePeers: Record<string, string>): Record<st
     bin: { trayful: 'trayful.js' },
     exports: {
       './engine': { types: './engine/index.d.ts', default: './engine.mjs' },
+      './owner': { types: './owner/index.d.ts', default: './owner.mjs' },
       './server': { types: './server/index.d.ts', default: './server.mjs' },
       './package.json': './package.json',
     },

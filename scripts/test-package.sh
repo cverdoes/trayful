@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs a packed trayful tarball in an empty folder and runs it the way a user
 # would: `npx trayful --version`, `new`, `skill`, importing `trayful/engine`, an
-# extension built on `trayful/server`, `play` and an MCP handshake.
+# extension built on `trayful/server`, owner mode from `trayful/owner`, `play` and an
+# MCP handshake.
 # Usage: scripts/test-package.sh path/to/trayful-x.y.z.tgz
 set -euo pipefail
 
@@ -48,6 +49,43 @@ node --input-type=module -e "
   const reply = await server.app.inject({ method: 'POST', url: '/api/projects', payload: { name: 'Second' } });
   await server.close();
   if (reply.statusCode !== 403 || !LimitError) process.exit(1);
+"
+
+# Owner mode is an extension too, published as `trayful/owner`. With an owner for each
+# space, a space's owner is asked to sign in and a request for no space is not found.
+cat > owners.ts << 'OWNERS'
+import { startServer } from 'trayful/server';
+import { OwnerError, ownerMode, type OwnerLookup } from 'trayful/owner';
+
+const secrets: Record<string, string> = { alice: 'a'.repeat(40) };
+const spaceOf: OwnerLookup = (request) => secrets[String(request.headers['x-space'])];
+
+export async function check(): Promise<number[]> {
+  const server = await startServer({
+    projectDir: '.',
+    port: 0,
+    watch: false,
+    extensions: [ownerMode(spaceOf)],
+  });
+  // From elsewhere, as through a proxy; a request from this computer is the host already.
+  const signIn = (space: string) =>
+    server.app.inject({
+      method: 'GET',
+      url: '/sign-in',
+      headers: { 'x-space': space, 'x-forwarded-for': '203.0.113.9' },
+    });
+  const statuses = [(await signIn('alice')).statusCode, (await signIn('nobody')).statusCode];
+  await server.close();
+  if (!(OwnerError.prototype instanceof Error)) throw new Error('OwnerError is not an Error');
+  return statuses;
+}
+OWNERS
+npx tsc --strict --noEmit --skipLibCheck false --module nodenext --target es2023 \
+  --types node owners.ts
+node --input-type=module -e "
+  import { check } from './owners.ts';
+  const [known, unknown] = await check();
+  if (known !== 200 || unknown !== 404) { console.error('owner mode:', known, unknown); process.exit(1); }
 "
 
 # Checks that the table starts and serves the app, then exits.

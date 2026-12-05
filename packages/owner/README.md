@@ -4,7 +4,7 @@ Owner mode, as an extension of the server: for a Trayful on a server somewhere, 
 
 ```ts
 import { startServer } from '@trayful/server/public'; // trayful/server from npm
-import { ownerMode } from '@trayful/owner';
+import { ownerMode } from '@trayful/owner'; // trayful/owner from npm
 
 const server = await startServer({
   projectDir: 'examples',
