@@ -12,7 +12,7 @@
     "@trayful/core": "workspace:*",
     "@trayful/formats": "workspace:*",
     "konva": "^10.9.1",
-    "marked": "^16.4.2",
+    "marked": "^18.4.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-konva": "^19.3.2",
