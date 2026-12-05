@@ -3,7 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { caller, isHostRequest, type Caller } from '../play/access.js';
 import type { Player } from '../play/players.js';
 import type { TableSession } from '../play/session.js';
-import type { Space, SpaceResolver } from '../space.js';
+import type { Space, SpaceOf } from '../space.js';
 
 /** A table named in a request; either part may be left out. */
 export interface TableQuery {
@@ -26,7 +26,7 @@ export function routeOf(request: FastifyRequest): string {
 export interface RouteContext {
   app: FastifyInstance;
   /** The space a request is for. Routes look it up for every request, never once. */
-  spaceOf: SpaceResolver;
+  spaceOf: SpaceOf;
   /** The table a request names, or the one agents are playing on, in the request's space. */
   target: (request: FastifyRequest, query: TableQuery) => { project: string; table: string };
   /** The table a request names, opened. Only the host's request makes one that does not exist. */
@@ -47,7 +47,7 @@ export function targetIn(space: Space, query: TableQuery): { project: string; ta
     : { project: active.projectId, table: active.tableName };
 }
 
-export function routeContext(app: FastifyInstance, spaceOf: SpaceResolver): RouteContext {
+export function routeContext(app: FastifyInstance, spaceOf: SpaceOf): RouteContext {
   const target = (request: FastifyRequest, query: TableQuery) => targetIn(spaceOf(request), query);
   return {
     app,

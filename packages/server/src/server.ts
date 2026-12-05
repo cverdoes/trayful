@@ -19,17 +19,22 @@ import { registerSocket, SOCKET_LIMITS } from './routes/socket.js';
 import { registerTableRoutes } from './routes/tables.js';
 import type { TableSession } from './play/session.js';
 import { Workspace } from './projects/workspace.js';
+import { MemoryPlayerStore } from './play/players.js';
 import { GitLink } from './git/link.js';
 import type { Repository } from './git/repository.js';
 import type { SyncTimes } from './git/autosync.js';
 import { registerRepositoryRoutes } from './routes/repository.js';
 import { accessWith, limitsWith, spacesWith, type Extension } from './extension.js';
-import { openSpace } from './space.js';
+import { openSpace, registerSpaces } from './space.js';
 
 export const DEFAULT_PORT = 4317;
 
 export interface ServerOptions {
-  /** A project folder, or a folder whose sub-folders are projects. Not with `repository`. */
+  /**
+   * A project folder, or a folder whose sub-folders are projects. Not with `repository`.
+   * Both may be left out only when an extension finds the spaces: the server then has no
+   * space of its own, and answers a request that is for none with a 404.
+   */
   projectDir?: string;
   /**
    * A git-backed Trayful: the projects come from this repository's clone, and Trayful
@@ -140,13 +145,17 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   const extensions = options.extensions ?? [];
   // Checked first, so a mistake stops the start before anything is opened.
   const access = accessWith(extensions, localAccess(options.container?.hostAddresses));
-  const { workspace, git } = await openWorkspace(options);
+  const { workspace, git } = await openWorkspace(
+    options,
+    extensions.some((e) => e.spaces),
+  );
   const space = openSpace(workspace, git, (own) => limitsWith(extensions, own));
   const app = Fastify({ logger: options.logger ?? false });
   app.decorate('access', access);
   await app.register(fastifyWebsocket, { options: SOCKET_LIMITS });
 
-  const ctx = routeContext(app, spacesWith(extensions, space));
+  // First, so that no other hook or route runs for a request that is for no space.
+  const ctx = routeContext(app, registerSpaces(app, spacesWith(extensions, space)));
   registerGuards(
     ctx,
     extensions.flatMap((e) => e.tokenRoutes ?? []),
@@ -203,9 +212,14 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   };
 }
 
-/** The workspace for a project folder, or for a repository's clone. */
+/**
+ * The workspace for a project folder, or for a repository's clone. With neither, and
+ * spaces found by an extension, an empty one that nothing is ever served from, so
+ * the server has no folder of its own.
+ */
 async function openWorkspace(
   options: ServerOptions,
+  spacesFound: boolean,
 ): Promise<{ workspace: Workspace; git?: GitLink }> {
   const open = {
     project: options.project,
@@ -221,7 +235,11 @@ async function openWorkspace(
     const git = await GitLink.open(options.repository, open, options.syncTimes);
     return { workspace: git.workspace, git };
   }
-  if (!options.projectDir) throw new Error('Give a project folder or a repository.');
+  if (!options.projectDir) {
+    if (!spacesFound) throw new Error('Give a project folder or a repository.');
+    const own = { ...open, playerStore: new MemoryPlayerStore() };
+    return { workspace: await Workspace.empty(own) };
+  }
   return { workspace: await Workspace.open(options.projectDir, open) };
 }
 

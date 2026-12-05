@@ -310,7 +310,7 @@ export interface Space {
 From `src/space.ts`.
 
 ```ts
-export type SpaceResolver = (request: FastifyRequest) => Space;
+export type SpaceResolver = (request: FastifyRequest) => Space | undefined;
 ```
 
 ## startServer
