@@ -222,7 +222,8 @@ export class Workspace {
     checkTableName(name);
     const key = `${projectId}/${name}`;
     const open = this.sessions.get(key);
-    if (open) return open;
+    // Whoever asks has not started to watch yet, so a cleanup meanwhile must not close it.
+    if (open) return open.touch();
     // A page asks for its table over HTTP and the socket at once; open it only once.
     const pending = this.opening.get(key);
     if (pending) return pending;

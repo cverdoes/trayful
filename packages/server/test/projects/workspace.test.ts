@@ -389,6 +389,30 @@ describe('closing idle tables', () => {
     expect(reopened!.engine.state.objects).toEqual(second!.engine.state.objects);
   });
 
+  it('keeps a table that is asked for while it is being cleaned up, and one with a passing prompt', async () => {
+    const ws = await open();
+    const [asked, waiting] = await openTables(ws, 'asked', 'waiting');
+    waiting!.prompts.ask(
+      {
+        kind: 'choice',
+        text: 'Allow?',
+        options: [
+          { id: 'y', label: 'Yes' },
+          { id: 'n', label: 'No' },
+        ],
+      },
+      ['host'],
+      'Trayful',
+      { passing: true },
+    );
+    const cleaning = ws.closeIdleTables(HOUR / 2, later());
+    // The table is asked for during the save and not yet watched.
+    await ws.table('starter-game', 'asked');
+    await cleaning;
+    expect((await openTables(ws, 'asked'))[0]).toBe(asked);
+    expect((await openTables(ws, 'waiting'))[0]).toBe(waiting);
+  });
+
   it('keeps the table agents play on and one someone watches, and spares a young one', async () => {
     const ws = await open();
     const [watched, idle] = await openTables(ws, 'watched', 'idle');

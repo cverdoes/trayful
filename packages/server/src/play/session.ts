@@ -459,13 +459,19 @@ export class TableSession {
     };
   }
 
+  /** Notes that someone has just asked for this table, so it is not idle for a while. */
+  touch(): this {
+    this.lastActive = Date.now();
+    return this;
+  }
+
   /**
    * How long, in milliseconds, nothing has happened at this table, or undefined while
    * someone is watching it, a playtest is recording or a prompt waits for an answer.
    */
   idleFor(now: number): number | undefined {
     const watched = this.listeners.size > 0;
-    const busy = watched || this.playtests.current !== undefined || this.prompts.saved().length > 0;
+    const busy = watched || this.playtests.current !== undefined || this.prompts.anyOpen();
     return busy ? undefined : now - this.lastActive;
   }
 
