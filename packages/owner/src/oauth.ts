@@ -2,6 +2,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { cookie } from '@trayful/server/public';
 import type { OAuthClient, Owner } from './owner.js';
+import type { Owners } from './owners.js';
 import { allowPage, problemPage, sendPage } from './pages.js';
 
 type Form = Record<string, string | undefined>;
@@ -14,19 +15,12 @@ export const OWNER_COOKIE = 'trayful_owner';
  * RFC 8414), dynamic client registration (RFC 7591), and the authorization code flow
  * with PKCE. The owner allows each client once, on a page that asks for the secret.
  */
-export function registerOAuthRoutes(app: FastifyInstance, owner: Owner): void {
-  const resourceMetadata = (request: FastifyRequest) => ({
-    resource: `${publicBase(request)}/mcp`,
-    authorization_servers: [publicBase(request)],
-    bearer_methods_supported: ['header'],
-  });
-  app.get('/.well-known/oauth-protected-resource', resourceMetadata);
-  app.get('/.well-known/oauth-protected-resource/mcp', resourceMetadata);
-  app.get('/.well-known/oauth-authorization-server', (request) =>
-    serverMetadata(publicBase(request)),
-  );
+export function registerOAuthRoutes(app: FastifyInstance, owners: Owners): void {
+  registerMetadataRoutes(app, owners);
 
   app.post('/oauth/register', async (request, reply) => {
+    const owner = owners.of(request);
+    if (!owner) return reply.callNotFound();
     const body = (request.body ?? {}) as { client_name?: unknown; redirect_uris?: unknown };
     const redirectUris = body.redirect_uris;
     if (
@@ -52,6 +46,8 @@ export function registerOAuthRoutes(app: FastifyInstance, owner: Owner): void {
   });
 
   app.get('/oauth/authorize', async (request, reply) => {
+    const owner = owners.of(request);
+    if (!owner) return reply.callNotFound();
     const params = request.query as Form;
     const problem = authorizationProblem(owner, params);
     if (problem) return sendPage(reply, problemPage(problem), 400);
@@ -60,6 +56,8 @@ export function registerOAuthRoutes(app: FastifyInstance, owner: Owner): void {
   });
 
   app.post('/oauth/authorize', async (request, reply) => {
+    const owner = owners.of(request);
+    if (!owner) return reply.callNotFound();
     const form = (request.body ?? {}) as Form;
     const problem = authorizationProblem(owner, form);
     if (problem) return sendPage(reply, problemPage(problem), 400);
@@ -83,6 +81,8 @@ export function registerOAuthRoutes(app: FastifyInstance, owner: Owner): void {
   });
 
   app.post('/oauth/token', async (request, reply) => {
+    const owner = owners.of(request);
+    if (!owner) return reply.callNotFound();
     const form = (request.body ?? {}) as Form;
     const tokens = tokensFor(owner, form);
     // Tokens must never sit in a cache along the way.
@@ -95,6 +95,24 @@ export function registerOAuthRoutes(app: FastifyInstance, owner: Owner): void {
     }
     return tokens;
   });
+}
+
+/** The metadata an agent finds first, for the owner of the space the request is for, and for no one else. */
+function registerMetadataRoutes(app: FastifyInstance, owners: Owners): void {
+  const resourceMetadata = (request: FastifyRequest) => ({
+    resource: `${publicBase(request)}/mcp`,
+    authorization_servers: [publicBase(request)],
+    bearer_methods_supported: ['header'],
+  });
+  app.get('/.well-known/oauth-protected-resource', (request, reply) =>
+    owners.of(request) ? resourceMetadata(request) : reply.callNotFound(),
+  );
+  app.get('/.well-known/oauth-protected-resource/mcp', (request, reply) =>
+    owners.of(request) ? resourceMetadata(request) : reply.callNotFound(),
+  );
+  app.get('/.well-known/oauth-authorization-server', (request, reply) =>
+    owners.of(request) ? serverMetadata(publicBase(request)) : reply.callNotFound(),
+  );
 }
 
 /**
