@@ -4,6 +4,7 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **Owner mode for extensions.** The package now exports owner mode as `trayful/owner`, with its type declarations, so an extension on `trayful/server` can use it. `ownerMode` takes one secret as before, or a function that returns the owner secret of the space a request is for, so a server of many spaces gives each its own sign-in and OAuth. A request for no space gets no sign-in. Nothing changes for `trayful play --owner`.
 - Agents on your computer can give `add_asset` the path of an image as `from`, instead of sending the whole file. Trayful copies it only from inside the folder you started it in, and only an image no larger than 15 MB. Images sent as base64 can now be up to 20 MB, as in the designer.
 - **The Tray's grids work more like a spreadsheet.** Pick a block of cells with Shift and the arrows, Shift-click or a drag, and copy it out; paste cells from a spreadsheet into designs typed in rows, as into a CSV file; and drag a column's edge to resize it.
 - The colour picker in the designer and the Tray leads to the **Assets** page, to name a colour there.

@@ -7,7 +7,7 @@ summary: The three hooks an extension can fill, what `trayful/server` promises, 
 
 Run as usual, Trayful has one host: whoever sits at the computer running it. Everything else, such as signing in to a Trayful on a server, serving many people from one process, or capping what each may use, is an **extension**: an object handed to [[server:startServer]] in `extensions`. Without one, nothing changes.
 
-Owner mode ([[owner/index.ts]], the `@trayful/owner` package, switched on by `trayful play --owner`) is the extension that ships with Trayful. It uses only what `trayful/server` exports, and dependency-cruiser holds it to that, so whatever it can do, an extension in another repository can do too.
+Owner mode ([[owner/index.ts]], the `@trayful/owner` package, switched on by `trayful play --owner`) is the extension that ships with Trayful, and the npm package publishes it as `trayful/owner` for extensions that build on it, such as one that gives each space its own owner. It uses only what `trayful/server` exports, and dependency-cruiser holds it to that, so whatever it can do, an extension in another repository can do too.
 
 ## The hooks
 
@@ -21,7 +21,7 @@ Besides the hooks, `register` adds routes of an extension's own, and `tokenRoute
 
 ## What `trayful/server` promises
 
-`packages/server/src/public.ts` is the whole public API. The npm package publishes it as `trayful/server`, bundled with the CLI so both share one copy of the server, with type declarations in `server/index.d.ts`. [[npm:rollup]] with [[npm:rollup-plugin-dts]] bundles those into one file, taking in the types of core and formats, which are not published on their own. Types from Fastify and zod stay imports there, since copying in their own declarations would be large and fragile. The package lists both as optional peer dependencies, at the versions it bundles: npm never installs them by itself, but an extension that type-checks installs them as dev dependencies at those versions, so its types match the code that runs. Without them, `skipLibCheck` turns those types into `any`.
+`packages/server/src/public.ts` is the whole public API. The npm package publishes it as `trayful/server`, bundled with the CLI so both share one copy of the server, with type declarations in `server/index.d.ts`. `trayful/owner` is bundled the same way, from `packages/owner/src/index.ts`, so it shares that copy of the server too; its declarations in `owner/index.d.ts` import their server types from `trayful/server`. [[npm:rollup]] with [[npm:rollup-plugin-dts]] bundles those into one file, taking in the types of core and formats, which are not published on their own. Types from Fastify and zod stay imports there, since copying in their own declarations would be large and fragile. The package lists both as optional peer dependencies, at the versions it bundles: npm never installs them by itself, but an extension that type-checks installs them as dev dependencies at those versions, so its types match the code that runs. Without them, `skipLibCheck` turns those types into `any`.
 
 `packages/server/public-api.md` lists every exported declaration. It is generated (`pnpm api`) and `pnpm check` fails when it is out of date, so a pull request that changes the API shows it in that file. Add to the API only when an extension needs something, and note every change in CHANGELOG.md. While Trayful is at 0.x, a minor version may change it.
 
