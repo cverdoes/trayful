@@ -1,4 +1,4 @@
-import type { FastifyRequest } from 'fastify';
+import type { FastifyInstance, FastifyRequest } from 'fastify';
 import type { GitLink } from './git/link.js';
 import { Connections } from './play/connections.js';
 import { Knocks } from './play/knocks.js';
@@ -27,8 +27,36 @@ export interface Space {
   knocks: Knocks;
 }
 
-/** Finds the space a request is for. */
-export type SpaceResolver = (request: FastifyRequest) => Space;
+/**
+ * Finds the space a request is for. A request that is for none, such as one for an
+ * address nobody has a space at, gets undefined: the server answers it with a 404
+ * before any route or other hook sees it.
+ */
+export type SpaceResolver = (request: FastifyRequest) => Space | undefined;
+
+/** The space a request is for, once the server has found it; see `registerSpaces`. */
+export type SpaceOf = (request: FastifyRequest) => Space;
+
+export const NO_SPACE = 'There is nothing here.';
+
+/**
+ * Asks the resolver once for each request, ahead of every other hook, and answers a
+ * request with no space with a 404. Everything after it reads the space back, so a
+ * resolver is never asked twice, and no route can run for a request that has none.
+ */
+export function registerSpaces(app: FastifyInstance, resolve: SpaceResolver): SpaceOf {
+  const found = new WeakMap<FastifyRequest, Space>();
+  app.addHook('onRequest', async (request, reply) => {
+    const space = resolve(request);
+    if (!space) return reply.code(404).send({ error: NO_SPACE });
+    found.set(request, space);
+  });
+  return (request) => {
+    const space = found.get(request);
+    if (!space) throw new Error('The space of a request was asked for before it was found.');
+    return space;
+  };
+}
 
 /**
  * A space for a workspace, and its repository when it has one. `limits` say how far it

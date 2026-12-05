@@ -118,8 +118,10 @@ function noteEdits({ app, spaceOf, identify }: RouteContext): void {
   // Before the answer goes out, so a sync asked for right after it has the note.
   app.addHook('onSend', async (request, reply, payload) => {
     const area = EDITING_ROUTES.find(([prefix]) => routeOf(request).startsWith(prefix))?.[1];
+    // Only an edit that went through is noted; a request for no space is answered before it has one.
+    if (!area || request.method === 'GET' || reply.statusCode >= 400) return payload;
     const link = spaceOf(request).git;
-    if (link && area && request.method !== 'GET' && reply.statusCode < 400) {
+    if (link) {
       const { player } = await identify(request);
       link.journal.note(player?.name ?? 'host', area);
     }

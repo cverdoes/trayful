@@ -16,8 +16,10 @@ export interface Extension {
   access?: (local: Access) => Access;
   /**
    * Finds the space each request is for, such as one per tenant, given the space the
-   * server was started on. At most one extension may bring one. Without it, every
-   * request is for the server's own space.
+   * server was started on, or undefined for a request that is for none, which the
+   * server answers with a 404. At most one extension may bring one. Without it, every
+   * request is for the server's own space. With it, the server may be started with no
+   * folder of its own.
    */
   spaces?: (own: Space) => SpaceResolver;
   /**
