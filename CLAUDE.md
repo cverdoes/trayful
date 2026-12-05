@@ -14,12 +14,20 @@ What follows is how the maintainer, Claes, wants Claude to work, on top of those
 - Write in English: code, commits, pull requests and chat, even when a message to you is in Swedish.
 - Never review, comment on or reply to comments on a pull request on GitHub, and never post a CI failure explanation there either. Report it to Claes in the conversation instead.
 - Every pull request description has a **Blast radius** section: a short, high-level summary of what changes in the source code (not tests or docs), and what it could affect, so Claes can judge the impact. Give the same summary when you report the pull request. For a change to docs only, say so.
-- Claes tags releases and publishes; Claude never pushes a tag or publishes to npm. A pull request that changes what users get adds a line to the `## Unreleased` section of `CHANGELOG.md` (see [Releasing](architecture/releasing.md)).
+- Claes tags releases and publishes; Claude never pushes a tag or publishes to npm. A pull request that changes what users get adds a line to the `## Unreleased` section of `CHANGELOG.md` (see [Releasing](architecture/releasing.md)). The `release` skill in `.claude/skills/release/` has the steps for a release pull request.
 - When a choice changes what Trayful is or does for people, ask. When it can be undone after Claes has seen it, such as a branch or a pull request, go ahead and say what you did.
+
+## While you work
+
+Keep each run small; the full check comes once, at the end.
+
+- **Find code with Graphify** when its MCP tools are there (`cverdoes/trayful` is indexed): `graphify_find` for a definition, `graphify_callers`, `graphify_impact` and `graphify_tests_for` for what a change touches. Its answers name the commit they were built from; read the current file for anything changed since. Use grep for literal strings, config values and files it does not index.
+- **Run only what your change touches** while iterating: `pnpm vitest run <test files or folders>`, `pnpm eslint <files>`, `pnpm typecheck`, and one browser test with `pnpm test:e2e e2e/<name>.spec.ts`. When a run fails, re-run only what failed while you fix it.
+- **Keep long output out of the conversation:** send it to a file and read the failures, for example `pnpm check > /tmp/check.log 2>&1; tail -40 /tmp/check.log`.
 
 ## Before opening a pull request, or pushing to one
 
-1. Run `pnpm check` and fix everything it reports. Fix lint findings in the code; never switch a rule off with an `eslint-disable` comment or a suppressions file.
+1. Run `pnpm check` once the change is done, and fix everything it reports. Fix lint findings in the code; never switch a rule off with an `eslint-disable` comment or a suppressions file. A change to no code at all (docs, `CHANGELOG.md`, version numbers) runs `pnpm lint`, `pnpm validate:examples`, `pnpm docs:overview --check` and `pnpm vitest run scripts` instead; CI runs the rest.
 2. Review your own diff (`git diff origin/main...`) against [REVIEW.md](REVIEW.md). Read it as a reviewer seeing the code for the first time, not as its author.
 3. When the diff touches `packages/server`, `packages/owner`, project loading in `packages/formats`, or how the app shows what the server sends, do the [security pass](REVIEW.md#security-pass) as a separate read, after the review: who could call this, with what, and what do they get.
 4. Fix every **Blocking** and **Should fix** finding before pushing. Fix **Nits** when they are cheap. If you decide to leave a finding, say why in the PR description.
