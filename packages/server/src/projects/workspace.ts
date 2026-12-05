@@ -11,13 +11,14 @@ import {
   type ResolvedProject,
 } from '@trayful/formats';
 import { createProjectFolder } from './starter.js';
+import { closeIdleTables } from './idle.js';
 import { adoptPlayers, markBase, projectDirs, resolveBase } from './base.js';
 import { FilePlayerStore, Players, type Player, type PlayerStore } from '../play/players.js';
-import { checkTableName, ProjectLoadError, TableSession, tableFile } from '../play/session.js';
+import { ProjectLoadError, TableSession, tableFile } from '../play/session.js';
 import { projectFingerprint, unwatched } from '../play/projectFiles.js';
 import type { GitVersion, Playtest } from '../play/playtest.js';
 import { PlaytestReplays } from '../play/playtestReplay.js';
-import { copyTableFile, promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
+import { checkTableName, copyTableFile, promptsFile, PROMPTS_SUFFIX } from '../play/tableFiles.js';
 import { checkLimits, noLimits, type Limits } from '../play/limits.js';
 
 /** One project folder in the workspace. */
@@ -88,7 +89,7 @@ export class Workspace {
   private watched = new Set<string>();
   private notesNow: string[] = [];
   /** Finished playtests replayed step by step, for the host. */
-  readonly replays = new PlaytestReplays();
+  readonly replays = new PlaytestReplays(() => this.limits);
 
   private constructor(
     private readonly options: WorkspaceOptions,
@@ -436,6 +437,15 @@ export class Workspace {
   onReload(listener: (entry: ProjectEntry) => void): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
+  }
+
+  /**
+   * Closes the open tables nobody has watched or changed for `idleMs`, except the one
+   * agents play on, to give back their memory. They open again from their files when
+   * asked for. Nothing calls this by itself: a server of many spaces does, now and then.
+   */
+  closeIdleTables(idleMs: number, now = Date.now()): Promise<void> {
+    return closeIdleTables(this.sessions, this.activeTable, idleMs, now);
   }
 
   async close(): Promise<void> {

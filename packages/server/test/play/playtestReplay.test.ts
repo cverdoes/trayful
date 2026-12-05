@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { toTableFile } from '@trayful/core';
 import { afterEach, describe, expect, it } from 'vitest';
+import { LimitError, type Growth } from '../../src/play/limits.js';
 import { playtestFiles } from '../../src/play/playtestFiles.js';
 import { readPlaytestLog } from '../../src/play/playtestReading.js';
 import { PlaytestReplays } from '../../src/play/playtestReplay.js';
@@ -124,5 +125,30 @@ describe('replaying a playtest', () => {
     await ws.active.playtests.end();
     expect((await replayPlaytest(dir, id, 2)).state.objects).toEqual(last.objects);
     await expect(replayPlaytest(dir, 'nope', 0)).rejects.toThrow('There is no playtest "nope".');
+  });
+
+  it('asks the limits before it rebuilds a log, but not for one it already holds', async () => {
+    const dir = await scratchProject();
+    const ws = await open(dir);
+    await ws.startPlaytest(ws.active);
+    ws.active.handle(move);
+    await ws.active.playtests.end();
+    const id = await onlyId(dir);
+    const asked: Growth[] = [];
+    let allowed = false;
+    const limited = new PlaytestReplays(() => (growth) => {
+      asked.push(growth);
+      return allowed ? undefined : 'Replays are off in this space.';
+    });
+
+    await expect(limited.frame(dir, id, 0)).rejects.toThrow(LimitError);
+    expect(asked).toEqual([{ kind: 'replay', project: 'game', bytes: expect.any(Number) }]);
+    expect((asked[0] as { bytes: number }).bytes).toBeGreaterThan(0);
+
+    allowed = true;
+    await limited.frame(dir, id, 0);
+    await limited.frame(dir, id, 1);
+    // The second step came from the replay it kept, so nobody was asked.
+    expect(asked).toHaveLength(2);
   });
 });

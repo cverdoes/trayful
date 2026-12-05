@@ -41,6 +41,7 @@ import {
   promptsFile,
   readOrMakeTable,
   readSavedPrompts,
+  checkTableName,
   tableFile,
   writeTable,
 } from './tableFiles.js';
@@ -50,8 +51,6 @@ export type { PlayerDirectory } from './players.js';
 export { tableFile } from './tableFiles.js';
 
 export { ProjectLoadError } from './tableFiles.js';
-
-const TABLE_NAME = /^[a-z0-9][a-z0-9-]*$/;
 
 type Listener = (message: ServerMessage) => void;
 
@@ -88,6 +87,8 @@ export class TableSession {
   private saveTimer: NodeJS.Timeout | undefined;
   private saving: Promise<void> = Promise.resolve();
   private activity: Activity | undefined;
+  /** When someone last watched this table, left it or changed it. */
+  private lastActive = Date.now();
   /** Holds the agent back until people watching have seen its latest change. */
   readonly pace: AgentPace;
   // Only the host's own browsers draw for the agent; see `PictureRequests`.
@@ -130,6 +131,7 @@ export class TableSession {
     let before = engine.state;
     engine.subscribe((state, change) => {
       this.revision++;
+      this.lastActive = Date.now();
       // Whoever sees everything knows every piece by its own id, so nothing is renamed.
       const player = this.activity?.player;
       const actor = player && !this.seesEverything(player) ? player : undefined;
@@ -447,6 +449,7 @@ export class TableSession {
     this.broadcastPlayers();
     return () => {
       this.listeners.delete(listener);
+      this.lastActive = Date.now();
       // A player may have the table open in several tabs; they leave with the last.
       if (viewer && !this.isWatching(viewer)) {
         this.events.push({ kind: 'left', player: viewer });
@@ -454,6 +457,16 @@ export class TableSession {
       }
       this.broadcastPlayers();
     };
+  }
+
+  /**
+   * How long, in milliseconds, nothing has happened at this table, or undefined while
+   * someone is watching it, a playtest is recording or a prompt waits for an answer.
+   */
+  idleFor(now: number): number | undefined {
+    const watched = this.listeners.size > 0;
+    const busy = watched || this.playtests.current !== undefined || this.prompts.saved().length > 0;
+    return busy ? undefined : now - this.lastActive;
   }
 
   /** The players watching who have prompts still to answer. */
@@ -500,12 +513,4 @@ export class TableSession {
 /** A project's id in its workspace: the name of its folder. */
 export function projectId(project: ResolvedProject): string {
   return path.basename(project.dir);
-}
-
-export function checkTableName(name: string): void {
-  if (!TABLE_NAME.test(name)) {
-    throw new ProjectLoadError(
-      `Table names use lowercase letters, digits and dashes; got "${name}".`,
-    );
-  }
 }

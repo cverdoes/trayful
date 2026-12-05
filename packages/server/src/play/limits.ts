@@ -17,7 +17,13 @@ export type Growth =
   /** A file added to a project: an image, a CSV or another asset. */
   | { kind: 'file'; project: string; bytes: number }
   /** Connecting a repository. */
-  | { kind: 'repository' };
+  | { kind: 'repository' }
+  /**
+   * Replaying a finished playtest, which rebuilds its whole log in memory, so a long one
+   * is dear. `bytes` is the size of the log. Asked when it is rebuilt, not when a replay
+   * already kept is stepped through.
+   */
+  | { kind: 'replay'; project: string; bytes: number };
 
 /**
  * Whether a space may grow: undefined to allow it, or why not, in words the person
