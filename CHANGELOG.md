@@ -36,6 +36,14 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 - The line that says what someone else just did names what came up on a roll: "Bo rolled 4 and 2 (6)" instead of "Bo rolled". Dice in a hand or a bag stay quiet about it. Agents and playtest logs see the same words, one die at a time.
 - **Deal…** in the toolbar deals from the selected pile into everyone's hands, one card at a time round the table, after asking how many each. On a table with seats it deals to the players sitting at them, in the order of the seats.
 
+## 0.6.0-next.1
+
+A prerelease of 0.6.0, on npm's `next` tag (`npm install trayful@next`), so extensions in other repositories can build on what is coming before the release. It holds everything merged since 0.5.0, which CHANGELOG.md lists under Unreleased until 0.6.0 is out; for extensions, that is chiefly:
+
+- `trayful/owner`: owner mode as an export, with an owner secret per space.
+- Space resolvers that answer "no such space" (a 404), and a server that starts with no folder of its own.
+- The `replay` growth for the limits hook, and `Workspace.closeIdleTables`.
+
 ## 0.5.0
 
 Projects saved with 0.4.0 open unchanged in 0.5.0, and invite links keep working. One thing a project can no longer do is name a file outside its own folder (see Security): such a file is reported as a problem and not read. If you share tables through a tunnel or a server, update: this release closes several ways past invites and the host's checks.
