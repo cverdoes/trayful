@@ -9,6 +9,7 @@ import {
   type Access,
 } from '@trayful/server/public';
 import { Owner } from './owner.js';
+import type { Owners } from './owners.js';
 import { OWNER_COOKIE, askForOwnerToken, registerOAuthRoutes } from './oauth.js';
 import { sendPage, signInPage } from './pages.js';
 
@@ -16,10 +17,12 @@ import { sendPage, signInPage } from './pages.js';
  * Owner mode's access: requests from this computer still count as the host, and so
  * does the owner from anywhere, by the browser's cookie or an agent's token.
  */
-export function ownerAccess(owner: Owner, local: Access): Access {
+export function ownerAccess(owners: Owners, local: Access): Access {
   return {
     fromHostComputer: local.fromHostComputer,
     signedIn: (request) => {
+      const owner = owners.of(request);
+      if (!owner) return false;
       const signedInCookie = parseCookies(request.headers.cookie)[OWNER_COOKIE];
       return (
         (signedInCookie !== undefined && owner.accepts(signedInCookie, 'web')) ||
@@ -35,7 +38,7 @@ export function ownerAccess(owner: Owner, local: Access): Access {
  * Owner mode's routes: signing a browser in with the owner secret, and OAuth for the
  * owner's agents.
  */
-export function registerOwnerRoutes(app: FastifyInstance, owner: Owner): void {
+export function registerOwnerRoutes(app: FastifyInstance, owners: Owners): void {
   // The sign-in and authorize pages post plain HTML forms.
   app.addContentTypeParser(
     'application/x-www-form-urlencoded',
@@ -48,16 +51,20 @@ export function registerOwnerRoutes(app: FastifyInstance, owner: Owner): void {
   app.addHook('onRequest', async (request, reply) => {
     if (request.method !== 'GET' || !isAppPage(request)) return;
     if (isHostRequest(request) || hasGuestCookie(request)) return;
+    if (!owners.of(request)) return;
     return reply.redirect('/sign-in');
   });
 
   app.get('/sign-in', async (request, reply) => {
+    if (!owners.of(request)) return reply.callNotFound();
     const next = safeNext((request.query as { next?: string }).next);
     if (isHostRequest(request)) return reply.redirect(next);
     return sendPage(reply, signInPage({ next }));
   });
 
   app.post('/sign-in', async (request, reply) => {
+    const owner = owners.of(request);
+    if (!owner) return reply.callNotFound();
     const form = (request.body ?? {}) as { secret?: string; next?: string };
     const next = safeNext(form.next);
     if (!owner.isSecret(form.secret ?? '')) {
@@ -68,7 +75,7 @@ export function registerOwnerRoutes(app: FastifyInstance, owner: Owner): void {
       .redirect(next, 303);
   });
 
-  registerOAuthRoutes(app, owner);
+  registerOAuthRoutes(app, owners);
 }
 
 /**

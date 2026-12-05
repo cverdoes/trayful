@@ -12,6 +12,12 @@ const server = await startServer({
 });
 ```
 
-It uses only the server's public API (`@trayful/server/public`, published as `trayful/server`), which `.dependency-cruiser.cjs` enforces: if owner mode works through that API, so can any other extension. `owner.ts` signs and checks tokens, `routes.ts` has the access hook and the sign-in page, `oauth.ts` the OAuth endpoints, and `pages.ts` the few pages it draws.
+A server that gives each tenant a space of its own passes a function instead: it returns the owner secret of the space a request is for, or undefined for a request that is for no one, which gets no sign-in and no OAuth. Each secret signs its own tokens, so a cookie, an access token or an OAuth client from one space is worth nothing in another.
+
+```ts
+ownerMode((request) => secretOf(spaceFor(request)));
+```
+
+It uses only the server's public API (`@trayful/server/public`, published as `trayful/server`), which `.dependency-cruiser.cjs` enforces: if owner mode works through that API, so can any other extension. `owner.ts` signs and checks tokens, `owners.ts` picks the owner a request is for, `routes.ts` has the access hook and the sign-in page, `oauth.ts` the OAuth endpoints, and `pages.ts` the few pages it draws.
 
 Test with `pnpm vitest run packages/owner`.
