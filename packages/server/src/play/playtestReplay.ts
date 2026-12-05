@@ -10,6 +10,8 @@ import {
 } from '@trayful/core';
 import type { ComponentType, PlaytestLine, TableFile } from '@trayful/formats';
 import { stat } from 'node:fs/promises';
+import path from 'node:path';
+import { checkLimits, noLimits, type Limits } from './limits.js';
 import {
   PlaytestError,
   componentsAfter,
@@ -53,12 +55,15 @@ const CACHED = 3;
 export class PlaytestReplays {
   private cache = new Map<string, { stamp: string; replay: Replay }>();
 
+  /** `limits` is asked each time, so a workspace's limits may be set after it is made. */
+  constructor(private readonly limits: () => Limits = () => noLimits) {}
+
   /** The table of a finished playtest at `step`, which is kept between 0 and the last step. */
   async frame(projectDir: string, id: string, step: number): Promise<ReplayFrame> {
     const log = (await playtestFiles(projectDir)).find((f) => f.id === id);
     if (!log) throw new PlaytestError(`There is no playtest "${id}".`);
     if (log.recording) throw new PlaytestError('A playtest can be replayed once it has ended.');
-    const replay = await this.replayOf(log.file);
+    const replay = await this.replayOf(log.file, path.basename(projectDir));
     const last = replay.states.length - 1;
     const at = Number.isInteger(step) ? Math.min(Math.max(step, 0), last) : 0;
     return {
@@ -76,11 +81,12 @@ export class PlaytestReplays {
     this.cache.delete(file);
   }
 
-  private async replayOf(file: string): Promise<Replay> {
+  private async replayOf(file: string, project: string): Promise<Replay> {
     const { size, mtimeMs } = await stat(file);
     const stamp = `${size}:${mtimeMs}`;
     const cached = this.cache.get(file);
     if (cached?.stamp === stamp) return cached.replay;
+    await checkLimits(this.limits(), { kind: 'replay', project, bytes: size });
     const replay = rebuild(await readPlaytest(file));
     this.cache.delete(file);
     this.cache.set(file, { stamp, replay });

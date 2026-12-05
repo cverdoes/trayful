@@ -116,3 +116,13 @@ export async function readSavedPrompts(file: string): Promise<PromptStatus[]> {
     return [];
   }
 }
+
+const TABLE_NAME = /^[a-z0-9][a-z0-9-]*$/;
+
+export function checkTableName(name: string): void {
+  if (!TABLE_NAME.test(name)) {
+    throw new ProjectLoadError(
+      `Table names use lowercase letters, digits and dashes; got "${name}".`,
+    );
+  }
+}

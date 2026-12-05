@@ -145,6 +145,11 @@ export class PromptBoard {
     return [...all.filter((s) => s.open), ...all.filter((s) => !s.open)];
   }
 
+  /** Whether any prompt, a passing one too, still waits for an answer. */
+  anyOpen(): boolean {
+    return [...this.prompts.values()].some((s) => s.open);
+  }
+
   /** The prompts a player has still to answer, oldest first. */
   waitingFor(player: string | undefined): PlayerPrompt[] {
     if (!player) return [];

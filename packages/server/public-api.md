@@ -118,6 +118,11 @@ export type Growth =
     }
   | {
       kind: 'repository';
+    }
+  | {
+      kind: 'replay';
+      project: string;
+      bytes: number;
     };
 ```
 
@@ -366,6 +371,7 @@ export declare class Workspace {
   renamePlayer(id: string, name: string): Promise<Player>;
   dismissEngine(id: string): Promise<void>;
   onReload(listener: (entry: ProjectEntry) => void): () => void;
+  closeIdleTables(idleMs: number, now?: number): Promise<void>;
   close(): Promise<void>;
 }
 ```

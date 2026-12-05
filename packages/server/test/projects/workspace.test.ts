@@ -366,3 +366,80 @@ describe('opening tables', () => {
     expect(a).toBe(b);
   });
 });
+
+describe('closing idle tables', () => {
+  const HOUR = 60 * 60 * 1000;
+  const later = () => Date.now() + HOUR;
+
+  /** The tables of the starter project that are open, by name. */
+  async function openTables(ws: Workspace, ...names: string[]) {
+    return Promise.all(names.map((name) => ws.table('starter-game', name)));
+  }
+
+  it('closes a table nobody watches, saved, and opens it afresh when asked for', async () => {
+    const ws = await open();
+    const [second] = await openTables(ws, 'second');
+    second!.engine.dispatch({ type: 'move', ids: ['token.blue.1'], by: [5, 0] });
+
+    await ws.closeIdleTables(HOUR / 2, later());
+    expect(await ws.tables('starter-game')).toContain('second');
+    const [reopened] = await openTables(ws, 'second');
+    expect(reopened).not.toBe(second);
+    // What was changed was saved when it closed.
+    expect(reopened!.engine.state.objects).toEqual(second!.engine.state.objects);
+  });
+
+  it('keeps a table that is asked for while it is being cleaned up, and one with a passing prompt', async () => {
+    const ws = await open();
+    const [asked, waiting] = await openTables(ws, 'asked', 'waiting');
+    waiting!.prompts.ask(
+      {
+        kind: 'choice',
+        text: 'Allow?',
+        options: [
+          { id: 'y', label: 'Yes' },
+          { id: 'n', label: 'No' },
+        ],
+      },
+      ['host'],
+      'Trayful',
+      { passing: true },
+    );
+    const cleaning = ws.closeIdleTables(HOUR / 2, later());
+    // The table is asked for during the save and not yet watched.
+    await ws.table('starter-game', 'asked');
+    await cleaning;
+    expect((await openTables(ws, 'asked'))[0]).toBe(asked);
+    expect((await openTables(ws, 'waiting'))[0]).toBe(waiting);
+  });
+
+  it('keeps the table agents play on and one someone watches, and spares a young one', async () => {
+    const ws = await open();
+    const [watched, idle] = await openTables(ws, 'watched', 'idle');
+    const active = ws.active;
+    const stop = watched!.subscribe(() => undefined);
+
+    // Opened just now, so younger than the limit at the time asked.
+    await ws.closeIdleTables(HOUR, Date.now() + HOUR / 2);
+    expect(await openTables(ws, 'watched', 'idle')).toEqual([watched, idle]);
+
+    await ws.closeIdleTables(HOUR / 2, later());
+    expect((await openTables(ws, 'watched'))[0]).toBe(watched);
+    expect((await openTables(ws, 'idle'))[0]).not.toBe(idle);
+    expect(ws.active).toBe(active);
+
+    // Once its last watcher has left, a table is idle from then on.
+    stop();
+    await ws.closeIdleTables(HOUR / 2, later());
+    expect((await openTables(ws, 'watched'))[0]).not.toBe(watched);
+  });
+
+  it('keeps a table that is recording a playtest', async () => {
+    const ws = await open();
+    const [recording] = await openTables(ws, 'recording');
+    await ws.startPlaytest(recording!);
+    await ws.closeIdleTables(HOUR / 2, later());
+    expect((await openTables(ws, 'recording'))[0]).toBe(recording);
+    await recording!.playtests.end();
+  });
+});
