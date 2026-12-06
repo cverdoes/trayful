@@ -86,13 +86,14 @@ The server binds to `127.0.0.1` unless told otherwise (`trayful play --share` bi
 
 ## MCP
 
-`createMcpServer(workspace)` in `mcp/server.ts` builds the MCP server from the tool groups in `src/mcp/` (reading, play, tables, authoring, resources), which share a `ToolContext`. Tools act on the active table:
+`createMcpServer(workspace)` in `mcp/server.ts` builds the MCP server from the tool groups in `src/mcp/` (reading, play, tables, setups, authoring, resources), which share a `ToolContext`. Tools act on the active table:
 
 - Reading: `describe_table`, `query_objects`, `snapshot`.
 - Playing: `move`, `flip`, `rotate`, `stack`, `draw`, `deal`, `take`, `layout`, `shuffle`, `roll`, `set_counter`, `lock`, with drop areas such as `main-board/market/2` wherever a position goes.
 - History: `undo`, `redo`, `get_history`, `reset_table`.
-- Projects and tables: `list_projects`, `open_table`, `duplicate_table`, `rename_table`, `delete_table`, `save_setup`, `create_project`, `validate_project`.
-- Authoring: `upsert_type`, `rename_type`, `remove_type`, `set_inventory`, `add_asset`, `render_component`, `migrate_project`.
+- Projects and tables: `list_projects`, `open_table`, `duplicate_table`, `rename_table`, `delete_table`, `create_project`, `validate_project`.
+- Setups: `save_setup`, `list_setups`, `read_setup`, `write_setup`, `rename_setup`, `delete_setup`, `set_default_setup`, the same actions as the designer's Project page.
+- Authoring: `upsert_type`, `rename_type`, `remove_type`, `set_inventory` (both of these take `fromSetups` to take what they remove out of the setups too), `add_asset`, `render_component`, `migrate_project`.
 
 Resources: `trayful://projects`, each table's state and PNG snapshot, each project's manifest and components, the JSON Schemas (`trayful://schema`), and the [docs](../../docs) (`trayful://docs` and `trayful://docs/<path>`, from `shipped/docs.ts`).
 

@@ -36,7 +36,7 @@ describe('player colours', () => {
       'playerColors: [blue, {color: orange, name: Orange}]',
     );
     await upsertType(ws, id, { id: 'pawn', size: 16, is: 'piece', face: { fill: '{{player}}' } });
-    await setInventory(ws, id, 'pawn', [{ kit: true, count: 2 }]);
+    await setInventory(ws, id, 'pawn', { entries: [{ kit: true, count: 2 }] });
     expect(pawns(ws, id)).toEqual(['pawn.blue.1', 'pawn.blue.2', 'pawn.orange.1', 'pawn.orange.2']);
 
     await setPlayerColors(ws, id, ['orange']);
@@ -48,11 +48,11 @@ describe('player colours', () => {
     const id = ws.active.projectId;
     await setPlayerColors(ws, id, ['blue']);
     await upsertType(ws, id, { id: 'pawn', size: 16, is: 'piece' });
-    await setInventory(ws, id, 'pawn', [{ kit: true }]);
+    await setInventory(ws, id, 'pawn', { entries: [{ kit: true }] });
     await expect(setPlayerColors(ws, id, [])).rejects.toThrow(/no player colours/);
     expect(await manifestText(dir)).toContain('playerColors');
 
-    await setInventory(ws, id, 'pawn', [{}]);
+    await setInventory(ws, id, 'pawn', { entries: [{}] });
     await setPlayerColors(ws, id, []);
     expect(await manifestText(dir)).not.toContain('playerColors');
     await expect(setPlayerColors(ws, id, ['Not A Slug'])).rejects.toThrow(/player colours/);

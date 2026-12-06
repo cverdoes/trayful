@@ -60,6 +60,8 @@ Trayful also serves a [skill](../../skills/trayful/SKILL.md) that teaches agents
 | `list_projects`, `open_table`, `duplicate_table`, `rename_table`, `delete_table` | Find projects and tables, and switch the table the agent plays on          |
 | `create_project`, `validate_project`                                             | Start a project from the starter template, or empty; check one after edits |
 | `save_setup`                                                                     | Write the table as it lies into a setup new tables can start from          |
+| `list_setups`, `read_setup`, `write_setup`                                       | See the setups, and read or change one as YAML                             |
+| `rename_setup`, `delete_setup`, `set_default_setup`                              | Rename or delete a setup, and choose the one new tables start from         |
 | `migrate_project`                                                                | Rewrite a `trayful/1` project in the current file format                   |
 | `upsert_type`, `rename_type`, `remove_type`, `set_inventory`, `add_asset`        | Change components, what is in the box, and artwork                         |
 | `render_component`                                                               | A picture of one component, as people will see it                          |

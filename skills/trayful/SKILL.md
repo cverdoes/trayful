@@ -38,7 +38,9 @@ Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename t
 - **Pieces in each player's colour** (meeples, markers, a player's own cards): set the colours once with `set_player_colors`, draw the face with `fill: '{{player}}'`, and put it in the box with `kit: true`. Ids get the colour, such as `worker.red.2`. A setup without `seats` gets one per colour, and `place: { kit: '{seat}' }` in a `for: seat` step puts each player's kit at their seat.
 - **Boards and tracks** declare drop areas under `container`: `grid` for regular spots, `points` for a track that bends, `area` for a free space. `mode: group` lets several markers share a spot; `row` lines cards up; `bag` hides what goes in. Name a spot `board/area/3` and a whole area `board/area`.
 - **Score sheets** for roll-and-write games are pieces whose spots have `mode: stamp` (boxes to tick with a stamp it `accepts`) or `mode: text` (boxes to write in). Stamps are components with `is: stamp` and only a `face`; they are never put in the inventory, since any number can be pressed.
-- **Setups** (`setups/*.yaml`) and the rest of the manifest (`trayful.yaml`) have no tools. Edit them as files when the project folder is in your workspace, then run `validate_project`, or tell the person what to add.
+- **Setups** (`setups/*.yaml`): `list_setups` shows them and which one new tables start from, `read_setup` gives one as YAML and `write_setup` replaces it (see `trayful://docs/reference/setup.md`); `rename_setup`, `delete_setup` and `set_default_setup` do the rest. Make a new one by laying out a table and calling `save_setup`.
+- **Taking things out of the box** that a setup still uses, such as a deck it deals from, is refused and names the setups. Ask the person, then call `set_inventory` (or `remove_type`) again with `fromSetups: true` to take those steps out of the setups in the same change.
+- **The rest of the manifest** (`trayful.yaml`) has no tools. Edit it as a file when the project folder is in your workspace, then run `validate_project`, or tell the person what to add.
 
 ### Images
 

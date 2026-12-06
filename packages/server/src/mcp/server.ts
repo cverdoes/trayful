@@ -6,6 +6,7 @@ import { registerPlaytestTools } from './playtests.js';
 import { registerPromptTools } from './prompts.js';
 import { registerReadingTools } from './reading.js';
 import { registerResources } from './resources.js';
+import { registerSetupTools } from './setups.js';
 import { registerSkills, SKILL_URI } from './skills.js';
 import { registerStarters } from './starters.js';
 import { registerSurfaceTools } from './surfaces.js';
@@ -62,6 +63,7 @@ export function createMcpServer(workspace: Workspace, options: McpOptions = {}):
   registerPromptTools(server, ctx);
   registerPlaytestTools(server, ctx);
   registerAuthoringTools(server, ctx);
+  registerSetupTools(server, ctx);
   registerResources(server, ctx);
   registerSkills(server);
   registerStarters(server);

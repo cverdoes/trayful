@@ -8,6 +8,7 @@ import { readLocalImage } from '../projects/localImage.js';
 import { migrateFolder } from '../projects/migrate.js';
 import { renameField, renameImage, renameType } from '../projects/renaming.js';
 import { count, failure, projectParam, text, type ToolContext } from './context.js';
+import { fromSetupsParam, refused } from './setups.js';
 
 const authored = (summary: string): CallToolResult =>
   text(
@@ -31,6 +32,10 @@ export const EDITING_TOOLS: ReadonlySet<string> = new Set([
   'migrate_project',
   'create_project',
   'save_setup',
+  'write_setup',
+  'rename_setup',
+  'delete_setup',
+  'set_default_setup',
 ]);
 
 /** Tools for designing components: the library, the inventory and assets. */
@@ -88,15 +93,16 @@ function registerTypeTools(server: McpServer, ctx: ToolContext): void {
       title: 'Remove a component type',
       description:
         'Remove a component type from the library. Take its components out of the inventory with set_inventory first.',
-      inputSchema: { project: projectParam, type: z.string() },
+      inputSchema: { project: projectParam, type: z.string(), fromSetups: fromSetupsParam },
       annotations: { destructiveHint: true },
     },
-    async ({ project, type }) => {
+    async ({ project, type, fromSetups }) => {
       try {
-        const result = await removeType(workspace, project ?? session().projectId, type);
+        const projectId = project ?? session().projectId;
+        const result = await removeType(workspace, projectId, type, { fromSetups });
         return authored(`Removed type "${type}" from ${result.file}.`);
       } catch (err) {
-        return failure(err);
+        return refused(err);
       }
     },
   );
@@ -264,16 +270,18 @@ function registerBoxTools(server: McpServer, ctx: ToolContext): void {
           .describe(
             'For example [{ "deck": "events", "items": [{ "title": "Storm", "count": 2 }, { "title": "Feast" }] }].',
           ),
+        fromSetups: fromSetupsParam,
       },
     },
-    async ({ project, type, entries }) => {
+    async ({ project, type, entries, fromSetups }) => {
       try {
-        const result = await setInventory(workspace, project ?? session().projectId, type, entries);
+        const projectId = project ?? session().projectId;
+        const result = await setInventory(workspace, projectId, type, { entries, fromSetups });
         return authored(
           `The box now holds ${count(result.count, `"${type}" component`)} (${result.file}).`,
         );
       } catch (err) {
-        return failure(err);
+        return refused(err);
       }
     },
   );
