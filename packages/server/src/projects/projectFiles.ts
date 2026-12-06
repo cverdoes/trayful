@@ -18,7 +18,7 @@ import type { Workspace } from './workspace.js';
 import { parseYaml } from './yaml-patch.js';
 
 /** What a project file is for, which says where the designer lists it. */
-export type ProjectFileKind = 'manifest' | 'inventory' | 'assets' | 'setup' | 'library';
+type ProjectFileKind = 'manifest' | 'inventory' | 'assets' | 'setup' | 'library';
 
 /** One of the project's YAML files, by its path in the project folder. */
 export interface ProjectFile {

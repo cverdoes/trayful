@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TrayData } from '../../../src/design/tray/tray';
+import { RouteError } from '../../../src/http';
 import { EditJoiner, TraySaver, type TrayStatus } from '../../../src/design/tray/useTray';
 
 const tray = (count: number): TrayData => ({ entries: [{ count }], tables: {} });
@@ -30,6 +31,19 @@ describe('TraySaver', () => {
     await vi.advanceTimersByTimeAsync(100);
     expect(saved).toEqual([tray(2)]);
     expect(reports.map(([status]) => status)).toEqual(['unsaved', 'unsaved', 'saving', 'saved']);
+  });
+
+  it('reports the setups that refused a save', async () => {
+    const setups = [{ id: 'start', name: 'Start' }];
+    const reported: unknown[] = [];
+    const saver = new TraySaver(
+      () => Promise.reject(new RouteError('The setup "Start" uses it', { setups })),
+      (status, message, blocking) => reported.push([status, message, blocking]),
+      100,
+    );
+    saver.edit(tray(0));
+    await vi.advanceTimersByTimeAsync(100);
+    expect(reported.at(-1)).toEqual(['failed', 'The setup "Start" uses it', setups]);
   });
 
   it('leaves the status to a newer edit when a save ends after it', async () => {
