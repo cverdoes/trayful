@@ -38,6 +38,8 @@ test("a starter project's setup is edited, renamed and deleted on the Project pa
 
   // A change that breaks the project is not saved, and says why.
   const text = main.getByRole('textbox', { name: 'YAML of setups/start.yaml' });
+  await expect(text).toHaveValue(/kind: setup/);
+  await expect(text).toBeEditable();
   const yaml = await text.inputValue();
   await text.fill(yaml.replace('deck: cards', 'deck: nope'));
   await main.getByRole('button', { name: 'Save' }).click();

@@ -68,6 +68,8 @@ export function ProjectPage() {
           className="project-file-text"
           spellCheck={false}
           value={editor.text}
+          // Until the file picked has loaded, the text is another file's: nothing to type into.
+          readOnly={!editor.ready}
           onChange={(e) => editor.edit(e.target.value)}
           onKeyDown={(e) => {
             if ((e.metaKey || e.ctrlKey) && e.key === 's') {
@@ -279,6 +281,8 @@ interface FileEditor {
   message?: string;
   /** Whether the text differs from the file. */
   changed: boolean;
+  /** Whether the text shown is the file's, rather than the last file's while this one loads. */
+  ready: boolean;
   edit: (text: string) => void;
   save: () => void;
   /** Drops the changes and shows the file as it is now. */
@@ -306,7 +310,8 @@ function useFileEditor(file: string): FileEditor {
   const [message, setMessage] = useState<string>();
   /** Bumped by Reload, to read the file again even over changes. */
   const [reloads, setReloads] = useState(0);
-  const changed = loaded?.file === file && text !== loaded.saved;
+  const ready = loaded?.file === file;
+  const changed = ready && text !== loaded.saved;
   const keep = useRef(false);
   keep.current = changed;
   const lastReload = useRef(reloads);
@@ -337,7 +342,7 @@ function useFileEditor(file: string): FileEditor {
   }, [file, version, reloads]);
 
   const write = (baseHash: string | undefined) => {
-    if (!loaded) return;
+    if (!loaded || !ready) return;
     const sent = text;
     setStatus('saving');
     void saveFileText(projectId(), file, { text: sent, baseHash }).then((result) => {
@@ -354,9 +359,10 @@ function useFileEditor(file: string): FileEditor {
 
   return {
     text,
-    status,
+    status: ready ? status : 'loading',
     message,
     changed,
+    ready,
     edit: (next) => {
       setText(next);
       setStatus('unsaved');
