@@ -5,7 +5,7 @@ order: 3
 summary: Publishing a version to npm and ghcr.io from a tag, and keeping dependencies current.
 ---
 
-Each pull request that changes what users get adds a line to the `## Unreleased` section at the top of [CHANGELOG.md](https://github.com/cverdoes/trayful/blob/main/CHANGELOG.md) (start the section if a release just used it up). A version is published to npm by pushing a tag. Set the new version in `packages/cli/package.json`, rename `## Unreleased` to the version and fill any gaps, merge that to `main`, then tag the merge commit:
+Each pull request that changes what users get adds its lines for [CHANGELOG.md](https://github.com/cverdoes/trayful/blob/main/CHANGELOG.md) as a file of its own in `changes/`, named after its topic, rather than editing the changelog: pull requests that all added to the top of `## Unreleased` conflicted with each other. A version is published to npm by pushing a tag. Run `pnpm changes:fold` to move the waiting entries into `## Unreleased` (it starts the section if a release used it up), set the new version in `packages/cli/package.json`, rename `## Unreleased` to the version and fill any gaps, merge that to `main`, then tag the merge commit:
 
 ```sh
 git tag v0.2.0 && git push origin v0.2.0
