@@ -60,13 +60,17 @@ function registerProjectViews({
 
 /** New projects, and new, duplicated, renamed and deleted tables, for the table menu in the browser. */
 function registerTableMenu({ app, spaceOf, sessionFor, hostOnly }: RouteContext): void {
-  app.post<{ Body: { name?: string } | undefined }>('/api/projects', async (request, reply) => {
-    if (hostOnly(request, reply)) return;
-    const name = request.body?.name?.trim();
-    if (!name) return reply.code(400).send({ error: 'Give the new project a name.' });
-    const entry = await spaceOf(request).workspace.createProject(name);
-    return { id: entry.id, name };
-  });
+  app.post<{ Body: { name?: string; empty?: boolean } | undefined }>(
+    '/api/projects',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const name = request.body?.name?.trim();
+      if (!name) return reply.code(400).send({ error: 'Give the new project a name.' });
+      const empty = request.body?.empty === true;
+      const entry = await spaceOf(request).workspace.createProject(name, { empty });
+      return { id: entry.id, name };
+    },
+  );
 
   app.post<{
     Body: (NewTableOptions & { project?: string; name?: string; from?: string }) | undefined;

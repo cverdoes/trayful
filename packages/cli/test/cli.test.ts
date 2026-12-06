@@ -4,6 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { loadProject } from '@trayful/formats';
 import { run } from '../src/index.js';
 import { examples, scratchLegacyProject, scratchProject } from './helpers.js';
 
@@ -99,9 +100,20 @@ describe('trayful new', () => {
     expect(again.err).toBe('There is already a project in the folder "game".');
   });
 
+  it('makes an empty project with --empty, which loads with nothing in it', async () => {
+    const dir = path.join(await mkdtemp(path.join(os.tmpdir(), 'trayful-new-')), 'blank');
+    expect((await capture(['new', dir, '--empty'])).code).toBe(0);
+    const { project, diagnostics } = await loadProject(dir);
+    expect(diagnostics).toEqual([]);
+    expect(project?.manifest.name).toBe('Blank');
+    expect(Object.keys(project?.types ?? {})).toEqual([]);
+    expect(project?.components).toEqual([]);
+    expect(project?.libraries).toEqual(['library/components.yaml']);
+  });
+
   it('needs a folder, and a name after --name', async () => {
     expect((await capture(['new'])).err).toBe(
-      'Give a folder for the new project.\nUsage: trayful new <folder> [--name <name>]',
+      'Give a folder for the new project.\nUsage: trayful new <folder> [--name <name>] [--empty]',
     );
     const r = await capture(['new', 'game', '--name']);
     expect(r.code).toBe(2);

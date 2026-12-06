@@ -209,7 +209,9 @@ function typeFile(project: ResolvedProject, type: ComponentType, file?: string):
     existing?.source.file ??
     file ??
     Object.values(project.types).find((t) => t.is === type.is)?.source.file ??
-    Object.values(project.types)[0]?.source.file;
+    Object.values(project.types)[0]?.source.file ??
+    // A project with no components yet, such as an empty one, still has its library files.
+    project.libraries[0];
   if (!target) throw new AuthoringError('Give a library file to put the new component in.');
   return target;
 }

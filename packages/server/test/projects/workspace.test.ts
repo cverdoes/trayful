@@ -167,6 +167,19 @@ describe('Workspace', () => {
     await expect(ws.createProject('Moon Market')).rejects.toThrow(/already/);
   });
 
+  it('creates empty projects, whose first component goes into the empty library file', async () => {
+    const ws = await open();
+    const entry = await ws.createProject('Blank Slate', { empty: true });
+    expect(entry.problems).toEqual([]);
+    expect(entry.project?.manifest.name).toBe('Blank Slate');
+    expect(entry.project?.components).toEqual([]);
+    expect(existsSync(path.join(entry.dir, 'setups'))).toBe(false);
+    const manifest = await readFile(path.join(entry.dir, 'trayful.yaml'), 'utf8');
+    expect(manifest).toMatch(/\$schema=\.\.\/.*packages\/formats\/schema\/manifest\.schema\.json/);
+    const { file } = await upsertType(ws, entry.id, { id: 'meeple', size: 16, is: 'piece' });
+    expect(file).toBe('library/components.yaml');
+  });
+
   it('reloads changed files into open tables as one undoable step', async () => {
     const ws = await open({ project: 'starter-game' });
     const session = ws.active;
