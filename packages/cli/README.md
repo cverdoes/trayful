@@ -14,7 +14,7 @@ pnpm trayful migrate ../old-game                     # rewrite a trayful/1 proje
 pnpm trayful skill ../my-game-repo                   # add the agent skill to a repository
 ```
 
-`new <folder> [--name <name>]` copies [`examples/starter`](../../examples/starter) into a new folder, names the game and points the editor schema hints at this checkout (or, from the npm package, at that release's schemas on jsDelivr).
+`new <folder> [--name <name>] [--empty]` copies [`examples/starter`](../../examples/starter) into a new folder (or, with `--empty`, writes a project with no components, inventory or setups), names the game and points the editor schema hints at this checkout (or, from the npm package, at that release's schemas on jsDelivr).
 
 `play [folder]` loads every project in a folder of projects (default: the current folder). Given one project's folder, it serves the folder that project is in and opens that project first. It starts the local server at http://127.0.0.1:4317 and opens your browser. Project files are watched, so saved changes show up on the table at once. It needs the browser app built once with `pnpm build`. Options:
 

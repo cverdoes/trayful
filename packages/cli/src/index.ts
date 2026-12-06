@@ -76,7 +76,7 @@ Commands:
 `;
 
 const USAGE: Record<string, string> = {
-  new: 'trayful new <folder> [--name <name>]',
+  new: 'trayful new <folder> [--name <name>] [--empty]',
   validate: 'trayful validate <project-dir> [--json]',
   migrate: 'trayful migrate <project-dir>',
   skill: 'trayful skill [repo-dir]',

@@ -8,6 +8,7 @@ import { registerAssetRoutes } from './routes/assets.js';
 import { registerDocRoutes } from './routes/docs.js';
 import { registerAuthoringRoutes } from './routes/authoring.js';
 import { registerTrayRoutes } from './routes/tray.js';
+import { registerProjectFileRoutes } from './routes/projectFiles.js';
 import { registerEngineRoutes } from './routes/engines.js';
 import { registerFileRoutes } from './routes/files.js';
 import { registerGuards } from './routes/guards.js';
@@ -169,6 +170,7 @@ export async function startServer(options: ServerOptions): Promise<RunningServer
   registerPlaytestRoutes(ctx);
   registerAuthoringRoutes(ctx);
   registerTrayRoutes(ctx);
+  registerProjectFileRoutes(ctx);
   registerAssetRoutes(ctx);
   registerDocRoutes(ctx);
   await registerFileRoutes(ctx, options.appDir ?? defaultAppDir());

@@ -190,12 +190,18 @@ function registerProjectTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Create a project',
       description:
-        'Start a new prototype from the starter template (a card type, a deck and a token), in a new folder beside the other projects.',
-      inputSchema: { name: z.string().min(1).describe('Name of the game, such as "Moon Market".') },
+        'Start a new prototype from the starter template (a card type, a deck and a token), or empty, in a new folder beside the other projects.',
+      inputSchema: {
+        name: z.string().min(1).describe('Name of the game, such as "Moon Market".'),
+        empty: z
+          .boolean()
+          .optional()
+          .describe('Start with no components, inventory or setups instead of the starter.'),
+      },
     },
-    async ({ name }) => {
+    async ({ name, empty }) => {
       try {
-        const entry = await workspace.createProject(name);
+        const entry = await workspace.createProject(name, { empty });
         return text(
           `Created project "${entry.id}" in the folder "${path.relative(workspace.root, entry.dir)}", beside the other projects. Open a table on it with open_table { project: "${entry.id}", table: "table-1" }.`,
         );

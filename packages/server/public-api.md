@@ -363,7 +363,7 @@ export declare class Workspace {
   renameTable(projectId: string, from: string, to: string): Promise<TableSession>;
   deleteTable(projectId: string, name: string): Promise<void>;
   startPlaytest(session: TableSession, by?: string): Promise<Playtest>;
-  createProject(name: string): Promise<ProjectEntry>;
+  createProject(name: string, options?: NewProjectOptions): Promise<ProjectEntry>;
   reload(projectId: string): Promise<string[]>;
   saveAll(): Promise<void>;
   reloadAll(): Promise<void>;

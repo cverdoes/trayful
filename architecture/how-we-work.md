@@ -43,6 +43,7 @@ The limits are fixed (see [[concept:decisions]], entry 14): cognitive complexity
 | An MCP tool                  | The agent skill in `skills/trayful/`; its test fails otherwise.                 |
 | Something these pages name   | The page; `pnpm docs:overview --check` fails on a broken symbol link.           |
 | A dependency                 | Its reason on [[concept:technology]]; the check fails on an unexplained one.    |
+| What users get               | A file in `changes/` with its changelog lines (see `changes/README.md`).        |
 | A release                    | `CHANGELOG.md` and the version in `packages/cli/package.json`, then a `v*` tag. |
 
 ## Branches, pull requests and releases

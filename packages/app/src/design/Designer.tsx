@@ -21,6 +21,7 @@ import {
   useDesign,
   type SaveStatus,
 } from './store';
+import { ProjectPage } from './project/ProjectPage';
 import { TrayPage } from './tray/TrayPage';
 import { switchTo, TypeList } from './panel/TypeList';
 import { UndoButtons } from './panel/UndoButtons';
@@ -64,9 +65,11 @@ export function Designer() {
           {tab('Components', page === 'components', () => showDesignPage('components'))}
           {tab('Tray', page === 'tray', () => showDesignPage('tray'))}
           {tab('Assets', page === 'assets', () => showDesignPage('assets'))}
+          {tab('Project', page === 'files', () => showDesignPage('files'))}
         </nav>
       </header>
       {page === 'assets' && <AssetsPage />}
+      {page === 'files' && <ProjectPage />}
       {page === 'tray' && (
         <>
           <TypeList />

@@ -22,6 +22,7 @@ import {
   readDocument,
   requireCurrentFormat,
   unusedPath,
+  type CommitOptions,
   type FileChange,
 } from './authoring.js';
 import type { Workspace } from './workspace.js';
@@ -77,7 +78,7 @@ async function writeTray(
   workspace: Workspace,
   projectId: string,
   type: string,
-  tray: Tray,
+  tray: Tray & CommitOptions,
 ): Promise<Tray> {
   const project = workspace.project(projectId);
   const used = new Set(csvFiles(tray.entries));
@@ -91,13 +92,14 @@ async function writeTray(
     return { file, content: csvText(table) };
   });
   changes.push(await inventoryChange(project, type, tray.entries));
-  await commit(workspace, projectId, changes);
+  await commit(workspace, projectId, changes, { fromSetups: tray.fromSetups === true });
   return readTray(workspace, projectId, type);
 }
 
 /**
  * Saves one component's entries and the CSV files they read, all or nothing. A
- * change that breaks the project is undone and reported.
+ * change that breaks the project is undone and reported. With `fromSetups`, steps
+ * of setups that use what the change takes away are taken out of them instead.
  */
 export const saveTray = oneAtATime(writeTray);
 

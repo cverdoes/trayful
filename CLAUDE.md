@@ -14,7 +14,7 @@ What follows is how the maintainer, Claes, wants Claude to work, on top of those
 - Write in English: code, commits, pull requests and chat, even when a message to you is in Swedish.
 - Never review, comment on or reply to comments on a pull request on GitHub, and never post a CI failure explanation there either. Report it to Claes in the conversation instead.
 - Every pull request description has a **Blast radius** section: a short, high-level summary of what changes in the source code (not tests or docs), and what it could affect, so Claes can judge the impact. Give the same summary when you report the pull request. For a change to docs only, say so.
-- Claes tags releases and publishes; Claude never pushes a tag or publishes to npm. A pull request that changes what users get adds a line to the `## Unreleased` section of `CHANGELOG.md` (see [Releasing](architecture/releasing.md)). The `release` skill in `.claude/skills/release/` has the steps for a release pull request.
+- Claes tags releases and publishes; Claude never pushes a tag or publishes to npm. A pull request that changes what users get adds its changelog lines as a file of its own in `changes/`, not to `CHANGELOG.md`, so pull requests never conflict there (see [Releasing](architecture/releasing.md) and `changes/README.md`). The `release` skill in `.claude/skills/release/` has the steps for a release pull request.
 - When a choice changes what Trayful is or does for people, ask. When it can be undone after Claes has seen it, such as a branch or a pull request, go ahead and say what you did.
 
 ## While you work
@@ -27,7 +27,7 @@ Keep each run small; the full check comes once, at the end.
 
 ## Before opening a pull request, or pushing to one
 
-1. Run `pnpm check` once the change is done, and fix everything it reports. Fix lint findings in the code; never switch a rule off with an `eslint-disable` comment or a suppressions file. A change to no code at all (docs, `CHANGELOG.md`, version numbers) runs `pnpm lint`, `pnpm validate:examples`, `pnpm docs:overview --check` and `pnpm vitest run scripts` instead; CI runs the rest.
+1. Run `pnpm check` once the change is done, and fix everything it reports. Fix lint findings in the code; never switch a rule off with an `eslint-disable` comment or a suppressions file. A change to no code at all (docs, `CHANGELOG.md`, `changes/`, version numbers) runs `pnpm lint`, `pnpm validate:examples`, `pnpm docs:overview --check` and `pnpm vitest run scripts` instead; CI runs the rest.
 2. Review your own diff (`git diff origin/main...`) against [REVIEW.md](REVIEW.md). Read it as a reviewer seeing the code for the first time, not as its author.
 3. When the diff touches `packages/server`, `packages/owner`, project loading in `packages/formats`, or how the app shows what the server sends, do the [security pass](REVIEW.md#security-pass) as a separate read, after the review: who could call this, with what, and what do they get.
 4. Fix every **Blocking** and **Should fix** finding before pushing. Fix **Nits** when they are cheap. If you decide to leave a finding, say why in the PR description.

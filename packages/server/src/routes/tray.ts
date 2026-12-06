@@ -17,19 +17,23 @@ export function registerTrayRoutes(ctx: RouteContext): void {
     },
   );
 
-  app.put<{ Params: { id: string }; Querystring: ProjectQuery; Body: Partial<Tray> | undefined }>(
-    '/api/tray/:id',
-    { bodyLimit: CSV_BODY_LIMIT },
-    async (request, reply) => {
-      if (hostOnly(request, reply)) return;
-      const { workspace, projectId } = projectFor(ctx, request);
-      const { entries, tables = {} } = request.body ?? {};
-      if (!Array.isArray(entries)) {
-        return reply.code(400).send({ error: 'Send the entries as "entries".' });
-      }
-      return saveTray(workspace, projectId, request.params.id, { entries, tables });
-    },
-  );
+  app.put<{
+    Params: { id: string };
+    Querystring: ProjectQuery;
+    Body: (Partial<Tray> & { fromSetups?: unknown }) | undefined;
+  }>('/api/tray/:id', { bodyLimit: CSV_BODY_LIMIT }, async (request, reply) => {
+    if (hostOnly(request, reply)) return;
+    const { workspace, projectId } = projectFor(ctx, request);
+    const { entries, tables = {}, fromSetups } = request.body ?? {};
+    if (!Array.isArray(entries)) {
+      return reply.code(400).send({ error: 'Send the entries as "entries".' });
+    }
+    return saveTray(workspace, projectId, request.params.id, {
+      entries,
+      tables,
+      fromSetups: fromSetups === true,
+    });
+  });
 
   app.post<{
     Params: { id: string };

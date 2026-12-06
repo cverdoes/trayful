@@ -10,7 +10,7 @@ import {
   type Diagnostic,
   type ResolvedProject,
 } from '@trayful/formats';
-import { createProjectFolder } from './starter.js';
+import { createProjectFolder, type NewProjectOptions } from './starter.js';
 import { closeIdleTables } from './idle.js';
 import { adoptPlayers, markBase, projectDirs, resolveBase } from './base.js';
 import { FilePlayerStore, Players, type Player, type PlayerStore } from '../play/players.js';
@@ -30,6 +30,8 @@ export interface ProjectEntry {
   project?: ResolvedProject;
   /** Errors from the latest load; empty when the files are fine. */
   problems: string[];
+  /** The same errors, with the file and the place in it of each. */
+  errors: Diagnostic[];
   /** Increases with every successful reload. */
   version: number;
 }
@@ -374,15 +376,15 @@ export class Workspace {
     return session.playtests.start({ by, git: await this.options.gitVersion?.(projectId) });
   }
 
-  /** Makes a new project from the starter template, in a new folder of the base. */
-  async createProject(name: string): Promise<ProjectEntry> {
+  /** Makes a new project from the starter template, or an empty one, in a new folder of the base. */
+  async createProject(name: string, options: NewProjectOptions = {}): Promise<ProjectEntry> {
     const id = slugify(name);
     if (!id) throw new ProjectLoadError(`"${name}" does not make a usable folder name.`);
     const dir = path.join(this.root, id);
     if (existsSync(dir)) throw new ProjectLoadError(`There is already a folder "${id}".`);
     await checkLimits(this.limits, { kind: 'project' });
     await this.options.beforeNewProject?.(id);
-    await createProjectFolder(dir, name);
+    await createProjectFolder(dir, name, options);
     const entry = await this.load(id, dir);
     if (this.options.watch ?? true) this.watch(entry);
     return entry;
@@ -467,9 +469,10 @@ export class Workspace {
       ? await projectFingerprint(dir)
       : undefined;
     const { project, diagnostics } = await loadProject(dir);
-    const entry = this.entries.get(id) ?? { id, dir, problems: [], version: 0 };
+    const entry = this.entries.get(id) ?? { id, dir, problems: [], errors: [], version: 0 };
     this.entries.set(id, entry);
-    entry.problems = errors(diagnostics);
+    entry.errors = diagnostics.filter((d) => d.severity === 'error');
+    entry.problems = entry.errors.map(formatDiagnostic);
     if (project) {
       entry.project = project;
       entry.version++;
@@ -523,8 +526,4 @@ export class Workspace {
       // Watching is a convenience; without it, people reload by restarting.
     }
   }
-}
-
-function errors(diagnostics: Diagnostic[]): string[] {
-  return diagnostics.filter((d) => d.severity === 'error').map(formatDiagnostic);
 }

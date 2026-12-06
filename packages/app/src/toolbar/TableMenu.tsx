@@ -133,16 +133,25 @@ function playersField(view: ProjectView): FormField {
   };
 }
 
-/** A new project from the starter, opened at once on its first table. */
+/** How a new project can start: from the starter, or with nothing in it. */
+const STARTS = [
+  { value: 'starter', label: 'The starter: a card type, a deck and a token' },
+  { value: 'empty', label: 'Empty: no components yet' },
+];
+
+/** A new project, from the starter or empty, opened at once on its first table. */
 async function createProject(): Promise<void> {
-  const name = await ask({
+  const answers = await fill({
     title: 'New project',
-    text: 'It starts from the starter: a card type, a deck and a token, ready to change.',
-    label: 'Name of the game',
+    fields: [
+      { name: 'name', label: 'Name of the game' },
+      { name: 'start', label: 'Start from', options: STARTS },
+    ],
     action: 'Create',
   });
-  if (!name) return;
-  const { id } = (await api('POST', '/api/projects', { name })) as { id: string };
+  if (!answers?.name) return;
+  const body = { name: answers.name, empty: answers.start === 'empty' };
+  const { id } = (await api('POST', '/api/projects', body)) as { id: string };
   go({ project: id });
 }
 

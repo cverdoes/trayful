@@ -1,6 +1,6 @@
 // The server's authoring routes, as the designer calls them.
 import type { ComponentType, PlayerColor, Scalar } from '@trayful/formats/browser';
-import { json, post } from '../http';
+import { json, post, RouteError } from '../http';
 import type { TrayData } from './tray/tray';
 
 /** Which library file each type is in, and the version of each file. */
@@ -16,8 +16,22 @@ export interface BoxComponent {
   data: Record<string, Scalar>;
 }
 
-export type SaveResult =
-  { ok: true; library: Library } | { ok: false; conflict: boolean; message: string };
+/** A save the server refused: because the file changed meanwhile, or for the reason it gives. */
+interface Refused {
+  ok: false;
+  conflict: boolean;
+  message: string;
+}
+
+export type SaveResult = { ok: true; library: Library } | Refused;
+
+function refused(response: Response, body: { error?: string }): Refused {
+  return {
+    ok: false,
+    conflict: response.status === 409,
+    message: body.error ?? response.statusText,
+  };
+}
 
 const query = (project: string) => `?project=${encodeURIComponent(project)}`;
 
@@ -72,11 +86,7 @@ export async function saveTypeText(
 async function saveResult(response: Response): Promise<SaveResult> {
   const body = (await response.json()) as Library & { error?: string };
   if (response.ok) return { ok: true, library: { files: body.files, types: body.types } };
-  return {
-    ok: false,
-    conflict: response.status === 409,
-    message: body.error ?? response.statusText,
-  };
+  return refused(response, body);
 }
 
 export async function deleteType(project: string, id: string): Promise<Library> {
@@ -162,9 +172,30 @@ export async function fetchTray(project: string, id: string): Promise<TrayData> 
   return json<TrayData>(await fetch(trayUrl(project, id)));
 }
 
-/** Saves one component's entries and the CSV files they read, all or nothing. */
-export async function saveTray(project: string, id: string, tray: TrayData): Promise<TrayData> {
-  return post<TrayData>(trayUrl(project, id), tray, 'PUT');
+/**
+ * Saves one component's entries and the CSV files they read, all or nothing. With
+ * `fromSetups`, steps of setups that use what the change takes away are taken out
+ * of them; without it, such a change is refused with the setups named.
+ */
+export async function saveTray(
+  project: string,
+  id: string,
+  tray: TrayData,
+  fromSetups = false,
+): Promise<TrayData> {
+  return post<TrayData>(trayUrl(project, id), { ...tray, fromSetups }, 'PUT');
+}
+
+/** A setup, by its id and the name people see. */
+export interface SetupName {
+  id: string;
+  name: string;
+}
+
+/** The setups that refused a change because they use what it takes away, if that was why. */
+export function setupsInTheWay(err: unknown): SetupName[] | undefined {
+  const setups = err instanceof RouteError ? err.body.setups : undefined;
+  return Array.isArray(setups) && setups.length ? (setups as SetupName[]) : undefined;
 }
 
 /** Copies a CSV file into the project and adds an entry that reads it. */
@@ -184,4 +215,65 @@ export async function moveToCsv(project: string, id: string, entry: number): Pro
 /** Sets the colours of the player kits, in seat order; none takes them out. */
 export async function savePlayerColors(project: string, colors: PlayerColor[]) {
   return post<{ colors: PlayerColor[] }>(`/api/player-colors${query(project)}`, { colors }, 'PUT');
+}
+
+/** One of the project's YAML files, as the Project page lists them. */
+export interface ProjectFile {
+  file: string;
+  kind: 'manifest' | 'inventory' | 'assets' | 'setup' | 'library';
+  /** A setup's id, by which tables and the manifest name it. */
+  setup?: string;
+}
+
+/** The YAML files the project loads: the manifest, inventory and assets, its setups and libraries. */
+export async function fetchProjectFiles(project: string): Promise<ProjectFile[]> {
+  return json<ProjectFile[]>(await fetch(`/api/project-files${query(project)}`));
+}
+
+const fileTextUrl = (project: string, file: string) =>
+  `/api/project-files/text${query(project)}&file=${encodeURIComponent(file)}`;
+
+/** A project file's text, and the version of the file it came from. */
+export async function fetchFileText(
+  project: string,
+  file: string,
+): Promise<{ text: string; baseHash: string }> {
+  return json(await fetch(fileTextUrl(project, file)));
+}
+
+/**
+ * Saves a project file's text whole. A file changed since `baseHash` comes back as
+ * a conflict, and text that would break the project as the problems it has.
+ */
+export async function saveFileText(
+  project: string,
+  file: string,
+  { text, baseHash }: { text: string; baseHash?: string },
+): Promise<{ ok: true; baseHash: string } | Refused> {
+  const response = await fetch(fileTextUrl(project, file), {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text, baseHash }),
+  });
+  const body = (await response.json()) as { baseHash: string; error?: string };
+  if (response.ok) return { ok: true, baseHash: body.baseHash };
+  return refused(response, body);
+}
+
+const setupUrl = (project: string, id: string, rest = '') =>
+  `/api/setups/${encodeURIComponent(id)}${rest}${query(project)}`;
+
+/** Gives a setup a new display name; its id stays. */
+export async function renameSetup(project: string, id: string, to: string) {
+  return post<{ id: string; name: string }>(setupUrl(project, id, '/rename'), { to });
+}
+
+/** Deletes a setup's file; the manifest stops naming it. */
+export async function deleteSetup(project: string, id: string) {
+  return json<{ id: string }>(await fetch(setupUrl(project, id), { method: 'DELETE' }));
+}
+
+/** Sets the setup new tables start from, or none to lay everything out in rows. */
+export async function setDefaultSetup(project: string, setup: string | null) {
+  return post<{ setup: string | null }>(`/api/default-setup${query(project)}`, { setup }, 'PUT');
 }

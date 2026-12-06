@@ -1507,6 +1507,47 @@ ol.design-layers {
   cursor: pointer;
 }
 
+/* The Project page: the project's files on the left, setups first, and the file
+   shown as text across the rest, under a header with its save status and Save. */
+.designer.files {
+  grid-template-columns: 232px 1fr;
+  background: var(--tf-surface);
+}
+
+.project-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-3);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--tf-space-5) var(--tf-space-6) var(--tf-space-6);
+}
+
+.project-page .ui-header {
+  margin: 0;
+}
+
+.project-page .project-file-error {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.designer .project-file-text {
+  flex: 1;
+  min-height: 0;
+  padding: var(--tf-space-3);
+  font-family: var(--tf-font-mono);
+  font-size: 13px;
+  line-height: 1.5;
+  tab-size: 2;
+  resize: none;
+}
+
+.design-types .project-files-none {
+  margin: 0 var(--tf-space-2) var(--tf-space-2);
+  font-size: var(--tf-text-sm);
+}
+
 /* The Tray: the component list on the left, and the page across the rest: a
    header that names the component, then a card for each entry. */
 .designer.tray {
@@ -1517,6 +1558,11 @@ ol.design-layers {
 .tray-page {
   overflow-y: auto;
   padding: var(--tf-space-5) var(--tf-space-6) var(--tf-space-6);
+}
+
+/* The button that takes what an edit removes out of the setups too keeps its words on one line. */
+.tray-page .ui-header > .ui-button {
+  flex: none;
 }
 
 .tray-page .ui-header > .ui-menu {
