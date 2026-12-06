@@ -1,4 +1,4 @@
-import { cp, mkdtemp } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -137,6 +137,39 @@ describe('MCP play tools', () => {
     expect(result.isError).toBeFalsy();
     expect(result.content[0]?.text).toMatch(/Wrote assets\/copy\.svg/);
     expect(workspace.project(session.projectId).assets.images.copy?.file).toBe('assets/copy.svg');
+    await local.close();
+  });
+
+  it('writes no asset outside the project, by its path or through a link', async () => {
+    const dir = workspace.project(session.projectId).dir;
+    const outside = path.join(path.dirname(dir), 'elsewhere');
+    await mkdir(outside);
+    await symlink(outside, path.join(dir, 'assets', 'linked'));
+    for (const file of ['../elsewhere/x.svg', path.join(outside, 'x.svg'), 'assets/linked/x.svg']) {
+      const result = await call('add_asset', { path: file, text: '<svg/>' });
+      expect(result).toMatchObject({
+        isError: true,
+        text: expect.stringMatching(/outside the project/),
+      });
+    }
+    expect(await readdir(outside)).toEqual([]);
+  });
+
+  it('copies no image from outside the folders it may read, and does not name them', async () => {
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    const dir = workspace.project(session.projectId).dir;
+    await writeFile(path.join(path.dirname(dir), 'secret.svg'), '<svg/>');
+    await createMcpServer(workspace, { files: [dir] }).connect(a);
+    const local = new Client({ name: 'local', version: '0' });
+    await local.connect(b);
+    const result = (await local.callTool({
+      name: 'add_asset',
+      arguments: { path: 'assets/copy.svg', from: '../secret.svg' },
+    })) as ToolResult;
+    expect(result.isError).toBe(true);
+    expect(result.content[0]?.text).toBe(
+      '"../secret.svg" is outside the folders Trayful reads images from.',
+    );
     await local.close();
   });
 
