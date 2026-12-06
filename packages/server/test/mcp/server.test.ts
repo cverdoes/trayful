@@ -58,6 +58,12 @@ describe('MCP tools', () => {
         'cancel_prompt',
         'create_project',
         'deal',
+        'set_default_setup',
+        'delete_setup',
+        'rename_setup',
+        'write_setup',
+        'read_setup',
+        'list_setups',
         'delete_table',
         'describe_table',
         'draw',
@@ -281,6 +287,57 @@ describe('MCP tools', () => {
     expect(
       (await call(client, 'save_setup', { name: 'Mid game', replace: true })).isError,
     ).toBeFalsy();
+  });
+
+  it('lists, reads, changes, renames and deletes setups, and picks the default', async () => {
+    const listed = (await call(client, 'list_setups')).text;
+    expect(listed).toMatch(
+      /- 2-player: "[^"]+" \(setups\/2-player\.yaml, \d+ steps, the default\)/,
+    );
+    expect(listed).not.toContain(workspace.root);
+    const yaml = (await call(client, 'read_setup', { setup: '2-player' })).text;
+    expect(yaml).toContain('deal: { from: actions');
+    const without = yaml.replace(/^ {2}- deal: \{ from: actions.*\n/m, '');
+    expect((await call(client, 'write_setup', { setup: '2-player', yaml: without })).text).toBe(
+      'Wrote setup "2-player" (setups/2-player.yaml).',
+    );
+    expect((await call(client, 'read_setup', { setup: '2-player' })).text).toBe(without);
+    const broken = await call(client, 'write_setup', { setup: '2-player', yaml: 'steps: 3' });
+    expect(broken.isError).toBe(true);
+    expect((await call(client, 'read_setup', { setup: '2-player' })).text).toBe(without);
+
+    expect((await call(client, 'rename_setup', { setup: '2-player', name: 'Duel' })).text).toBe(
+      'Setup "2-player" is now called "Duel".',
+    );
+    expect((await call(client, 'set_default_setup', { setup: '2-player-farms' })).text).toBe(
+      'New tables now start from setup "2-player-farms".',
+    );
+    expect((await call(client, 'delete_setup', { setup: '2-player-farms' })).text).toBe(
+      'Deleted setup "2-player-farms" (changed setups/2-player-farms.yaml, trayful.yaml).',
+    );
+    expect((await call(client, 'list_setups')).text).toMatch(
+      /^Setups:\n- 2-player: "Duel" .*\nNo default: new tables lay everything out in rows\.$/,
+    );
+    expect((await call(client, 'set_default_setup', { setup: false })).text).toBe(
+      'New tables now start with no setup.',
+    );
+    expect((await call(client, 'read_setup', { setup: 'nope' })).text).toBe(
+      'There is no setup "nope".',
+    );
+  });
+
+  it('takes cards out of the setups that use them only when asked', async () => {
+    const refused = await call(client, 'set_inventory', { type: 'action-card', entries: [] });
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toMatch(/^The setups "[^"]+", "[^"]+" use what that change takes away/);
+    expect(refused.content[1]?.text).toMatch(/fromSetups: true/);
+    const emptied = await call(client, 'set_inventory', {
+      type: 'action-card',
+      entries: [],
+      fromSetups: true,
+    });
+    expect(emptied.text).toMatch(/^The box now holds 0 "action-card" components/);
+    expect((await call(client, 'read_setup', { setup: '2-player' })).text).not.toContain('actions');
   });
 
   it('designs a component type and puts it in the box', async () => {

@@ -290,6 +290,7 @@ async function deleteType(
   workspace: Workspace,
   projectId: string,
   id: string,
+  options: CommitOptions = {},
 ): Promise<{ file: string }> {
   const project = workspace.project(projectId);
   requireCurrentFormat(project);
@@ -304,21 +305,24 @@ async function deleteType(
   const doc = await readDocument(project.dir, type.source.file);
   const types = doc.get('components') as YAMLSeq;
   types.delete(type.source.index);
-  await commit(workspace, projectId, [{ file: type.source.file, content: yamlText(doc) }]);
+  await commit(workspace, projectId, [{ file: type.source.file, content: yamlText(doc) }], options);
   return { file: type.source.file };
 }
 
-/** Removes a component type. Refused while the inventory still uses it. */
+/**
+ * Removes a component type. Refused while the inventory still uses it. With
+ * `fromSetups`, setup steps that still name the type leave the setups.
+ */
 export const removeType = oneAtATime(deleteType);
 
 async function writeInventory(
   workspace: Workspace,
   projectId: string,
   type: string,
-  entries: unknown[],
+  { entries, fromSetups = false }: { entries: unknown[] } & CommitOptions,
 ): Promise<{ count: number; file: string }> {
   const change = await inventoryChange(workspace.project(projectId), type, entries);
-  const updated = await commit(workspace, projectId, [change]);
+  const updated = await commit(workspace, projectId, [change], { fromSetups });
   return { count: updated.components.filter((c) => c.type === type).length, file: change.file };
 }
 
@@ -358,6 +362,7 @@ export async function inventoryChange(
 /**
  * Replaces every inventory entry for one type with the given entries (each like
  * an inventory entry, without `component`). An empty list takes the component out of the box.
+ * With `fromSetups`, setup steps that use components it takes away leave the setups.
  */
 export const setInventory = oneAtATime(writeInventory);
 

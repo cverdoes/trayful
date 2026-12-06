@@ -331,9 +331,9 @@ describe('authoring', () => {
   it('sets inventory entries and removes unused types', async () => {
     const ws = await open({ project: 'starter-game' });
     await expect(removeType(ws, 'starter-game', 'token')).rejects.toThrow(/out of the inventory/);
-    const result = await setInventory(ws, 'starter-game', 'token', [
-      { count: 2, each: { color: ['blue', 'orange'] } },
-    ]);
+    const result = await setInventory(ws, 'starter-game', 'token', {
+      entries: [{ count: 2, each: { color: ['blue', 'orange'] } }],
+    });
     expect(result.count).toBe(4);
     expect(
       Object.values(ws.active.engine.state.objects).filter(
@@ -341,16 +341,19 @@ describe('authoring', () => {
       ),
     ).toHaveLength(4);
 
-    await setInventory(ws, 'starter-game', 'token', []);
+    await setInventory(ws, 'starter-game', 'token', { entries: [] });
     // The setup still places tokens, so removing the type is undone.
     await expect(removeType(ws, 'starter-game', 'token')).rejects.toThrow(/start\.yaml/);
     expect(ws.project('starter-game').types.token).toBeDefined();
+    // Unless the steps that use it may leave the setup.
+    await removeType(ws, 'starter-game', 'token', { fromSetups: true });
+    expect(ws.project('starter-game').types.token).toBeUndefined();
     await upsertType(ws, 'starter-game', { id: 'spare', is: 'piece', size: 10 });
     await removeType(ws, 'starter-game', 'spare');
     expect(ws.project('starter-game').types.spare).toBeUndefined();
-    await expect(setInventory(ws, 'starter-game', 'card', [{ count: 'many' }])).rejects.toThrow(
-      /inventory entry 1/,
-    );
+    await expect(
+      setInventory(ws, 'starter-game', 'card', { entries: [{ count: 'many' }] }),
+    ).rejects.toThrow(/inventory entry 1/);
   });
 
   it('adds image and data files', async () => {

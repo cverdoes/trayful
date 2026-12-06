@@ -14,7 +14,7 @@ import type { Workspace } from './workspace.js';
 import { yamlText } from './yaml-patch.js';
 
 /** The setup of that id (its file name), refusing an unknown one. */
-function setupFile(project: ResolvedProject, id: string): string {
+export function setupFile(project: ResolvedProject, id: string): string {
   const setup = project.setups[id];
   if (!setup) throw new AuthoringError(`There is no setup "${id}".`);
   return setup.file;

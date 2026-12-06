@@ -176,7 +176,7 @@ describe('a project in the first format', () => {
     const refusals = [
       upsertType(ws, id, coin),
       removeType(ws, id, 'coins'),
-      setInventory(ws, id, 'coins', []),
+      setInventory(ws, id, 'coins', { entries: [] }),
       renameType(ws, id, 'worker', 'farmer'),
       renameField(ws, id, 'worker', { from: 'color', to: 'colour' }),
     ];
