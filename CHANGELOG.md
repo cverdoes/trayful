@@ -4,6 +4,11 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 
 ## Unreleased
 
+- **The designer's Project page.** A new **Project** page lists the project's setups and its own files (`trayful.yaml`, the inventory, the assets file and the library files). Pick one to read and edit it as text; **Save** writes it once the project still loads with it, and refuses a file changed elsewhere meanwhile, offering **Reload** or **Keep mine**. A setup's menu renames it, makes it the one new tables start from (or stops that), and deletes it.
+- **Setups no longer trap what they use.** Taking something out of the box in the Tray that only a setup still used, such as the starter's deck, now names that setup and offers **Take it out of that setup too**, which removes the setup's steps that use it in the same change. Other edits that a setup refuses name the setups too.
+- **Start a project empty.** **New project…** in the table menu asks whether to start from the starter or with nothing in it. `trayful new --empty` and the `empty` option of the `create_project` tool do the same. The first component you make goes into the empty library file it comes with. For extensions, `Workspace.createProject` takes `{ empty: true }` too.
+- **Agents can write setups and see what they lay out.** The new `create_setup` MCP tool writes a new setup from YAML, checked like every edit, so an agent no longer has to lay out a table and save it. `preview_setup` shows what a setup lays out for a number of players, without opening or changing a table, so an agent can check each player count it is for. The skill now walks agents through writing a setup.
+- **Agents can work with setups.** New MCP tools do what the designer's **Project** page does with setups: `list_setups` shows them and which one new tables start from, `read_setup` and `write_setup` read and replace one as YAML, and `rename_setup`, `delete_setup` and `set_default_setup` rename, delete and choose the default. `set_inventory` and `remove_type` take `fromSetups: true` to take what it removes out of the setups that use it too, as the Tray's **Take it out of that setup too** does; without it, the refusal tells the agent so.
 - Answers to agents and to the browser no longer show where Trayful keeps files on the computer it runs on. A new project is named by its folder beside the others, a project with errors by its name, and a file that cannot be read or written says only what failed, on which file, and its error code, such as `ENOENT`. `add_asset` now says its `from` is a path on the computer Trayful runs on, which may not be the agent's.
 - **Memory limits for extensions.** The limits hook on `trayful/server` is also asked before a finished playtest is replayed, with the new `replay` growth and the size of its log, so a space can refuse a replay that would be too big to hold. `Workspace.closeIdleTables(idleMs)` closes the open tables nobody has watched or changed for that long, except the one agents play on, saved; they open again from their files when asked for. Nothing calls it by itself, and nothing changes without an extension.
 - **Spaces for extensions: no space, no folder.** A space resolver on `trayful/server` may return `undefined` for a request that is for no space, such as an unknown subdomain, and the server answers it with a 404 before any hook or route runs. A server whose extension finds the spaces can also start with neither `projectDir` nor `repository`. Nothing changes without an extension.
@@ -36,6 +41,14 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 - **Save as setup…** in the **More** menu writes the table as it lies now into the project's `setups/` folder, under a name you give: every piece where it lies, the board locked as it was, decks shuffled where they lie face down, and the table's surfaces. New tables and **Start over** can then set up from it. It asks before replacing a setup of the same name. Cards in hands go back in their deck, and a pile made on the table comes back as its cards one by one.
 - The line that says what someone else just did names what came up on a roll: "Bo rolled 4 and 2 (6)" instead of "Bo rolled". Dice in a hand or a bag stay quiet about it. Agents and playtest logs see the same words, one die at a time.
 - **Deal…** in the toolbar deals from the selected pile into everyone's hands, one card at a time round the table, after asking how many each. On a table with seats it deals to the players sitting at them, in the order of the seats.
+
+## 0.6.0-next.2
+
+A prerelease of 0.6.0, on npm's `next` tag (`npm install trayful@next`). It holds everything merged since 0.6.0-next.1; CHANGELOG.md lists the full set under Unreleased until 0.6.0 is out. Chiefly:
+
+- Answers to agents and to the browser no longer show where Trayful keeps files on the computer it runs on.
+- The designer's **Project** page, projects that start empty (`trayful new --empty`, `Workspace.createProject` with `{ empty: true }`), and setups that no longer trap what they use.
+- MCP tools for setups: `list_setups`, `read_setup`, `write_setup`, `create_setup`, `preview_setup`, `rename_setup`, `delete_setup` and `set_default_setup`.
 
 ## 0.6.0-next.1
 
