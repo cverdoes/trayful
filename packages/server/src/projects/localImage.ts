@@ -59,9 +59,8 @@ export async function readLocalImage(
     throw new AuthoringError(`There is no file "${from}".`);
   });
   if (!(await insideAny(real, folders))) {
-    throw new AuthoringError(
-      `"${from}" is outside the folders Trayful reads images from: ${folders.join(', ')}.`,
-    );
+    // Which folders those are is left out: they are where Trayful runs, not the agent's business.
+    throw new AuthoringError(`"${from}" is outside the folders Trayful reads images from.`);
   }
   const data = await readCapped(real, from);
   const kind = KINDS.find((k) => k.extensions.includes(path.extname(file).toLowerCase()));

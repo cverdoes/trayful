@@ -27,7 +27,7 @@ function schemaFolder(dir: string): string {
 /** Copies the starter project into `dir` and gives it a name. */
 export async function createProjectFolder(dir: string, name: string): Promise<void> {
   if (existsSync(path.join(dir, MANIFEST_FILE))) {
-    throw new ProjectLoadError(`There is already a project in ${dir}.`);
+    throw new ProjectLoadError(`There is already a project in the folder "${path.basename(dir)}".`);
   }
   const starter = starterDir();
   await cp(starter, dir, {

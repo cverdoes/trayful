@@ -5,6 +5,7 @@ import { FreshError } from '../git/repository.js';
 import { AuthoringError, ConflictError } from '../projects/authoring.js';
 import { LimitError } from '../play/limits.js';
 import { PlayerError } from '../play/players.js';
+import { errorText } from '../play/errors.js';
 import { PlaytestError } from '../play/playtestFiles.js';
 import { ProjectLoadError } from '../play/session.js';
 import { WEBHOOK_ROUTE } from './repository.js';
@@ -34,10 +35,13 @@ export function registerGuards(
   tokenRoutes: readonly string[] = [],
 ): void {
   const tokenOnly = new Set([...TOKEN_ONLY, ...tokenRoutes]);
-  app.setErrorHandler((err: Error, _request, reply) => {
+  app.setErrorHandler((err: Error, request, reply) => {
     // A new branch or project to confirm says which, so the page can ask about each.
     const fresh = err instanceof FreshError ? { fresh: err.fresh } : {};
-    void reply.code(statusFor(err)).send({ error: err.message, ...fresh });
+    const status = statusFor(err);
+    // The whole error, file paths and all, goes only to the server's own log.
+    if (status >= 500) request.log.error(err);
+    void reply.code(status).send({ error: errorText(err), ...fresh });
   });
 
   app.addHook('onRequest', async (request, reply) => {

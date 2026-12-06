@@ -1,3 +1,4 @@
+import path from 'node:path';
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { describeTable } from '@trayful/core';
 import { z } from 'zod';
@@ -196,7 +197,7 @@ function registerProjectTools(server: McpServer, ctx: ToolContext): void {
       try {
         const entry = await workspace.createProject(name);
         return text(
-          `Created project "${entry.id}" in ${entry.dir}. Open a table on it with open_table { project: "${entry.id}", table: "table-1" }.`,
+          `Created project "${entry.id}" in the folder "${path.relative(workspace.root, entry.dir)}", beside the other projects. Open a table on it with open_table { project: "${entry.id}", table: "table-1" }.`,
         );
       } catch (err) {
         return failure(err);

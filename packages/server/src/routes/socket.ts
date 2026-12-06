@@ -1,6 +1,7 @@
 import type { ClientMessage, ServerMessage } from '@trayful/core';
 import { allowed, isHostRequest, isTrustedOrigin } from '../play/access.js';
 import { EngineLink, isEngineMessage } from '../play/engines.js';
+import { errorText } from '../play/errors.js';
 import { frameSize, frameText } from './frames.js';
 import { NOT_INVITED, type RouteContext, type TableQuery } from './context.js';
 
@@ -77,7 +78,7 @@ export function registerSocket({ app, spaceOf, target, sessionFor, identify }: R
         });
       })
       .catch((err: unknown) => {
-        send({ type: 'error', message: err instanceof Error ? err.message : String(err) });
+        send({ type: 'error', message: errorText(err) });
         socket.close(1008, 'No such table');
       });
   });

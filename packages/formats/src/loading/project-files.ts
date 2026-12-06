@@ -26,11 +26,14 @@ export class ProjectFiles {
       this.sources.set(file, source);
       return source;
     } catch (err) {
-      const missing = (err as NodeJS.ErrnoException).code === 'ENOENT';
-      this.error(
-        file,
-        missing ? 'File not found.' : `Could not read file: ${(err as Error).message}`,
-      );
+      // Node's own message names the full path on the computer; the file's name says enough.
+      const { code, message } = err as NodeJS.ErrnoException;
+      if (code === 'ENOENT') this.error(file, 'File not found.');
+      else
+        this.error(
+          file,
+          code ? `Could not read file (${code}).` : `Could not read file: ${message}`,
+        );
       return undefined;
     }
   }

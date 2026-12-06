@@ -1,4 +1,4 @@
-import { cp, mkdtemp } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -255,10 +255,20 @@ describe('MCP tools', () => {
       'Renamed table "copy" to "spare".',
     );
     expect((await call(client, 'delete_table', { table: 'spare' })).isError).toBeFalsy();
-    expect((await call(client, 'create_project', { name: 'X' })).text).toMatch(
-      /^Created project "x"/,
-    );
+    const created = (await call(client, 'create_project', { name: 'X' })).text;
+    // The folder beside the others, never where those are on the server.
+    expect(created).toMatch(/^Created project "x" in the folder "x", beside the other projects/);
+    expect(created).not.toContain(workspace.root);
     expect((await call(client, 'validate_project')).text).toMatch(/loads cleanly/);
+  });
+
+  it('says which table file it cannot open, not where it is on the server', async () => {
+    await mkdir(path.join(workspace.root, 'game', 'tables', 'broken.json'), { recursive: true });
+    const opened = await call(client, 'open_table', { table: 'broken' });
+    expect(opened.isError).toBe(true);
+    expect(opened.text).toBe(
+      'Could not open tables/broken.json: the file cannot be read (EISDIR).',
+    );
   });
 
   it('saves the table as a setup, and asks before replacing one', async () => {

@@ -230,4 +230,12 @@ describe('loadProject', () => {
     const dir = await mkdtemp(path.join(os.tmpdir(), 'trayful-'));
     expect(messages(await loadProject(dir))).toEqual(['trayful.yaml  error  File not found.']);
   });
+
+  it('names a file it cannot read without the path to the project', async () => {
+    const dir = await mkdtemp(path.join(os.tmpdir(), 'trayful-'));
+    await mkdir(path.join(dir, 'trayful.yaml'));
+    expect(messages(await loadProject(dir))).toEqual([
+      'trayful.yaml  error  Could not read file (EISDIR).',
+    ]);
+  });
 });
