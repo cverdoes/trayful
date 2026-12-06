@@ -132,7 +132,7 @@ A setup with `seats` and no `players` is for as many players as it has seats. `t
 
 ## Use it
 
-Name the setup in `trayful.yaml` to start every new table from it:
+Name the setup in `trayful.yaml` to start every new table from it, or pick **Make it the default** in its menu on the designer's **Project** page, where you can also edit, rename and delete setups:
 
 <!-- example: examples/harvest-moon/trayful.yaml -->
 

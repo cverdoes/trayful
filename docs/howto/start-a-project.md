@@ -10,7 +10,7 @@ From your Trayful checkout:
 pnpm trayful new ../my-game --name "My Game"
 ```
 
-This copies [`examples/starter`](../../examples/starter) to `../my-game` and names the game. The folder looks like this:
+This copies [`examples/starter`](../../examples/starter) to `../my-game` and names the game (add `--empty` for a project with nothing in it yet). The folder looks like this:
 
 ```
 my-game/
