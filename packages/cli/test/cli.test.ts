@@ -96,7 +96,7 @@ describe('trayful new', () => {
     expect((await capture(['new', '--name', 'Space Pigs', dir])).out).toContain('"Space Pigs"');
     const again = await capture(['new', dir]);
     expect(again.code).toBe(1);
-    expect(again.err).toBe(`There is already a project in ${dir}.`);
+    expect(again.err).toBe('There is already a project in the folder "game".');
   });
 
   it('needs a folder, and a name after --name', async () => {

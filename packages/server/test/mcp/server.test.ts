@@ -255,9 +255,10 @@ describe('MCP tools', () => {
       'Renamed table "copy" to "spare".',
     );
     expect((await call(client, 'delete_table', { table: 'spare' })).isError).toBeFalsy();
-    expect((await call(client, 'create_project', { name: 'X' })).text).toMatch(
-      /^Created project "x"/,
-    );
+    const created = (await call(client, 'create_project', { name: 'X' })).text;
+    // The folder beside the others, never where those are on the server.
+    expect(created).toMatch(/^Created project "x" in the folder "x", beside the other projects/);
+    expect(created).not.toContain(workspace.root);
     expect((await call(client, 'validate_project')).text).toMatch(/loads cleanly/);
   });
 

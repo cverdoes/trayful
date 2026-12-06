@@ -164,7 +164,7 @@ export class TableSession {
     if (!project) {
       const problems = diagnostics.filter((d) => d.severity === 'error').map(formatDiagnostic);
       throw new ProjectLoadError(
-        `The project in ${projectDir} has errors:\n  ${problems.join('\n  ')}`,
+        `The project "${path.basename(projectDir)}" has errors:\n  ${problems.join('\n  ')}`,
       );
     }
     return TableSession.create(project, tableName, options);

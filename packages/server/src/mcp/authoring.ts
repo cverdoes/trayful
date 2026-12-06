@@ -283,7 +283,7 @@ function registerBoxTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Add an image or data file',
       description:
-        'Write an SVG, PNG, JPEG, GIF, WebP or CSV file into the project, as card data (`from` in the inventory) or as an image. Give an image a `name` to use it on faces (`image: <name>`), and `rows` and `cols` to cut it into tiles, as on a sheet of cards or a die strip; that names it in the assets file. SVG and CSV can be given as text, anything as base64; an image on this computer can be given by its path as `from`, which saves sending it. Replaces a file with the same path.',
+        'Write an SVG, PNG, JPEG, GIF, WebP or CSV file into the project, as card data (`from` in the inventory) or as an image. Give an image a `name` to use it on faces (`image: <name>`), and `rows` and `cols` to cut it into tiles, as on a sheet of cards or a die strip; that names it in the assets file. SVG and CSV can be given as text, anything as base64; an image on the computer Trayful runs on can be given by its path as `from`, which saves sending it. Replaces a file with the same path.',
       inputSchema: {
         project: projectParam,
         path: z.string().describe('Path inside the project folder, such as `assets/storm.svg`.'),
@@ -293,7 +293,7 @@ function registerBoxTools(server: McpServer, ctx: ToolContext): void {
           .string()
           .optional()
           .describe(
-            'An image file on this computer to copy, such as `art/creatures.png`: absolute, or relative to the folder Trayful was started in. Only inside that folder, and only for agents on this computer.',
+            'An image file on the computer Trayful runs on (which may not be the one the agent runs on) to copy, such as `art/creatures.png`: absolute, or relative to the folder Trayful was started in. Only inside that folder, and only for agents on that computer.',
           ),
         name: z
           .string()

@@ -162,7 +162,7 @@ export class Workspace {
     const entries = this.projects();
     if (entries.length === 0) {
       throw new ProjectLoadError(
-        `No Trayful project in ${root}: none of its folders has a ${MANIFEST_FILE}. ` +
+        `No Trayful project in the folder "${path.basename(root)}": none of its folders has a ${MANIFEST_FILE}. ` +
           'Start one with `trayful new <folder>`.',
       );
     }
@@ -170,7 +170,7 @@ export class Workspace {
     const entry = this.entry(wanted);
     if (!entry.project) {
       throw new ProjectLoadError(
-        `The project in ${entry.dir} has errors:\n  ${entry.problems.join('\n  ')}`,
+        `The project "${entry.id}" has errors:\n  ${entry.problems.join('\n  ')}`,
       );
     }
     this.rootDir = root;

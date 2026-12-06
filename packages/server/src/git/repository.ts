@@ -3,6 +3,7 @@ import { appendFile, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { slugify } from '@trayful/formats';
 import { projectDirs } from '../projects/base.js';
+import { errorText } from '../play/errors.js';
 import type { GitVersion } from '../play/playtest.js';
 import { createProjectFolder } from '../projects/starter.js';
 import { addToCone, baseIn, projectFolders, setCone } from './cone.js';
@@ -206,7 +207,7 @@ export class Repository {
       try {
         return await commitChanges(this.run, this.connected(), message);
       } catch (err) {
-        this.lastError = err instanceof Error ? err.message : String(err);
+        this.lastError = errorText(err);
         throw err;
       }
     });
@@ -346,7 +347,7 @@ export class Repository {
       if (result.pulled) await this.changed(settings);
       return result;
     } catch (err) {
-      this.lastError = err instanceof Error ? err.message : String(err);
+      this.lastError = errorText(err);
       throw err;
     } finally {
       this.lastSync = new Date();

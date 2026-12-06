@@ -13,6 +13,7 @@ import {
 } from '@trayful/core';
 import { rangeText, type ResolvedProject } from '@trayful/formats';
 import { z } from 'zod';
+import { errorText } from '../play/errors.js';
 import { AGENT_PLAYER } from '../play/players.js';
 import type { TableSession } from '../play/session.js';
 import type { Workspace } from '../projects/workspace.js';
@@ -89,7 +90,7 @@ export function text(value: string): CallToolResult {
 export function failure(err: unknown): CallToolResult {
   return {
     isError: true,
-    content: [{ type: 'text', text: err instanceof Error ? err.message : String(err) }],
+    content: [{ type: 'text', text: errorText(err) }],
   };
 }
 
