@@ -1,7 +1,7 @@
 // Loading and saving one component's Tray: edits show at once and are saved a
 // moment after the last one, the way the designer saves a component.
 import { useEffect, useMemo, useState } from 'react';
-import { fetchTray, importCsv, moveToCsv, saveTray } from '../api';
+import { fetchTray, importCsv, moveToCsv, saveTray, setupsInTheWay, type SetupName } from '../api';
 import { noSteps, redone, stepped, undone, type Steps } from '../panel/steps';
 import { projectId, UNDO_MERGE } from '../store';
 import { withUsedTables, type TrayData } from './tray';
@@ -11,8 +11,11 @@ const SAVE_DELAY = 400;
 
 export type TrayStatus = 'loading' | 'saved' | 'unsaved' | 'saving' | 'failed';
 
-/** Reports how saving is going, with what went wrong when it failed. */
-type Report = (status: TrayStatus, message?: string) => void;
+/**
+ * Reports how saving is going, with what went wrong when it failed, and the setups
+ * that refused it when they use what it takes away.
+ */
+type Report = (status: TrayStatus, message?: string, setups?: SetupName[]) => void;
 
 /**
  * Saves edits a moment after the last one, so typing a word saves once. A save
@@ -38,7 +41,7 @@ export class TraySaver {
       this.report('saving');
       this.flush().then(
         () => edit === this.edits && this.report('saved'),
-        (err: unknown) => this.report('failed', errorText(err)),
+        (err: unknown) => this.report('failed', errorText(err), setupsInTheWay(err)),
       );
     }, this.delay);
   }
@@ -96,6 +99,10 @@ export interface TrayState {
   tray?: TrayData;
   status: TrayStatus;
   message?: string;
+  /** The setups that refused the last save, because they use what it takes away. */
+  blockedBy?: SetupName[];
+  /** Saves the Tray as shown again, taking the steps that use what it takes away out of those setups. */
+  fromSetups: () => void;
   /**
    * Shows an edit at once and saves it soon. Typing joins the step before it to
    * undo, unless the edit is `alone`, as pasting several cells is.
@@ -114,9 +121,11 @@ export function useTray(type: string): TrayState {
   const [tray, setTray] = useState<TrayData>();
   const [status, setStatus] = useState<TrayStatus>('loading');
   const [message, setMessage] = useState<string>();
-  const report: Report = (next, text) => {
+  const [blockedBy, setBlockedBy] = useState<SetupName[]>();
+  const report: Report = (next, text, setups) => {
     setStatus(next);
     setMessage(text);
+    setBlockedBy(setups);
   };
   const saver = useMemo(
     () => new TraySaver((next) => saveTray(projectId(), type, withUsedTables(next)), report),
@@ -163,19 +172,25 @@ export function useTray(type: string): TrayState {
     show(moved.value);
   };
 
-  /** A change the server makes to the files itself, after saving what is waiting; one step to undo. */
-  const change = (request: () => Promise<TrayData>) => {
+  /**
+   * A change the server makes to the files itself, after saving what is waiting; one
+   * step to undo, unless `step` is false because the edit it saves already is one.
+   */
+  const change = (request: () => Promise<TrayData>, step = true) => {
     const before = tray;
     saver.then(request).then(
       (saved) => {
-        if (before) setSteps((s) => stepped(s, before, false));
+        if (step && before) setSteps((s) => stepped(s, before, false));
         joiner.reset();
         setTray(saved);
         report('saved');
       },
-      (err: unknown) => report('failed', errorText(err)),
+      (err: unknown) => report('failed', errorText(err), setupsInTheWay(err)),
     );
   };
+
+  const fromSetups = () =>
+    tray && change(() => saveTray(projectId(), type, withUsedTables(tray), true), false);
 
   const addCsv = (csv: { name: string; text: string }) =>
     change(() => importCsv(projectId(), type, csv));
@@ -185,6 +200,8 @@ export function useTray(type: string): TrayState {
     tray,
     status,
     message,
+    blockedBy,
+    fromSetups,
     edit,
     addCsv,
     toCsv,

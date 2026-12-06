@@ -12,6 +12,7 @@ import {
   type ResolvedProject,
 } from '@trayful/formats';
 import { isMap, isSeq, type Document, type YAMLSeq } from 'yaml';
+import { dropBrokenSteps, setupsInTheWay, type SetupName } from './setupSteps.js';
 import type { Workspace } from './workspace.js';
 import { createNode, parseYaml, patchNode, yamlText } from './yaml-patch.js';
 
@@ -35,24 +36,71 @@ export interface FileChange {
   content: string | Buffer | null;
 }
 
+/**
+ * A change refused only because setups use what it takes away. It names them, so the
+ * person can be offered to take those steps out of them too.
+ */
+export class SetupsInTheWay extends AuthoringError {
+  constructor(
+    message: string,
+    readonly setups: SetupName[],
+  ) {
+    super(message);
+  }
+}
+
+export interface CommitOptions {
+  /**
+   * Take the steps the change breaks out of the setups, rather than refusing it, when
+   * the setups are all it breaks. The steps go in the same change, undone with it.
+   */
+  fromSetups?: boolean;
+}
+
 /** Applies file changes, reloads the project and rolls back if it no longer loads. */
-export async function commit(workspace: Workspace, projectId: string, changes: FileChange[]) {
+export async function commit(
+  workspace: Workspace,
+  projectId: string,
+  changes: FileChange[],
+  { fromSetups = false }: CommitOptions = {},
+) {
   const entry = workspace.entry(projectId);
-  const before: FileChange[] = [];
+  const loaded = entry.project;
+  const originals = new Map<string, Buffer | null>();
   for (const change of changes) {
     const full = inside(entry.dir, change.file);
-    before.push({ file: change.file, content: existsSync(full) ? await readFile(full) : null });
+    originals.set(change.file, existsSync(full) ? await readFile(full) : null);
   }
   await write(entry.dir, changes);
-  const problems = await workspace.reload(projectId);
+  let problems = await workspace.reload(projectId);
+  if (problems.length && fromSetups && loaded) {
+    const setups = new Map<string, Buffer>();
+    problems = await dropBrokenSteps(workspace, projectId, loaded, setups);
+    for (const [file, content] of setups) if (!originals.has(file)) originals.set(file, content);
+  }
   if (problems.length) {
-    await write(entry.dir, before);
-    await workspace.reload(projectId);
-    throw new AuthoringError(
-      `That change would break the project, so it was not made:\n  ${problems.join('\n  ')}`,
+    const inTheWay = loaded && setupsInTheWay(loaded, entry.errors);
+    await write(
+      entry.dir,
+      [...originals].map(([file, content]) => ({ file, content })),
     );
+    await workspace.reload(projectId);
+    throw refusal(problems, inTheWay);
   }
   return workspace.project(projectId);
+}
+
+/** Why a change was not made: the setups that use what it takes away, or the problems it caused. */
+function refusal(problems: string[], setups: SetupName[] | undefined): AuthoringError {
+  const list = `\n  ${problems.join('\n  ')}`;
+  if (!setups)
+    return new AuthoringError(`That change would break the project, so it was not made:${list}`);
+  const names = setups.map((s) => `"${s.name}"`).join(', ');
+  const which = setups.length === 1 ? `The setup ${names} uses` : `The setups ${names} use`;
+  return new SetupsInTheWay(
+    `${which} what that change takes away, so it was not made.\nTake it out of the setup too, or change the setup first:${list}`,
+    setups,
+  );
 }
 
 /**

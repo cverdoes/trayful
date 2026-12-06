@@ -3,7 +3,7 @@
 import { useState, useRef } from 'react';
 import type { Asset, ComponentType } from '@trayful/formats/browser';
 import { useStore } from '../../store';
-import { IconButton } from '../../ui/Button';
+import { Button, IconButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
 import { Menu, type MenuItem } from '../../ui/Menu';
 import { PageHeader } from '../../ui/PageHeader';
@@ -22,7 +22,7 @@ import {
 import { TrayEntryCard, type EntryContext } from './TrayEntry';
 import { TrayPreview } from './TrayPreview';
 import { useHistoryKeys } from '../panel/UndoButtons';
-import { useTray, type TrayStatus } from './useTray';
+import { useTray, type TrayState, type TrayStatus } from './useTray';
 
 export function TrayPage() {
   const id = useDesign((s) => s.draft?.id);
@@ -59,7 +59,8 @@ const STATUS: Record<TrayStatus, { tone: StatusTone; text: string; title: string
 };
 
 function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
-  const { tray, status, message, edit, addCsv, toCsv, steps, undo, redo } = useTray(type.id);
+  const state = useTray(type.id);
+  const { tray, status, edit, addCsv, toCsv, steps, undo, redo } = state;
   const images = useStore((s) => s.view?.assets.images ?? {});
   const inBox = useDesign((s) => s.components.filter((c) => c.type === type.id).length);
   useHistoryKeys(undo, redo);
@@ -84,10 +85,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   return (
     <main className="tray-page" aria-label="Tray">
       <PageHeader title={type.name ?? type.id} subtitle={`${inBox} in the box`}>
-        <Status tone={STATUS[status].tone} title={STATUS[status].title}>
-          {STATUS[status].text}
-          {message && <span className="error">{message}</span>}
-        </Status>
+        <SaveState state={state} />
         <IconButton
           icon="undo"
           label="Undo"
@@ -200,4 +198,34 @@ function AddMenu({
       />
     </>
   );
+}
+
+/**
+ * Whether the Tray is saved, and why not when it could not be. When setups use what
+ * an edit takes away, a button takes it out of them too.
+ */
+function SaveState({ state }: Readonly<{ state: TrayState }>) {
+  const { status, message, blockedBy, fromSetups } = state;
+  return (
+    <>
+      <Status tone={STATUS[status].tone} title={STATUS[status].title}>
+        {STATUS[status].text}
+        {message && (
+          <span className="error" title={message}>
+            {blockedBy ? firstLine(message) : message}
+          </span>
+        )}
+      </Status>
+      {blockedBy && (
+        <Button onClick={fromSetups}>
+          Take it out of {blockedBy.length === 1 ? 'that setup' : 'those setups'} too
+        </Button>
+      )}
+    </>
+  );
+}
+
+/** A refusal's first line, which says what refused it; the problems under it are in its tooltip. */
+function firstLine(message: string): string {
+  return message.split('\n')[0]!;
 }

@@ -1560,6 +1560,11 @@ ol.design-layers {
   padding: var(--tf-space-5) var(--tf-space-6) var(--tf-space-6);
 }
 
+/* The button that takes what an edit removes out of the setups too keeps its words on one line. */
+.tray-page .ui-header > .ui-button {
+  flex: none;
+}
+
 .tray-page .ui-header > .ui-menu {
   margin-left: var(--tf-space-2);
 }

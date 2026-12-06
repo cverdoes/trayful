@@ -1,6 +1,6 @@
 // The server's authoring routes, as the designer calls them.
 import type { ComponentType, PlayerColor, Scalar } from '@trayful/formats/browser';
-import { json, post } from '../http';
+import { json, post, RouteError } from '../http';
 import type { TrayData } from './tray/tray';
 
 /** Which library file each type is in, and the version of each file. */
@@ -172,9 +172,30 @@ export async function fetchTray(project: string, id: string): Promise<TrayData> 
   return json<TrayData>(await fetch(trayUrl(project, id)));
 }
 
-/** Saves one component's entries and the CSV files they read, all or nothing. */
-export async function saveTray(project: string, id: string, tray: TrayData): Promise<TrayData> {
-  return post<TrayData>(trayUrl(project, id), tray, 'PUT');
+/**
+ * Saves one component's entries and the CSV files they read, all or nothing. With
+ * `fromSetups`, steps of setups that use what the change takes away are taken out
+ * of them; without it, such a change is refused with the setups named.
+ */
+export async function saveTray(
+  project: string,
+  id: string,
+  tray: TrayData,
+  fromSetups = false,
+): Promise<TrayData> {
+  return post<TrayData>(trayUrl(project, id), { ...tray, fromSetups }, 'PUT');
+}
+
+/** A setup, by its id and the name people see. */
+export interface SetupName {
+  id: string;
+  name: string;
+}
+
+/** The setups that refused a change because they use what it takes away, if that was why. */
+export function setupsInTheWay(err: unknown): SetupName[] | undefined {
+  const setups = err instanceof RouteError ? err.body.setups : undefined;
+  return Array.isArray(setups) && setups.length ? (setups as SetupName[]) : undefined;
 }
 
 /** Copies a CSV file into the project and adds an entry that reads it. */

@@ -2,6 +2,7 @@ import { cp, mkdtemp, readFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
+import { SetupsInTheWay } from '../../src/projects/authoring.js';
 import { designsTable, importCsv, moveToCsv, readTray, saveTray } from '../../src/projects/tray.js';
 import { Workspace } from '../../src/projects/workspace.js';
 import { examplePath } from '../paths.js';
@@ -23,6 +24,43 @@ async function open(): Promise<{ ws: Workspace; dir: string; id: string }> {
 
 const count = (ws: Workspace, id: string, type: string) =>
   ws.project(id).components.filter((c) => c.type === type).length;
+
+describe('taking out what a setup uses', () => {
+  it('names the setup that stands in the way, and changes nothing', async () => {
+    const { ws, id, dir } = await open();
+    const setup = await readFile(path.join(dir, 'setups/start.yaml'), 'utf8');
+    const refused = await saveTray(ws, id, 'card', { entries: [], tables: {} }).catch(
+      (err: unknown) => err,
+    );
+    expect(refused).toBeInstanceOf(SetupsInTheWay);
+    expect((refused as SetupsInTheWay).setups).toEqual([{ id: 'start', name: 'Start' }]);
+    expect((refused as Error).message).toMatch(
+      /^The setup "Start" uses what that change takes away/,
+    );
+    expect(count(ws, id, 'card')).toBeGreaterThan(0);
+    expect(await readFile(path.join(dir, 'setups/start.yaml'), 'utf8')).toBe(setup);
+  });
+
+  it('takes the steps that use it out of the setup, with fromSetups', async () => {
+    const { ws, id, dir } = await open();
+    await saveTray(ws, id, 'card', { entries: [], tables: {}, fromSetups: true });
+    expect(count(ws, id, 'card')).toBe(0);
+    const setup = await readFile(path.join(dir, 'setups/start.yaml'), 'utf8');
+    expect(setup).not.toContain('from: cards');
+    expect(setup).toMatch(/^# yaml-language-server/);
+    expect(ws.project(id).setups.start?.steps).toEqual([{ place: 'token', at: [0, 70] }]);
+  });
+
+  it('still refuses a change that breaks more than the setups', async () => {
+    const { ws, id, dir } = await open();
+    const setup = await readFile(path.join(dir, 'setups/start.yaml'), 'utf8');
+    const broken = { entries: [{ deck: 'cards', from: 'data/missing.csv' }], tables: {} };
+    await expect(saveTray(ws, id, 'card', { ...broken, fromSetups: true })).rejects.toThrow(
+      /would break the project/,
+    );
+    expect(await readFile(path.join(dir, 'setups/start.yaml'), 'utf8')).toBe(setup);
+  });
+});
 
 describe('the Tray', () => {
   it("reads a component's entries with the CSV files they read", async () => {

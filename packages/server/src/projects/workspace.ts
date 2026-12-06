@@ -30,6 +30,8 @@ export interface ProjectEntry {
   project?: ResolvedProject;
   /** Errors from the latest load; empty when the files are fine. */
   problems: string[];
+  /** The same errors, with the file and the place in it of each. */
+  errors: Diagnostic[];
   /** Increases with every successful reload. */
   version: number;
 }
@@ -467,9 +469,10 @@ export class Workspace {
       ? await projectFingerprint(dir)
       : undefined;
     const { project, diagnostics } = await loadProject(dir);
-    const entry = this.entries.get(id) ?? { id, dir, problems: [], version: 0 };
+    const entry = this.entries.get(id) ?? { id, dir, problems: [], errors: [], version: 0 };
     this.entries.set(id, entry);
-    entry.problems = errors(diagnostics);
+    entry.errors = diagnostics.filter((d) => d.severity === 'error');
+    entry.problems = entry.errors.map(formatDiagnostic);
     if (project) {
       entry.project = project;
       entry.version++;
@@ -523,8 +526,4 @@ export class Workspace {
       // Watching is a convenience; without it, people reload by restarting.
     }
   }
-}
-
-function errors(diagnostics: Diagnostic[]): string[] {
-  return diagnostics.filter((d) => d.severity === 'error').map(formatDiagnostic);
 }
