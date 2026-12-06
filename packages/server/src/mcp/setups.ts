@@ -1,14 +1,17 @@
 // The project's setups, as the designer's Project page shows them: listing and reading
-// them, editing one as YAML, renaming and deleting one, and choosing the default.
+// them, writing one as YAML, renaming and deleting one, and choosing the default; and
+// seeing what one lays out without setting up a table.
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { setupSummaries } from '@trayful/core';
+import { createTable, describeTable, setupSummaries } from '@trayful/core';
 import { rangeText, type ResolvedProject } from '@trayful/formats';
 import { z } from 'zod';
 import { SetupsInTheWay } from '../projects/authoring.js';
+import { AGENT_PLAYER } from '../play/players.js';
 import { fileText, saveFileText } from '../projects/projectFiles.js';
+import { createSetup } from '../projects/savedSetups.js';
 import { deleteSetup, renameSetup, setDefaultSetup, setupFile } from '../projects/setupFiles.js';
-import { count, failure, projectParam, text, type ToolContext } from './context.js';
+import { count, failure, playersParam, projectParam, text, type ToolContext } from './context.js';
 
 const setupParam = z.string().describe('Setup id (its file name), from list_setups.');
 
@@ -38,6 +41,8 @@ export function refused(err: unknown): CallToolResult {
 /** Tools for the project's setups. */
 export function registerSetupTools(server: McpServer, ctx: ToolContext): void {
   registerReadTools(server, ctx);
+  registerPreviewTool(server, ctx);
+  registerCreateTool(server, ctx);
   registerWriteTool(server, ctx);
   registerManageTools(server, ctx);
 }
@@ -97,6 +102,75 @@ function registerReadTools(server: McpServer, ctx: ToolContext): void {
         const projectId = project ?? session().projectId;
         const file = setupFile(workspace.project(projectId), setup);
         return text((await fileText(workspace, projectId, file)).text);
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+}
+
+/** What a setup lays out, on a table made only to look at. */
+function registerPreviewTool(server: McpServer, ctx: ToolContext): void {
+  const { workspace, session } = ctx;
+  server.registerTool(
+    'preview_setup',
+    {
+      title: 'Preview a setup',
+      description:
+        'What a setup lays out, for a number of players, without opening or changing any table: the surfaces and seats in play, every pile and piece where it ends up, and how many cards each seat hand gets, as describe_table words it. Face-down cards stay hidden. Components the setup does not use wait below it, out of the box. Use it to check a setup after create_setup or write_setup, and for each player count it is for.',
+      inputSchema: {
+        project: projectParam,
+        setup: setupParam,
+        players: playersParam,
+        seed: z.int().optional().describe('Seed for the shuffles, to compare two setups alike.'),
+      },
+      annotations: { readOnlyHint: true },
+    },
+    ({ project, setup, players, seed }) => {
+      try {
+        const resolved = workspace.project(project ?? session().projectId);
+        setupFile(resolved, setup);
+        const table = createTable(resolved, { name: 'preview', setup, players, seed });
+        const counted = table.setup ? table.setup.players : undefined;
+        const heading = `Setup "${setup}"${counted === undefined ? '' : ` for ${count(counted, 'player')}`}, laid out on a table made only to look at:`;
+        return text(
+          `${heading}\n\n${describeTable(table, resolved.types, { viewer: AGENT_PLAYER })}`,
+        );
+      } catch (err) {
+        return failure(err);
+      }
+    },
+  );
+}
+
+/** Writing a new setup from YAML. */
+function registerCreateTool(server: McpServer, ctx: ToolContext): void {
+  const { workspace, session } = ctx;
+  server.registerTool(
+    'create_setup',
+    {
+      title: 'Create a setup',
+      description:
+        'Write a new setup from YAML into setups/<name>.yaml (see trayful://docs/reference/setup.md): `steps` that place components and decks at positions or drop areas, deal and shuffle; `players` and `seats` with `for: seat` steps for a setup that takes a player count. `name` becomes its `name`. Checked like every edit: a setup with a problem is refused with the file, line and column, and nothing is written. Then use preview_setup to see what it lays out. To write down a table as it lies instead, use save_setup.',
+      inputSchema: {
+        project: projectParam,
+        name: z.string().min(1).describe('Name of the setup, such as "Three players".'),
+        yaml: z
+          .string()
+          .min(1)
+          .describe(
+            'The setup file, such as "steps:\\n  - place: { deck: events }\\n    at: [20, 20]\\n  - shuffle: events".',
+          ),
+        replace: z.boolean().optional().describe('Replace a setup of the same name.'),
+      },
+    },
+    async ({ project, name, yaml, replace }) => {
+      try {
+        const projectId = project ?? session().projectId;
+        const made = await createSetup(workspace, projectId, yaml, { name, replace });
+        return text(
+          `Created setup "${made.id}" (${made.file}). See what it lays out with preview_setup { setup: "${made.id}" }, and start a table from it with open_table { table: "<new name>", setup: "${made.id}" }.`,
+        );
       } catch (err) {
         return failure(err);
       }

@@ -38,9 +38,18 @@ Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename t
 - **Pieces in each player's colour** (meeples, markers, a player's own cards): set the colours once with `set_player_colors`, draw the face with `fill: '{{player}}'`, and put it in the box with `kit: true`. Ids get the colour, such as `worker.red.2`. A setup without `seats` gets one per colour, and `place: { kit: '{seat}' }` in a `for: seat` step puts each player's kit at their seat.
 - **Boards and tracks** declare drop areas under `container`: `grid` for regular spots, `points` for a track that bends, `area` for a free space. `mode: group` lets several markers share a spot; `row` lines cards up; `bag` hides what goes in. Name a spot `board/area/3` and a whole area `board/area`.
 - **Score sheets** for roll-and-write games are pieces whose spots have `mode: stamp` (boxes to tick with a stamp it `accepts`) or `mode: text` (boxes to write in). Stamps are components with `is: stamp` and only a `face`; they are never put in the inventory, since any number can be pressed.
-- **Setups** (`setups/*.yaml`): `list_setups` shows them and which one new tables start from, `read_setup` gives one as YAML and `write_setup` replaces it (see `trayful://docs/reference/setup.md`); `rename_setup`, `delete_setup` and `set_default_setup` do the rest. Make a new one by laying out a table and calling `save_setup`.
+- **Setups** (`setups/*.yaml`) are how a new table starts; see [Setups](#setups) below.
 - **Taking things out of the box** that a setup still uses, such as a deck it deals from, is refused and names the setups. Ask the person, then call `set_inventory` (or `remove_type`) again with `fromSetups: true` to take those steps out of the setups in the same change.
 - **The rest of the manifest** (`trayful.yaml`) has no tools. Edit it as a file when the project folder is in your workspace, then run `validate_project`, or tell the person what to add.
+
+### Setups
+
+A setup is a list of `steps` run in order on an empty table: `place` a component, a deck (`{ deck: events }`) or a kit `at` a position or drop area, `deal` from a deck to drop areas or hands, and `shuffle` a deck. `players` and `seats` make it take a player count, and `for: seat` repeats a step for each seat in play with `{seat}` in its text. Read `trayful://docs/reference/setup.md` and `trayful://docs/howto/write-a-setup.md` before writing one.
+
+1. `list_setups` shows the setups, the players each is for, and the default; `read_setup` gives one as YAML. Start from one that is close.
+2. `create_setup` writes a new one from YAML; `write_setup` replaces one. Both are checked like every edit: a setup that would not load, such as one with a step that names a missing component, is refused with the line, and nothing is written.
+3. `preview_setup` shows what it lays out, for `players`, without touching any table: surfaces and seats, every piece and pile, drop areas and what each seat hand gets. Check every player count it is for, and fix what lands in the wrong place.
+4. `set_default_setup` makes new tables start from it; `rename_setup` and `delete_setup` tidy up. To write down a table as people laid it out, use `save_setup` instead.
 
 ### Images
 
