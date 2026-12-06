@@ -16,6 +16,7 @@ import {
   type ProjectFile,
 } from '../api';
 import { projectId } from '../store';
+import { savedStatus, type EditorStatus } from './status';
 
 const MANIFEST = 'trayful.yaml';
 
@@ -229,7 +230,7 @@ function FileHeader({
   editor,
 }: Readonly<{ file: ProjectFile | undefined; editor: FileEditor }>) {
   const setup = useStore((s) => s.view?.setups.find((x) => x.id === file?.setup));
-  const status = editor.status === 'unsaved' && !editor.changed ? 'saved' : editor.status;
+  const { status } = editor;
   return (
     <PageHeader
       title={setup?.name ?? file?.file ?? MANIFEST}
@@ -270,9 +271,6 @@ const errorText = (err: unknown) => (err instanceof Error ? err.message : String
 
 // One project file open as text: loaded from the server, edited in the browser, and
 // saved whole when the host presses Save.
-
-/** How the text shown stands against its file. */
-type EditorStatus = 'loading' | 'saved' | 'unsaved' | 'saving' | 'failed' | 'conflict';
 
 interface FileEditor {
   text: string;
@@ -315,6 +313,9 @@ function useFileEditor(file: string): FileEditor {
   const keep = useRef(false);
   keep.current = changed;
   const lastReload = useRef(reloads);
+  /** The file open now, so a save that ends after another file was picked leaves it alone. */
+  const open = useRef(file);
+  open.current = file;
 
   useEffect(() => {
     // Typing is kept when the project reloads; Save checks it against the file.
@@ -345,9 +346,11 @@ function useFileEditor(file: string): FileEditor {
     if (!loaded || !ready) return;
     const sent = text;
     setStatus('saving');
-    void saveFileText(projectId(), file, { text: sent, baseHash }).then((result) => {
+    const saving = file;
+    void saveFileText(projectId(), saving, { text: sent, baseHash }).then((result) => {
+      if (open.current !== saving) return;
       if (result.ok) {
-        setLoaded({ file, saved: sent, baseHash: result.baseHash });
+        setLoaded({ file: saving, saved: sent, baseHash: result.baseHash });
         setStatus('saved');
         setMessage(undefined);
       } else {
@@ -359,7 +362,8 @@ function useFileEditor(file: string): FileEditor {
 
   return {
     text,
-    status: ready ? status : 'loading',
+    // Text typed while a save was on its way is not saved by it.
+    status: savedStatus(ready, changed, status),
     message,
     changed,
     ready,
