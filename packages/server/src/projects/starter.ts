@@ -1,4 +1,4 @@
-// A new project folder, copied from the starter and given its name.
+// A new project folder, copied from the starter or empty, and given its name.
 import { existsSync } from 'node:fs';
 import { cp, mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';

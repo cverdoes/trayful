@@ -72,8 +72,9 @@ async function dropSteps(
   drop: Set<number>,
   originals: Map<string, Buffer>,
 ): Promise<void> {
-  // The file is one the project loaded, so it is inside the project folder.
-  const full = projectPath(dir, file)!;
+  // The project loaded the file, so it is inside the project folder; never write outside it.
+  const full = projectPath(dir, file);
+  if (!full) return;
   const content = await readFile(full);
   if (!originals.has(file)) originals.set(file, content);
   const doc = parseYaml(content.toString('utf8'));

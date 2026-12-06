@@ -152,6 +152,43 @@ describe('the limits on what others may send', () => {
     expect(server.session.playtests.current).toBeUndefined();
   });
 
+  it("keep the project's files and setups to the host", async () => {
+    const guest = { ...REMOTE, cookie: await guestOf() };
+    const json = { 'content-type': 'application/json', origin: server.url };
+    const calls: [string, string, unknown?][] = [
+      ['GET', '/api/project-files'],
+      ['GET', '/api/project-file%73/text?file=trayful.yaml'],
+      ['PUT', '/api/project-files/text?file=trayful.yaml', { text: 'name: Mine' }],
+      ['POST', '/api/setups/2-player/rename', { to: 'Mine' }],
+      ['DELETE', '/api/setups/2-player'],
+      ['PUT', '/api/default-setup', { setup: null }],
+      ['PUT', '/api/tray/card', { entries: [], fromSetups: true }],
+    ];
+    for (const headers of [guest, REMOTE]) {
+      for (const [method, route, body] of calls) {
+        const response = await fetch(`${server.url}${route}`, {
+          method,
+          headers: body === undefined ? headers : { ...headers, ...json },
+          ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+        });
+        expect([401, 403]).toContain(response.status);
+      }
+    }
+    expect(server.workspace.project(project).manifest.setup).toBe('2-player');
+    expect(existsSync(path.join(dir, 'setups/2-player.yaml'))).toBe(true);
+  });
+
+  it('refuse a project file path that is not one of its YAML files', async () => {
+    const read = (file: string) =>
+      fetch(`${server.url}/api/project-files/text?file=${encodeURIComponent(file)}`);
+    expect((await read('trayful.yaml')).status).toBe(200);
+    for (const file of ['../game/trayful.yaml', 'tables/table-1.json', '/etc/passwd']) {
+      const response = await read(file);
+      expect(response.status).toBe(400);
+      expect(await response.text()).not.toContain(dir);
+    }
+  });
+
   it('never make a table for a guest, even one they were invited to', async () => {
     await server.workspace.duplicateTable(project, 'table-1', 'second');
     const cookie = await guestOf('second');

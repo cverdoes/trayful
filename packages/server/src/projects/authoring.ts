@@ -96,9 +96,13 @@ function refusal(problems: string[], setups: SetupName[] | undefined): Authoring
   if (!setups)
     return new AuthoringError(`That change would break the project, so it was not made:${list}`);
   const names = setups.map((s) => `"${s.name}"`).join(', ');
-  const which = setups.length === 1 ? `The setup ${names} uses` : `The setups ${names} use`;
+  const one = setups.length === 1;
+  const which = one ? `The setup ${names} uses` : `The setups ${names} use`;
+  const fix = one
+    ? 'Take it out of the setup too, or change the setup first'
+    : 'Take it out of those setups too, or change them first';
   return new SetupsInTheWay(
-    `${which} what that change takes away, so it was not made.\nTake it out of the setup too, or change the setup first:${list}`,
+    `${which} what that change takes away, so it was not made.\n${fix}:${list}`,
     setups,
   );
 }
