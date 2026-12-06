@@ -1,7 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
-/** The designer's pages: how components look, how many are in the box, and the images they use. */
-export type DesignPage = 'components' | 'tray' | 'assets';
+/**
+ * The designer's pages: how components look, how many are in the box, the images
+ * they use, and the project's own files and setups.
+ */
+export type DesignPage = 'components' | 'tray' | 'assets' | 'files';
 
 /** Which project and table this page shows, from `?project=…&table=…` in its address. */
 export function route(): {
@@ -29,7 +32,7 @@ export function route(): {
     table: params.get('table') ?? undefined,
     print: params.has('print'),
     design: params.has('design'),
-    page: (['assets', 'tray'] as const).find((page) => params.has(page)) ?? 'components',
+    page: (['assets', 'tray', 'files'] as const).find((page) => params.has(page)) ?? 'components',
     type: params.get('type') ?? undefined,
     playtests: params.has('playtests'),
     playtest: params.get('playtest') ?? undefined,
@@ -134,6 +137,7 @@ export function showDesignPage(page: DesignPage): void {
   const params = new URLSearchParams(location.search);
   params.delete('assets');
   params.delete('tray');
+  params.delete('files');
   if (page !== 'components') params.set(page, '');
   history.replaceState(null, '', `${location.pathname}?${params.toString()}`);
   addressChanged();
