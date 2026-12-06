@@ -17,7 +17,7 @@ description: Prepare a Trayful release or prerelease. Use when asked to summaris
 
 ## 2. Open the release pull request
 
-Change only these:
+`pnpm release:prepare <next|release|patch|minor|major|version>` does the version, changelog and example-pin edits below in one go (`--dry-run` to look first); then fill the gaps it reminds you of. Change only these:
 
 - `version` in `packages/cli/package.json`.
 - `CHANGELOG.md` and `changes/`: run `pnpm changes:fold`, which moves the entries in `changes/` into `## Unreleased` and deletes their files, then rename `## Unreleased` to `## <version>` and add the missing lines. Grouping entries under topic headings is fine; keep their wording.

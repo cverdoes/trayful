@@ -34,7 +34,7 @@ export function foldChanges(changelog: string, entries: readonly string[]): stri
 }
 
 /** The entry files waiting in `changes/`, by name; the folder's README is not one. */
-async function entryFiles(): Promise<string[]> {
+export async function entryFiles(): Promise<string[]> {
   const names = await readdir(CHANGES);
   return names
     .filter((name) => name.endsWith('.md') && name !== 'README.md')

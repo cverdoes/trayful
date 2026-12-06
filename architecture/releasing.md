@@ -11,6 +11,8 @@ Each pull request that changes what users get adds its lines for [CHANGELOG.md](
 git tag v0.2.0 && git push origin v0.2.0
 ```
 
+`pnpm release:prepare <next|release|patch|minor|major|version>` does the first steps on your own computer (add `--dry-run` to only look): it sets the version, runs the same fold as `pnpm changes:fold`, renames `## Unreleased` to the version, pins the examples for a full release, then prints what users get and the tag commands. It never commits, tags or pushes.
+
 Only the maintainer pushes release tags. Version 0.1.0 was published by hand before the workflow existed, so there is no `v0.1.0` tag; never create one, as it would try to publish 0.1.0 again.
 
 The Release workflow (`.github/workflows/release.yml`) builds the package, checks that the tag matches the version, runs `scripts/test-package.sh` on it, publishes it to npm and makes a GitHub release with the tarball and the version's CHANGELOG.md section as its notes (`scripts/release-notes.sh`; the workflow stops before publishing if the section is missing). A version with a suffix, such as `0.2.0-rc.1`, goes to the `next` tag, so `npx trayful` keeps the last full release and `npx trayful@next` tries the new one. npm accepts the upload through [trusted publishing](https://docs.npmjs.com/trusted-publishers): the package's settings on npmjs.com name this repository, `release.yml` and the GitHub environment `npm`, so no npm token is stored anywhere.
