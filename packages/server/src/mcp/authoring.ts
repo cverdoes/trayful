@@ -32,6 +32,7 @@ export const EDITING_TOOLS: ReadonlySet<string> = new Set([
   'migrate_project',
   'create_project',
   'save_setup',
+  'create_setup',
   'write_setup',
   'rename_setup',
   'delete_setup',

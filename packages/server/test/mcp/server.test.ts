@@ -58,6 +58,8 @@ describe('MCP tools', () => {
         'cancel_prompt',
         'create_project',
         'deal',
+        'create_setup',
+        'preview_setup',
         'set_default_setup',
         'delete_setup',
         'rename_setup',
@@ -322,6 +324,39 @@ describe('MCP tools', () => {
       'New tables now start with no setup.',
     );
     expect((await call(client, 'read_setup', { setup: 'nope' })).text).toBe(
+      'There is no setup "nope".',
+    );
+  });
+
+  it('creates a setup from YAML, and shows what a setup lays out without a table', async () => {
+    const yaml = 'steps:\n  - place: { deck: actions }\n    at: [20, 20]\n    shuffle: true\n';
+    const made = await call(client, 'create_setup', { name: 'Just the deck', yaml });
+    expect(made.text).toMatch(/^Created setup "just-the-deck" \(setups\/just-the-deck\.yaml\)/);
+    expect((await call(client, 'read_setup', { setup: 'just-the-deck' })).text).toContain(
+      'name: Just the deck',
+    );
+    expect((await call(client, 'create_setup', { name: 'Just the deck', yaml })).text).toMatch(
+      /already a setup "just-the-deck"/,
+    );
+    const broken = await call(client, 'create_setup', {
+      name: 'Broken',
+      yaml: 'steps:\n  - place: { deck: nope }\n    at: [0, 0]\n',
+    });
+    expect(broken.isError).toBe(true);
+    expect(broken.text).toMatch(/setups\/broken\.yaml/);
+    expect(workspace.project(session.projectId).setups.broken).toBeUndefined();
+    expect((await call(client, 'create_setup', { name: 'List', yaml: '- 1' })).isError).toBe(true);
+
+    const before = session.engine.state;
+    const preview = await call(client, 'preview_setup', { setup: 'just-the-deck' });
+    expect(preview.text).toMatch(
+      /^Setup "just-the-deck", laid out on a table made only to look at:/,
+    );
+    expect(preview.text).toContain('deck:actions');
+    expect(session.engine.state).toBe(before);
+    const farms = await call(client, 'preview_setup', { setup: '2-player-farms', players: 2 });
+    expect(farms.text).toMatch(/^Setup "2-player-farms" for 2 players/);
+    expect((await call(client, 'preview_setup', { setup: 'nope' })).text).toBe(
       'There is no setup "nope".',
     );
   });

@@ -37,6 +37,7 @@ Every change is written to your project files, so you can read, edit or commit i
 - "Rename the dice image to die-faces, and add a sea blue colour." (`rename_image` changes every face that shows the image; `set_color` names a colour.)
 - "Remove the old trade cards." (The agent uses `set_inventory` with an empty list, then `remove_type`. If a setup deals them, the agent asks you first, then takes them out of the setup too with `fromSetups`.)
 - "Clear out the starter's setup and make the three-player one the default." (`delete_setup`, `set_default_setup`.)
+- "Write a setup for two to four players that deals each player five cards." (`create_setup`, then `preview_setup` for each player count.)
 - "Make a new table called `playtest-2` with the default setup and deal everyone three cards." (`open_table`, then the play tools.)
 - "Start a new project called Moon Market." (`create_project`, which puts it beside the other projects.)
 - "Update my old project to the new file format." (`migrate_project`, the same as [`trayful migrate`](../reference/versioning.md#moving-a-project-to-trayful2). The authoring tools refuse a project in `trayful/1` until it is migrated.)
@@ -49,6 +50,7 @@ Every change is written to your project files, so you can read, edit or commit i
 | `open_table`, `duplicate_table`, `rename_table`, `delete_table`                                                        | Switch to, copy or delete a table; a new table name creates one     |
 | `save_setup`                                                                                                           | Write the table as it lies into a setup, as **Save as setup…** does |
 | `list_setups`, `read_setup`, `write_setup`, `rename_setup`, `delete_setup`, `set_default_setup`                        | The setups, as the **Project** page shows them                      |
+| `create_setup`, `preview_setup`                                                                                        | Write a new setup as YAML, and see what one lays out                |
 | `create_project`                                                                                                       | A new project from the starter template                             |
 | `validate_project`                                                                                                     | Reload the files and report problems, after editing by hand         |
 | `upsert_type`, `rename_type`, `rename_field`, `remove_type`, `set_inventory`, `add_asset`, `rename_image`, `set_color` | Change the components                                               |
