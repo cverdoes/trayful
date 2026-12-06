@@ -30,10 +30,11 @@ export async function readOrMakeTable(
     const saved = fromTableFile(JSON.parse(await readFile(file, 'utf8')));
     return { state: syncTable(saved, project), fresh: false };
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-      throw new ProjectLoadError(
-        `Could not open ${path.relative(project.dir, file)}: ${(err as Error).message}`,
-      );
+    const { code, message } = err as NodeJS.ErrnoException;
+    if (code !== 'ENOENT') {
+      // Node's own message names the full path; a bad file's JSON error does not.
+      const why = code ? `the file cannot be read (${code})` : message;
+      throw new ProjectLoadError(`Could not open ${path.relative(project.dir, file)}: ${why}.`);
     }
   }
   try {
