@@ -863,3 +863,103 @@
   align-self: flex-start;
   color: var(--tf-focus);
 }
+
+/* A tour's card, beside what it points at, and the ring around that. Neither holds the
+   page: the shade around the ring lets clicks through, so a step can be tried. */
+.ui-coach-ring {
+  position: fixed;
+  z-index: 40;
+  border: 2px solid var(--tf-focus);
+  border-radius: var(--tf-radius-md);
+  box-shadow: 0 0 0 100vmax var(--tf-shade);
+  pointer-events: none;
+  transition:
+    left 0.2s ease,
+    top 0.2s ease,
+    width 0.2s ease,
+    height 0.2s ease;
+}
+
+.ui-coach {
+  position: fixed;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-space-3);
+  width: min(360px, calc(100vw - 2 * var(--tf-space-3)));
+  padding: var(--tf-space-4) var(--tf-space-4) var(--tf-space-3);
+  border: 1px solid var(--tf-outline-strong);
+  border-radius: var(--tf-radius-lg);
+  background: var(--tf-surface-raised);
+  box-shadow: var(--tf-shadow-overlay);
+  color: var(--tf-text);
+  font-size: var(--tf-text-md);
+}
+
+.ui-coach-sheet {
+  right: var(--tf-space-2);
+  bottom: var(--tf-space-2);
+  left: var(--tf-space-2);
+  width: auto;
+}
+
+.ui-coach-header {
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-2);
+  margin: calc(-1 * var(--tf-space-2)) calc(-1 * var(--tf-space-2)) 0 0;
+}
+
+.ui-coach-header h2 {
+  flex: 1;
+  margin: 0;
+  color: var(--tf-text);
+  font-family: var(--tf-font-heading);
+  font-size: var(--tf-text-lg);
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.ui-coach p {
+  margin: 0;
+  color: var(--tf-text-muted);
+  line-height: 1.5;
+}
+
+.ui-coach-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tf-space-2);
+}
+
+.ui-coach-hide {
+  display: flex;
+  flex: 1 0 100%;
+  align-items: center;
+  gap: var(--tf-space-2);
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-sm);
+}
+
+.ui-coach-hide input {
+  accent-color: var(--tf-primary);
+}
+
+.ui-coach-hide input:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 1px;
+}
+
+.ui-coach-count {
+  flex: 1;
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-coach-ring {
+    transition: none;
+  }
+}

@@ -23,6 +23,8 @@ import { useStore } from './store';
 import { Table } from './table/Table';
 import { pageOf } from './table/viewport';
 import { Toolbar } from './toolbar/Toolbar';
+import { Tour } from './tour/Tour';
+import { useTableTour } from './tour/tableTour';
 import { UiPage } from './ui/UiPage';
 
 export function App() {
@@ -57,6 +59,7 @@ function Page() {
 
 function TableApp() {
   useKeyboard();
+  useTableTour();
   const helpOpen = useStore((s) => s.helpOpen);
   const inviteOpen = useStore((s) => s.inviteOpen);
   return (
@@ -78,6 +81,7 @@ function TableApp() {
       <RenderJob />
       <Magnifier />
       {helpOpen && <Help />}
+      <Tour />
     </>
   );
 }

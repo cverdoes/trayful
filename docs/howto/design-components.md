@@ -6,6 +6,8 @@ The designer lets you build components by clicking instead of writing YAML: name
 
 Open your project on a table and press **Design** in the **Design | Play** switch at the top, next to the project's name. Only the host (the person who ran `trayful play`) can design; players who joined by invite link see the table only. With a piece selected, **Design** opens its component. After the switch, **Components**, **Tray**, **Assets** and **Project** move between how the components look, how many of each are in the box, the project's images and colours, and its setups and files.
 
+The first time you open the designer, a short tour shows you around it; close it at any step with **Esc**. Tick **Don't show this again**, or go through to the end, and it stays away. The help button at the right end of the designer's bar opens this guide, or takes the tour again.
+
 **Play** goes back to the table as you left it, zoom and all, and saves the change you just made first. **Try it on the table**, beside a component's name, goes back with that component's pieces selected. The **M** key switches too, either way, except while you type into a box. Switching does not reload the page, and the browser's Back button switches back.
 
 The components page has three parts:

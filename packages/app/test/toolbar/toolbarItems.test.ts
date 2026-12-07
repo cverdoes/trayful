@@ -37,6 +37,7 @@ describe('moreItems', () => {
       ['Save as setup…', false],
       ['Snap to a grid', true],
       ['Start over…', false],
+      ['Take the tour', true],
     ]);
     items[1]!.onSelect();
     expect(useStore.getState().inviteOpen).toBe(true);
@@ -47,10 +48,11 @@ describe('moreItems', () => {
     expect(start).toMatchObject({ disabled: true });
   });
 
-  it('only offers the grid and starting over to a guest', () => {
+  it('only offers the grid, starting over and the tour to a guest', () => {
     expect(moreItems(view, false).map((i) => [i.label, i.separated])).toEqual([
       ['Snap to a grid', false],
       ['Start over…', undefined],
+      ['Take the tour', true],
     ]);
   });
 

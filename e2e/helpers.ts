@@ -105,11 +105,17 @@ async function inviteToken(host: Page): Promise<string> {
   );
   await host.getByRole('button', { name: 'Close' }).click();
   const params = new URL(host.url()).searchParams;
+  // Another project's table can have the same name, and its invite may be newer.
+  const project = await host.evaluate(() => {
+    const state = window.__trayful!.store.getState() as { view?: { project: string } };
+    return state.view?.project;
+  });
   const { root } = (await (await host.request.get('/api/health')).json()) as { root: string };
   const { invites } = JSON.parse(
     await readFile(path.join(root, '.trayful', 'players.json'), 'utf8'),
   ) as { invites: { token: string; project: string; table: string }[] };
-  return invites.findLast((i) => i.table === (params.get('table') ?? 'table-1'))!.token;
+  const table = params.get('table') ?? 'table-1';
+  return invites.findLast((i) => i.table === table && i.project === project)!.token;
 }
 
 /**
