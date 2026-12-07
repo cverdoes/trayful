@@ -5,7 +5,7 @@ description: Prepare a Trayful release or prerelease. Use when asked to summaris
 
 # Prepare a Trayful release
 
-[Releasing](../../../architecture/releasing.md) has the background. These are the steps. Claes tags and publishes; never push a tag or publish to npm.
+[Releasing](../../../architecture/releasing.md) has the background. These are the steps. Claes merges the release pull request, and the Release workflow then tags and publishes; never push a tag or publish to npm.
 
 ## 1. Summarise what changed
 
@@ -26,12 +26,8 @@ description: Prepare a Trayful release or prerelease. Use when asked to summaris
 
 No code changes, so run the short check from CLAUDE.md (`pnpm lint`, `pnpm validate:examples`, `pnpm docs:overview --check`, `pnpm vitest run scripts`), not the full `pnpm check`. If `pnpm-lock.yaml` changes after `pnpm install`, commit it.
 
-The pull request's **Blast radius** is "No source code changes", followed by what moves. Report it with the tag command for after the merge:
+The pull request's **Blast radius** is "No source code changes", followed by what moves. Report it with a line saying that merging it publishes `<version>`.
 
-```sh
-git tag v<version> && git push origin v<version>
-```
+## 3. After Claes merges it
 
-## 3. After Claes tags it
-
-The tag starts `.github/workflows/release.yml`. A run can take a minute or two to appear; wait before suggesting a re-push. Report when the run passes and `npm view trayful@<version> version` answers. A prerelease lands on the `next` tag, not `latest`.
+The merge starts `.github/workflows/release.yml`, which tags the merge commit `v<version>` and publishes. A run can take a minute or two to appear. If the run fails, report the failing step in the thread; a re-run of the failed jobs is safe, since tagging and publishing are skipped when already done. Report when the run passes and `npm view trayful@<version> version` answers. A prerelease lands on the `next` tag, not `latest`.

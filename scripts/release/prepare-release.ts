@@ -1,8 +1,9 @@
 /**
  * Prepares a release or prerelease on your own computer: sets the version in
  * packages/cli/package.json, folds `changes/` into CHANGELOG.md and names the section
- * after the version, then prints what users get and the commands to tag and push.
- * It never commits, tags or pushes; Claes does that. See architecture/releasing.md.
+ * after the version, then prints what users get and what to do next. It never commits,
+ * tags or pushes: merging the release pull request to main is what publishes, because the
+ * Release workflow then tags the merge commit itself. See architecture/releasing.md.
  *
  *   pnpm release:prepare next      # 0.6.0-next.2 -> 0.6.0-next.3 (from 0.5.0: 0.6.0-next.1)
  *   pnpm release:prepare release   # 0.6.0-next.3 -> 0.6.0
@@ -95,7 +96,7 @@ interface Report {
   folded: number;
 }
 
-/** Prints what changed, what users get, and the commands for Claes to run next. */
+/** Prints what changed, what users get, and the steps left to publish it. */
 function report({ dryRun, current, version, notes, changed, folded }: Report) {
   const stable = !version.includes('-');
   const tag = `v${version}`;
@@ -116,11 +117,10 @@ function report({ dryRun, current, version, notes, changed, folded }: Report) {
   console.log(
     '  1. Review: git diff, then run pnpm lint && pnpm validate:examples && pnpm docs:overview --check',
   );
-  console.log('  2. Commit and merge it to main (a release pull request).');
+  console.log('  2. Commit it and open a release pull request.');
   console.log(
-    `  3. On the merged main, tag and push; the Release workflow publishes to ${stable ? 'latest' : 'the next tag'}:\n`,
+    `  3. Merge it: the Release workflow tags ${tag} and publishes to ${stable ? 'latest' : 'the next tag'}.\n`,
   );
-  console.log(`     git tag ${tag} && git push origin ${tag}\n`);
   console.log('This script never tags or pushes.');
 }
 
