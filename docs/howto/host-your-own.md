@@ -12,12 +12,12 @@ This is **owner mode**. Without it, Trayful trusts whoever is at the computer it
 
 ## Start it
 
-1. On the server, put your projects in a folder, such as `~/games`, and make a folder for Trayful's settings with the compose files of the [release](https://github.com/cverdoes/trayful/releases) you run, such as `v0.5.0`:
+1. On the server, put your projects in a folder, such as `~/games`, and make a folder for Trayful's settings with the compose files of the [release](https://github.com/cverdoes/trayful/releases) you run, such as `v0.6.0`:
 
    ```sh
    mkdir ~/trayful && cd ~/trayful
    for f in compose.yaml compose.owner.yaml compose.git.yaml; do
-     curl -fsSLO "https://raw.githubusercontent.com/cverdoes/trayful/v0.5.0/$f"
+     curl -fsSLO "https://raw.githubusercontent.com/cverdoes/trayful/v0.6.0/$f"
    done
    ```
 
@@ -32,7 +32,7 @@ This is **owner mode**. Without it, Trayful trusts whoever is at the computer it
 3. In the same folder, write a `.env` file with your settings:
 
    ```sh
-   TRAYFUL_IMAGE=ghcr.io/cverdoes/trayful:0.5.0
+   TRAYFUL_IMAGE=ghcr.io/cverdoes/trayful:0.6.0
    TRAYFUL_DOMAIN=trayful.example.com
    TRAYFUL_OWNER_SECRET=<the secret>
    TRAYFUL_PROJECTS=/home/you/games
