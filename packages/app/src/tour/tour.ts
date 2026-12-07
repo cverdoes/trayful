@@ -2,6 +2,7 @@
 // A tour starts by itself the first time its part of the app is shown in a page
 // load, until the person ticks "Don't show this again" or reaches the end. Each
 // browser remembers that, like the soft grid; nothing is kept on the server.
+import { useEffect } from 'react';
 import { create } from 'zustand';
 
 /** One card of a tour. */
@@ -117,4 +118,21 @@ export function closeTour(hide: boolean): void {
   if (!running) return;
   if (hide) hideTour(running.name);
   useTour.setState({ running: undefined });
+}
+
+/** Whether the person uses a touch screen, so the steps say tap rather than click. */
+export function onTouchScreen(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+}
+
+/** How long the page is ready before a tour starts by itself: the hand and players come in first. */
+const SETTLE_MS = 400;
+
+/** Offers the tour a moment after `ready` turns true, with the steps `steps` gives then. */
+export function useOfferTour(name: string, ready: boolean, steps: () => TourStep[]): void {
+  useEffect(() => {
+    if (!ready) return;
+    const timer = setTimeout(() => offerTour(name, steps()), SETTLE_MS);
+    return () => clearTimeout(timer);
+  }, [name, ready, steps]);
 }

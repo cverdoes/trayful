@@ -1,8 +1,7 @@
 // The tour of the table: the first time someone comes to a table in a page load,
 // until they ask not to see it again. It can be taken again from Help or More.
-import { useEffect } from 'react';
 import { useStore } from '../store';
-import { offerTour, startTour, stepsFor, type TourStep } from './tour';
+import { onTouchScreen, startTour, stepsFor, useOfferTour, type TourStep } from './tour';
 
 const TABLE_STEPS: TourStep[] = [
   {
@@ -62,8 +61,7 @@ const TABLE_STEPS: TourStep[] = [
 /** The table's steps for whoever is looking. */
 function tableSteps(): TourStep[] {
   const host = useStore.getState().me?.host ?? false;
-  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
-  return stepsFor(TABLE_STEPS, { host, touch });
+  return stepsFor(TABLE_STEPS, { host, touch: onTouchScreen() });
 }
 
 /** Shows the tour of the table from its start. */
@@ -71,15 +69,8 @@ export function takeTableTour(): void {
   startTour('table', tableSteps());
 }
 
-/** How long the table is on screen before the tour starts: the hand and players come in first. */
-const SETTLE_MS = 400;
-
 /** Starts the tour by itself once the table is on screen, unless it was put away. */
 export function useTableTour(): void {
   const ready = useStore((s) => s.table !== undefined && s.me !== undefined);
-  useEffect(() => {
-    if (!ready) return;
-    const timer = setTimeout(() => offerTour('table', tableSteps()), SETTLE_MS);
-    return () => clearTimeout(timer);
-  }, [ready]);
+  useOfferTour('table', ready, tableSteps);
 }

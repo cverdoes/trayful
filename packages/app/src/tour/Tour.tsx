@@ -7,6 +7,8 @@ import { anchorShown, closeTour, moveTour, useTour } from './tour';
 
 export function Tour() {
   const running = useTour((s) => s.running);
+  // A tour belongs to the page it is shown on: switching to another mode closes it.
+  useEffect(() => () => closeTour(false), []);
   const current = running?.steps[running.step];
   const anchor = current?.anchor;
   const target = useAnchorBox(anchor);
