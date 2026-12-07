@@ -29,6 +29,7 @@
     "validate:examples": "tsx scripts/validate-examples.ts",
     "docs:overview": "tsx scripts/overview.ts",
     "changes:fold": "tsx scripts/changes.ts",
+    "release:prepare": "tsx scripts/prepare-release.ts",
     "docs:vault": "tsx scripts/vault.ts",
     "check": "pnpm lint && pnpm typecheck && pnpm test:coverage && pnpm check:generated && pnpm check:api && pnpm check:colours && pnpm validate:examples && pnpm docs:overview --check && pnpm quality",
     "build": "pnpm --filter @trayful/app build",
