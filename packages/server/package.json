@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@fastify/static": "^10.1.9",
-    "@fastify/websocket": "^11.3.7",
+    "@fastify/websocket": "^11.3.8",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@trayful/core": "workspace:*",
     "@trayful/formats": "workspace:*",
