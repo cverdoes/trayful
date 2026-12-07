@@ -36,22 +36,11 @@ export function Coachmark({
   const card = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const [hide, setHide] = useState(false);
-  const [placement, setPlacement] = useState<Placement>({ kind: 'centre', x: 0, y: 0 });
   const id = useId();
   const close = () => onClose(hide);
+  const placement = usePlacement(card, target, `${title}\n${text}`);
   useFocusWhileOpen(next);
   useEscape(close);
-  useLayoutEffect(() => {
-    const box = card.current;
-    if (!box) return;
-    setPlacement(
-      placeCard(
-        target,
-        { width: box.offsetWidth, height: box.offsetHeight },
-        { width: window.innerWidth, height: window.innerHeight },
-      ),
-    );
-  }, [target, title, text]);
   const last = step === of;
   const ring = target && ringAround(target);
   return (
@@ -102,6 +91,36 @@ export function Coachmark({
       </div>
     </>
   );
+}
+
+/**
+ * Where the card goes beside `target`, measured again when the step's words, what it
+ * points at or the window change.
+ */
+function usePlacement(
+  card: RefObject<HTMLElement | null>,
+  target: Box | undefined,
+  words: string,
+): Placement {
+  const [placement, setPlacement] = useState<Placement>({ kind: 'centre', x: 0, y: 0 });
+  const [resizes, setResizes] = useState(0);
+  useEffect(() => {
+    const resized = () => setResizes((n) => n + 1);
+    window.addEventListener('resize', resized);
+    return () => window.removeEventListener('resize', resized);
+  }, []);
+  useLayoutEffect(() => {
+    const box = card.current;
+    if (!box) return;
+    setPlacement(
+      placeCard(
+        target,
+        { width: box.offsetWidth, height: box.offsetHeight },
+        { width: window.innerWidth, height: window.innerHeight },
+      ),
+    );
+  }, [card, target, words, resizes]);
+  return placement;
 }
 
 /** Moves the focus to `first` while the card is open, and back where it was after. */

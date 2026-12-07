@@ -67,9 +67,12 @@ test('the host goes through every step, and the end puts the tour away', async (
 });
 
 test("a player gets the tour without the host's steps", async ({ page, browser }) => {
-  await openTable(page);
+  // The table the invite is for, whichever table this server opened last.
+  await page.goto('/?project=harvest-moon&table=table-1');
+  await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
+  await expect(card(page)).toBeVisible();
   await page.keyboard.press('Escape');
-  const { context, guest } = await inviteGuest(page, browser, 'Anna', {
+  const { context, guest } = await inviteGuest(page, browser, 'Tove', {
     'x-forwarded-for': '203.0.113.9',
   });
   await expect(guest.getByRole('dialog', { name: 'Welcome to the table' })).toBeVisible();
@@ -88,6 +91,7 @@ test('on a narrow window the tour is a sheet along the bottom', async ({ page })
 
 test('the designer has a tour of its own, taken again from its Help menu', async ({ page }) => {
   await openTable(page);
+  await expect(card(page)).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Design' }).click();
   await expect(page.getByRole('dialog', { name: 'Welcome to the designer' })).toBeVisible();

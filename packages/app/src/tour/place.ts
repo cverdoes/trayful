@@ -23,7 +23,7 @@ export type Placement =
   | { kind: 'sheet' };
 
 /** At this width or less the card is a sheet along the bottom. */
-export const NARROW = 640;
+const NARROW = 640;
 
 /** The room kept between the card and what it points at, and between it and the window's edge. */
 export const GAP = 12;
