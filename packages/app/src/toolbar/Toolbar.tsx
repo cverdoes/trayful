@@ -48,7 +48,7 @@ export function Toolbar() {
       </div>
       <SelectionButtons />
       <HistoryButtons />
-      <div className="group">
+      <div className="group" data-tour="help">
         <IconButton
           icon="fit"
           label="Fit the table to the window"
@@ -72,7 +72,7 @@ function HistoryButtons() {
   const canRedo = useStore((s) => s.canRedo);
   const send = useStore((s) => s.send);
   return (
-    <div className="group history">
+    <div className="group history" data-tour="history">
       <IconButton
         icon="undo"
         label="Undo"
@@ -109,7 +109,12 @@ function SelectionButtons() {
   const rare = common.length ? buttons.filter((button) => button.rare) : [];
   return (
     <>
-      <div className="group selection" role="group" aria-label="Selected pieces">
+      <div
+        className="group selection"
+        data-tour="selection"
+        role="group"
+        aria-label="Selected pieces"
+      >
         {shown.length ? (
           shown.map((button) => <ToolButton key={button.label} {...button} />)
         ) : (

@@ -20,7 +20,7 @@ export function ModeSwitch({
   onSwitch,
 }: Readonly<{ mode: Mode; onSwitch: (to: Mode) => void }>) {
   return (
-    <div className="ui-mode-switch" role="group" aria-label="Mode">
+    <div className="ui-mode-switch" data-tour="mode-switch" role="group" aria-label="Mode">
       {MODES.map((m) => (
         <button
           key={m.mode}

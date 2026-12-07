@@ -154,7 +154,7 @@ export function PlayerList() {
   const shown = players.filter((p) => p.online || hands?.[p.id]);
   if (!shown.length) return null;
   return (
-    <ul className="players" aria-label="Players">
+    <ul className="players" data-tour="players" aria-label="Players">
       {shown.map((p) => (
         <li
           key={p.id}
@@ -235,7 +235,12 @@ export function HandTray() {
   const className = `hand-tray${minimized ? ' minimized' : ''}${over ? ' over' : ''}`;
   if (minimized) {
     return (
-      <section className={className} aria-label="Your hand" data-count={hand.length}>
+      <section
+        className={className}
+        data-tour="hand"
+        aria-label="Your hand"
+        data-count={hand.length}
+      >
         <HandBubble count={hand.length} />
       </section>
     );
@@ -243,6 +248,7 @@ export function HandTray() {
   return (
     <section
       className={className}
+      data-tour="hand"
       aria-label="Your hand"
       data-count={hand.length}
       style={{ height }}

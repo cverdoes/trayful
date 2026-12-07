@@ -5,6 +5,7 @@ import { saveAsSetup } from './saveSetup';
 import { GRID_MM, saveSoftGrid } from '../table/softGrid';
 import { go } from '../route';
 import { useStore } from '../store';
+import { takeTableTour } from '../tour/tableTour';
 import { confirm, fill } from '../ui/dialogs';
 import { countChoices, countedSetup, playersText } from './playerCount';
 import type { IconName } from '../ui/Icon';
@@ -152,6 +153,13 @@ export function moreItems(
       onSelect: () => void setUpForSeated(seated),
     });
   }
+  items.push({
+    label: 'Take the tour',
+    icon: 'help',
+    hint: 'A short tour of the table, one part at a time',
+    onSelect: takeTableTour,
+    separated: true,
+  });
   return items;
 }
 
