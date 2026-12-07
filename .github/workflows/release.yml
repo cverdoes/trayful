@@ -1,23 +1,56 @@
 name: Release
 
-# Publishes the `trayful` npm package when a version tag such as v0.2.0 is pushed, then
-# the Docker image to ghcr.io/cverdoes/trayful. npm accepts the upload through trusted
-# publishing: npmjs.com is told to trust this workflow, so no npm token is stored in
-# GitHub. The image is pushed with the workflow's own GITHUB_TOKEN. See
+# Publishes the `trayful` npm package, then the Docker image to ghcr.io/cverdoes/trayful,
+# when a merge to main changes the version in packages/cli/package.json: merging the
+# release pull request is the release. The workflow tags the merge commit itself. A version
+# tag pushed by hand, such as v0.2.0, still publishes too. npm accepts the upload through
+# trusted publishing: npmjs.com is told to trust this workflow, so no npm token is stored
+# in GitHub. The image is pushed with the workflow's own GITHUB_TOKEN. See
 # architecture/releasing.md.
 on:
   push:
+    branches: [main]
+    paths: [packages/cli/package.json]
     tags: ['v*']
 
 permissions: {}
 
 jobs:
+  # Which tag this run publishes, if any. On main, `v<version>` unless that tag is already
+  # on another commit (the version did not change, or it was published before). A re-run
+  # of a run that already tagged its commit carries on.
+  version:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tag="v$(node -p 'require("./packages/cli/package.json").version')"
+          tagged=$(git ls-remote --tags origin "refs/tags/$tag" | cut -f1)
+          if [ -z "$tagged" ] || [ "$tagged" = "$GITHUB_SHA" ]; then
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          else
+            echo "$tag is already published from $tagged; nothing to release."
+          fi
+
   publish:
+    needs: version
+    if: ${{ needs.version.outputs.tag }}
     runs-on: ubuntu-latest
     environment: npm
     permissions:
-      contents: write # to create the GitHub release
+      contents: write # to tag the commit and create the GitHub release
       id-token: write # to prove to npm that this workflow is publishing
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -32,22 +65,36 @@ jobs:
       - name: Check that the tag matches the package version
         run: |
           version=$(node -p 'require("./packages/cli/dist/package.json").version')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "The tag is $GITHUB_REF_NAME but packages/cli/package.json says $version." >&2
+          if [ "v$version" != "$TAG" ]; then
+            echo "The tag is $TAG but packages/cli/package.json says $version." >&2
             exit 1
           fi
       - name: Take the release notes from CHANGELOG.md
         # Before publishing, so a version without notes stops here, not after npm has it.
-        run: scripts/release/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
+        run: scripts/release/release-notes.sh "${TAG#v}" > "$RUNNER_TEMP/notes.md"
       - name: Pack the package
         working-directory: packages/cli/dist
         run: npm pack
       - run: scripts/release/test-package.sh packages/cli/dist/trayful-*.tgz
+      - name: Tag the commit
+        # Before publishing, so the tag names what npm gets; a re-run finds it there. A tag
+        # pushed with the workflow's own token starts no second run of this workflow.
+        if: ${{ github.ref_type == 'branch' }}
+        run: |
+          if ! git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+            git tag "$TAG" "$GITHUB_SHA"
+            git push origin "refs/tags/$TAG"
+          fi
       - name: Publish to npm
         working-directory: packages/cli/dist
         # Versions like 0.2.0-rc.1 go to the `next` tag, so `npx trayful` keeps the last release.
+        # A re-run after npm already has the version goes on to the GitHub release.
         run: |
-          case "$GITHUB_REF_NAME" in
+          if npm view "trayful@${TAG#v}" version > /dev/null 2>&1; then
+            echo "npm already has ${TAG#v}."
+            exit 0
+          fi
+          case "$TAG" in
             *-*) npm publish trayful-*.tgz --access public --tag next ;;
             *) npm publish trayful-*.tgz --access public ;;
           esac
@@ -55,14 +102,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          prerelease=$([[ "$GITHUB_REF_NAME" == *-* ]] && echo --prerelease || true)
-          gh release create "$GITHUB_REF_NAME" packages/cli/dist/trayful-*.tgz \
-            --title "Trayful ${GITHUB_REF_NAME#v}" --notes-file "$RUNNER_TEMP/notes.md" $prerelease
+          prerelease=$([[ "$TAG" == *-* ]] && echo --prerelease || true)
+          gh release create "$TAG" packages/cli/dist/trayful-*.tgz \
+            --title "Trayful ${TAG#v}" --notes-file "$RUNNER_TEMP/notes.md" $prerelease
 
   # The same version as a Docker image, for amd64 and arm64 (Apple Silicon, ARM servers).
   # Only after npm has it, so the tag check above guards both.
   image:
-    needs: publish
+    needs: [version, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -84,8 +131,8 @@ jobs:
           # v0.4.0 gives 0.4.0, 0.4 and latest. A version like 0.4.0-rc.1 gets only its
           # own tag, so `latest` stays on the last full release, as on npm.
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{version}},value=${{ needs.version.outputs.tag }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ needs.version.outputs.tag }}
           labels: |
             org.opencontainers.image.title=Trayful
             org.opencontainers.image.description=Where your games come together: a boardgame prototyping table.
