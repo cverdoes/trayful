@@ -2,8 +2,12 @@
 
 What changed in each version of the `trayful` npm package. The Release workflow uses the section for a version as the notes of its GitHub release.
 
-## Unreleased
+## 0.6.0
 
+- In the designer, the **?** beside **Basics** sits on the heading's line again instead of over the **Name** field.
+- The script that starts Trayful in a container moved to `scripts/dev/docker.sh` (was `scripts/docker.sh`), as the scripts folder is now grouped by purpose.
+- A short tour of the table starts the first time you open it, pointing at one part of the screen at a time: the Design | Play switch, the tables, moving pieces, the actions for a selection, your hand, the players, undo and help. Close it at any step with Esc; tick "Don't show this again", or go through to the end, and it stays away. Take it again from **More** or the help (**?**). Players you invite get it too, without the host's steps.
+- The designer has a short tour of its own, the first time you open it, and a help button at the right end of its bar that opens the guide to designing components or takes the tour again.
 - **The designer's Project page.** A new **Project** page lists the project's setups and its own files (`trayful.yaml`, the inventory, the assets file and the library files). Pick one to read and edit it as text; **Save** writes it once the project still loads with it, and refuses a file changed elsewhere meanwhile, offering **Reload** or **Keep mine**. A setup's menu renames it, makes it the one new tables start from (or stops that), and deletes it.
 - **Setups no longer trap what they use.** Taking something out of the box in the Tray that only a setup still used, such as the starter's deck, now names that setup and offers **Take it out of that setup too**, which removes the setup's steps that use it in the same change. Other edits that a setup refuses name the setups too.
 - **Start a project empty.** **New project…** in the table menu asks whether to start from the starter or with nothing in it. `trayful new --empty` and the `empty` option of the `create_project` tool do the same. The first component you make goes into the empty library file it comes with. For extensions, `Workspace.createProject` takes `{ empty: true }` too.
@@ -41,22 +45,6 @@ What changed in each version of the `trayful` npm package. The Release workflow 
 - **Save as setup…** in the **More** menu writes the table as it lies now into the project's `setups/` folder, under a name you give: every piece where it lies, the board locked as it was, decks shuffled where they lie face down, and the table's surfaces. New tables and **Start over** can then set up from it. It asks before replacing a setup of the same name. Cards in hands go back in their deck, and a pile made on the table comes back as its cards one by one.
 - The line that says what someone else just did names what came up on a roll: "Bo rolled 4 and 2 (6)" instead of "Bo rolled". Dice in a hand or a bag stay quiet about it. Agents and playtest logs see the same words, one die at a time.
 - **Deal…** in the toolbar deals from the selected pile into everyone's hands, one card at a time round the table, after asking how many each. On a table with seats it deals to the players sitting at them, in the order of the seats.
-
-## 0.6.0-next.2
-
-A prerelease of 0.6.0, on npm's `next` tag (`npm install trayful@next`). It holds everything merged since 0.6.0-next.1; CHANGELOG.md lists the full set under Unreleased until 0.6.0 is out. Chiefly:
-
-- Answers to agents and to the browser no longer show where Trayful keeps files on the computer it runs on.
-- The designer's **Project** page, projects that start empty (`trayful new --empty`, `Workspace.createProject` with `{ empty: true }`), and setups that no longer trap what they use.
-- MCP tools for setups: `list_setups`, `read_setup`, `write_setup`, `create_setup`, `preview_setup`, `rename_setup`, `delete_setup` and `set_default_setup`.
-
-## 0.6.0-next.1
-
-A prerelease of 0.6.0, on npm's `next` tag (`npm install trayful@next`), so extensions in other repositories can build on what is coming before the release. It holds everything merged since 0.5.0, which CHANGELOG.md lists under Unreleased until 0.6.0 is out; for extensions, that is chiefly:
-
-- `trayful/owner`: owner mode as an export, with an owner secret per space.
-- Space resolvers that answer "no such space" (a 404), and a server that starts with no folder of its own.
-- The `replay` growth for the limits hook, and `Workspace.closeIdleTables`.
 
 ## 0.5.0
 
