@@ -1,0 +1,1 @@
+- The script that starts Trayful in a container moved to `scripts/dev/docker.sh` (was `scripts/docker.sh`), as the scripts folder is now grouped by purpose.

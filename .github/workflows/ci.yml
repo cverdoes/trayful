@@ -138,7 +138,7 @@ jobs:
           test "$size" -lt 10000000
       - name: Check that CHANGELOG.md has notes for this version
         # The Release workflow needs them; finding out here beats finding out at tag time.
-        run: scripts/release-notes.sh "$(node -p 'require("./packages/cli/package.json").version')" > /dev/null
+        run: scripts/release/release-notes.sh "$(node -p 'require("./packages/cli/package.json").version')" > /dev/null
       - uses: actions/upload-artifact@v7
         with:
           name: npm-package
@@ -170,4 +170,4 @@ jobs:
         with:
           name: npm-package
           path: package
-      - run: scripts/test-package.sh package/trayful-*.tgz
+      - run: scripts/release/test-package.sh package/trayful-*.tgz

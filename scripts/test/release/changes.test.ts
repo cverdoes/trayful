@@ -2,7 +2,7 @@
  * Folding the entries in changes/ into CHANGELOG.md.
  */
 import { describe, expect, it } from 'vitest';
-import { foldChanges } from '../changes.js';
+import { foldChanges } from '../../release/changes.js';
 
 const changelog = '# Changelog\n\nIntro.\n\n## Unreleased\n\n- Old line.\n\n## 0.5.0\n\n- Done.\n';
 

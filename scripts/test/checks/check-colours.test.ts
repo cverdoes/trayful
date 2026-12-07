@@ -2,7 +2,7 @@
  * The colour check: what counts as a colour of a rule's own, and what does not.
  */
 import { describe, expect, it } from 'vitest';
-import { coloursIn } from '../check-colours.js';
+import { coloursIn } from '../../checks/check-colours.js';
 
 describe('coloursIn', () => {
   it('finds hex colours, colour functions and the keywords, with their lines', () => {

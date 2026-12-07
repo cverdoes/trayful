@@ -3,13 +3,13 @@
 # would: `npx trayful --version`, `new`, `skill`, importing `trayful/engine`, an
 # extension built on `trayful/server`, owner mode from `trayful/owner`, `play` and an
 # MCP handshake.
-# Usage: scripts/test-package.sh path/to/trayful-x.y.z.tgz
+# Usage: scripts/release/test-package.sh path/to/trayful-x.y.z.tgz
 set -euo pipefail
 
 tarball="$(cd "$(dirname "$1")" && pwd)/$(basename "$1")"
 # npm on Windows needs C:/… rather than Git Bash's /c/… paths.
 if command -v cygpath > /dev/null; then tarball="$(cygpath -m "$tarball")"; fi
-examples="$(cd "$(dirname "${BASH_SOURCE[0]}")/../examples" && pwd)"
+examples="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../examples" && pwd)"
 work="$(mktemp -d)"
 cd "$work"
 npm init -y > /dev/null

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { buildRegistry } from '../overview/links.js';
-import { buildModel } from '../overview/site.js';
-import { buildVault, checkVault, readRootPages } from '../overview/vault.js';
+import { buildRegistry } from '../../docs/overview/links.js';
+import { buildModel } from '../../docs/overview/site.js';
+import { buildVault, checkVault, readRootPages } from '../../docs/overview/vault.js';
 import {
   buildVaultRegistry,
   headingFor,
@@ -9,9 +9,9 @@ import {
   resolveSymbolLinks,
   safeName,
   type VaultRegistry,
-} from '../overview/vault-links.js';
-import { convertMarkdown, note, type Converter } from '../overview/vault-markdown.js';
-import { glossaryRows, splitDecisions } from '../overview/vault-pages.js';
+} from '../../docs/overview/vault-links.js';
+import { convertMarkdown, note, type Converter } from '../../docs/overview/vault-markdown.js';
+import { glossaryRows, splitDecisions } from '../../docs/overview/vault-pages.js';
 
 function converter(): Converter {
   const registry: VaultRegistry = new Map([

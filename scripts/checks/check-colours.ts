@@ -9,7 +9,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname, '../..');
 /** Where the stylesheets are, and the one file allowed to hold colour values. */
 const STYLES = 'packages/app/src';
 const TOKENS = 'packages/app/src/tokens.css';

@@ -45,14 +45,14 @@ pnpm trayful skill ../my-game-repo                   # add the agent skill to a 
 
 ## The npm package
 
-`pnpm package` (from the repo root) builds the published `trayful` package in `dist/`, with `scripts/package.ts`:
+`pnpm package` (from the repo root) builds the published `trayful` package in `dist/`, with `scripts/release/package.ts`:
 
 - `trayful.mjs`: the CLI, server, core and formats bundled into one file with esbuild, so the package has no dependencies to install.
 - `trayful.js`: the `trayful` command. It checks for Node.js 22.12 or newer, then loads the bundle.
 - `resources/`: the built browser app, the starter project, the JSON Schemas, the docs and the agent skill, where the server's `resourceDir` looks for them.
 - `package.json` (generated, with this package's version), `README.md` (from [`npm/README.md`](npm/README.md), the npm page), `LICENSE.md` and `THIRD_PARTY_LICENSES.md` (the licence of every package bundled into the CLI or the browser app).
 
-Try it the way a user would: `cd packages/cli/dist && npm pack`, then `scripts/test-package.sh packages/cli/dist/trayful-<version>.tgz` from the repo root. It installs the tarball in an empty folder and runs `npx trayful --version`, `new`, `play` and an MCP handshake there. CI packs the package once and runs this script on Linux, macOS and Windows with Node 22 and 24; the packed tarball is attached to each run as `npm-package`.
+Try it the way a user would: `cd packages/cli/dist && npm pack`, then `scripts/release/test-package.sh packages/cli/dist/trayful-<version>.tgz` from the repo root. It installs the tarball in an empty folder and runs `npx trayful --version`, `new`, `play` and an MCP handshake there. CI packs the package once and runs this script on Linux, macOS and Windows with Node 22 and 24; the packed tarball is attached to each run as `npm-package`.
 
 With `TRAYFUL_SMOKE_TEST=1` set, `play` starts, checks that the app is served, and exits; CI uses this.
 

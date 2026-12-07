@@ -2,7 +2,7 @@
  * Choosing a release version and naming its changelog section.
  */
 import { describe, expect, it } from 'vitest';
-import { nameSection, nextVersion, sectionOf } from '../prepare-release.js';
+import { nameSection, nextVersion, sectionOf } from '../../release/prepare-release.js';
 
 describe('nextVersion', () => {
   it('raises the prerelease number', () => {

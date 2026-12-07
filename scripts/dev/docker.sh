@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # Starts the Trayful server in a container (see docs/guide/docker.md).
 #
-#   scripts/docker.sh              serves examples/
-#   scripts/docker.sh ~/games      serves another folder of projects; given one project's
+#   scripts/dev/docker.sh              serves examples/
+#   scripts/dev/docker.sh ~/games      serves another folder of projects; given one project's
 #                                  folder, serves the folder it is in
 #
 # Set TRAYFUL_PORT to use another port than 4317. Stop it with Ctrl+C.
 set -euo pipefail
 
 usage() {
-  echo "Usage: scripts/docker.sh [games-folder]" >&2
+  echo "Usage: scripts/dev/docker.sh [games-folder]" >&2
   exit 2
 }
 
-repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 case $# in
   0) games="$repo/examples" ;;
   1) [[ $1 == -h || $1 == --help ]] && usage

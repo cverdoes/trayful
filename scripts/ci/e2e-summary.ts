@@ -8,7 +8,7 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname, '../..');
 const REPORT = 'test-results/e2e.json';
 
 interface Spec {

@@ -18,7 +18,7 @@ export default defineConfig({
       'examples/*/test/**/*.test.ts',
     ],
     // One temporary folder per run, removed when it ends.
-    globalSetup: ['scripts/tmpdir.ts'],
+    globalSetup: ['scripts/dev/tmpdir.ts'],
     // The JSON report gives `pnpm quality:summary` the test counts per package.
     reporters: ['default', 'json'],
     outputFile: { json: '.reports/vitest/results.json' },

@@ -38,11 +38,11 @@ jobs:
           fi
       - name: Take the release notes from CHANGELOG.md
         # Before publishing, so a version without notes stops here, not after npm has it.
-        run: scripts/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
+        run: scripts/release/release-notes.sh "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
       - name: Pack the package
         working-directory: packages/cli/dist
         run: npm pack
-      - run: scripts/test-package.sh packages/cli/dist/trayful-*.tgz
+      - run: scripts/release/test-package.sh packages/cli/dist/trayful-*.tgz
       - name: Publish to npm
         working-directory: packages/cli/dist
         # Versions like 0.2.0-rc.1 go to the `next` tag, so `npx trayful` keeps the last release.

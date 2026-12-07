@@ -84,7 +84,7 @@ function brokenLinks(model: Model, registry: Registry): string[] {
   );
   const gone = model.keyTypes
     .filter((key) => !registry.has(key))
-    .map((key) => `scripts/overview/config.ts: key type ${key} is gone.`);
+    .map((key) => `scripts/docs/overview/config.ts: key type ${key} is gone.`);
   return [...broken, ...gone];
 }
 

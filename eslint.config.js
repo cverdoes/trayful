@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import sonarjs from 'eslint-plugin-sonarjs';
 
-// Also read by scripts/quality-summary.ts, so the CI summary reports against the same limit.
+// Also read by scripts/ci/quality-summary.ts, so the CI summary reports against the same limit.
 export const COGNITIVE_COMPLEXITY_LIMIT = 15;
 
 export default tseslint.config(
