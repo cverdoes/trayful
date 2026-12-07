@@ -37,3 +37,13 @@ test('a page that is not in the docs says so', async ({ page }) => {
   await page.goto('/?docs=../package.json');
   await expect(page.getByRole('alert')).toBeVisible();
 });
+
+test('the question mark sits on its heading line, clear of the field below', async ({ page }) => {
+  await page.goto('/?project=harvest-moon&design');
+  const basics = page.getByRole('region', { name: 'Basics' });
+  const help = await basics.getByRole('button', { name: 'What is basics?' }).boundingBox();
+  const heading = await basics.getByRole('heading', { name: 'Basics' }).boundingBox();
+  const name = await basics.getByRole('textbox', { name: 'Name' }).boundingBox();
+  expect(help!.y + help!.height).toBeLessThanOrEqual(name!.y);
+  expect(Math.abs(help!.y + help!.height / 2 - (heading!.y + heading!.height / 2))).toBeLessThan(2);
+});
