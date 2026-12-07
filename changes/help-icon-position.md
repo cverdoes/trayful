@@ -1,0 +1,1 @@
+- In the designer, the **?** beside **Basics** sits on the heading's line again instead of over the **Name** field.

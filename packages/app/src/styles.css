@@ -1423,12 +1423,14 @@ ol.design-layers {
 
 .design-section {
   position: relative;
+  /* Keeps the heading's top margin inside the first section too, which has no border to hold it. */
+  display: flow-root;
 }
 
-/* The question mark sits at the end of the heading's line. */
+/* The question mark sits at the end of the heading's line: 16px margin, less its 2px padding. */
 .design-section > .ui-help {
   position: absolute;
-  top: 16px;
+  top: 14px;
   right: 0;
 }
 
