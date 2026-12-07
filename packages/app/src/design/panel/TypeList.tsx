@@ -25,7 +25,7 @@ export function TypeList() {
     types: Object.values(types).filter((t) => t.is === is),
   })).filter((g) => g.types.length);
   return (
-    <nav className="design-types" aria-label="Component list">
+    <nav className="design-types" data-tour="type-list" aria-label="Component list">
       <button
         type="button"
         className="design-type-new"

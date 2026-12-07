@@ -924,6 +924,11 @@ body.printing #root {
 }
 
 /* The designer's pages, as one control with the page shown underlined. */
+/* The designer's help menu sits at the far end of its bar. */
+.design-help {
+  margin-left: auto;
+}
+
 .design-tabs {
   display: flex;
   gap: 4px;

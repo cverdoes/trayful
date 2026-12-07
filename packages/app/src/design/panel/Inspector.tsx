@@ -46,6 +46,7 @@ export function Inspector() {
     <aside
       ref={panel}
       className="design-inspector"
+      data-tour="inspector"
       aria-label="Inspector"
       onScroll={(e) => {
         if (onMain) mainScroll.current = e.currentTarget.scrollTop;

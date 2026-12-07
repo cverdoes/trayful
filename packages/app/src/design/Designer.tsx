@@ -26,6 +26,9 @@ import { TrayPage } from './tray/TrayPage';
 import { switchTo, TypeList } from './panel/TypeList';
 import { UndoButtons } from './panel/UndoButtons';
 import { YamlPane } from './panel/YamlPane';
+import { takeDesignTour, useDesignTour } from '../tour/designTour';
+import { Tour } from '../tour/Tour';
+import { Menu, type MenuItem } from '../ui/Menu';
 
 /**
  * Design mode: the project's components, saved to its library files as you go,
@@ -35,8 +38,10 @@ export function Designer() {
   const view = useStore((s) => s.view);
   const host = useStore((s) => s.me?.host);
   const newTypeOpen = useDesign((s) => s.newTypeOpen);
+  const opened = useDesign((s) => s.draft !== undefined);
   useAddress();
   const { page } = route();
+  useDesignTour(opened && page === 'components');
   useFollowProject();
   usePlayKey();
   const shown = useDesign((s) => s.draft?.id);
@@ -61,12 +66,13 @@ export function Designer() {
     <div className={`designer ${page}`}>
       <header className="toolbar">
         <ModeTitle mode="design" />
-        <nav className="design-tabs" aria-label="Pages">
+        <nav className="design-tabs" data-tour="design-tabs" aria-label="Pages">
           {tab('Components', page === 'components', () => showDesignPage('components'))}
           {tab('Tray', page === 'tray', () => showDesignPage('tray'))}
           {tab('Assets', page === 'assets', () => showDesignPage('assets'))}
           {tab('Project', page === 'files', () => showDesignPage('files'))}
         </nav>
+        <DesignHelp />
       </header>
       {page === 'assets' && <AssetsPage />}
       {page === 'files' && <ProjectPage />}
@@ -88,6 +94,7 @@ export function Designer() {
         </>
       )}
       {newTypeOpen && <NewTypeDialog />}
+      <Tour />
     </div>
   );
 }
@@ -115,6 +122,30 @@ function useFollowProject() {
   }, [version]);
 }
 
+/** The guide to designing components, and the tour of the designer. */
+const HELP_ITEMS: MenuItem[] = [
+  {
+    label: 'Open the guide',
+    icon: 'info',
+    hint: 'How to design components, in a new tab',
+    onSelect: () => window.open('?docs=howto/design-components.md', '_blank', 'noopener'),
+  },
+  {
+    label: 'Take the tour',
+    icon: 'help',
+    hint: 'A short tour of the designer, one part at a time',
+    onSelect: takeDesignTour,
+  },
+];
+
+function DesignHelp() {
+  return (
+    <div className="design-help" data-tour="design-help">
+      <Menu label="Help" button={{ kind: 'icon', icon: 'help' }} items={HELP_ITEMS} />
+    </div>
+  );
+}
+
 /** What the save status shows: how it reads, and a few words. */
 const STATUS: Record<SaveStatus, { tone: StatusTone; text: string }> = {
   saved: { tone: 'ok', text: 'Saved' },
@@ -138,7 +169,7 @@ function ComponentHeader() {
       <SamplePicker />
       <SaveState file={file} />
       <UndoButtons />
-      <Button icon="dice" onClick={() => openPlay(draft.id)}>
+      <Button icon="dice" data-tour="try-it" onClick={() => openPlay(draft.id)}>
         Try it on the table
       </Button>
     </PageHeader>

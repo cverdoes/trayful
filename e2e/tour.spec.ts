@@ -85,3 +85,23 @@ test('on a narrow window the tour is a sheet along the bottom', async ({ page })
   await openTable(page);
   await expect(card(page)).toHaveClass(/ui-coach-sheet/);
 });
+
+test('the designer has a tour of its own, taken again from its Help menu', async ({ page }) => {
+  await openTable(page);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Design' }).click();
+  await expect(page.getByRole('dialog', { name: 'Welcome to the designer' })).toBeVisible();
+  const steps = await titles(page);
+  expect(steps).toEqual([
+    'Welcome to the designer',
+    'Four pages',
+    'Your components',
+    'Its faces',
+    'Its properties',
+    'Saved as you go',
+    'Help',
+  ]);
+  await page.getByRole('button', { name: 'Help' }).click();
+  await page.getByRole('menuitem', { name: 'Take the tour' }).click();
+  await expect(page.getByRole('dialog', { name: 'Welcome to the designer' })).toBeVisible();
+});
