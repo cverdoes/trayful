@@ -44,6 +44,7 @@ export function TableMenu() {
   return (
     <select
       className="table-menu"
+      data-tour="table-menu"
       aria-label="Table"
       value={`${view.project}/${view.table}`}
       onFocus={refresh}

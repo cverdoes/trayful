@@ -1,4 +1,6 @@
 import { useStore } from '../store';
+import { takeTableTour } from '../tour/tableTour';
+import { Button } from '../ui/Button';
 import { Dialog } from '../ui/Dialog';
 
 const SHORTCUTS: [string, string][] = [
@@ -54,7 +56,22 @@ const SHORTCUTS: [string, string][] = [
 export function Help() {
   const close = () => useStore.setState({ helpOpen: false });
   return (
-    <Dialog title="Playing on the table" size="lg" onClose={close}>
+    <Dialog
+      title="Playing on the table"
+      size="lg"
+      onClose={close}
+      actions={
+        <Button
+          icon="help"
+          onClick={() => {
+            close();
+            takeTableTour();
+          }}
+        >
+          Take the tour
+        </Button>
+      }
+    >
       <table className="help-keys">
         <tbody>
           {SHORTCUTS.map(([keys, what]) => (
