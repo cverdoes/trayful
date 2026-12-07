@@ -14,6 +14,8 @@ import { ModeSwitch } from './ModeSwitch';
 import { Notice } from './Notice';
 import { PageHeader } from './PageHeader';
 import { Status } from './Status';
+import { startTour, type TourStep } from '../tour/tour';
+import { Tour } from '../tour/Tour';
 
 const VARIANTS: ButtonVariant[] = ['primary', 'secondary', 'quiet', 'danger'];
 
@@ -112,11 +114,13 @@ export function UiPage() {
       </Section>
       <NoticeSection />
       <DialogSection />
+      <TourSection />
       <Section title="Empty state">
         <EmptyState icon="box" title="Nothing in the box yet">
           An empty page says what is missing and what to do about it.
         </EmptyState>
       </Section>
+      <Tour />
     </main>
   );
 }
@@ -177,6 +181,41 @@ function DialogSection() {
         Ask for a name
       </Button>
       <output aria-label="Answer">{answer}</output>
+    </Section>
+  );
+}
+
+/** A tour of this page, with a step about the whole page and steps beside parts of it. */
+const SAMPLE_TOUR: TourStep[] = [
+  { title: 'A tour', text: 'A step about the whole page sits in the middle of the window.' },
+  {
+    anchor: 'ui-tour-start',
+    title: 'Beside a button',
+    text: 'A step about one part of the page sits beside it, with a ring around it.',
+  },
+  {
+    anchor: 'ui-tour-missing',
+    title: 'Never shown',
+    text: 'A step whose part of the page is not there is skipped.',
+  },
+  {
+    anchor: 'ui-tour-answer',
+    title: 'The last step',
+    text: 'Done closes the tour. Escape, or the cross, closes it at any step.',
+  },
+];
+
+function TourSection() {
+  return (
+    <Section title="Tour">
+      <span data-tour="ui-tour-start">
+        <Button icon="help" onClick={() => startTour('ui-sample', SAMPLE_TOUR)}>
+          Take the sample tour
+        </Button>
+      </span>
+      <span data-tour="ui-tour-answer" className="muted">
+        A tour points at one thing at a time.
+      </span>
     </Section>
   );
 }
