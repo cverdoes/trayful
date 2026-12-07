@@ -25,7 +25,7 @@ pnpm trayful play examples/harvest-moon
 
 ## Develop in a container
 
-The `.devcontainer/` folder describes a container with everything a change needs: Node at the version in `.nvmrc`, pnpm, git, the GitHub CLI `gh`, Claude Code, and Chromium for the browser tests. It is for working on Trayful; to run Trayful in a container, see `scripts/docker.sh`. You need Docker, and one of the clients that open a dev container: [VS Code](https://code.visualstudio.com/) with the Dev Containers extension, or the [`devcontainer` command line](https://github.com/devcontainers/cli) (`npm install -g @devcontainers/cli`).
+The `.devcontainer/` folder describes a container with everything a change needs: Node at the version in `.nvmrc`, pnpm, git, the GitHub CLI `gh`, Claude Code, and Chromium for the browser tests. It is for working on Trayful; to run Trayful in a container, see `scripts/dev/docker.sh`. You need Docker, and one of the clients that open a dev container: [VS Code](https://code.visualstudio.com/) with the Dev Containers extension, or the [`devcontainer` command line](https://github.com/devcontainers/cli) (`npm install -g @devcontainers/cli`).
 
 1. Clone the repository: `git clone https://github.com/cverdoes/trayful.git`.
 2. Open it in the container. In VS Code, open the folder and choose **Reopen in Container**. On the command line, run `devcontainer up --workspace-folder .` in the clone, then `devcontainer exec --workspace-folder . bash` for a shell inside it. The first build takes a few minutes; it ends with `pnpm install` and Playwright's Chromium.
@@ -59,8 +59,8 @@ Each package keeps its code in `src/` and its unit tests in `test/`, in the same
 | `architecture`               | These pages: working on Trayful, onboarding, interaction walkthroughs and concepts                                |
 | `skills/trayful`             | The agent skill, served over MCP as `skill://trayful/` and copied by `trayful skill`; a test keeps it true        |
 | `e2e`                        | Browser tests (Playwright): playing, snapping, agents, authoring, printing, two players                           |
-| `scripts`                    | Code generation, example validation and the dev server                                                            |
-| `Dockerfile`, `compose.yaml` | Running the server in a container; `scripts/docker.sh` starts it                                                  |
+| `scripts`                    | Tooling run by `pnpm` commands and CI, one folder per purpose; see `scripts/README.md`                            |
+| `Dockerfile`, `compose.yaml` | Running the server in a container; `scripts/dev/docker.sh` starts it                                              |
 | `.devcontainer`              | A container for developing Trayful, with Node, pnpm, git, `gh`, Claude Code and Chromium                          |
 
 ## Commands

@@ -19,7 +19,7 @@ import { rollup } from 'rollup';
 import { dts } from 'rollup-plugin-dts';
 import ts from 'typescript';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const cli = path.join(root, 'packages/cli');
 const engineClient = path.join(root, 'packages/engine-client/src/index.ts');
 const serverApi = path.join(root, 'packages/server/src/public.ts');

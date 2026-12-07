@@ -5,7 +5,7 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const ROOT = fileURLToPath(new URL('../..', import.meta.url));
+export const ROOT = fileURLToPath(new URL('../../..', import.meta.url));
 export const CONCEPTS_DIR = path.join(ROOT, 'architecture');
 export const DEFAULT_OUT = path.join(ROOT, '.reports', 'overview');
 export const REPO_URL = 'https://github.com/cverdoes/trayful';

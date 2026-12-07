@@ -10,10 +10,10 @@ import path from 'node:path';
 import { ESLint } from 'eslint';
 import tseslint from 'typescript-eslint';
 import sonarjs from 'eslint-plugin-sonarjs';
-import { COGNITIVE_COMPLEXITY_LIMIT } from '../eslint.config.js';
-import vitestConfig from '../vitest.config.js';
+import { COGNITIVE_COMPLEXITY_LIMIT } from '../../eslint.config.js';
+import vitestConfig from '../../vitest.config.js';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname, '../..');
 const TOP_FUNCTIONS = 10;
 
 interface Metric {

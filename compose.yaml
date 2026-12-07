@@ -1,4 +1,4 @@
-# Runs the Trayful server in a container: `scripts/docker.sh`, then open
+# Runs the Trayful server in a container: `scripts/dev/docker.sh`, then open
 # http://localhost:4317. See "Run it in Docker" in the README.
 services:
   trayful:

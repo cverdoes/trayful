@@ -9,9 +9,9 @@ import {
   floorsByPackage,
   readScores,
   testsByPackage,
-} from '../quality-summary.js';
+} from '../../ci/quality-summary.js';
 
-const root = fileURLToPath(new URL('../..', import.meta.url));
+const root = fileURLToPath(new URL('../../..', import.meta.url));
 
 const coverage = (covered: number, total: number) => {
   const c = emptyCoverage();

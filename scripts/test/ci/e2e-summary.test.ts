@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { testsBySpecFile, type Suite } from '../e2e-summary.js';
+import { testsBySpecFile, type Suite } from '../../ci/e2e-summary.js';
 
 const spec = (ok: boolean, ...statuses: string[]) => ({
   ok,

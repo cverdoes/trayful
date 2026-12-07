@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { formatDiagnostic, loadProject } from '@trayful/formats';
 
-const examples = fileURLToPath(new URL('../examples', import.meta.url));
+const examples = fileURLToPath(new URL('../../examples', import.meta.url));
 let failed = false;
 for (const entry of await readdir(examples, { withFileTypes: true })) {
   // `.trayful` is Trayful's own folder, which marks examples/ as a folder of projects.

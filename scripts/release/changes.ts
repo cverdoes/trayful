@@ -7,7 +7,7 @@
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname, '../..');
 const CHANGES = path.join(root, 'changes');
 const CHANGELOG = path.join(root, 'CHANGELOG.md');
 const UNRELEASED = '## Unreleased';

@@ -18,7 +18,7 @@ summary: Where things live, the checks a change must pass, and what to update al
 | `docs/`                | For game designers: the user guide, HOWTO guides and the format reference. Ships in npm and MCP.   |
 | `architecture/`        | These pages, for people working on the code. Not shipped.                                          |
 | `skills/trayful/`      | The agent skill `trayful skill` installs into a game's repository.                                 |
-| `scripts/`             | Code generation, example validation, packaging, CI summaries and this overview.                    |
+| `scripts/`             | Tooling in folders by purpose (`scripts/README.md`); tests in `scripts/test/`, mirroring them.     |
 
 ## The checks
 
@@ -39,7 +39,7 @@ The limits are fixed (see [[concept:decisions]], entry 14): cognitive complexity
 | ---------------------------- | ------------------------------------------------------------------------------- |
 | A schema                     | Run `pnpm generate`, update an example, and commit the generated files.         |
 | A command, setup step or CLI | The user guide in `docs/guide/` or [[concept:develop]], in the same change.     |
-| What a HOWTO guide shows     | The guide; `scripts/test/docs.test.ts` checks quoted files and links.           |
+| What a HOWTO guide shows     | The guide; `scripts/test/docs/docs.test.ts` checks quoted files and links.      |
 | An MCP tool                  | The agent skill in `skills/trayful/`; its test fails otherwise.                 |
 | Something these pages name   | The page; `pnpm docs:overview --check` fails on a broken symbol link.           |
 | A dependency                 | Its reason on [[concept:technology]]; the check fails on an unexplained one.    |

@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { format, resolveConfig } from 'prettier';
 import ts from 'typescript';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = fileURLToPath(new URL('../..', import.meta.url));
 const server = path.join(root, 'packages/server');
 const entry = path.join(server, 'src/public.ts');
 const target = path.join(server, 'public-api.md');

@@ -30,8 +30,8 @@ For a stricter container, add `--read-only --tmpfs /tmp --cap-drop ALL --securit
 To build the image yourself, from the code in a clone of this repository:
 
 ```sh
-scripts/docker.sh            # serves examples/
-scripts/docker.sh ~/games    # serves your own folder of projects
+scripts/dev/docker.sh            # serves examples/
+scripts/dev/docker.sh ~/games    # serves your own folder of projects
 ```
 
 Then open http://localhost:4317. The script builds the image, starts the container on a read-only system, and saves tables as you, so the files stay yours. It runs `docker compose up --build` with the settings below, which you can also set yourself:

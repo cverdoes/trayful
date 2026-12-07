@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { frontMatter } from '../overview/concepts.js';
-import { docPages, landingPage } from '../overview/docs.js';
-import { resolveLinks } from '../overview/html.js';
-import { linksIn, type Registry } from '../overview/links.js';
-import { packagePage } from '../overview/pages-code.js';
-import { librariesPage } from '../overview/pages-surfaces.js';
-import { buildModel, checkModel } from '../overview/site.js';
-import { cleanComment, firstSentence, readSource } from '../overview/source.js';
+import { frontMatter } from '../../docs/overview/concepts.js';
+import { docPages, landingPage } from '../../docs/overview/docs.js';
+import { resolveLinks } from '../../docs/overview/html.js';
+import { linksIn, type Registry } from '../../docs/overview/links.js';
+import { packagePage } from '../../docs/overview/pages-code.js';
+import { librariesPage } from '../../docs/overview/pages-surfaces.js';
+import { buildModel, checkModel } from '../../docs/overview/site.js';
+import { cleanComment, firstSentence, readSource } from '../../docs/overview/source.js';
 
 describe('reading a source file', () => {
   const text = `/**

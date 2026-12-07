@@ -133,11 +133,11 @@ Each entry is a short decision record: what was decided, why, what it costs, and
 
 ## 13. No build step for the packages; one bundle for npm
 
-**Decision.** Packages are TypeScript run from source with tsx. Only the app is built (Vite). For release, `scripts/package.ts` bundles the CLI, server, core and formats with esbuild into the one public npm package, `trayful`, with the built app, the starter project, the schemas, the docs and the agent skill as resources. The engine client ships inside it as `trayful/engine`.
+**Decision.** Packages are TypeScript run from source with tsx. Only the app is built (Vite). For release, `scripts/release/package.ts` bundles the CLI, server, core and formats with esbuild into the one public npm package, `trayful`, with the built app, the starter project, the schemas, the docs and the agent skill as resources. The engine client ships inside it as `trayful/engine`.
 
 **Why.** No stale `dist/` folders during development, and one package for users to install with `npx`.
 
-**Cost.** Files the server reads at run time must be listed as resources ([[server:RESOURCE_SOURCES]]) and the installed package is tested (`scripts/test-package.sh`) before each release.
+**Cost.** Files the server reads at run time must be listed as resources ([[server:RESOURCE_SOURCES]]) and the installed package is tested (`scripts/release/test-package.sh`) before each release.
 
 **Where.** [[server/shipped/resources.ts]], [[trayful:skill]], [[concept:releasing]].
 
