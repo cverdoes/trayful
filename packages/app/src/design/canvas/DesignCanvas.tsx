@@ -48,6 +48,7 @@ export function DesignCanvas() {
     <div
       ref={box}
       className="design-canvas"
+      data-tour="design-canvas"
       data-testid="design-canvas"
       onDragOver={(e) => e.preventDefault()}
       onDrop={drop}
