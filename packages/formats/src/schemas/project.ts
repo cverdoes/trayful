@@ -32,7 +32,7 @@ export const PlaytestQuestion = z
       .describe('With `answer: choice`: what players choose from.'),
   })
   .refine((q) => (q.answer === 'choice') === !!q.options, {
-    message: 'A question has `options` exactly when its `answer` is `choice`.',
+    error: 'A question has `options` exactly when its `answer` is `choice`.',
     path: ['options'],
   })
   .meta({ id: 'PlaytestQuestion', description: 'A question players answer when a playtest ends.' });

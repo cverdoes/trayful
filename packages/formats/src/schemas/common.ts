@@ -51,7 +51,7 @@ export const ProjectPath = z
   .string()
   .min(1)
   .refine((file) => !/^[\\/]|^[A-Za-z]:|(?:^|[\\/])\.\.(?:[\\/]|$)/.test(file), {
-    message:
+    error:
       'Give a path inside the project folder, such as "data/cards.csv": not absolute, and no "..".',
   });
 
