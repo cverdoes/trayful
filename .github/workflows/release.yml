@@ -144,3 +144,24 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+  # Rebuilds the web site that shows the docs of the latest release, once npm has it. Set
+  # the repository secret DOCS_DEPLOY_HOOK to the site's deploy hook URL (a Cloudflare
+  # Workers Builds deploy hook takes a bare POST); without it this job does nothing. A
+  # prerelease leaves `latest` where it was, so it starts no rebuild.
+  docs-site:
+    needs: [version, publish]
+    if: ${{ !contains(needs.version.outputs.tag, '-') }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Call the docs site's deploy hook
+        env:
+          HOOK: ${{ secrets.DOCS_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "DOCS_DEPLOY_HOOK is not set; no site to rebuild."
+            exit 0
+          fi
+          curl --fail --silent --show-error --output /dev/null -X POST "$HOOK"
+          echo "Asked the docs site to rebuild."
