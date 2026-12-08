@@ -186,7 +186,7 @@ function intoSpot(tx: Transaction, group: Group, into: string): string {
 
 /**
  * How far to shift a group so it lands in a free area while keeping its shape:
- * in the middle, or in the first room clear of what already lies there.
+ * in the middle, or in the clear room nearest it.
  */
 function areaOffset(tx: Transaction, area: SnapSpot, group: Group): Vec2 {
   const box = boundsOf(tx.current(), tx.catalog, group.objects);
