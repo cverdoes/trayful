@@ -73,7 +73,7 @@ A container that should stay put, such as a board, is best locked with `lock: tr
 
 - A **spot** (`main-board/fields/3`) puts the piece there, even if the spot is taken.
 - A **drop area** (`main-board/market`) as a deal target fills its spots in order, one card each; a setup deal fails if there are fewer spots than cards. Moving one piece to a drop area picks its first free spot.
-- A **free area** (`main-board/supply`) places the pieces inside it: in the middle when that is clear, otherwise in the first room clear of what already lies there, scanning from the top-left. A group of pieces keeps its shape.
+- A **free area** (`main-board/supply`) places the pieces inside it: in the middle when that is clear, otherwise in the clear room nearest the middle, beside what already lies there when it can. A group of pieces keeps its shape.
 - A **row** takes the pieces at its right end, and a **bag** takes them out of sight.
 - A **pile** or **group** spot takes every piece, so a deal to a drop area of them never runs out of spots.
 

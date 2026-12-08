@@ -1,7 +1,7 @@
 // Where something can go in a free area without covering what already lies there.
 import type { Vec2 } from '@trayful/formats/browser';
 import { boundsOf, type Bounds } from '../table/layout.js';
-import { occupants, toTable, type SnapSpot } from './snap.js';
+import { occupants, toLocal, toTable, type SnapSpot } from './snap.js';
 import type { Catalog, TableState } from '../table/state.js';
 import { objectsOn } from '../table/surfaces.js';
 
@@ -16,9 +16,9 @@ export interface Newcomer {
 
 /**
  * Where something of `size` can go in a free area without overlapping what
- * already lies there: the middle when it is clear, else the first clear place
- * from the top-left corner, left to right, then row by row. The middle again
- * when the area is full.
+ * already lies there: the middle when it is clear, else the clear place nearest
+ * the middle, either right beside something already there or on a grid of its
+ * own size laid out from the middle. The middle again when the area is full.
  */
 export function roomIn(
   state: TableState,
@@ -26,20 +26,55 @@ export function roomIn(
   area: SnapSpot,
   { size, ignore }: Newcomer,
 ): Vec2 {
+  const areaSize = area.area!;
   const taken = occupants(state, area.ref)
     .filter((o) => !ignore.has(o.id))
     .map((o) => boundsOf(state, catalog, [o]));
+  const fits = (pos: Vec2) => {
+    const [x, y] = toLocal(area, areaSize, pos);
+    return (
+      x - size[0] / 2 >= -EPSILON &&
+      x + size[0] / 2 <= areaSize[0] + EPSILON &&
+      y - size[1] / 2 >= -EPSILON &&
+      y + size[1] / 2 <= areaSize[1] + EPSILON
+    );
+  };
   const clear = (pos: Vec2) => taken.every((box) => !overlaps(box, boxAround(pos, size)));
-  if (clear(area.pos)) return area.pos;
-  const [areaWidth, areaHeight] = area.area!;
-  const [w, h] = size;
-  for (let y = h / 2; y + h / 2 <= areaHeight; y += h + GAP) {
-    for (let x = w / 2; x + w / 2 <= areaWidth; x += w + GAP) {
-      const pos = roundPos(toTable(area, area.area!, [x, y]));
-      if (clear(pos)) return pos;
-    }
-  }
-  return area.pos;
+  const grid = placesIn(areaSize, size).map((local) => toTable(area, areaSize, local));
+  const beside = taken.flatMap((box) => besideBox(box, size)).filter(fits);
+  const distance = ([x, y]: Vec2) => (x - area.pos[0]) ** 2 + (y - area.pos[1]) ** 2;
+  const free = [area.pos, ...beside, ...grid]
+    .map(roundPos)
+    .sort((p, q) => distance(p) - distance(q) || p[1] - q[1] || p[0] - q[0])
+    .find(clear);
+  return free ?? area.pos;
+}
+
+/** Leeway for rounding when checking that something fits in an area, in millimetres. */
+const EPSILON = 0.01;
+
+/** The places just left of, right of, above and below a box, a gap away and centred on it. */
+function besideBox(box: Bounds, [w, h]: Vec2): Vec2[] {
+  const [cx, cy] = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
+  return [
+    [box.x0 - GAP - w / 2, cy],
+    [box.x1 + GAP + w / 2, cy],
+    [cx, box.y0 - GAP - h / 2],
+    [cx, box.y1 + GAP + h / 2],
+  ];
+}
+
+/**
+ * The places, in the area's own coordinates, where something of `size` fits
+ * whole on a grid of its own size (plus a gap) centred on the area's middle.
+ */
+function placesIn([areaWidth, areaHeight]: Vec2, [w, h]: Vec2): Vec2[] {
+  const along = (length: number, step: number): number[] => {
+    const reach = Math.max(0, Math.floor((length - step + GAP) / 2 / step));
+    return Array.from({ length: 2 * reach + 1 }, (_, i) => length / 2 + (i - reach) * step);
+  };
+  const xs = along(areaWidth, w + GAP);
+  return along(areaHeight, h + GAP).flatMap((y) => xs.map((x): Vec2 => [x, y]));
 }
 
 /** Space left between what lies on a surface and something put there without a position. */

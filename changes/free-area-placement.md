@@ -1,0 +1,1 @@
+- Pieces moved into a free area that is not empty, such as the starting dice in the Harvest Moon supply, now land right beside what lies in the middle rather than in the area's top-left corner.

@@ -136,6 +136,16 @@ describe('free areas', () => {
       }
   });
 
+  it('put the next thing beside the middle, not in a corner', () => {
+    const state = run(
+      table(),
+      { type: 'move', ids: ['army.1'], to: 'board/region' },
+      { type: 'move', ids: ['army.2'], to: 'board/region' },
+    );
+    // Armies are 10 wide with a 2 mm gap: one step to the left of the middle.
+    expect(piece(state, 'army.2').pos).toEqual([138, 50]);
+  });
+
   it('put what is drawn or taken there in free room too', () => {
     const state = run(
       table(),
