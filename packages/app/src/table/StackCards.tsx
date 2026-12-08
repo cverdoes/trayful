@@ -13,8 +13,8 @@ import type { Types } from '../render/geometry';
 /** What a card of a stack does when dragged off it. */
 export interface DrawEvents {
   onDrawStart: () => void;
-  onDrawMove: (node: Konva.Group) => void;
-  onDrawEnd: (pieceId: string, node: Konva.Group, home: Vec) => void;
+  onDrawMove: (node: Konva.Node) => void;
+  onDrawEnd: (pieceId: string, node: Konva.Node, home: Vec) => void;
 }
 
 export type CardOptions = Readonly<{
@@ -143,11 +143,11 @@ export function StackCard({
       }}
       onDragMove={(e) => {
         e.cancelBubble = true;
-        events.onDrawMove(e.currentTarget as Konva.Group);
+        events.onDrawMove(e.currentTarget);
       }}
       onDragEnd={(e) => {
         e.cancelBubble = true;
-        events.onDrawEnd(piece.id, e.currentTarget as Konva.Group, home);
+        events.onDrawEnd(piece.id, e.currentTarget, home);
       }}
     >
       <Component piece={piece} type={type} assets={assets} highlight={highlight} ring={ring} />

@@ -62,7 +62,7 @@ export class TableDrag {
     useStore.setState({ snapHint: snapHint(table, types, table.objects[id]!, this.dragging()) });
   }
 
-  move(id: string, node: Konva.Group): void {
+  move(id: string, node: Konva.Node): void {
     const start = this.starts.get(id);
     if (!start) return;
     const dx = node.x() - start[0];
@@ -85,7 +85,7 @@ export class TableDrag {
     highlight(snapAt(table, types, { object, point, surface, ignore, group: moved.length > 1 }));
   }
 
-  end(id: string, node: Konva.Group): void {
+  end(id: string, node: Konva.Node): void {
     this.ghost.clear();
     const start = this.starts.get(id);
     const moved = [...this.starts.keys()];
@@ -112,7 +112,7 @@ export class TableDrag {
     useStore.setState({ snapHint: snapHint(table, types, stack, new Set([stack.id])) });
   }
 
-  drawMove(stack: Stack, node: Konva.Group): void {
+  drawMove(stack: Stack, node: Konva.Node): void {
     this.follow([node]);
     const surface = surfaceOf(stack);
     const away = hoverElsewhere(node, surface);
@@ -126,7 +126,7 @@ export class TableDrag {
   }
 
   /** A click on a card of a stack selects the stack; a drag takes the card off it. */
-  drawEnd(stack: Stack, piece: string, node: Konva.Group, home: Vec): void {
+  drawEnd(stack: Stack, piece: string, node: Konva.Node, home: Vec): void {
     this.ghost.clear();
     const hand = pointerOverHand(node) ? myId() : undefined;
     useStore.setState({ snapHint: undefined, overHand: false, dropSurface: undefined });

@@ -25,8 +25,8 @@ interface ObjectViewProps {
   onClick: (click: Click) => void;
   onDoubleClick: () => void;
   onDragStart: () => void;
-  onDragMove: (node: Konva.Group) => void;
-  onDragEnd: (node: Konva.Group) => void;
+  onDragMove: (node: Konva.Node) => void;
+  onDragEnd: (node: Konva.Node) => void;
 }
 
 export function PieceView({
@@ -74,8 +74,8 @@ function TypedPieceView({
       draggable={!piece.locked}
       {...clicks(events)}
       onDragStart={events.onDragStart}
-      onDragMove={(e) => events.onDragMove(e.currentTarget as Konva.Group)}
-      onDragEnd={(e) => events.onDragEnd(e.currentTarget as Konva.Group)}
+      onDragMove={(e) => events.onDragMove(e.currentTarget)}
+      onDragEnd={(e) => events.onDragEnd(e.currentTarget)}
       onWheel={
         counter
           ? (e) => {
@@ -155,12 +155,8 @@ export function StackView({
       draggable={wholeStack && !stack.locked}
       {...clicks(events)}
       onDragStart={(e) => e.target === e.currentTarget && events.onDragStart()}
-      onDragMove={(e) =>
-        e.target === e.currentTarget && events.onDragMove(e.currentTarget as Konva.Group)
-      }
-      onDragEnd={(e) =>
-        e.target === e.currentTarget && events.onDragEnd(e.currentTarget as Konva.Group)
-      }
+      onDragMove={(e) => e.target === e.currentTarget && events.onDragMove(e.currentTarget)}
+      onDragEnd={(e) => e.target === e.currentTarget && events.onDragEnd(e.currentTarget)}
       onMouseEnter={(e) => setCursor(e, stack.locked ? 'default' : 'grab')}
       onMouseLeave={(e) => setCursor(e, 'default')}
     >

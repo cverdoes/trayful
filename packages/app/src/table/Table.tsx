@@ -207,8 +207,8 @@ function Objects({ drag, surface }: Readonly<{ drag: TableDrag; surface: string 
       onClick: (evt: Click) => click(object, evt),
       onDoubleClick: () => doubleClick(object),
       onDragStart: () => drag.start(object.id),
-      onDragMove: (node: Konva.Group) => drag.move(object.id, node),
-      onDragEnd: (node: Konva.Group) => drag.end(object.id, node),
+      onDragMove: (node: Konva.Node) => drag.move(object.id, node),
+      onDragEnd: (node: Konva.Node) => drag.end(object.id, node),
     };
     return object.kind === 'stack' ? (
       <StackView
