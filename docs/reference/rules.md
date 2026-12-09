@@ -47,6 +47,8 @@ Rules are written in [GitHub-flavoured Markdown](https://github.github.com/gfm/)
 
 Harvest Moon's turn summary, [`rules/turn-summary.md`](../../examples/harvest-moon/rules/turn-summary.md):
 
+<!-- example: examples/harvest-moon/rules/turn-summary.md -->
+
 ```markdown
 # Turn summary
 

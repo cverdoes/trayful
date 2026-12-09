@@ -15,7 +15,7 @@ interface From {
 }
 
 /** The id a heading gets, kept apart from the ids of the page around it. */
-export const headingId = (text: string) => `rule-${slug(text)}`;
+const headingId = (text: string) => `rule-${slug(text)}`;
 
 /** Where a link goes: a web page or email as it is, a heading on this page, or nowhere. */
 export function rulesLink(href: string): string | undefined {

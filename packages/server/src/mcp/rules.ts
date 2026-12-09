@@ -11,7 +11,7 @@ const fileParam = z
   .describe('The rules file, by its path in the project, such as `rules/turn-summary.md`.');
 
 /** Every rules document of a project, each under a line naming its file, or why there are none. */
-export function rulesText(project: ResolvedProject): string {
+function rulesText(project: ResolvedProject): string {
   if (!project.rules.length) {
     return 'This project has no rules yet. write_rules starts a document.';
   }

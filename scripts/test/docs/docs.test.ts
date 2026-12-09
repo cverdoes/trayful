@@ -7,6 +7,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { withoutCode } from '../../docs/markdown.js';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 const docs = path.join(root, 'docs');
@@ -44,7 +45,7 @@ describe('docs', async () => {
 
     it(`${name} links to files that exist`, async () => {
       const text = await readFile(file, 'utf8');
-      for (const [, target] of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+      for (const [, target] of withoutCode(text).matchAll(/\]\(([^)\s]+)\)/g)) {
         if (/^(https?:|mailto:|#)/.test(target!)) continue;
         const relative = decodeURI(target!.split('#')[0]!);
         expect(
