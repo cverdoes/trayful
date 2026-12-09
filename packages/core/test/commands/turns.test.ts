@@ -86,6 +86,8 @@ describe('keeping turns', () => {
     expect(fails(setUp, { type: 'setTurn', player: 'ann', everyone: true })).toThrow(/not both/);
     expect(fails(setUp, { type: 'setTurn', player: 'Not a player' })).toThrow(/does not name/);
     expect(fails(setUp, { type: 'setTurn', round: 0 })).toThrow(/whole number/);
+    const crowd = Array.from({ length: 101 }, (_, i) => `p${i}`);
+    expect(fails(setUp, { type: 'setTurn', order: crowd })).toThrow(/at most 100/);
     expect(ann.objects).toEqual(setUp.objects);
   });
 });

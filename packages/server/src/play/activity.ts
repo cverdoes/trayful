@@ -121,8 +121,7 @@ export function landed(
   }: { before: TableState; state: TableState; change: { command: HistoryStep } },
   players: PlayerDirectory | undefined,
 ): Activity {
-  const name = (id: string) => players?.get(id)?.name ?? id;
-  const text = landedText(activity.text, change.command, state, name);
+  const text = landedText(activity.text, change.command, state, (id) => nameOf(players, id));
   return { ...activity, text, from: originsOf(before, state) };
 }
 
@@ -137,8 +136,13 @@ export function turnEvent(
   return {
     kind: 'turn',
     ...(round === undefined ? {} : { round }),
-    ...(player === undefined ? {} : { player, name: players?.get(player)?.name ?? player }),
+    ...(player === undefined ? {} : { player, name: nameOf(players, player) }),
   };
+}
+
+/** A player's name as people know it, or their id for someone the directory does not know. */
+function nameOf(players: PlayerDirectory | undefined, id: string): string {
+  return players?.get(id)?.name ?? id;
 }
 
 /** Who sat down or stood up where. `whose` says `their` for the player who acted. */

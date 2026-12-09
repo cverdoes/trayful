@@ -3,6 +3,9 @@ import { Slug } from '@trayful/formats/browser';
 import { turnAfter, turnOrder, type TableTurn } from '../table/turns.js';
 import { CommandError, type Transaction } from './transaction.js';
 
+/** The most players a turn order lists, far more than sit at any table. */
+const MAX_ORDER = 100;
+
 /** What `setTurn` can say: whose turn, the round, and who takes turns while nobody sits. */
 export interface TurnFields {
   /** The player whose turn it is now. */
@@ -51,6 +54,8 @@ export function setTurn(tx: Transaction, fields: TurnFields): void {
 function checkTurn({ player, everyone, round, order = [] }: TurnFields): void {
   if (player !== undefined && everyone)
     throw new CommandError('Give a player or everyone, not both.');
+  if (order.length > MAX_ORDER)
+    throw new CommandError(`A turn order lists at most ${MAX_ORDER} players.`);
   for (const id of player === undefined ? order : [player, ...order])
     if (!Slug.safeParse(id).success) throw new CommandError(`"${id}" does not name a player.`);
   if (round !== undefined && !(Number.isInteger(round) && round > 0))
