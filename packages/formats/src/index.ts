@@ -9,6 +9,7 @@ export * from './order.js';
 export * from './project/presets.js';
 export { kitColorOf, kitColors, type KitColor } from './project/kits.js';
 export * from './project/setup-plan.js';
+export * from './project/rules.js';
 export * from './loading/load.js';
 export * from './loading/upgrade.js';
 export { SourceFile } from './loading/source.js';

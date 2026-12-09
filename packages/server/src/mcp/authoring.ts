@@ -37,6 +37,8 @@ export const EDITING_TOOLS: ReadonlySet<string> = new Set([
   'rename_setup',
   'delete_setup',
   'set_default_setup',
+  'write_rules',
+  'delete_rules',
 ]);
 
 /** Tools for designing components: the library, the inventory and assets. */

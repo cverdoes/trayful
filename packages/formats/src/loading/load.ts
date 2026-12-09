@@ -17,6 +17,7 @@ import { LibraryLoader, tileChoices } from './library-loader.js';
 import { byCodeUnit } from '../order.js';
 import { outsideMessage } from './paths.js';
 import { ProjectFiles } from './project-files.js';
+import { RULES_PATTERN, rulesTitle, type RulesDoc } from '../project/rules.js';
 import type {
   ComponentSpec,
   LoadResult,
@@ -67,6 +68,7 @@ class ProjectLoader {
   private components: ComponentSpec[] = [];
   private decks: Record<string, string[]> = {};
   private setups: Record<string, ResolvedSetup> = {};
+  private rules: RulesDoc[] = [];
   /** Decks that exist but are incomplete; setups that use them are not reported again. */
   private brokenDecks = new Set<string>();
   /** The components each deck holds so far, to check that they can share its stack. */
@@ -106,6 +108,7 @@ class ProjectLoader {
 
     await this.loadInventory(manifest.inventory, manifestSource);
     await this.loadSetups(manifest, manifestSource);
+    await this.loadRules(manifest, manifestSource);
 
     const ok = !this.diagnostics.some((d) => d.severity === 'error');
     return {
@@ -121,6 +124,7 @@ class ProjectLoader {
             components: this.components,
             decks: this.decks,
             setups: this.setups,
+            rules: this.rules,
           }
         : undefined,
     };
@@ -392,6 +396,34 @@ class ProjectLoader {
         manifestSource.diagnostic(['setup'], `Unknown setup "${manifest.setup}". ${list}`),
       );
     }
+  }
+
+  // -------------------------------------------------------------------------
+  // Rules and player aids
+  // -------------------------------------------------------------------------
+
+  /** The Markdown files the manifest lists, or those in `rules/`, in that order. */
+  private async loadRules(manifest: ManifestFile, manifestSource: SourceFile): Promise<void> {
+    const files = manifest.rules
+      ? await this.files.expandGlobs(manifest.rules, manifestSource, ['rules'])
+      : (await glob(RULES_PATTERN, { cwd: this.dir, expandDirectories: false })).toSorted(
+          byCodeUnit,
+        );
+    for (const file of files) {
+      // A rules file that cannot be shown is left out; the game still plays without it.
+      if (!/\.md$/i.test(file)) {
+        this.rulesWarning(file, 'Rules are Markdown files: give the file a name ending in .md.');
+        continue;
+      }
+      const read = await this.files.readText(file);
+      if ('text' in read)
+        this.rules.push({ file, title: rulesTitle(read.text, file), text: read.text });
+      else this.rulesWarning(file, 'File not found.');
+    }
+  }
+
+  private rulesWarning(file: string, message: string): void {
+    this.diagnostics.push({ severity: 'warning', file, message });
   }
 
   /** What setups may refer to. It shares the loader's collections, so it stays current. */

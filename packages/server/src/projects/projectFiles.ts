@@ -1,5 +1,6 @@
-// The project's own files as text, for the designer's Project page: the manifest, the
-// inventory, the assets file, the setups and the libraries, each read and saved whole.
+// The project's own files as text, for the designer's Project and Rules pages: the
+// manifest, the inventory, the assets file, the setups, the libraries and the rules,
+// each read and saved whole.
 // Saving checks the project as every other edit does, and undoes a change that breaks it.
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
@@ -18,9 +19,9 @@ import type { Workspace } from './workspace.js';
 import { parseYaml } from './yaml-patch.js';
 
 /** What a project file is for, which says where the designer lists it. */
-type ProjectFileKind = 'manifest' | 'inventory' | 'assets' | 'setup' | 'library';
+type ProjectFileKind = 'manifest' | 'inventory' | 'assets' | 'setup' | 'library' | 'rules';
 
-/** One of the project's YAML files, by its path in the project folder. */
+/** One of the project's YAML or Markdown files, by its path in the project folder. */
 export interface ProjectFile {
   file: string;
   kind: ProjectFileKind;
@@ -35,9 +36,10 @@ export interface FileText {
 }
 
 /**
- * The YAML files the project loads, in the order the designer lists them: the
- * manifest, the inventory and the assets file, then the setups and the libraries.
- * Only these can be read or saved as text; CSV files and images have pages of their own.
+ * The text files the project loads, in the order the designer lists them: the
+ * manifest, the inventory and the assets file, then the setups, the libraries and
+ * the rules. Only these can be read or saved as text; CSV files and images have
+ * pages of their own.
  */
 export function projectFiles(project: ResolvedProject): ProjectFile[] {
   const assets = project.manifest.assets ?? ASSETS_FILE;
@@ -50,13 +52,14 @@ export function projectFiles(project: ResolvedProject): ProjectFile[] {
     files.push({ file, kind: 'setup', setup });
   }
   for (const file of project.libraries) files.push({ file, kind: 'library' });
+  for (const { file } of project.rules) files.push({ file, kind: 'rules' });
   return files;
 }
 
 /** The project file at `file`, refusing any other path. */
 function projectFile(project: ResolvedProject, file: string): ProjectFile {
   const found = projectFiles(project).find((f) => f.file === file);
-  if (!found) throw new AuthoringError(`"${file}" is not one of the project's YAML files.`);
+  if (!found) throw new AuthoringError(`"${file}" is not one of the project's text files.`);
   return found;
 }
 
@@ -80,8 +83,8 @@ async function writeFileText(
 ): Promise<FileText> {
   const project = workspace.project(projectId);
   requireCurrentFormat(project);
-  projectFile(project, file);
-  const error = parseYaml(text).errors[0];
+  const { kind } = projectFile(project, file);
+  const error = kind === 'rules' ? undefined : parseYaml(text).errors[0];
   if (error) throw new AuthoringError(error.message.split('\n')[0]);
   if (baseHash !== undefined) {
     const now = contentHash(await readFile(inside(project.dir, file)));

@@ -232,6 +232,7 @@ export class TableSession {
       ...(this.project.manifest.setup ? { setup: this.project.manifest.setup } : {}),
       // Strip loader bookkeeping; clients only need the type definitions.
       types: componentsOf(this.project),
+      rules: this.project.rules,
     };
   }
 
