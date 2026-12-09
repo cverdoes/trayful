@@ -20,6 +20,17 @@ describe('rulesHtml', () => {
     expect(html).toContain('&lt;script&gt;');
   });
 
+  it('escapes text and attributes, so nothing breaks out of them', () => {
+    const html = rulesHtml(
+      'a < b & "c"\n\n![x" onerror="alert(1)](../a.png) [t](https://a.b "q\\" onclick=\\"y")',
+      from,
+    );
+    expect(html).toContain('a &lt; b &amp; &quot;c&quot;');
+    expect(html).toContain('alt="x&quot; onerror=&quot;alert(1)"');
+    expect(html).toContain('title="q&quot; onclick=&quot;y"');
+    expect(html).not.toMatch(/on(error|click)="/);
+  });
+
   it('opens web links in a new tab and drops links that go anywhere else', () => {
     const html = rulesHtml(
       '[BGG](https://boardgamegeek.com) [x](javascript:alert(1)) [y](other.md)',
