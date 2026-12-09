@@ -19,7 +19,12 @@ export type EventBody =
     }
   | { kind: 'answered'; prompt: string; player: string; answer: PromptAnswer }
   | { kind: 'prompt-closed'; prompt: string; reason: 'answered' | 'cancelled' | 'expired' }
-  | { kind: 'joined' | 'left'; player: string };
+  | { kind: 'joined' | 'left'; player: string }
+  /**
+   * Whose turn it is now, after a change: the `round`, and the `player` with their
+   * `name` (left out for everyone's turn). Without a `round`, nobody keeps turns now.
+   */
+  | { kind: 'turn'; round?: number; player?: string; name?: string };
 
 /** What a reader gets: the events after the one it saw last, and where to go on from. */
 export interface FeedPage {

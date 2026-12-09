@@ -222,6 +222,8 @@ export type TableEvent = { seq: number; at: string } & (
   | { kind: 'answered'; prompt: string; player: string; answer: PromptAnswer }
   | { kind: 'prompt-closed'; prompt: string; reason: 'answered' | 'cancelled' | 'expired' }
   | { kind: 'joined' | 'left'; player: string }
+  /** Whose turn it is now; without a `round`, nobody keeps turns now. */
+  | { kind: 'turn'; round?: number; player?: string; name?: string }
 );
 
 /** Someone at the table. */

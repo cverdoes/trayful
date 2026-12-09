@@ -24,6 +24,19 @@ export interface PlaytestSummary {
   answers: number;
   /** The average answer to the first rating question, once anyone answered it. */
   rating?: number;
+  /** How turns went, when anyone kept turns. */
+  turns?: TurnSummary;
+}
+
+/** The rounds a playtest reached, and each player's turns and waits between them. */
+export interface TurnSummary {
+  rounds: number;
+  players: {
+    name: string;
+    turns: number;
+    averageSeconds: number;
+    longestWaitSeconds?: number;
+  }[];
 }
 
 /** One moment of a playtest, in words. */

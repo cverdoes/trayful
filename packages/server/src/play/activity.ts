@@ -8,6 +8,7 @@ import {
   type Activity,
   type Aliases,
   type Command,
+  type EventBody,
   type HistoryStep,
   type Listener,
   type Motion,
@@ -123,6 +124,21 @@ export function landed(
   const name = (id: string) => players?.get(id)?.name ?? id;
   const text = landedText(activity.text, change.command, state, name);
   return { ...activity, text, from: originsOf(before, state) };
+}
+
+/** The event feed's entry for a change of turn, if the change made one. */
+export function turnEvent(
+  before: TableState,
+  state: TableState,
+  players: PlayerDirectory | undefined,
+): EventBody | undefined {
+  if (before.turn === state.turn) return undefined;
+  const { round, player } = state.turn ?? {};
+  return {
+    kind: 'turn',
+    ...(round === undefined ? {} : { round }),
+    ...(player === undefined ? {} : { player, name: players?.get(player)?.name ?? player }),
+  };
 }
 
 /** Who sat down or stood up where. `whose` says `their` for the player who acted. */

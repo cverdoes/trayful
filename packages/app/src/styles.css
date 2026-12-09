@@ -2367,6 +2367,12 @@ ol.design-layers {
   margin: 0;
 }
 
+/* Each player's turns and waits, under the rounds a playtest reached. */
+.playtest-turns {
+  margin: var(--tf-space-1) 0 0;
+  padding-left: var(--tf-space-4);
+}
+
 /* The players' answers to the questions at the end, a question at a time. */
 .playtest-answers h4 {
   display: flex;

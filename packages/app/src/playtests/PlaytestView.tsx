@@ -5,7 +5,7 @@ import { useStore } from '../store';
 import { Button } from '../ui/Button';
 import { PageHeader } from '../ui/PageHeader';
 import { fetchPlaytest, type PlaytestReading, type QuestionAnswers } from './api';
-import { duration, moment, toMarkdown, versionOf, when } from './format';
+import { duration, moment, roundsText, toMarkdown, turnLines, versionOf, when } from './format';
 import { removePlaytest } from './remove';
 import { Replay } from './Replay';
 
@@ -60,19 +60,7 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
       </PageHeader>
       <div className={replayable ? 'playtest-replay' : undefined}>
         <div className="playtest-record">
-          <dl className="playtest-facts">
-            <dt>Players</dt>
-            <dd>{reading.players.join(', ') || 'Nobody joined'}</dd>
-            <dt>Version</dt>
-            <dd className="playtest-version">{versionOf(reading)}</dd>
-            <dt>Changes</dt>
-            <dd>
-              {reading.changes} to the table
-              {reading.projectChanges > 0 && `, ${reading.projectChanges} to the components`}
-            </dd>
-            <dt>Notes</dt>
-            <dd>{reading.notes}</dd>
-          </dl>
+          <Facts reading={reading} />
           {reading.questions.length > 0 && <Answers questions={reading.questions} />}
           <h3>What happened</h3>
           {replayable ? (
@@ -86,6 +74,38 @@ export function PlaytestView({ project, id }: Readonly<{ project: string; id: st
         )}
       </div>
     </>
+  );
+}
+
+/** What a playtest was: who played, the version, how much changed, and how turns went. */
+function Facts({ reading }: Readonly<{ reading: PlaytestReading }>) {
+  return (
+    <dl className="playtest-facts">
+      <dt>Players</dt>
+      <dd>{reading.players.join(', ') || 'Nobody joined'}</dd>
+      <dt>Version</dt>
+      <dd className="playtest-version">{versionOf(reading)}</dd>
+      <dt>Changes</dt>
+      <dd>
+        {reading.changes} to the table
+        {reading.projectChanges > 0 && `, ${reading.projectChanges} to the components`}
+      </dd>
+      <dt>Notes</dt>
+      <dd>{reading.notes}</dd>
+      {reading.turns && (
+        <>
+          <dt>Turns</dt>
+          <dd>
+            {roundsText(reading.turns)}
+            <ul className="playtest-turns">
+              {turnLines(reading.turns).map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+          </dd>
+        </>
+      )}
+    </dl>
   );
 }
 
