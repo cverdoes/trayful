@@ -22,6 +22,7 @@ import {
   type SaveStatus,
 } from './store';
 import { ProjectPage } from './project/ProjectPage';
+import { RulesPage } from './project/RulesPage';
 import { TrayPage } from './tray/TrayPage';
 import { switchTo, TypeList } from './panel/TypeList';
 import { UndoButtons } from './panel/UndoButtons';
@@ -70,11 +71,13 @@ export function Designer() {
           {tab('Components', page === 'components', () => showDesignPage('components'))}
           {tab('Tray', page === 'tray', () => showDesignPage('tray'))}
           {tab('Assets', page === 'assets', () => showDesignPage('assets'))}
+          {tab('Rules', page === 'rules', () => showDesignPage('rules'))}
           {tab('Project', page === 'files', () => showDesignPage('files'))}
         </nav>
         <DesignHelp />
       </header>
       {page === 'assets' && <AssetsPage />}
+      {page === 'rules' && <RulesPage />}
       {page === 'files' && <ProjectPage />}
       {page === 'tray' && (
         <>
