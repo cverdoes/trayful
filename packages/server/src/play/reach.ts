@@ -35,7 +35,7 @@ export function checkCommand(
  * Pieces in other players' hands are out of reach; stand-in ids must be swapped for
  * real ones first.
  */
-export function checkReach(
+function checkReach(
   state: TableState,
   players: PlayerDirectory | undefined,
   value: unknown,

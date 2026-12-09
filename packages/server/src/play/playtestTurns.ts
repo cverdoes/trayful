@@ -3,7 +3,7 @@
 import type { PlaytestLine, PlaytestStart, TableTurn } from '@trayful/formats';
 
 /** One player's turns in a playtest. */
-export interface PlayerTurns {
+interface PlayerTurns {
   name: string;
   turns: number;
   /** How long a turn of theirs took on average, in whole seconds. */

@@ -11,7 +11,7 @@ import {
 import type { MenuItem } from '../ui/Menu';
 
 /** The players turns can go to when nobody sits: everyone here but engines, people first. */
-export function startingOrder(players: readonly PlayerInfo[]): string[] {
+function startingOrder(players: readonly PlayerInfo[]): string[] {
   return players.filter((p) => p.online && p.role !== 'engine').map((p) => p.id);
 }
 
