@@ -103,6 +103,12 @@ export const ManifestFile = z
       .array(ProjectPath)
       .optional()
       .describe('Setup files, as paths or globs. Default `["setups/*.yaml"]`.'),
+    rules: z
+      .array(ProjectPath)
+      .optional()
+      .describe(
+        'Rules and player aids, as Markdown files: paths or globs. Default `["rules/*.md"]`. See [Rules and player aids](rules.md).',
+      ),
     setup: z
       .string()
       .optional()

@@ -1,12 +1,14 @@
 import { fileText, projectFiles, saveFileText } from '../projects/projectFiles.js';
+import { addRules, deleteRules } from '../projects/rulesFiles.js';
 import { deleteSetup, renameSetup, setDefaultSetup } from '../projects/setupFiles.js';
 import { newName, projectFor, type ProjectQuery, type RenameBody } from './authoring.js';
 import type { RouteContext } from './context.js';
 
-/** The designer's Project page: the project's own files as text, and its setups. */
+/** The designer's Project and Rules pages: the project's own files as text, its setups and rules. */
 export function registerProjectFileRoutes(ctx: RouteContext): void {
   registerFileTextRoutes(ctx);
   registerSetupRoutes(ctx);
+  registerRulesRoutes(ctx);
 }
 
 type FileQuery = ProjectQuery & { file?: string };
@@ -36,7 +38,7 @@ function registerFileTextRoutes(ctx: RouteContext): void {
       const { text, baseHash } = request.body ?? {};
       if (!file) return reply.code(400).send({ error: 'Name the file as "file".' });
       if (typeof text !== 'string') {
-        return reply.code(400).send({ error: 'Send the YAML as "text".' });
+        return reply.code(400).send({ error: 'Send the file\'s text as "text".' });
       }
       return saveFileText(workspace, projectId, file, {
         text,
@@ -81,4 +83,29 @@ function registerSetupRoutes(ctx: RouteContext): void {
       return setDefaultSetup(workspace, projectId, setup);
     },
   );
+}
+
+/** Starting and deleting rules documents; their text is saved as any project file's. */
+function registerRulesRoutes(ctx: RouteContext): void {
+  const { app, hostOnly } = ctx;
+  app.post<{ Querystring: ProjectQuery; Body: { title?: unknown } | undefined }>(
+    '/api/rules',
+    async (request, reply) => {
+      if (hostOnly(request, reply)) return;
+      const { workspace, projectId } = projectFor(ctx, request);
+      const title = request.body?.title;
+      if (typeof title !== 'string') {
+        return reply.code(400).send({ error: 'Give the rules a title as "title".' });
+      }
+      return addRules(workspace, projectId, title);
+    },
+  );
+
+  app.delete<{ Querystring: FileQuery }>('/api/rules', async (request, reply) => {
+    if (hostOnly(request, reply)) return;
+    const { workspace, projectId } = projectFor(ctx, request);
+    const { file } = request.query;
+    if (!file) return reply.code(400).send({ error: 'Name the file as "file".' });
+    return deleteRules(workspace, projectId, file);
+  });
 }

@@ -1,4 +1,4 @@
-import type { Assets, ComponentType, KitColor } from '@trayful/formats/browser';
+import type { Assets, ComponentType, KitColor, RulesDoc } from '@trayful/formats/browser';
 import type { Command } from '../commands/index.js';
 import type { TableView } from './privacy.js';
 import type { Piece } from '../table/state.js';
@@ -205,6 +205,8 @@ export interface ProjectView {
   /** The project's setups, and the one a new table starts from by default. */
   setups: SetupSummary[];
   setup?: string;
+  /** The rules and player aids, as Markdown, for everyone at the table. */
+  rules: RulesDoc[];
 }
 
 /** A setup as the New table dialog offers it. */

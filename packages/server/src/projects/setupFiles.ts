@@ -1,7 +1,7 @@
 // Managing a project's setups from the designer: giving one a new name, deleting one,
 // and choosing the one new tables start from. Each is one checked change to the files.
 import { MANIFEST_FILE, type ResolvedProject } from '@trayful/formats';
-import { isSeq, isScalar } from 'yaml';
+import { isSeq, isScalar, type Document } from 'yaml';
 import {
   AuthoringError,
   commit,
@@ -12,6 +12,18 @@ import {
 } from './authoring.js';
 import type { Workspace } from './workspace.js';
 import { yamlText } from './yaml-patch.js';
+
+/**
+ * Takes `file` out of a list of paths in the manifest, such as `setups`, where it is
+ * listed by its path rather than matched by a pattern. True when it was there.
+ */
+export function unlist(manifest: Document, key: string, file: string): boolean {
+  const listed = manifest.get(key, true);
+  if (!isSeq(listed)) return false;
+  const before = listed.items.length;
+  listed.items = listed.items.filter((item) => !(isScalar(item) && item.value === file));
+  return listed.items.length !== before;
+}
 
 /** The setup of that id (its file name), refusing an unknown one. */
 export function setupFile(project: ResolvedProject, id: string): string {
@@ -59,12 +71,7 @@ async function deleteSetupFile(
     manifestChanged = true;
   }
   // A setup the manifest lists by its path, rather than by a pattern, leaves the list.
-  const listed = manifest.get('setups', true);
-  if (isSeq(listed)) {
-    const before = listed.items.length;
-    listed.items = listed.items.filter((item) => !(isScalar(item) && item.value === file));
-    manifestChanged ||= listed.items.length !== before;
-  }
+  manifestChanged = unlist(manifest, 'setups', file) || manifestChanged;
   if (manifestChanged) changes.push({ file: MANIFEST_FILE, content: yamlText(manifest) });
   await commit(workspace, projectId, changes);
   return { id, files: changes.map((c) => c.file) };
