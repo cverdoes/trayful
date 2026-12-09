@@ -217,15 +217,15 @@ export async function savePlayerColors(project: string, colors: PlayerColor[]) {
   return post<{ colors: PlayerColor[] }>(`/api/player-colors${query(project)}`, { colors }, 'PUT');
 }
 
-/** One of the project's YAML files, as the Project page lists them. */
+/** One of the project's text files, as the Project and Rules pages list them. */
 export interface ProjectFile {
   file: string;
-  kind: 'manifest' | 'inventory' | 'assets' | 'setup' | 'library';
+  kind: 'manifest' | 'inventory' | 'assets' | 'setup' | 'library' | 'rules';
   /** A setup's id, by which tables and the manifest name it. */
   setup?: string;
 }
 
-/** The YAML files the project loads: the manifest, inventory and assets, its setups and libraries. */
+/** The text files the project loads: the manifest, inventory and assets, its setups, libraries and rules. */
 export async function fetchProjectFiles(project: string): Promise<ProjectFile[]> {
   return json<ProjectFile[]>(await fetch(`/api/project-files${query(project)}`));
 }
@@ -271,6 +271,17 @@ export async function renameSetup(project: string, id: string, to: string) {
 /** Deletes a setup's file; the manifest stops naming it. */
 export async function deleteSetup(project: string, id: string) {
   return json<{ id: string }>(await fetch(setupUrl(project, id), { method: 'DELETE' }));
+}
+
+/** Starts a rules document or player aid with that title; it comes back as its file. */
+export async function addRules(project: string, title: string) {
+  return post<{ file: string }>(`/api/rules${query(project)}`, { title });
+}
+
+/** Deletes a rules document. */
+export async function deleteRules(project: string, file: string) {
+  const url = `/api/rules${query(project)}&file=${encodeURIComponent(file)}`;
+  return json<{ files: string[] }>(await fetch(url, { method: 'DELETE' }));
 }
 
 /** Sets the setup new tables start from, or none to lay everything out in rows. */

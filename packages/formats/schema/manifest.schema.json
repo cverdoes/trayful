@@ -54,6 +54,14 @@
             "minLength": 1
           }
         },
+        "rules": {
+          "description": "Rules and player aids, as Markdown files: paths or globs. Default `[\"rules/*.md\"]`. See [Rules and player aids](rules.md).",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "setup": {
           "description": "Setup a new table starts from, by file name without `.yaml` (e.g. `2-player`). Default: everything laid out in rows.",
           "type": "string"

@@ -1,6 +1,7 @@
 import { CENTRE } from '@trayful/core';
 import { useEffect } from 'react';
 import { GroupPicker } from './table/GroupPicker';
+import { RulesPanel } from './rules/RulesPanel';
 import { Help } from './toolbar/Help';
 import { useKeyboard } from './toolbar/keyboard';
 import { Magnifier } from './table/Magnifier';
@@ -61,6 +62,7 @@ function TableApp() {
   useKeyboard();
   useTableTour();
   const helpOpen = useStore((s) => s.helpOpen);
+  const rulesOpen = useStore((s) => s.rulesOpen);
   const inviteOpen = useStore((s) => s.inviteOpen);
   return (
     <>
@@ -80,6 +82,7 @@ function TableApp() {
       <LookPanel />
       <RenderJob />
       <Magnifier />
+      {rulesOpen && <RulesPanel />}
       {helpOpen && <Help />}
       <Tour />
     </>

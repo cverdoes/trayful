@@ -40,6 +40,7 @@ Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename t
 - **Score sheets** for roll-and-write games are pieces whose spots have `mode: stamp` (boxes to tick with a stamp it `accepts`) or `mode: text` (boxes to write in). Stamps are components with `is: stamp` and only a `face`; they are never put in the inventory, since any number can be pressed.
 - **Setups** (`setups/*.yaml`) are how a new table starts; see [Setups](#setups) below.
 - **Taking things out of the box** that a setup still uses, such as a deck it deals from, is refused and names the setups. Ask the person, then call `set_inventory` (or `remove_type`) again with `fromSetups: true` to take those steps out of the setups in the same change.
+- **Rules and player aids** are Markdown files in `rules/`, which players read in a panel beside the table. `write_rules` starts one from its `#` heading or replaces one (`file`), and `delete_rules` deletes one. Raw HTML shows as text, and images only come from the project folder (see `trayful://docs/reference/rules.md`).
 - **The rest of the manifest** (`trayful.yaml`) has no tools. Edit it as a file when the project folder is in your workspace, then run `validate_project`, or tell the person what to add.
 
 ### Setups
@@ -61,7 +62,7 @@ See [recipes.md](recipes.md) for worked examples: a deck from a tiled image, a s
 
 ## Playing
 
-1. Start with `describe_table`. It lists every pile and piece with its position, every drop area with its free spots, your hand and how many cards the others hold. `query_objects` gives the same as JSON, filtered by type, field values, region or what is inside a stack.
+1. If the project has rules, read them first with `read_rules` and play by them; Trayful enforces none. Then start with `describe_table`. It lists every pile and piece with its position, every drop area with its free spots, your hand and how many cards the others hold. `query_objects` gives the same as JSON, filtered by type, field values, region or what is inside a stack.
 2. Move with `move`, `draw`, `deal`, `take`, `stack`, `flip`, `rotate`, `roll`, `set_counter`, `shuffle`, `layout` and `lock`. Aim at spots by name rather than coordinates when the board has them. On score sheets, `mark` presses a stamp onto a stamp spot or writes text on a text spot (`at: sheet.1/boxes/4`), and `erase` clears one; `describe_table` lists what each spot holds.
 3. A table may have surfaces besides the Centre, such as one per player: separate play spaces with their own positions, shown side by side. Everyone sees them all; hands stay the only private place. `describe_table` lists them and says which surface each object lies on (pass `surface` to describe just one). Give `move`, `draw`, `deal` and `take` a `surface` with a position, or `to: surface:<id>` for free room there; a drop area already says where. `add_surface`, `edit_surface` and `remove_surface` change them, and `sit` seats a player at a seat surface. `color` (a project colour name or CSS colour) tints a surface's tile and chip. `snapshot { surface }` pictures one surface (default: the Centre). A setup can list `surfaces` and put things there with a step's `surface`.
 4. `reset_table` starts over from the setup the table was made from, and can be undone. `get_history` shows what people did since you last looked.

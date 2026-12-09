@@ -116,6 +116,11 @@ const TOPICS = [
     about: 'Separate play spaces on one table, `surface:<id>` targets, seats.',
   },
   {
+    title: 'Rules and player aids',
+    file: 'rules.md',
+    about: 'Markdown files players read at the table, and what they can show.',
+  },
+  {
     title: 'Validation errors',
     file: 'validation.md',
     about: 'How problems are reported, and what the common ones mean.',

@@ -76,7 +76,8 @@ function registerProjectResources(server: McpServer, ctx: ToolContext): void {
     }),
     {
       title: 'Project',
-      description: 'A project manifest, its component types, decks, setups and what is in the box.',
+      description:
+        'A project manifest, its component types, decks, setups, rules documents (read_rules reads them) and what is in the box.',
       mimeType: 'application/json',
     },
     (uri, vars) => {
@@ -86,6 +87,7 @@ function registerProjectResources(server: McpServer, ctx: ToolContext): void {
         types: Object.keys(project.types),
         decks: project.decks,
         setups: Object.keys(project.setups),
+        rules: project.rules.map(({ file, title }) => ({ file, title })),
         components: project.components.map((c) => ({ id: c.id, type: c.type, deck: c.deck })),
       });
     },

@@ -1,6 +1,7 @@
 // What loading a project produces: its components, what is in the box, and its setups.
 import type { Assets } from '../components/component.js';
 import type { Diagnostic } from '../diagnostics.js';
+import type { RulesDoc } from './rules.js';
 import type { NormalizedField } from '../components/fields.js';
 import type { ComponentType, ManifestFile, Scalar, SetupFile } from '../schemas/index.js';
 
@@ -41,6 +42,8 @@ export interface ResolvedProject {
   decks: Record<string, string[]>;
   /** Setup name (file name without extension, or its `name`) to setup. */
   setups: Record<string, ResolvedSetup>;
+  /** Rules and player aids, in the order the manifest lists them. */
+  rules: RulesDoc[];
 }
 
 export interface LoadResult {

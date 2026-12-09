@@ -11,6 +11,7 @@ import { esc, inline, link, markdown, type Page } from './html.js';
 import { pagePath } from './links.js';
 import { DOC_SECTIONS, type DocPage, type DocSection, type Model } from './model.js';
 import { sourceUrl } from './pages-code.js';
+import { withoutCode } from '../markdown.js';
 
 const DOCS = 'docs';
 
@@ -70,7 +71,7 @@ function docHref(model: Model, page: DocPage, href: string): string {
 /** The repository paths of the pictures the docs and the landing page show. */
 function docImages(model: Model): string[] {
   const images = model.docs.flatMap((page) =>
-    [...page.markdown.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].flatMap(
+    [...withoutCode(page.markdown).matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].flatMap(
       (m) => inRepository(page, m[1]!)?.file ?? [],
     ),
   );

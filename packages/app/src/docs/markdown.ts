@@ -55,7 +55,7 @@ export function docHtml(markdown: string, file: string): string {
 }
 
 /** Text made safe to put in HTML, in an attribute or between tags. */
-function escapeAttribute(text: string): string {
+export function escapeAttribute(text: string): string {
   return text
     .replace(/&/g, '&amp;')
     .replace(/"/g, '&quot;')

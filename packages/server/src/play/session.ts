@@ -10,7 +10,6 @@ import {
   type Command,
   type PlayerInfo,
   hasSurface,
-  setupSummaries,
   startOver,
   type NewTableOptions,
   syncTable,
@@ -21,7 +20,7 @@ import {
   type ProjectView,
   type ServerMessage,
 } from '@trayful/core';
-import { formatDiagnostic, kitColors, loadProject, type ResolvedProject } from '@trayful/formats';
+import { formatDiagnostic, loadProject, type ResolvedProject } from '@trayful/formats';
 import { AgentPace } from './pace.js';
 import * as activities from './activity.js';
 import { errorReply } from './errors.js';
@@ -30,7 +29,7 @@ import { Looking } from './looking.js';
 import { Pointing } from './pointing.js';
 import { PictureRequests, SnapshotError } from './pictures.js';
 import { AGENT_PLAYER, isHost, tableKey, type PlayerDirectory } from './players.js';
-import { componentsOf } from './playtest.js';
+import { projectView } from './projectView.js';
 import { PlaytestRecorder } from './playtestRecorder.js';
 import { PromptBoard } from './prompts.js';
 import { rosterOf } from './roster.js';
@@ -220,19 +219,8 @@ export class TableSession {
   }
 
   view(): ProjectView {
-    return {
-      project: projectId(this.project),
-      version: this.version,
-      name: this.project.manifest.name,
-      table: this.tableName,
-      assets: this.project.assets,
-      playerColors: kitColors(this.project.manifest),
-      legacy: this.project.legacy,
-      setups: setupSummaries(this.project),
-      ...(this.project.manifest.setup ? { setup: this.project.manifest.setup } : {}),
-      // Strip loader bookkeeping; clients only need the type definitions.
-      types: componentsOf(this.project),
-    };
+    const at = { id: projectId(this.project), version: this.version, table: this.tableName };
+    return projectView(this.project, at);
   }
 
   /** The table as one player may see it, with the pieces of theirs that changed name. */

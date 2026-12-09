@@ -20,7 +20,7 @@ import { Menu } from '../ui/Menu';
 /**
  * The bar along the top. From left to right: the project and the switch to the
  * designer (for the host), the table and who is at it, what can be done with the
- * selected pieces, then undo and the recent moves, fit, help and a menu for the less
+ * selected pieces, then undo and the recent moves, the rules, fit, help and a menu for the less
  * frequent things.
  */
 export function Toolbar() {
@@ -49,6 +49,7 @@ export function Toolbar() {
       <SelectionButtons />
       <HistoryButtons />
       <div className="group" data-tour="help">
+        <RulesButton />
         <IconButton
           icon="fit"
           label="Fit the table to the window"
@@ -64,6 +65,22 @@ export function Toolbar() {
         <MoreActions />
       </div>
     </header>
+  );
+}
+
+/** Opens the rules and player aids beside the table, when the project has any. */
+function RulesButton() {
+  const has = useStore((s) => (s.view?.rules.length ?? 0) > 0);
+  const open = useStore((s) => s.rulesOpen);
+  if (!has) return null;
+  return (
+    <IconButton
+      icon="book"
+      label="Rules"
+      title="Rules and player aids"
+      aria-pressed={open}
+      onClick={() => useStore.setState({ rulesOpen: !open })}
+    />
   );
 }
 

@@ -337,6 +337,58 @@ button:disabled {
   outline-offset: 2px;
 }
 
+/* The rules beside the table: a column down the right under the toolbar, which stays
+   open while people play. On a phone it takes the whole width. */
+.rules-panel {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(420px, 100vw);
+  border-left: 1px solid var(--tf-outline);
+  background: var(--tf-surface-raised);
+  color: var(--tf-text);
+  box-shadow: var(--tf-shadow-overlay);
+  z-index: 15;
+}
+
+.rules-panel-head {
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-2);
+  padding: var(--tf-space-2) var(--tf-space-3);
+  border-bottom: 1px solid var(--tf-outline);
+}
+
+.rules-panel-head h2,
+.rules-panel-head select {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--tf-text-md);
+}
+
+.rules-panel-head select {
+  height: var(--tf-control-md);
+  padding: 0 var(--tf-space-2);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-sm);
+  background: var(--tf-control);
+  color: var(--tf-text);
+  font-family: inherit;
+}
+
+.rules-panel .rules-text {
+  overflow-y: auto;
+  padding: 0 var(--tf-space-4) var(--tf-space-5);
+}
+
+.rules-panel a {
+  color: var(--tf-focus);
+}
+
 /* Where the notices sit: an error above the middle of the hand, news by its left end. */
 .toast {
   position: fixed;
@@ -1553,6 +1605,41 @@ ol.design-layers {
 .design-types .project-files-none {
   margin: 0 var(--tf-space-2) var(--tf-space-2);
   font-size: var(--tf-text-sm);
+}
+
+/* The Rules page: the documents on the left, and the one shown as Markdown beside
+   how players see it. On a narrow screen the preview goes under the text. */
+.designer.rules {
+  grid-template-columns: 232px 1fr;
+  background: var(--tf-surface);
+}
+
+.rules-edit {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--tf-space-4);
+  min-height: 0;
+}
+
+.rules-preview {
+  overflow-y: auto;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--tf-space-3);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-md);
+}
+
+@media (max-width: 900px) {
+  .rules-edit {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+.rules-text img {
+  max-width: 100%;
 }
 
 /* The Tray: the component list on the left, and the page across the rest: a
