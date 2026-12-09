@@ -34,14 +34,18 @@ export async function table(
   project = 'harvest-moon',
   name = 'table-1',
 ): Promise<TableState> {
+  console.log(`[diag ${new Date().toISOString()}] table() connect`);
   const { client } = await agent(new URL(page.url()).origin);
+  console.log(`[diag ${new Date().toISOString()}] table() read`);
   try {
     const result = await client.readResource({
       uri: `trayful://project/${project}/tables/${name}/state`,
     });
     return JSON.parse((result.contents[0] as { text: string }).text) as TableState;
   } finally {
+    console.log(`[diag ${new Date().toISOString()}] table() close`);
     await client.close();
+    console.log(`[diag ${new Date().toISOString()}] table() closed`);
   }
 }
 
