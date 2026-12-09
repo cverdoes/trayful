@@ -36,6 +36,7 @@ In Claude Desktop the same goes in `claude_desktop_config.json`:
 
 | Tools                                                                                                         | What they do                                       |
 | ------------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `read_rules`                                                                                                  | Read the project's rules and player aids           |
 | `describe_table`, `query_objects`, `snapshot`                                                                 | Read the table as text or JSON, or as a PNG image  |
 | `move`, `flip`, `rotate`, `stack`, `draw`, `deal`, `take`, `layout`, `shuffle`, `roll`, `set_counter`, `lock` | Play, the same moves people make                   |
 | `undo`, `redo`, `get_history`, `reset_table`                                                                  | Its own undo, the history, and a fresh table       |
@@ -63,6 +64,7 @@ Trayful also serves a [skill](../../skills/trayful/SKILL.md) that teaches agents
 | `list_setups`, `read_setup`, `create_setup`, `write_setup`                       | See the setups, and read, write or change one as YAML                      |
 | `preview_setup`                                                                  | What a setup lays out for a number of players, without setting up a table  |
 | `rename_setup`, `delete_setup`, `set_default_setup`                              | Rename or delete a setup, and choose the one new tables start from         |
+| `write_rules`, `delete_rules`                                                    | Write, change or delete the rules and player aids, as Markdown             |
 | `migrate_project`                                                                | Rewrite a `trayful/1` project in the current file format                   |
 | `upsert_type`, `rename_type`, `remove_type`, `set_inventory`, `add_asset`        | Change components, what is in the box, and artwork                         |
 | `render_component`                                                               | A picture of one component, as people will see it                          |

@@ -28,13 +28,13 @@ Move your score marker along the track each time you gain or lose grain.
 
 ## Cards
 
-| Card       | Cost | Does                                       |
-| ---------- | ---- | ------------------------------------------ |
-| Harvest    | 1    | Gain 2 grain.                              |
-| Plough     | 1    | Prepare a field for planting.              |
-| Raid       | 2    | Steal 1 grain from a neighbour.            |
-| Market Day | 2    | Sell up to 3 grain for 1 coin each.        |
-| Storm      | 3    | Every player discards 1 grain.             |
+| Card       | Cost | Does                                |
+| ---------- | ---- | ----------------------------------- |
+| Harvest    | 1    | Gain 2 grain.                       |
+| Plough     | 1    | Prepare a field for planting.       |
+| Raid       | 2    | Steal 1 grain from a neighbour.     |
+| Market Day | 2    | Sell up to 3 grain for 1 coin each. |
+| Storm      | 3    | Every player discards 1 grain.      |
 
 ## End of the game
 

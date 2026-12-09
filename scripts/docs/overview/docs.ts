@@ -67,10 +67,14 @@ function docHref(model: Model, page: DocPage, href: string): string {
   return sourceUrl(model, found.file) + found.hash;
 }
 
+/** Markdown without its code, where an image is only an example of how to write one. */
+const withoutCode = (markdown: string) =>
+  markdown.replace(/^```[\s\S]*?^```/gm, '').replace(/`[^`\n]*`/g, '');
+
 /** The repository paths of the pictures the docs and the landing page show. */
 function docImages(model: Model): string[] {
   const images = model.docs.flatMap((page) =>
-    [...page.markdown.matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].flatMap(
+    [...withoutCode(page.markdown).matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g)].flatMap(
       (m) => inRepository(page, m[1]!)?.file ?? [],
     ),
   );
