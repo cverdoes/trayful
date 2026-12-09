@@ -16,6 +16,21 @@ import {
 import type { PlayerDirectory } from './players.js';
 
 /**
+ * Throws when a player may not make a command: it names a piece out of their reach or
+ * an unknown player, or seats someone they may not.
+ */
+export function checkCommand(
+  state: TableState,
+  players: PlayerDirectory | undefined,
+  command: unknown,
+  player: string | undefined,
+): void {
+  checkReach(state, players, command, player);
+  checkSeating(state, players, command, player);
+  checkTurnPlayers(players, command);
+}
+
+/**
  * Throws when a command names a piece out of the player's reach, or an unknown player.
  * Pieces in other players' hands are out of reach; stand-in ids must be swapped for
  * real ones first.
@@ -81,8 +96,23 @@ export function checkSeating(
   if (self !== player) throw new CommandError('Only the host can seat or unseat someone else.');
 }
 
+/** Throws when a `setTurn` command names someone who is not a player here. */
+export function checkTurnPlayers(players: PlayerDirectory | undefined, value: unknown): void {
+  if (!players || !isCommand(value, 'setTurn')) return;
+  const { player, order } = value as { player?: unknown; order?: unknown };
+  const named: unknown[] = [player, ...(Array.isArray(order) ? (order as unknown[]) : [])];
+  for (const id of named) {
+    if (typeof id === 'string' && !players.get(id))
+      throw new CommandError(`There is no player "${id}".`);
+  }
+}
+
+function isCommand(value: unknown, type: string): boolean {
+  return !!value && typeof value === 'object' && (value as { type?: unknown }).type === type;
+}
+
 function isSit(value: unknown): value is { type: 'sit'; surface: string; player?: string } {
-  return !!value && typeof value === 'object' && (value as { type?: unknown }).type === 'sit';
+  return isCommand(value, 'sit');
 }
 
 /** Every piece or place a prompt names: what may be picked, what it points at, what glows. */

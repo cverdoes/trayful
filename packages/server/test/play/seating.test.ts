@@ -1,7 +1,7 @@
 import type { TableState } from '@trayful/core';
 import { describe, expect, it } from 'vitest';
 import type { Player, PlayerDirectory } from '../../src/play/players.js';
-import { checkSeating } from '../../src/play/reach.js';
+import { checkSeating, checkTurnPlayers } from '../../src/play/reach.js';
 
 const player = (id: string, role: Player['role']): Player => ({
   id,
@@ -51,5 +51,17 @@ describe('who may seat whom', () => {
   it('refuses a player nobody knows, and ignores other commands', () => {
     expect(check({ surface: 'blue', player: 'zed' }, 'host')).toThrow('no player "zed"');
     expect(() => checkSeating(table, players, { type: 'flip', ids: [] }, 'ann')).not.toThrow();
+  });
+});
+
+describe('whose turn it can be', () => {
+  it('names only players this Trayful knows', () => {
+    const turn = (command: object) => () =>
+      checkTurnPlayers(players, { type: 'setTurn', ...command });
+    expect(turn({ player: 'bo', order: ['ann', 'claude'] })).not.toThrow();
+    expect(turn({ player: 'zed' })).toThrow('no player "zed"');
+    expect(turn({ order: ['ann', 'zed'] })).toThrow('no player "zed"');
+    expect(() => checkTurnPlayers(undefined, { type: 'setTurn', player: 'zed' })).not.toThrow();
+    expect(() => checkTurnPlayers(players, { type: 'endTurn' })).not.toThrow();
   });
 });

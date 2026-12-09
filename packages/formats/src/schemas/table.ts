@@ -118,6 +118,25 @@ export const TableSetup = z
   })
   .meta({ id: 'TableSetup', description: 'The setup a table was made from.' });
 
+export const TableTurn = z
+  .strictObject({
+    round: z.int().positive().describe('The round, counting from 1.'),
+    player: Slug.optional().describe(
+      "Id of the player whose turn it is. Left out, it is everyone's turn, for a round people play at the same time.",
+    ),
+    order: z
+      .array(Slug)
+      .optional()
+      .describe(
+        'Who takes turns, in order, while nobody sits at a seat. Once anyone sits, turns go round the seats in their order instead.',
+      ),
+  })
+  .meta({
+    id: 'TableTurn',
+    description:
+      'Whose turn it is, and the round. Only a reminder: anyone can still move at any time.',
+  });
+
 export const TableFile = z
   .strictObject({
     format: z.literal(TABLE_FORMAT).describe(`File format version, \`${TABLE_FORMAT}\`.`),
@@ -136,6 +155,9 @@ export const TableFile = z
       .describe(
         `Surfaces in the order their tiles show. The Centre (\`${CENTRE}\`) comes first and is there even when not listed; list it only to rename it.`,
       ),
+    turn: TableTurn.optional().describe(
+      'Whose turn it is, once someone started keeping turns at the table. Missing: nobody keeps turns.',
+    ),
     objects: z
       .array(z.union([PieceObject, StackObject]))
       .describe('Every piece and stack, sorted by id.'),
@@ -149,6 +171,7 @@ export const TableFile = z
 export type Mark = z.infer<typeof Mark>;
 export type Surface = z.infer<typeof Surface>;
 export type TableSetup = z.infer<typeof TableSetup>;
+export type TableTurn = z.infer<typeof TableTurn>;
 export type PieceObject = z.infer<typeof PieceObject>;
 export type StackObject = z.infer<typeof StackObject>;
 export type TableFile = z.infer<typeof TableFile>;

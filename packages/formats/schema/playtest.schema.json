@@ -214,6 +214,35 @@
       "additionalProperties": false,
       "description": "A separate play space on the table, with its own positions. Everyone sees every surface."
     },
+    "TableTurn": {
+      "type": "object",
+      "properties": {
+        "round": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "description": "The round, counting from 1."
+        },
+        "player": {
+          "description": "Id of the player whose turn it is. Left out, it is everyone's turn, for a round people play at the same time.",
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "order": {
+          "description": "Who takes turns, in order, while nobody sits at a seat. Once anyone sits, turns go round the seats in their order instead.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          }
+        }
+      },
+      "required": [
+        "round"
+      ],
+      "additionalProperties": false,
+      "description": "Whose turn it is, and the round. Only a reminder: anyone can still move at any time."
+    },
     "PieceObject": {
       "type": "object",
       "properties": {
@@ -479,6 +508,10 @@
           "items": {
             "$ref": "#/$defs/Surface"
           }
+        },
+        "turn": {
+          "description": "Whose turn it is, once someone started keeping turns at the table. Missing: nobody keeps turns.",
+          "$ref": "#/$defs/TableTurn"
         },
         "objects": {
           "type": "array",
