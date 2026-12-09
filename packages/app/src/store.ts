@@ -128,6 +128,8 @@ interface TrayfulStore {
   redrawKey: number;
   shiftDown: boolean;
   helpOpen: boolean;
+  /** Whether the rules and player aids are open beside the table. */
+  rulesOpen: boolean;
   /** Whether pieces dropped at a free spot land on a 10 mm grid, as this browser remembers. */
   softGrid: boolean;
   /** While dragging: the snap spots the dragged piece could go to, and the one it would snap to. */
@@ -177,6 +179,7 @@ export const useStore = create<TrayfulStore>((set, get) => ({
   redrawKey: 0,
   shiftDown: false,
   helpOpen: false,
+  rulesOpen: false,
   softGrid: loadSoftGrid(),
   viewports: {},
   pulses: {},
