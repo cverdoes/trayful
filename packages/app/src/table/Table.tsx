@@ -1,6 +1,6 @@
 import { surfacesOf, type TableObject } from '@trayful/core';
 import type Konva from 'konva';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Layer, Rect, Stage } from 'react-konva';
 import { TableDrag } from './drag';
 import { doubleClickCommand, handDropCommands, inBox, type Vec } from './drops';
@@ -19,6 +19,7 @@ import { ChipRow } from './ChipRow';
 import { hasSurfaces, surfaceColor, tilesFor, type Tile } from './surfaces';
 import { BagBadges, PieceView, SnapHints, StackView, type Click } from './TableObjects';
 import { toggleFocus } from './tiles';
+import { turnSeat } from '../turns/turns';
 import { fitTile, toWorld, viewportOf, zoomAt } from './viewport';
 import { Icon } from '../ui/Icon';
 
@@ -63,9 +64,10 @@ function SurfaceTile({
   const pointer = useHover(drag.nodes, stage);
   useTouch(surface, drag.nodes, stage);
   const color = useSurfaceColor(surface);
+  const turn = useTurnColor(surface);
   return (
     <div
-      className={`surface-tile${framed ? ' framed' : ''}${target ? ' drop-target' : ''}`}
+      className={`surface-tile${framed ? ' framed' : ''}${target ? ' drop-target' : ''}${turn ? ' turn' : ''}`}
       data-surface={surface}
       style={{
         left: box.x,
@@ -73,6 +75,7 @@ function SurfaceTile({
         width: box.width,
         height: box.height,
         ...(framed && color ? { boxShadow: `inset 0 0 0 3px ${color}` } : {}),
+        ...(turn ? ({ '--turn-color': turn } as CSSProperties) : {}),
       }}
       onDragOver={(e) => {
         if (e.dataTransfer.types.includes(HAND_DRAG)) e.preventDefault();
@@ -146,6 +149,14 @@ function TileLabel({ surface, color }: Readonly<{ surface: string; color?: strin
       </button>
     </div>
   );
+}
+
+/** On the seat of the player whose turn it is: their colour, to ring the tile with. */
+function useTurnColor(surface: string): string | undefined {
+  return useStore((s) => {
+    if (!s.table || turnSeat(s.table) !== surface) return undefined;
+    return s.players.find((p) => p.id === s.table?.turn?.player)?.color ?? 'var(--tf-text-muted)';
+  });
 }
 
 /** The colour a surface's tile is framed with, if it has one. */

@@ -42,6 +42,12 @@ A table can also have [surfaces](../reference/surfaces.md): separate play spaces
 
 ![Harvest Moon with a farm for each player: the village board in a large tile on the left, the red and green farms in tiles on the right, and a chip for each surface under the toolbar](../../.github/readme/surfaces.png)
 
+## Turns
+
+Trayful can keep track of whose turn it is, as a reminder for everyone at the table. Pick **Start turns** in the toolbar's **More** menu: a chip in the toolbar then says the round and whose turn it is, such as "Round 3 · Ben", and the seat of the player whose turn it is gets a ring in their colour. The player whose turn it is gets an **End turn** button beside the chip, which passes the turn to the next player and starts a new round after the last. Turns go round the seats in their order; at a table without seats, they go round the people who were at the table when turns started.
+
+The chip is a menu anyone can use: end the turn for someone who forgot, make it another player's turn (for a snake draft, or someone taking an extra turn), make it everyone's turn for a round people play at the same time, start the next round, or stop keeping turns. Turns never stop anyone moving: anyone can still move any piece at any time, and changing the turn can be undone like any move. In a [playtest](#playtests) every turn is written to the log.
+
 ## Options
 
 Options for `trayful play`, after the folder:
