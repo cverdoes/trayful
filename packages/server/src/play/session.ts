@@ -34,7 +34,7 @@ import { componentsOf } from './playtest.js';
 import { PlaytestRecorder } from './playtestRecorder.js';
 import { PromptBoard } from './prompts.js';
 import { rosterOf } from './roster.js';
-import { checkPromptReach, checkReach, checkSeating, promptAsSeenBy } from './reach.js';
+import { checkCommand, checkPromptReach, promptAsSeenBy } from './reach.js';
 import { SetupWatch } from './setupWatch.js';
 import {
   ProjectLoadError,
@@ -136,10 +136,8 @@ export class TableSession {
       const player = this.activity?.player;
       const actor = player && !this.seesEverything(player) ? player : undefined;
       const renamed = this.aliases.follow(change, state, before, actor);
-      if (this.activity) {
-        const text = activities.landedText(this.activity.text, change.command, state);
-        this.activity = { ...this.activity, text, from: activities.originsOf(before, state) };
-      }
+      if (this.activity)
+        this.activity = activities.landed(this.activity, { before, state, change }, this.players);
       const changed = activities.changedEvent(this.activity, change.kind, before, state);
       const event = this.events.push({ ...changed, revision: this.revision });
       this.playtests.changed(event, change.command, state);
@@ -321,8 +319,7 @@ export class TableSession {
 
   /** Throws when a command names a piece out of the player's reach, or an unknown player. */
   checkReach(command: unknown, player: string | undefined): void {
-    checkReach(this.engine.state, this.players, command, player);
-    checkSeating(this.engine.state, this.players, command, player);
+    checkCommand(this.engine.state, this.players, command, player);
   }
 
   /** Who is at this table: everyone watching, holding pieces, or who has acted here, and `also`. */

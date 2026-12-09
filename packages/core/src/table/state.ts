@@ -10,6 +10,7 @@ import {
   CENTRE,
   type Surface,
   type TableSetup,
+  type TableTurn,
   type Vec2,
 } from '@trayful/formats/browser';
 
@@ -27,6 +28,8 @@ export interface TableState {
   setup?: TableSetup | false;
   /** The surfaces besides the Centre, and the Centre when renamed; see `surfacesOf`. */
   surfaces?: readonly Surface[];
+  /** Whose turn it is, once someone keeps turns; only a reminder, never a rule. */
+  turn?: TableTurn;
   objects: Readonly<Record<string, TableObject>>;
 }
 
@@ -94,6 +97,7 @@ export function toTableFile(state: TableState): TableFile {
     rng: state.rng,
     ...(state.setup === undefined ? {} : { setup: state.setup }),
     ...(state.surfaces?.length ? { surfaces: [...state.surfaces] } : {}),
+    ...(state.turn ? { turn: state.turn } : {}),
     objects: Object.values(state.objects).sort((a, b) => byCodeUnit(a.id, b.id)),
   };
 }

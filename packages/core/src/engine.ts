@@ -153,7 +153,7 @@ export class TableEngine {
   private unchangedSince(entry: HistoryEntry, side: 'before' | 'after'): boolean {
     if (this.current === entry[side]) return true;
     const expected = entry[side].objects;
-    if (surfacesChanged(entry) && this.current.surfaces !== entry[side].surfaces) return false;
+    if (wholeChanged(entry).some((key) => this.current[key] !== entry[side][key])) return false;
     return changedIds(entry).every((id) => this.current.objects[id] === expected[id]);
   }
 
@@ -172,11 +172,17 @@ export class TableEngine {
       if (target[id]) objects[id] = target[id];
       else removeObject(objects, id);
     }
-    const state: TableState = { ...this.current, objects };
-    if (surfacesChanged(entry)) {
-      if (entry[to].surfaces) state.surfaces = entry[to].surfaces;
-      else delete state.surfaces;
-    }
+    const changed = wholeChanged(entry);
+    const whole = <K extends Whole>(key: K) =>
+      (changed.includes(key) ? entry[to] : this.current)[key];
+    const state: TableState = {
+      ...this.current,
+      surfaces: whole('surfaces'),
+      turn: whole('turn'),
+      objects,
+    };
+    if (!state.surfaces) delete state.surfaces;
+    if (!state.turn) delete state.turn;
     return state;
   }
 
@@ -185,12 +191,16 @@ export class TableEngine {
   }
 }
 
+/** The parts of a table that count as one thing each: the list of surfaces, and the turn. */
+const WHOLE = ['surfaces', 'turn'] as const;
+type Whole = (typeof WHOLE)[number];
+
 /**
- * Whether a step changed the list of surfaces. The list counts as one thing: undoing
- * a change to it is refused once anyone has changed it since.
+ * The parts of a table, counted as one thing each, that a step changed. Undoing a
+ * change to one is refused once anyone has changed it since.
  */
-function surfacesChanged({ before, after }: HistoryEntry): boolean {
-  return before.surfaces !== after.surfaces;
+function wholeChanged({ before, after }: HistoryEntry): Whole[] {
+  return WHOLE.filter((key) => before[key] !== after[key]);
 }
 
 /** Ids of the objects a step added, removed or changed. */

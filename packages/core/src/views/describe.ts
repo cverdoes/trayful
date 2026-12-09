@@ -21,7 +21,7 @@ import {
   type TableState,
 } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
-import { overviewLines, setupLines, surfaceLines } from './overview.js';
+import { overviewLines, setupLines, surfaceLines, turnLines } from './overview.js';
 
 /**
  * Readable views of a table for agents. Face-down cards keep their secrets:
@@ -198,7 +198,11 @@ export function describeTable(
     .filter(shown)
     .map((o) => summarize(state, catalog, o, options.reveal));
   const hands = handLines(state, catalog, options.viewer);
-  const surfaces = [...setupLines(state, surface), ...surfaceLines(state, surface)];
+  const surfaces = [
+    ...setupLines(state, surface),
+    ...turnLines(state, surface, options.viewer),
+    ...surfaceLines(state, surface),
+  ];
   if (summaries.length === 0) {
     const empty =
       surface === undefined ? `Table "${state.table}" is empty.` : `Surface "${surface}" is empty.`;

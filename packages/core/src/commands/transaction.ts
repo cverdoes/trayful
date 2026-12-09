@@ -3,6 +3,7 @@ import {
   seatOfHand,
   takesMarks,
   type Surface,
+  type TableTurn,
   type Vec2,
 } from '@trayful/formats/browser';
 import { roomIn, roomOn } from '../placement/room.js';
@@ -63,6 +64,8 @@ export class Transaction {
   private readonly objects: Record<string, TableObject>;
   private rng: number;
   private surfaceList: readonly Surface[] | undefined;
+  /** Whose turn it is; see `TableState.turn`. */
+  turn: TableTurn | undefined;
 
   constructor(
     private readonly state: TableState,
@@ -71,6 +74,7 @@ export class Transaction {
     this.objects = { ...state.objects };
     this.rng = state.rng;
     this.surfaceList = state.surfaces;
+    this.turn = state.turn;
   }
 
   commit(): TableState {
@@ -86,9 +90,11 @@ export class Transaction {
       ...this.state,
       rng: this.rng,
       surfaces: this.surfaceList,
+      turn: this.turn,
       objects: this.objects,
     };
     if (!next.surfaces?.length) delete next.surfaces;
+    if (!next.turn) delete next.turn;
     return next;
   }
 
@@ -120,7 +126,7 @@ export class Transaction {
 
   /** The table as it stands in this transaction. */
   current(): TableState {
-    return { ...this.state, surfaces: this.surfaceList, objects: this.objects };
+    return { ...this.state, surfaces: this.surfaceList, turn: this.turn, objects: this.objects };
   }
 
   /** The surfaces besides the Centre, as the table lists them now. */
