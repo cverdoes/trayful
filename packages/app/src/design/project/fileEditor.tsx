@@ -1,5 +1,6 @@
 // One project file open as text: loaded from the server, edited in the browser, and
 // saved whole when the host presses Save. The Project and Rules pages both edit files so.
+// It is part of those pages, moved out to share, and is tested with them in the browser.
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import type { StatusTone } from '../../ui/Status';
