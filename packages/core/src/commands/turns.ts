@@ -1,3 +1,4 @@
+// Commands that keep turns: pass the turn on, say whose it is, or stop keeping them.
 import { Slug } from '@trayful/formats/browser';
 import { turnAfter, turnOrder, type TableTurn } from '../table/turns.js';
 import { CommandError, type Transaction } from './transaction.js';
