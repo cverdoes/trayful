@@ -94,5 +94,11 @@ describe('MCP turn tools', () => {
     expect(reading.timeline.map((e) => e.text)).toEqual(
       expect.arrayContaining(["Round 1: Claude's turn", "Round 1: Ann's turn", 'Turns stopped']),
     );
+    const moves = (await call('read_playtest', { id: playtests[0]!.id, moves: true })).json() as {
+      timeline: { text: string }[];
+    };
+    const texts = moves.timeline.map((e) => e.text);
+    expect(texts).toContain('Claude passed the turn to Ann, round 1');
+    expect(texts).not.toContain("Round 1: Ann's turn");
   });
 });

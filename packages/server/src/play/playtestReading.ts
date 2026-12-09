@@ -131,7 +131,10 @@ export async function listPlaytests(
   return { playtests, ...(unreadable.length ? { unreadable } : {}) };
 }
 
-/** One log, by id. Without `moves`, the timeline leaves out the changes to the table. */
+/**
+ * One log, by id. Without `moves`, the timeline leaves out the changes to the table and
+ * says instead when the turn passed.
+ */
 export async function readPlaytestLog(
   projectDir: string,
   id: string,
@@ -144,7 +147,8 @@ export async function readPlaytestLog(
   const timeline = lines.flatMap((line): TimelineEntry[] => {
     if (line.kind === 'change') step++;
     const text = textOf(line);
-    if (!text || (!moves && line.kind === 'change')) return [];
+    // A change of turn says whose it is now, so the turn's own line only stands in for it without moves.
+    if (!text || line.kind === (moves ? 'turn' : 'change')) return [];
     return [{ at: line.at, kind: line.kind, text, step }];
   });
   return { ...summarize(id, lines), timeline, questions: answersOf(lines) };
