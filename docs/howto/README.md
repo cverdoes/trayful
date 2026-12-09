@@ -12,6 +12,7 @@ Short guides for the things you do most when building a prototype. Each one star
 | [Use your own images](your-own-images.md)                     | Put artwork on cards, boards and dice, including tiled sheets    |
 | [Design components in the browser](design-components.md)      | Build cards and pieces by clicking, with a live preview          |
 | [Write a setup](write-a-setup.md)                             | Have every new table laid out and dealt for you                  |
+| [Write the rules and player aids](rules-and-player-aids.md)   | Give players the rules and a turn summary to read at the table   |
 | [Let an agent build components](agent-builds-components.md)   | Design cards together with an AI agent, live on the table        |
 | [Use Trayful from your game's repository](game-repository.md) | Keep the prototype next to your rules and let your agent use it  |
 | [Print and play](print-and-play.md)                           | Print your components at real size to cut out                    |
