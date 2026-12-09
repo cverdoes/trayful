@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Stack } from '@trayful/core';
-import { DECK, freshTable, inviteGuest, screen, table } from './helpers.js';
+import { DECK, freshTable, inviteGuest, openTable, screen, table } from './helpers.js';
 
 /** The header a tunnel adds: a browser sending it is elsewhere, not on the host's computer. */
 const THROUGH_A_TUNNEL = { 'x-forwarded-for': '203.0.113.9' };
@@ -160,4 +160,28 @@ test('a guest on a new browser gets their hand back once the host recognises the
   await expect(anna.locator('.hand-card')).toHaveCount(1);
   expect((await seen(anna)).me).toBe('anna');
   await context.close();
+});
+
+test('a full table keeps the buttons on the right of the bar in reach', async ({
+  page,
+  browser,
+}) => {
+  await openTable(page);
+  const bob = await inviteGuest(page, browser, 'Bob');
+  const charlotte = await inviteGuest(page, browser, 'Charlotte');
+  // Whose turn it is, and the offer to record a playtest, take room in the bar too.
+  await page.getByRole('button', { name: 'More' }).click();
+  await page.getByRole('menuitem', { name: 'Start turns' }).click();
+  await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Record playtest?' })).toBeVisible();
+
+  // The players give way instead, and scroll.
+  const width = page.viewportSize()!.width;
+  for (const name of ['Undo', 'Rules', 'Help', 'More']) {
+    const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;
+    expect(box.x + box.width, `${name} is in the window`).toBeLessThanOrEqual(width);
+  }
+  await page.screenshot({ path: 'test-results/players-full-bar.png' });
+  await bob.context.close();
+  await charlotte.context.close();
 });
