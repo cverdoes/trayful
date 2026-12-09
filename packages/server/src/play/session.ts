@@ -141,6 +141,8 @@ export class TableSession {
       const changed = activities.changedEvent(this.activity, change.kind, before, state);
       const event = this.events.push({ ...changed, revision: this.revision });
       this.playtests.changed(event, change.command, state);
+      const turn = activities.turnEvent(before, state, this.players);
+      if (turn) this.events.push(turn);
       before = state;
       for (const [listener, viewer] of this.listeners) {
         listener(this.stateMessage(viewer, viewer === actor ? renamed : undefined));

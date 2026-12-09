@@ -100,7 +100,7 @@ export class Playtest {
   });
 
   private constructor(private readonly table: PlaytestTable) {
-    this.stopListening = table.events.listen((event) => this.presence(event));
+    this.stopListening = table.events.listen((event) => this.heard(event));
   }
 
   /** Starts recording a table. The log is written as soon as its first line is ready. */
@@ -310,7 +310,20 @@ export class Playtest {
     }
   }
 
-  private presence(event: TableEvent): void {
+  /** Records a new turn, as the feed told of it. */
+  private turned({ at, round, player, name }: Extract<TableEvent, { kind: 'turn' }>): void {
+    const line: PlaytestLine = {
+      kind: 'turn',
+      at,
+      ...(round === undefined ? {} : { round }),
+      ...(player === undefined ? {} : { player, name: name ?? player }),
+    };
+    this.queue(() => this.append(line));
+  }
+
+  /** Records who comes and goes, and each new turn. */
+  private heard(event: TableEvent): void {
+    if (event.kind === 'turn') return this.turned(event);
     if (event.kind !== 'joined' && event.kind !== 'left') return;
     const { kind, at, player } = event;
     this.took.add(player);

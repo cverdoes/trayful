@@ -6,7 +6,7 @@ A playtest log records one sitting at a table, from Start to End: every change, 
 
 ## Lines
 
-Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestNote](#playtestnote), [PlaytestQuestions](#playtestquestions), [PlaytestAnswer](#playtestanswer), [PlaytestPresence](#playtestpresence), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
+Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestNote](#playtestnote), [PlaytestQuestions](#playtestquestions), [PlaytestAnswer](#playtestanswer), [PlaytestPresence](#playtestpresence), [PlaytestTurn](#playtestturn), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
 
 ## PlaytestStart
 
@@ -528,6 +528,18 @@ A player joining or leaving.
 | `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
 | `player` | text | yes | Id of the player. |
 | `name` | text | yes | Name of the player, as people saw it at the time. |
+
+## PlaytestTurn
+
+A new turn, as people at the table saw it.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `kind` | `"turn"` | yes | Whose turn it is changed, or people stopped keeping turns. |
+| `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
+| `round` | whole number > 0 |  | The round now. Left out when people stopped keeping turns. |
+| `player` | text |  | Whose turn it is now; left out for everyone's turn. |
+| `name` | text |  | Name of the player, as people saw it at the time. |
 
 ## PlaytestProjectChanged
 

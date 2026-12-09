@@ -11,6 +11,7 @@ import { registerSkills, SKILL_URI } from './skills.js';
 import { registerStarters } from './starters.js';
 import { registerSurfaceTools } from './surfaces.js';
 import { registerTableTools } from './tables.js';
+import { registerTurnTools } from './turns.js';
 import { AGENT_PLAYER } from '../play/players.js';
 import { packagedVersion } from '../shipped/resources.js';
 import type { GitLink } from '../git/link.js';
@@ -59,6 +60,7 @@ export function createMcpServer(workspace: Workspace, options: McpOptions = {}):
   registerReadingTools(server, ctx);
   registerPlayTools(server, ctx);
   registerSurfaceTools(server, ctx);
+  registerTurnTools(server, ctx);
   registerTableTools(server, ctx);
   registerPromptTools(server, ctx);
   registerPlaytestTools(server, ctx);

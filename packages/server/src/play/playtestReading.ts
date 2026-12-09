@@ -3,6 +3,7 @@
 // reading a log never gives away a hidden card.
 import type { PlaytestLine } from '@trayful/formats';
 import { PlaytestError, playtestFiles, readPlaytest, startOf } from './playtestFiles.js';
+import { turnSummary, type TurnSummary } from './playtestTurns.js';
 
 /** A playtest at a glance, for lists. */
 export interface PlaytestSummary {
@@ -28,6 +29,8 @@ export interface PlaytestSummary {
   answers: number;
   /** The average answer to the first rating question, to one decimal, once anyone answered it. */
   rating?: number;
+  /** How turns went, when anyone kept turns: rounds, and each player's turns and waits. */
+  turns?: TurnSummary;
 }
 
 export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestSummary {
@@ -39,6 +42,7 @@ export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestS
     const name = 'name' in line ? line.name : undefined;
     if (name) players.add(name);
   }
+  const turns = turnSummary(lines);
   return {
     id,
     table: start.table,
@@ -53,6 +57,7 @@ export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestS
     notes: lines.filter((line) => line.kind === 'note').length,
     projectChanges: lines.filter((line) => line.kind === 'project-changed').length,
     ...answersAtAGlance(lines),
+    ...(turns ? { turns } : {}),
   };
 }
 
@@ -155,6 +160,8 @@ function textOf(line: PlaytestLine): string | undefined {
     case 'joined':
     case 'left':
       return `${line.name} ${line.kind}`;
+    case 'turn':
+      return turnText(line);
     case 'project-changed':
       return projectChangeText(Object.keys(line.components), line.removed);
     case 'questions':
@@ -166,6 +173,11 @@ function textOf(line: PlaytestLine): string | undefined {
     default:
       return undefined;
   }
+}
+
+function turnText(line: Extract<PlaytestLine, { kind: 'turn' }>): string {
+  if (line.round === undefined) return 'Turns stopped';
+  return `Round ${line.round}: ${line.name ? `${line.name}'s` : "everyone's"} turn`;
 }
 
 function projectChangeText(changed: string[], removed: string[] = []): string {

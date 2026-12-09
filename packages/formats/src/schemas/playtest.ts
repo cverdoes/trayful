@@ -138,6 +138,20 @@ export const PlaytestPresence = z
   })
   .meta({ id: 'PlaytestPresence', description: 'A player joining or leaving.' });
 
+export const PlaytestTurn = z
+  .strictObject({
+    kind: z.literal('turn').describe('Whose turn it is changed, or people stopped keeping turns.'),
+    at: At,
+    round: z
+      .int()
+      .positive()
+      .optional()
+      .describe('The round now. Left out when people stopped keeping turns.'),
+    player: Player.optional().describe("Whose turn it is now; left out for everyone's turn."),
+    name: PlayerName.optional(),
+  })
+  .meta({ id: 'PlaytestTurn', description: 'A new turn, as people at the table saw it.' });
+
 export const PlaytestProjectChanged = z
   .strictObject({
     kind: z
@@ -186,6 +200,7 @@ export const PlaytestLine = z
     PlaytestQuestions,
     PlaytestAnswer,
     PlaytestPresence,
+    PlaytestTurn,
     PlaytestProjectChanged,
     PlaytestResumed,
     PlaytestEnd,
