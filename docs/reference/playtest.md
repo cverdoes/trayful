@@ -6,7 +6,7 @@ A playtest log records one sitting at a table, from Start to End: every change, 
 
 ## Lines
 
-Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestNote](#playtestnote), [PlaytestQuestions](#playtestquestions), [PlaytestAnswer](#playtestanswer), [PlaytestPresence](#playtestpresence), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
+Each line is one of: [PlaytestStart](#playteststart), [PlaytestChange](#playtestchange), [PlaytestNote](#playtestnote), [PlaytestQuestions](#playtestquestions), [PlaytestAnswer](#playtestanswer), [PlaytestPresence](#playtestpresence), [PlaytestTurn](#playtestturn), [PlaytestProjectChanged](#playtestprojectchanged), [PlaytestResumed](#playtestresumed), [PlaytestEnd](#playtestend).
 
 ## PlaytestStart
 
@@ -74,6 +74,16 @@ A separate play space on the table, with its own positions. Everyone sees every 
 | `seat` | true or false |  | Whether a player can sit here. |
 | `color` | text |  | Colour of its tile frame and chip: a name from the assets file's colours, such as `red`, or a CSS colour such as `#c5523a`. |
 | `player` | text |  | Id of the player sitting here, on a seat. Pattern: `^[a-z0-9][a-z0-9-]*$`. |
+
+## TableTurn
+
+Whose turn it is, and the round. Only a reminder: anyone can still move at any time.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `round` | whole number > 0 | yes | The round, counting from 1. |
+| `player` | text |  | Id of the player whose turn it is. Left out, it is everyone's turn, for a round people play at the same time. Pattern: `^[a-z0-9][a-z0-9-]*$`. |
+| `order` | list of text |  | Who takes turns, in order, while nobody sits at a seat. Once anyone sits, turns go round the seats in their order instead. |
 
 ## PieceObject
 
@@ -152,6 +162,7 @@ A saved table. Written by Trayful; not meant to be edited by hand.
 | `rng` | whole number | yes | Current random generator state, so shuffles and rolls replay exactly. |
 | `setup` | [TableSetup](#tablesetup) or `false` |  | The setup the table was made from, so **Start over** sets it up the same way, or `false` when it was laid out in rows instead of the project's setup. Missing: start over from the manifest's `setup`. |
 | `surfaces` | list of [Surface](#surface) |  | Surfaces in the order their tiles show. The Centre (`centre`) comes first and is there even when not listed; list it only to rename it. |
+| `turn` | [TableTurn](#tableturn) |  | Whose turn it is, once someone started keeping turns at the table. Missing: nobody keeps turns. |
 | `objects` | list of [PieceObject](#pieceobject) or [StackObject](#stackobject) | yes | Every piece and stack, sorted by id. |
 
 ## Component
@@ -517,6 +528,18 @@ A player joining or leaving.
 | `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
 | `player` | text | yes | Id of the player. |
 | `name` | text | yes | Name of the player, as people saw it at the time. |
+
+## PlaytestTurn
+
+A new turn, as people at the table saw it.
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `kind` | `"turn"` | yes | Whose turn it is changed, or people stopped keeping turns. |
+| `at` | text | yes | When it happened, as an ISO 8601 time in UTC. |
+| `round` | whole number > 0 |  | The round now. Left out when people stopped keeping turns. |
+| `player` | text |  | Whose turn it is now; left out for everyone's turn. |
+| `name` | text |  | Name of the player, as people saw it at the time. |
 
 ## PlaytestProjectChanged
 

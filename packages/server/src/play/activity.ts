@@ -8,11 +8,13 @@ import {
   type Activity,
   type Aliases,
   type Command,
+  type EventBody,
   type HistoryStep,
   type Listener,
   type Motion,
   type TableView,
 } from '@trayful/core';
+import type { PlayerDirectory } from './players.js';
 
 /** A few words on what a command did, for people watching. Never names a piece. */
 export function activityText(
@@ -70,6 +72,12 @@ export function activityText(
       return `removed surface ${command.id}`;
     case 'sit':
       return sitText(command, whose);
+    case 'endTurn':
+      return 'ended a turn';
+    case 'setTurn':
+      return 'set whose turn it is';
+    case 'stopTurns':
+      return 'stopped keeping turns';
     default:
       return 'changed the table';
   }
@@ -77,13 +85,64 @@ export function activityText(
 
 /**
  * The words for a change once it has landed: a roll says what came up, unless the die
- * is hidden from someone, such as in a hand or a bag.
+ * is hidden from someone, such as in a hand or a bag; a turn says whose it is now, by
+ * the `name` people know them by.
  */
-export function landedText(text: string, command: HistoryStep, state: TableState): string {
+export function landedText(
+  text: string,
+  command: HistoryStep,
+  state: TableState,
+  name: (player: string) => string = (player) => player,
+): string {
+  if ((command.type === 'endTurn' || command.type === 'setTurn') && state.turn) {
+    const { player, round } = state.turn;
+    if (command.type === 'setTurn')
+      return `made it ${player === undefined ? 'everyone' : name(player)}'s turn, round ${round}`;
+    return player === undefined
+      ? `started round ${round}`
+      : `passed the turn to ${name(player)}, round ${round}`;
+  }
   if (command.type !== 'roll') return text;
   const die = state.objects[command.id];
   if (die?.kind !== 'piece' || die.value === undefined || isHidden(die, undefined)) return text;
   return `rolled ${die.value}`;
+}
+
+/**
+ * An activity once its change has landed: in the words for what landed, by the names
+ * `players` know people by, and with where pieces came from.
+ */
+export function landed(
+  activity: Activity,
+  {
+    before,
+    state,
+    change,
+  }: { before: TableState; state: TableState; change: { command: HistoryStep } },
+  players: PlayerDirectory | undefined,
+): Activity {
+  const text = landedText(activity.text, change.command, state, (id) => nameOf(players, id));
+  return { ...activity, text, from: originsOf(before, state) };
+}
+
+/** The event feed's entry for a change of turn, if the change made one. */
+export function turnEvent(
+  before: TableState,
+  state: TableState,
+  players: PlayerDirectory | undefined,
+): EventBody | undefined {
+  if (before.turn === state.turn) return undefined;
+  const { round, player } = state.turn ?? {};
+  return {
+    kind: 'turn',
+    ...(round === undefined ? {} : { round }),
+    ...(player === undefined ? {} : { player, name: nameOf(players, player) }),
+  };
+}
+
+/** A player's name as people know it, or their id for someone the directory does not know. */
+function nameOf(players: PlayerDirectory | undefined, id: string): string {
+  return players?.get(id)?.name ?? id;
 }
 
 /** Who sat down or stood up where. `whose` says `their` for the player who acted. */

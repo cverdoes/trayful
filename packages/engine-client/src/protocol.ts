@@ -76,6 +76,16 @@ export interface Surface {
   player?: string;
 }
 
+/** Whose turn it is, and the round. Only a reminder: nobody is stopped from moving. */
+export interface TableTurn {
+  /** Counting from 1. */
+  round: number;
+  /** Whose turn it is; left out, it is everyone's. */
+  player?: string;
+  /** Who takes turns while nobody sits at a seat. */
+  order?: string[];
+}
+
 /** The table as the engine may see it. */
 export interface TableView {
   format: 'trayful/1';
@@ -85,6 +95,8 @@ export interface TableView {
   rng: number;
   /** The surfaces besides the Centre, in tile order; the Centre is listed only when renamed. */
   surfaces?: readonly Surface[];
+  /** Whose turn it is, once someone keeps turns. */
+  turn?: TableTurn;
   objects: Readonly<Record<string, TableObject>>;
   /** How many pieces each player holds, by player id. */
   hands: Record<string, number>;
@@ -151,7 +163,16 @@ export type Command =
       after?: string;
     }
   | { type: 'removeSurface'; id: string; to?: string }
-  | { type: 'sit'; surface: string; player?: string };
+  | { type: 'sit'; surface: string; player?: string }
+  | { type: 'endTurn' }
+  | {
+      type: 'setTurn';
+      player?: string;
+      everyone?: boolean;
+      round?: number;
+      order?: string[];
+    }
+  | { type: 'stopTurns' };
 
 export type PromptKind = 'message' | 'confirm' | 'choice' | 'pick' | 'place' | 'number' | 'text';
 
@@ -201,6 +222,8 @@ export type TableEvent = { seq: number; at: string } & (
   | { kind: 'answered'; prompt: string; player: string; answer: PromptAnswer }
   | { kind: 'prompt-closed'; prompt: string; reason: 'answered' | 'cancelled' | 'expired' }
   | { kind: 'joined' | 'left'; player: string }
+  /** Whose turn it is now; without a `round`, nobody keeps turns now. */
+  | { kind: 'turn'; round?: number; player?: string; name?: string }
 );
 
 /** Someone at the table. */

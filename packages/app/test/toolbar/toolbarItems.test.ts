@@ -1,4 +1,4 @@
-import type { ProjectView } from '@trayful/core';
+import type { Command, ProjectView, TableView } from '@trayful/core';
 import { describe, expect, it } from 'vitest';
 import { useStore } from '../../src/store';
 import { moreItems, selectionButtons } from '../../src/toolbar/toolbarItems';
@@ -54,6 +54,26 @@ describe('moreItems', () => {
       ['Start over…', undefined],
       ['Take the tour', true],
     ]);
+  });
+
+  it('offers anyone to start keeping turns, until someone does', () => {
+    const sent: Command[] = [];
+    const table: TableView = {
+      format: 'trayful/1',
+      table: 't',
+      seed: 0,
+      rng: 0,
+      objects: {},
+      hands: {},
+      bags: {},
+    };
+    useStore.setState({ table, players: [], command: (c) => sent.push(c) });
+    const start = moreItems(view, false).find((i) => i.label === 'Start turns');
+    start!.onSelect();
+    expect(sent).toEqual([{ type: 'setTurn', round: 1 }]);
+    useStore.setState({ table: { ...table, turn: { round: 1 } } });
+    expect(moreItems(view, false).map((i) => i.label)).not.toContain('Start turns');
+    useStore.setState({ table: undefined });
   });
 
   it('turns the grid on and off, and says so', () => {

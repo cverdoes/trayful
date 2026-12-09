@@ -6,6 +6,7 @@ import { flip, roll, rotate, setValue } from './pieces.js';
 import { deal, draw, layout, order, shuffle, stack, take } from './piles.js';
 import { settle } from './settle.js';
 import { addSurface, editSurface, removeSurface, sit } from './surfaces.js';
+import { endTurn, setTurn, stopTurns } from './turns.js';
 import type { Catalog, TableState } from '../table/state.js';
 import { CommandError, Transaction, unique, type Target } from './transaction.js';
 
@@ -122,7 +123,26 @@ export type Command =
   /** Remove a surface; what lies on it goes to the surface `to`. Never the Centre. */
   | { type: 'removeSurface'; id: string; to?: string }
   /** Sit a player at a seat, or stand whoever sits there up when `player` is left out. */
-  | { type: 'sit'; surface: string; player?: string };
+  | { type: 'sit'; surface: string; player?: string }
+  /**
+   * Pass the turn on: to the next player in turn order (seat order, or the table's
+   * list while nobody sits), starting a new round after the last; for everyone's
+   * turn, start the next round. Turns are a reminder: they never refuse a move.
+   */
+  | { type: 'endTurn' }
+  /**
+   * Say whose turn it is (`player`, or `everyone`) and which `round`, starting turns
+   * when nobody keeps them. `order` is who takes turns while nobody sits at a seat.
+   */
+  | {
+      type: 'setTurn';
+      player?: string;
+      everyone?: boolean;
+      round?: number;
+      order?: string[];
+    }
+  /** Stop keeping turns at the table. */
+  | { type: 'stopTurns' };
 
 export type CommandType = Command['type'];
 
@@ -190,6 +210,15 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       break;
     case 'sit':
       sit(tx, command.surface, command.player);
+      break;
+    case 'endTurn':
+      endTurn(tx);
+      break;
+    case 'setTurn':
+      setTurn(tx, command);
+      break;
+    case 'stopTurns':
+      stopTurns(tx);
       break;
     default:
       throw new CommandError(`Unknown command "${(command as { type: string }).type}".`);

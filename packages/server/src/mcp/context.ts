@@ -54,6 +54,7 @@ export function toolContext(workspace: Workspace, files: readonly string[] = [])
       changed,
       ...(removed.length ? { removed } : {}),
       ...(before.surfaces === after.surfaces ? {} : { surfaces: surfacesOf(after) }),
+      ...(before.turn === after.turn ? {} : { turn: after.turn ?? null }),
     });
   };
 

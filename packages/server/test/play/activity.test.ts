@@ -40,6 +40,9 @@ describe('activityText', () => {
       [{ type: 'removeSurface', id: 'red', to: 'centre' }, 'removed surface red'],
       [{ type: 'sit', surface: 'red', player: 'bo' }, 'seated a player at red'],
       [{ type: 'sit', surface: 'red' }, 'stood someone up from red'],
+      [{ type: 'endTurn' }, 'ended a turn'],
+      [{ type: 'setTurn', player: 'bo' }, 'set whose turn it is'],
+      [{ type: 'stopTurns' }, 'stopped keeping turns'],
       [{ type: 'other' } as unknown as Command, 'changed the table'],
     ];
     for (const [command, text] of cases) expect(activityText(command)).toBe(text);
@@ -88,6 +91,26 @@ describe('landedText', () => {
       'flipped 1 piece',
     );
     expect(landedText('rolled', { type: 'roll', id: 'gone' }, die({}))).toBe('rolled');
+  });
+});
+
+describe('the words for a turn', () => {
+  const at = (turn: TableState['turn']) => ({ objects: {}, turn }) as unknown as TableState;
+  const name = (id: string) => id.toUpperCase();
+
+  it('says whose turn it is now, by name, and the round', () => {
+    expect(
+      landedText('ended a turn', { type: 'endTurn' }, at({ round: 2, player: 'bo' }), name),
+    ).toBe('passed the turn to BO, round 2');
+    expect(landedText('ended a turn', { type: 'endTurn' }, at({ round: 3 }), name)).toBe(
+      'started round 3',
+    );
+    expect(landedText('set', { type: 'setTurn' }, at({ round: 1, player: 'ann' }), name)).toBe(
+      "made it ANN's turn, round 1",
+    );
+    expect(landedText('set', { type: 'setTurn', everyone: true }, at({ round: 4 }))).toBe(
+      "made it everyone's turn, round 4",
+    );
   });
 });
 

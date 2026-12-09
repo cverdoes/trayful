@@ -8,6 +8,7 @@ import { RecentMoves } from './RecentMoves';
 import { useStore } from '../store';
 import { RepositoryChip } from '../repository/RepositoryChip';
 import { TableMenu } from './TableMenu';
+import { TurnChip } from '../turns/TurnChip';
 import { countForSeated } from './playerCount';
 import { SeatedNudge } from './SeatedNudge';
 import { moreItems, selectionButtons, type ButtonProps } from './toolbarItems';
@@ -33,6 +34,7 @@ export function Toolbar() {
         <TableMenu />
         {host && <RepositoryChip />}
         <PlaytestChip />
+        <TurnChip />
         <PlaytestNudge />
         <SeatedNudge />
         <span
@@ -184,6 +186,8 @@ function MoreActions() {
   const host = useStore((s) => s.me?.host ?? false);
   const recording = useStore((s) => !!s.playtest);
   const seated = useStore((s) => s.view && s.table && countForSeated(s.view, s.table));
+  // The menu offers to start turns only while nobody keeps them.
+  useStore((s) => !!s.table?.turn);
   return (
     <Menu
       label="More"

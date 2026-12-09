@@ -1,7 +1,9 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { z } from 'zod';
 import type { PromptStatus } from '../play/prompts.js';
+import type { FeedPage } from '@trayful/core';
 import { playersFor } from '../play/engines.js';
+import { AGENT_PLAYER } from '../play/players.js';
 import { failure, text, type ToolContext } from './context.js';
 
 /** How long `wait_for_events` waits at most, so a tool call never hangs on a quiet table. */
@@ -142,8 +144,8 @@ function registerFollowing(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Wait for what happens next',
       description: [
-        'What happened at the table since `since`: moves (`changed`, with who and a few words; undo and redo too), prompt answers (`answered`), prompts closing, and players joining or leaving. Returns as soon as there is something, or after `seconds` with nothing.',
-        'Pass the `next` it answers as `since` next time to miss nothing. Without `since` it starts from now. Call describe_table when you need the whole table.',
+        'What happened at the table since `since`: moves (`changed`, with who and a few words; undo and redo too), prompt answers (`answered`), prompts closing, players joining or leaving, and whose turn it is now (`turn`). Returns as soon as there is something, or after `seconds` with nothing.',
+        'Pass the `next` it answers as `since` next time to miss nothing. Without `since` it starts from now. With `until: my-turn` it waits until it is your turn instead (at once if it is already), and says `yourTurn`. Call describe_table when you need the whole table.',
       ].join(' '),
       inputSchema: {
         since: z.number().int().min(0).optional().describe('The `next` of the previous call.'),
@@ -155,14 +157,45 @@ function registerFollowing(server: McpServer, ctx: ToolContext): void {
           .describe(
             `How long to wait for news, up to ${MAX_WAIT_SECONDS}. Default ${DEFAULT_WAIT_SECONDS}.`,
           ),
+        until: z
+          .enum(['news', 'my-turn'])
+          .optional()
+          .describe(
+            'What to wait for: the first `news` (default), or `my-turn`, gathering what happens until it is your turn.',
+          ),
       },
       annotations: { readOnlyHint: true },
     },
-    async ({ since, seconds }) => {
-      const page = await session().events.wait(since, (seconds ?? DEFAULT_WAIT_SECONDS) * 1000);
+    async ({ since, seconds, until }) => {
+      const ms = (seconds ?? DEFAULT_WAIT_SECONDS) * 1000;
+      const page =
+        until === 'my-turn'
+          ? await untilMyTurn(ctx, since, ms)
+          : await session().events.wait(since, ms);
       return text(JSON.stringify(page));
     },
   );
+}
+
+/**
+ * Waits up to `ms` for it to be the agent's turn, and gives everything that happened
+ * since `since` meanwhile, with whether it is the agent's turn now.
+ */
+async function untilMyTurn(
+  ctx: ToolContext,
+  since: number | undefined,
+  ms: number,
+): Promise<FeedPage & { yourTurn: boolean }> {
+  const deadline = Date.now() + ms;
+  const events = ctx.session().events;
+  const mine = () => ctx.engine().state.turn?.player === AGENT_PLAYER;
+  let page = events.since(since ?? events.since().next);
+  const seen = [...page.events];
+  while (!mine() && Date.now() < deadline) {
+    page = await events.wait(page.next, deadline - Date.now());
+    seen.push(...page.events);
+  }
+  return { ...page, events: seen, yourTurn: mine() };
 }
 
 /** Waits up to `seconds` for a prompt to close, and gives its status then. */

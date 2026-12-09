@@ -2,6 +2,7 @@
 import { boundsOf } from '../table/layout.js';
 import type { Catalog, TableState } from '../table/state.js';
 import { CENTRE, objectsOn, surfacesOf } from '../table/surfaces.js';
+import { turnOrder } from '../table/turns.js';
 
 /** An object being described: its id, and its surface when not the Centre. */
 interface Placed {
@@ -14,6 +15,20 @@ export function setupLines(state: TableState, only: string | undefined): string[
   if (only !== undefined || !state.setup || state.setup.players === undefined) return [];
   const { name, players } = state.setup;
   return [`Set up with "${name}" for ${players} ${players === 1 ? 'player' : 'players'}.`];
+}
+
+/** Whose turn it is, when anyone keeps turns, said to `viewer` as theirs when it is. */
+export function turnLines(state: TableState, only: string | undefined, viewer?: string): string[] {
+  const { turn } = state;
+  if (only !== undefined || !turn) return [];
+  let whose = "everyone's turn";
+  if (turn.player === viewer && viewer !== undefined) whose = 'your turn';
+  else if (turn.player !== undefined) whose = `${turn.player}'s turn`;
+  const order = turnOrder(state);
+  return [
+    `Round ${turn.round}, ${whose}. Turns are a reminder only: anyone may move at any time.` +
+      (order.length ? ` Turn order: ${order.join(', ')}.` : ''),
+  ];
 }
 
 /**

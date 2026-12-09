@@ -2218,6 +2218,12 @@ ol.design-layers {
   background: var(--tf-selected);
 }
 
+/* The seat of the player whose turn it is, ringed in their colour. */
+.surface-tile.turn {
+  outline: 3px solid var(--turn-color, var(--tf-text-muted));
+  outline-offset: 2px;
+}
+
 /* Where pieces dragged off another surface would land. */
 .chip-group.drop-target,
 .surface-tile.drop-target {
@@ -2448,6 +2454,12 @@ ol.design-layers {
   margin: 0;
 }
 
+/* Each player's turns and waits, under the rounds a playtest reached. */
+.playtest-turns {
+  margin: var(--tf-space-1) 0 0;
+  padding-left: var(--tf-space-4);
+}
+
 /* The players' answers to the questions at the end, a question at a time. */
 .playtest-answers h4 {
   display: flex;
@@ -2659,6 +2671,21 @@ ol.design-layers {
   .playtest-chip-label::before {
     animation: none;
   }
+}
+
+/* Whose turn it is, once someone keeps turns: a dot in their colour, and End turn for them. */
+.turn-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--tf-space-2);
+}
+
+.turn-chip .ui-menu > .ui-button::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--turn-color, var(--tf-text-muted));
 }
 
 /* The last few moves at the table, under the button beside undo and redo. */

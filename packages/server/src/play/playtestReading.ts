@@ -3,6 +3,7 @@
 // reading a log never gives away a hidden card.
 import type { PlaytestLine } from '@trayful/formats';
 import { PlaytestError, playtestFiles, readPlaytest, startOf } from './playtestFiles.js';
+import { turnSummary, type TurnSummary } from './playtestTurns.js';
 
 /** A playtest at a glance, for lists. */
 export interface PlaytestSummary {
@@ -28,6 +29,8 @@ export interface PlaytestSummary {
   answers: number;
   /** The average answer to the first rating question, to one decimal, once anyone answered it. */
   rating?: number;
+  /** How turns went, when anyone kept turns: rounds, and each player's turns and waits. */
+  turns?: TurnSummary;
 }
 
 export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestSummary {
@@ -39,6 +42,7 @@ export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestS
     const name = 'name' in line ? line.name : undefined;
     if (name) players.add(name);
   }
+  const turns = turnSummary(lines);
   return {
     id,
     table: start.table,
@@ -53,6 +57,7 @@ export function summarize(id: string, lines: readonly PlaytestLine[]): PlaytestS
     notes: lines.filter((line) => line.kind === 'note').length,
     projectChanges: lines.filter((line) => line.kind === 'project-changed').length,
     ...answersAtAGlance(lines),
+    ...(turns ? { turns } : {}),
   };
 }
 
@@ -126,7 +131,10 @@ export async function listPlaytests(
   return { playtests, ...(unreadable.length ? { unreadable } : {}) };
 }
 
-/** One log, by id. Without `moves`, the timeline leaves out the changes to the table. */
+/**
+ * One log, by id. Without `moves`, the timeline leaves out the changes to the table and
+ * says instead when the turn passed.
+ */
 export async function readPlaytestLog(
   projectDir: string,
   id: string,
@@ -139,7 +147,8 @@ export async function readPlaytestLog(
   const timeline = lines.flatMap((line): TimelineEntry[] => {
     if (line.kind === 'change') step++;
     const text = textOf(line);
-    if (!text || (!moves && line.kind === 'change')) return [];
+    // A change of turn says whose it is now, so the turn's own line only stands in for it without moves.
+    if (!text || line.kind === (moves ? 'turn' : 'change')) return [];
     return [{ at: line.at, kind: line.kind, text, step }];
   });
   return { ...summarize(id, lines), timeline, questions: answersOf(lines) };
@@ -155,6 +164,8 @@ function textOf(line: PlaytestLine): string | undefined {
     case 'joined':
     case 'left':
       return `${line.name} ${line.kind}`;
+    case 'turn':
+      return turnText(line);
     case 'project-changed':
       return projectChangeText(Object.keys(line.components), line.removed);
     case 'questions':
@@ -166,6 +177,11 @@ function textOf(line: PlaytestLine): string | undefined {
     default:
       return undefined;
   }
+}
+
+function turnText(line: Extract<PlaytestLine, { kind: 'turn' }>): string {
+  if (line.round === undefined) return 'Turns stopped';
+  return `Round ${line.round}: ${line.name ? `${line.name}'s` : "everyone's"} turn`;
 }
 
 function projectChangeText(changed: string[], removed: string[] = []): string {

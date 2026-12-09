@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { PlaytestReading } from '../../src/playtests/api';
-import { answerLines, duration, toMarkdown, versionOf } from '../../src/playtests/format';
+import {
+  answerLines,
+  duration,
+  roundsText,
+  toMarkdown,
+  turnLines,
+  versionOf,
+} from '../../src/playtests/format';
 
 const playtest: PlaytestReading = {
   id: '2026-11-30-table-1-1',
@@ -77,5 +84,25 @@ describe('playtests in words', () => {
   it('leave the answers out when no questions were asked', () => {
     expect(toMarkdown(playtest)).not.toContain('## Answers');
     expect(answerLines({ text: 'Q', answer: 'text', answers: [] })).toEqual(['No answers yet.']);
+  });
+
+  it('say how turns went: rounds, then each player’s turns and longest wait', () => {
+    const turns = {
+      rounds: 3,
+      players: [
+        { name: 'Anna', turns: 3, averageSeconds: 80, longestWaitSeconds: 120 },
+        { name: 'Bo', turns: 1, averageSeconds: 45 },
+      ],
+    };
+    expect(roundsText(turns)).toBe('3 rounds');
+    expect(roundsText({ rounds: 1, players: [] })).toBe('1 round');
+    expect(turnLines(turns)).toEqual([
+      'Anna: 3 turns, 1 min 20 s on average, waited up to 2 min',
+      'Bo: 1 turn, 45 s on average',
+    ]);
+    expect(toMarkdown({ ...playtest, turns })).toContain(
+      '- Turns: 3 rounds\n  - Anna: 3 turns, 1 min 20 s on average, waited up to 2 min\n',
+    );
+    expect(toMarkdown(playtest)).not.toContain('Turns');
   });
 });
