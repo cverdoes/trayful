@@ -83,8 +83,8 @@ body,
 /*
  * On the table the table and its players take what they need, the selected
  * pieces' actions take the rest, and the groups on the right never shrink, so
- * the menu stays in reach. A narrow window scrolls the actions rather than the
- * whole bar.
+ * the menu stays in reach. A narrow window scrolls the actions, then the
+ * players, rather than the whole bar.
  */
 .table-toolbar {
   overflow: visible;
@@ -92,10 +92,23 @@ body,
 
 .table-toolbar .table-and-players {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
+}
+
+.table-toolbar .table-and-players > * {
+  flex: none;
+}
+
+/* When the bar is full, the players give way and scroll, rather than push the menu out. */
+.table-toolbar .table-and-players > .players {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
 }
 
 /*
@@ -126,8 +139,9 @@ body,
 }
 
 .table-toolbar .selection {
-  /* As wide as its icons, so the menu of further actions follows right after them. */
-  flex: 0 1 auto;
+  /* As wide as its icons, so the menu of further actions follows right after them.
+     It gives way first, before the players. */
+  flex: 0 1000 auto;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: thin;
@@ -159,6 +173,13 @@ body,
 /* Leave room for the selection's actions: the modes show only their icons on the table. */
 @media (max-width: 1200px) {
   .table-toolbar .ui-mode-switch .ui-mode-label {
+    display: none;
+  }
+}
+
+/* Whose turn it is takes room too: below a wide window, the modes give theirs. */
+@media (max-width: 1600px) {
+  .table-toolbar:has(.turn-chip) .ui-mode-switch .ui-mode-label {
     display: none;
   }
 }
