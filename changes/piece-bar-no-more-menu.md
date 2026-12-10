@@ -1,0 +1,1 @@
+- The bar of piece actions shows every action that applies as a button of its own, **Deal…**, **Look…**, fanning a pile and locking too, rather than keeping some in a menu. A narrow window scrolls the row.

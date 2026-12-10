@@ -13,9 +13,9 @@ import { Menu } from '../ui/Menu';
 
 /**
  * What can be done with the selected objects. Only the actions that apply are
- * shown: the common ones as buttons, the rest in a menu after them. The buttons
- * say their names when the bar has room for them, and are only icons when it has
- * not. The help lists all of them with their keys.
+ * shown, all of them as buttons in a fixed order. They say their names when the
+ * bar has room for them, and are only icons when it has not; a narrow bar
+ * scrolls them. The help lists all of them with their keys.
  */
 export function PieceBar() {
   // Re-render when the table or selection changes, since they decide which actions apply.
@@ -24,36 +24,18 @@ export function PieceBar() {
   const selection = useStore((s) => s.selection);
   const buttons = selectionButtons(selectionActions());
   const open = selection.length > 0 && buttons.length > 0;
-  // The rare ones wait in the menu only beside common ones, so a lone Lock still shows.
-  const common = buttons.filter((button) => !button.rare);
-  const shown = common.length ? common : buttons;
-  const rare = common.length ? buttons.filter((button) => button.rare) : [];
   const bar = useRef<HTMLDivElement>(null);
-  const compact = useCompact(bar, `${shown.map((button) => button.label).join()}|${rare.length}`);
+  const compact = useCompact(bar, buttons.map((button) => button.label).join());
   const named = open && !compact;
   return (
     <div ref={bar} className={open ? 'piece-bar open' : 'piece-bar'} inert={!open}>
       {open && (
         <>
           <div className="selection" role="group" aria-label="Selected pieces">
-            {shown.map((button) => (
+            {buttons.map((button) => (
               <ToolButton key={button.label} named={named} {...button} />
             ))}
           </div>
-          {/* Outside the scrolling row of actions, so their lists are not cut off. */}
-          {rare.length > 0 && (
-            <Menu
-              label="More for the selection"
-              button={named ? { kind: 'secondary', text: 'More' } : { kind: 'icon', icon: 'down' }}
-              align="start"
-              items={rare.map((button) => ({
-                label: button.label,
-                icon: button.icon,
-                hint: tipOf(button),
-                onSelect: () => button.onClick?.(),
-              }))}
-            />
-          )}
           <ArrangeMenu named={named} />
           <SendTo named={named} />
           <span className="piece-bar-end">
