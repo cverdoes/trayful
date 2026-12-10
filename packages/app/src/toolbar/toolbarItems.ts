@@ -20,8 +20,6 @@ export interface ButtonProps {
   title?: string;
   keys?: string;
   icon: IconName;
-  /** Whether it is used now and then, so it waits in the menu of further actions. */
-  rare?: boolean;
   /** Without one the button is disabled. */
   onClick?: () => void;
 }
@@ -53,7 +51,6 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
       label: 'Deal…',
       title: "Deal cards from the pile into everyone's hands",
       icon: 'hand',
-      rare: true,
       onClick: actions.deal,
     },
     { label: 'Shuffle', keys: 'S', icon: 'shuffle', onClick: actions.shuffle },
@@ -62,7 +59,6 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
       title: 'Look through the pile without the others seeing the cards',
       keys: 'K',
       icon: 'eye',
-      rare: true,
       onClick: actions.look,
     },
     {
@@ -70,7 +66,6 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
       title: `${actions.layoutLabel} the pile`,
       keys: 'V',
       icon: actions.layoutLabel === 'Pile' ? 'layers' : 'fan',
-      rare: true,
       onClick: actions.layout,
     },
     { label: 'Roll', keys: 'R', icon: 'dice', onClick: actions.roll },
@@ -80,7 +75,6 @@ export function selectionButtons(actions: Actions): ButtonProps[] {
       label: actions.lockLabel,
       keys: 'L',
       icon: actions.lockLabel === 'Lock' ? 'lock' : 'unlock',
-      rare: true,
       onClick: actions.lock,
     },
   ];
