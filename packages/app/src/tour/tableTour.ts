@@ -29,10 +29,10 @@ const TABLE_STEPS: TourStep[] = [
       'Drag a piece to move it, and tap twice to flip a card or roll a die. Drag the empty table to pan, pinch to zoom, and press and hold to point.',
   },
   {
-    anchor: 'selection',
     title: 'What you can do with a piece',
-    text: 'Click a piece to select it, and what you can do with it shows here. Point at a button to see its key.',
-    touchText: 'Tap a piece to select it, and what you can do with it shows here.',
+    text: 'Click a piece to select it, and a bar of what you can do with it slides out under the toolbar. Point at a button to see its key.',
+    touchText:
+      'Tap a piece to select it, and a bar of what you can do with it slides out under the toolbar.',
   },
   {
     anchor: 'hand',

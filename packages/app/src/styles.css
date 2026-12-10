@@ -81,10 +81,9 @@ body,
 }
 
 /*
- * On the table the table and its players take what they need, the selected
- * pieces' actions take the rest, and the groups on the right never shrink, so
- * the menu stays in reach. A narrow window scrolls the actions, then the
- * players, rather than the whole bar.
+ * On the table the table and its players take what they need and the groups on
+ * the right never shrink, so the menu stays in reach. When the bar is full, the
+ * players give way and scroll, rather than the whole bar.
  */
 .table-toolbar {
   overflow: visible;
@@ -138,15 +137,6 @@ body,
   cursor: default;
 }
 
-.table-toolbar .selection {
-  /* As wide as its icons, so the menu of further actions follows right after them.
-     It gives way first, before the players. */
-  flex: 0 1000 auto;
-  min-width: 0;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-
 /* Undo and what follows keep to the right end of the bar. */
 .table-toolbar .history {
   margin-left: auto;
@@ -156,36 +146,26 @@ body,
   flex-shrink: 0;
 }
 
-.table-toolbar .selection .hint {
-  align-self: center;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--tf-text-sm);
-}
-
-.table-toolbar .group:not(.selection) {
+.table-toolbar .group {
   flex-shrink: 0;
   padding-left: var(--tf-space-3);
   border-left: 1px solid var(--tf-outline);
 }
 
-/* Leave room for the selection's actions: the modes show only their icons on the table. */
-@media (max-width: 1200px) {
-  .table-toolbar .ui-mode-switch .ui-mode-label {
-    display: none;
-  }
-}
-
-/* Whose turn it is takes room too: below a wide window, the modes give theirs. */
+/* Whose turn it is takes room: below a wide window, the modes show only their icons. */
 @media (max-width: 1600px) {
   .table-toolbar:has(.turn-chip) .ui-mode-switch .ui-mode-label {
     display: none;
   }
 }
 
-/* Narrow windows: players show as coloured dots (their names are in the tooltips). */
+/* Narrow windows: the modes show only their icons, and the players show as coloured
+   dots (their names are in the tooltips). */
 @media (max-width: 900px) {
+  .table-toolbar .ui-mode-switch .ui-mode-label {
+    display: none;
+  }
+
   .table-toolbar .players {
     gap: 4px;
     font-size: 0;
@@ -197,13 +177,85 @@ body,
 }
 
 @media (max-width: 640px) {
-  .mode-title strong,
-  .table-toolbar .selection .hint {
+  .mode-title strong {
     display: none;
   }
 
   .table-toolbar .table-menu {
     max-width: 100px;
+  }
+}
+
+/*
+ * What can be done with the selected pieces: a bar of its own that slides out from
+ * under the toolbar while pieces are selected. It is a lighter shade than the
+ * toolbar and lets the table show through, so it reads as second to it.
+ */
+:root {
+  --piece-bar-height: calc(var(--tf-control-md) + 2 * var(--tf-space-1));
+  --piece-bar-motion: 160ms ease-out;
+
+  /* Where the table's own controls start: under the toolbar, and the piece bar when it is out. */
+  --under-bars: 56px;
+}
+
+:root:has(.piece-bar.open) {
+  --under-bars: calc(56px + var(--piece-bar-height));
+}
+
+.piece-bar {
+  position: fixed;
+  top: 56px;
+  left: 0;
+  right: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  gap: var(--tf-space-1);
+  height: var(--piece-bar-height);
+  padding: 0 var(--tf-space-3);
+  border-bottom: 1px solid var(--tf-outline);
+  background: color-mix(in srgb, var(--tf-surface-raised) 82%, transparent);
+  backdrop-filter: blur(6px);
+  transform: translateY(-100%);
+  visibility: hidden;
+  transition:
+    transform var(--piece-bar-motion),
+    visibility 0s linear 160ms;
+}
+
+.piece-bar.open {
+  transform: none;
+  visibility: visible;
+  transition: transform var(--piece-bar-motion);
+}
+
+.piece-bar .selection {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--tf-space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.piece-bar .selection > button {
+  flex-shrink: 0;
+}
+
+/* Clearing the selection keeps to the right end of the bar. */
+.piece-bar-end {
+  flex: none;
+  margin-left: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .piece-bar,
+  .piece-bar.open,
+  .chip-row,
+  .rules-panel {
+    transition: none;
   }
 }
 
@@ -362,9 +414,10 @@ button:disabled {
    open while people play. On a phone it takes the whole width. */
 .rules-panel {
   position: fixed;
-  top: 56px;
+  top: var(--under-bars);
   right: 0;
   bottom: 0;
+  transition: top var(--piece-bar-motion);
   display: flex;
   flex-direction: column;
   width: min(420px, 100vw);
@@ -513,7 +566,7 @@ button:disabled {
 
 .problems {
   position: fixed;
-  top: 64px;
+  top: calc(var(--under-bars) + var(--tf-space-2));
   left: 50%;
   transform: translateX(-50%);
   max-width: min(720px, calc(100% - 32px));
@@ -524,7 +577,7 @@ button:disabled {
 
 .repository-conflict {
   position: fixed;
-  top: 64px;
+  top: calc(var(--under-bars) + var(--tf-space-2));
   left: 50%;
   transform: translateX(-50%);
   max-width: min(640px, calc(100% - 32px));
@@ -2190,10 +2243,11 @@ ol.design-layers {
   --chip-fill: color-mix(in srgb, var(--tf-surface-sunken) 75%, transparent);
 
   position: fixed;
-  top: 56px;
+  top: var(--under-bars);
   left: 0;
   right: 0;
   z-index: 9;
+  transition: top var(--piece-bar-motion);
   display: flex;
   align-items: center;
   gap: 6px;

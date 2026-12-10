@@ -97,7 +97,7 @@ test('the host switches between play and design without a reload, and finds both
 
 test('M switches modes, but is only a letter while the host types', async ({ page }) => {
   await page.goto(`/?project=${PROJECT}`);
-  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
   await page.keyboard.press('m');
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
   await expect(inspector.getByLabel('Id')).toBeVisible();
@@ -114,5 +114,5 @@ test('M switches modes, but is only a letter while the host types', async ({ pag
 
   await name.blur();
   await page.keyboard.press('m');
-  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
 });

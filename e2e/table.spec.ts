@@ -4,6 +4,32 @@ import { DECK, drag, freshTable, openTable, screen, table } from './helpers.js';
 
 test.beforeEach(async ({ baseURL }) => freshTable(baseURL!));
 
+test('the piece actions slide out under the toolbar while a piece is selected', async ({
+  page,
+}) => {
+  await openTable(page);
+  const actions = page.getByRole('group', { name: 'Selected pieces' });
+  await expect(actions).toBeHidden();
+
+  const deck = (await table(page)).objects[DECK] as Stack;
+  await drag(page, [deck.pos[0], deck.pos[1]], [deck.pos[0], deck.pos[1]]);
+  await expect(actions.getByRole('button', { name: 'Shuffle' })).toBeVisible();
+  // Under the toolbar, not in it.
+  const bar = (await page.locator('.table-toolbar').boundingBox())!;
+  await expect
+    .poll(async () => (await actions.boundingBox())!.y)
+    .toBeGreaterThanOrEqual(bar.y + bar.height);
+  await page.screenshot({ path: 'test-results/piece-bar.png' });
+
+  // Esc, or the cross at its end, puts it away again.
+  await page.keyboard.press('Escape');
+  await expect(actions).toBeHidden();
+  await drag(page, [deck.pos[0], deck.pos[1]], [deck.pos[0], deck.pos[1]]);
+  await page.getByRole('button', { name: 'Clear the selection' }).click();
+  await expect(actions).toBeHidden();
+  expect(await page.evaluate(() => window.__trayful!.store.getState().selection)).toEqual([]);
+});
+
 test('plays a hand: draw, flip, undo, shuffle and restack', async ({ page }) => {
   await openTable(page);
   await expect(page.locator('.toolbar')).toContainText('Harvest Moon');
@@ -83,7 +109,7 @@ test('plays a hand: draw, flip, undo, shuffle and restack', async ({ page }) => 
   await expect(magnifier).toBeHidden();
   expect(await page.evaluate(() => window.__trayful!.store.getState().selection)).toEqual([]);
 
-  // Shuffle the deck from the toolbar.
+  // Shuffle the deck from the bar of piece actions.
   const order = ((await table(page)).objects[DECK] as Stack).items;
   await drag(page, [deck.pos[0], deck.pos[1]], [deck.pos[0], deck.pos[1]]);
   await page.getByRole('button', { name: 'Shuffle' }).click();
