@@ -1,4 +1,4 @@
-// Draws the question that `confirm`, `ask` or `fill` has open.
+// Draws the question that `confirm`, `choose`, `ask` or `fill` has open.
 import { useState } from 'react';
 import { Button } from './Button';
 import { Dialog } from './Dialog';
@@ -17,10 +17,38 @@ import { Field } from './Field';
 export function DialogHost() {
   const open = useDialogs((s) => s.open);
   if (!open) return null;
-  return open.kind === 'confirm' ? (
-    <ConfirmDialog open={open} />
-  ) : (
-    <FormDialog key={open.question.title} open={open} />
+  if (open.kind === 'confirm') return <ConfirmDialog open={open} />;
+  if (open.kind === 'choice') return <ChoiceDialog open={open} />;
+  return <FormDialog key={open.question.title} open={open} />;
+}
+
+function ChoiceDialog({ open }: Readonly<{ open: Extract<OpenDialog, { kind: 'choice' }> }>) {
+  const { title, facts, text, options } = open.question;
+  return (
+    <Dialog
+      title={title}
+      size="sm"
+      onClose={() => open.answer(undefined)}
+      actions={options.map((option) => (
+        <Button
+          key={option.value}
+          variant={option.variant}
+          onClick={() => open.answer(option.value)}
+          data-focus={option.variant === 'primary' ? '' : undefined}
+        >
+          {option.label}
+        </Button>
+      ))}
+    >
+      {facts && facts.length > 0 && (
+        <ul className="ui-dialog-facts">
+          {facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      )}
+      {text && <p>{text}</p>}
+    </Dialog>
   );
 }
 

@@ -10,7 +10,7 @@ async function answer(reply: Answers | boolean | undefined): Promise<void> {
   await vi.waitFor(() => expect(useDialogs.getState().open).toBeDefined());
   const open = useDialogs.getState().open!;
   if (open.kind === 'form') open.answer(reply as Answers | undefined);
-  else open.answer(reply === true);
+  else if (open.kind === 'confirm') open.answer(reply === true);
 }
 
 function respond(...replies: [number, unknown][]) {

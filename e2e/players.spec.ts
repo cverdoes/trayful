@@ -189,7 +189,7 @@ test('a full table keeps the buttons on the right of the bar in reach', async ({
   }
   await page.screenshot({ path: 'test-results/players-full-bar.png' });
   await page.getByRole('button', { name: /^Recording/ }).click();
-  await page.getByRole('menuitem', { name: 'Discard recording…' }).click();
+  await page.getByRole('menuitem', { name: 'End playtest…' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
   await bob.context.close();
   await charlotte.context.close();

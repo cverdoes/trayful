@@ -1,4 +1,4 @@
-// Questions any code can put to the person in a dialog: a yes or no, a line of text, or a short form.
+// Questions any code can put to the person in a dialog: a yes or no, one of a few ways on, a line of text, or a short form.
 import { create } from 'zustand';
 
 /** A yes-or-no question. `action` names the button that says yes, such as "Delete". */
@@ -9,6 +9,24 @@ export interface Confirmation {
   action: string;
   /** Whether saying yes removes something, so the button warns. */
   danger?: boolean;
+}
+
+/** One button of a choice. */
+interface ChoiceOption {
+  value: string;
+  label: string;
+  /** How the button looks: the main way on, one that removes something, or a plain one. */
+  variant?: 'primary' | 'danger' | 'secondary';
+}
+
+/** A question with a few ways on, such as save, discard or go back, and facts to choose by. */
+export interface Choice {
+  title: string;
+  /** Short facts, shown as a list above the text. */
+  facts?: readonly string[];
+  text?: string;
+  /** The buttons along the bottom, the main one last. */
+  options: readonly ChoiceOption[];
 }
 
 /** A question answered with a line of text. */
@@ -85,6 +103,7 @@ export function settled(fields: readonly FormField[], typed: Answers): Answers {
 /** The question open now, and how its answer gets back to who asked. */
 export type OpenDialog =
   | { kind: 'confirm'; question: Confirmation; answer: (yes: boolean) => void }
+  | { kind: 'choice'; question: Choice; answer: (value: string | undefined) => void }
   | { kind: 'form'; question: Form; answer: (answers: Answers | undefined) => void };
 
 /** The question on screen, if any. `DialogHost` draws it. */
@@ -94,6 +113,13 @@ export const useDialogs = create<{ open?: OpenDialog }>(() => ({}));
 export function confirm(question: Confirmation): Promise<boolean> {
   return new Promise((resolve) => {
     show({ kind: 'confirm', question, answer: closing(resolve) });
+  });
+}
+
+/** Asks which of a few ways to go on. Closing the dialog gives nothing. */
+export function choose(question: Choice): Promise<string | undefined> {
+  return new Promise((resolve) => {
+    show({ kind: 'choice', question, answer: closing(resolve) });
   });
 }
 

@@ -69,8 +69,11 @@ test('players pass turns round the table, and anyone can still move', async ({ p
   await page.keyboard.press('Escape');
 
   // Throwing the recording away stops turns too; the table is freeform again.
-  await recording(page, 'Discard recording…');
-  await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
+  await recording(page, 'End playtest…');
+  const end = page.getByRole('dialog', { name: 'End this playtest?' });
+  await expect(end).toContainText('2 rounds, ');
+  await page.screenshot({ path: 'test-results/turns-end-dialog.png' });
+  await end.getByRole('button', { name: 'Discard' }).click();
   await expect(chip(page)).toHaveCount(0);
   await expect(chip(bob)).toHaveCount(0);
   await expect(page.locator('.playtest-chip')).toHaveCount(0);
@@ -88,7 +91,12 @@ test('the seat of the player whose turn it is gets a ring', async ({ page, baseU
   await page.screenshot({ path: 'test-results/turns-seat.png' });
 
   // Ending the playtest stops turns.
-  await recording(page, 'End playtest');
+  await recording(page, 'End playtest…');
+  // Keep recording backs out, and turns go on.
+  await page.getByRole('button', { name: 'Keep recording' }).click();
+  await expect(page.locator('.surface-tile.turn')).toHaveCount(1);
+  await recording(page, 'End playtest…');
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(chip(page)).toHaveCount(0);
   await expect(page.locator('.surface-tile.turn')).toHaveCount(0);
 });

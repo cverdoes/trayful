@@ -1,12 +1,13 @@
 // The sign in the toolbar that a playtest is being recorded at this table, so everyone
 // there knows; the host ends it from here.
+import type { PlaytestStatus } from '@trayful/core';
 import { openPlaytests } from '../modes';
 import { useStore } from '../store';
 import { startTurns } from '../turns/turns';
 import { Button, IconButton } from '../ui/Button';
-import { confirm } from '../ui/dialogs';
 import { Menu } from '../ui/Menu';
 import { discardPlaytest, endPlaytest, startPlaytest } from './api';
+import { askToEnd } from './endPlaytest';
 import { addNote } from './notes';
 
 /** The time of day a playtest started, as this browser writes times. */
@@ -16,7 +17,7 @@ function clockTime(at: string): string {
 
 /**
  * A red dot and "Recording" while a playtest runs, and a button to add a note. For the
- * host, the label is a menu, and counts everyone's notes.
+ * host, the label is a menu, and counts everyone's notes; ending it asks what to do with the log.
  */
 export function PlaytestChip() {
   const playtest = useStore((s) => s.playtest);
@@ -49,24 +50,16 @@ export function PlaytestChip() {
           align="start"
           items={[
             {
-              label: 'End playtest',
+              label: 'End playtest…',
               icon: 'stop',
-              description: 'Stop recording, and keep what happened',
-              onSelect: () => void run(() => endPlaytest(at)),
+              description: 'See what was recorded, then save it or throw it away',
+              onSelect: () => void end(at, playtest),
             },
             {
               label: 'Open Playtests',
               icon: 'clipboard',
               description: 'What happened so far, in words',
               onSelect: openPlaytests,
-            },
-            {
-              label: 'Discard recording…',
-              icon: 'trash',
-              danger: true,
-              separated: true,
-              description: 'Stop recording and throw the log away',
-              onSelect: () => void discard(at),
             },
           ]}
         />
@@ -112,15 +105,14 @@ function TakeTurns() {
   );
 }
 
-/** Asks, then stops the playtest at a table and throws its log away. */
-async function discard(at: { project: string; table: string }): Promise<void> {
-  const yes = await confirm({
-    title: 'Discard this recording?',
-    text: 'Recording stops and its log is deleted; nobody is asked the questions at the end. The table stays as it is. This cannot be undone.',
-    action: 'Discard',
-    danger: true,
-  });
-  if (yes) await run(() => discardPlaytest(at));
+/** Asks the host what to do with the playtest, then saves it, throws it away, or goes on. */
+async function end(
+  at: { project: string; table: string },
+  playtest: PlaytestStatus,
+): Promise<void> {
+  const choice = await askToEnd(at.project, playtest);
+  if (choice === 'save') await run(() => endPlaytest(at));
+  if (choice === 'discard') await run(() => discardPlaytest(at));
 }
 
 /** Starts recording a playtest at a table, showing why when it cannot. */

@@ -21,7 +21,8 @@ test('the host records a playtest, then reads back what happened', async ({ page
     send({ type: 'command', command: { type: 'move', ids: ['deck:cards'], by: [10, 0] } });
   });
   await chip.getByRole('button').click();
-  await page.getByRole('menuitem', { name: 'End playtest' }).click();
+  await page.getByRole('menuitem', { name: 'End playtest…' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(chip).toHaveCount(0);
 
   await page
@@ -75,7 +76,8 @@ test('a guest who joins brings the offer to record, adds a note with N and answe
   await expect(guest.locator('.playtest-chip')).not.toContainText('note');
 
   await page.locator('.playtest-chip').getByRole('button').click();
-  await page.getByRole('menuitem', { name: 'End playtest' }).click();
+  await page.getByRole('menuitem', { name: 'End playtest…' }).click();
+  await page.getByRole('button', { name: 'Save', exact: true }).click();
 
   // Ending asks everyone who played the questions, one prompt at a time.
   await guest
