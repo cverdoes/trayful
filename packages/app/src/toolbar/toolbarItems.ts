@@ -6,7 +6,6 @@ import { GRID_MM, saveSoftGrid } from '../table/softGrid';
 import { go } from '../route';
 import { useStore } from '../store';
 import { takeTableTour } from '../tour/tableTour';
-import { startTurns } from '../turns/turns';
 import { confirm, fill } from '../ui/dialogs';
 import { countChoices, countedSetup, playersText } from './playerCount';
 import type { IconName } from '../ui/Icon';
@@ -132,7 +131,7 @@ export function moreItems(
       },
     );
   }
-  const { softGrid: grid, table } = useStore.getState();
+  const grid = useStore.getState().softGrid;
   items.push({
     label: grid ? 'Turn the grid off' : 'Snap to a grid',
     icon: 'grid',
@@ -140,14 +139,6 @@ export function moreItems(
     onSelect: toggleSoftGrid,
     separated: items.length > 0,
   });
-  if (table && !table.turn) {
-    items.push({
-      label: 'Start turns',
-      icon: 'right',
-      hint: 'Show whose turn it is and the round. Only a reminder: anyone can still move at any time',
-      onSelect: startKeepingTurns,
-    });
-  }
   items.push({
     label: 'Start over…',
     icon: 'restart',
@@ -170,12 +161,6 @@ export function moreItems(
     separated: true,
   });
   return items;
-}
-
-/** Starts keeping turns, with whoever is at the table when the item is picked. */
-function startKeepingTurns(): void {
-  const { table, players, command } = useStore.getState();
-  if (table) command(startTurns(table, players));
 }
 
 /** Starts the table over for the players sitting at it, after asking. */

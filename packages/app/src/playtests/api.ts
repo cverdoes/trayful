@@ -75,6 +75,11 @@ export async function endPlaytest(at: { project: string; table: string }): Promi
   await post('/api/playtest/end', at);
 }
 
+/** Stops the playtest recording at a table and throws its log away. */
+export async function discardPlaytest(at: { project: string; table: string }): Promise<void> {
+  await post('/api/playtest/discard', at);
+}
+
 /** The project's playtests, oldest first, and the ids of logs that could not be read. */
 export async function fetchPlaytests(
   project: string,
