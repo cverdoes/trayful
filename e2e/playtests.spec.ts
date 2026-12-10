@@ -7,7 +7,7 @@ const THROUGH_A_TUNNEL = { 'x-forwarded-for': '203.0.113.9' };
 
 test('the host records a playtest, then reads back what happened', async ({ page }) => {
   await page.goto(`/?project=${PROJECT}`);
-  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
 
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'Start playtest' }).click();
@@ -50,7 +50,7 @@ test('the host records a playtest, then reads back what happened', async ({ page
   await page.goBack();
   await expect(page.getByRole('heading', { name: 'Playtests' })).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
 });
 
 test('a guest who joins brings the offer to record, adds a note with N and answers at the end', async ({
@@ -58,7 +58,7 @@ test('a guest who joins brings the offer to record, adds a note with N and answe
   browser,
 }) => {
   await page.goto(`/?project=${PROJECT}`);
-  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeVisible();
   const { context, guest } = await inviteGuest(page, browser, 'Nora', THROUGH_A_TUNNEL);
 
   const nudge = page.locator('.playtest-nudge');

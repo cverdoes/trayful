@@ -175,7 +175,12 @@ test('a full table keeps the buttons on the right of the bar in reach', async ({
   await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Record playtest?' })).toBeVisible();
 
-  // The players give way instead, and scroll.
+  // The players give way instead, and scroll; the piece actions have a bar of their own.
+  await page.evaluate((id) => {
+    const state = window.__trayful!.store.getState() as unknown as { select(ids: string[]): void };
+    state.select([id]);
+  }, DECK);
+  await expect(page.getByRole('group', { name: 'Selected pieces' })).toBeVisible();
   const width = page.viewportSize()!.width;
   for (const name of ['Undo', 'Rules', 'Help', 'More']) {
     const box = (await page.getByRole('button', { name, exact: true }).boundingBox())!;

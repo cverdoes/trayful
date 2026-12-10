@@ -14,7 +14,7 @@ import type { MenuItem } from '../ui/Menu';
 
 /**
  * An action on the selection: its name, what its tooltip adds, its key, its icon, and
- * what it does. On the bar it shows only its icon, and its name in the tooltip.
+ * what it does. On the bar it shows its icon, and its name beside it when there is room.
  */
 export interface ButtonProps {
   label: string;
