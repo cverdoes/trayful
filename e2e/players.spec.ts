@@ -169,11 +169,12 @@ test('a full table keeps the buttons on the right of the bar in reach', async ({
   await openTable(page);
   const bob = await inviteGuest(page, browser, 'Bob');
   const charlotte = await inviteGuest(page, browser, 'Charlotte');
-  // Whose turn it is, and the offer to record a playtest, take room in the bar too.
+  // A playtest recording, with a note button and whose turn it is, takes room in the bar too.
   await page.getByRole('button', { name: 'More' }).click();
-  await page.getByRole('menuitem', { name: 'Start turns' }).click();
+  await page.getByRole('menuitem', { name: 'Start playtest' }).click();
+  await page.getByRole('button', { name: 'Take turns' }).click();
   await expect(page.getByRole('button', { name: 'End turn' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Record playtest?' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Recording/ })).toBeVisible();
 
   // The players give way instead, and scroll; the piece actions have a bar of their own.
   await page.evaluate((id) => {
@@ -187,6 +188,9 @@ test('a full table keeps the buttons on the right of the bar in reach', async ({
     expect(box.x + box.width, `${name} is in the window`).toBeLessThanOrEqual(width);
   }
   await page.screenshot({ path: 'test-results/players-full-bar.png' });
+  await page.getByRole('button', { name: /^Recording/ }).click();
+  await page.getByRole('menuitem', { name: 'End playtest…' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Discard' }).click();
   await bob.context.close();
   await charlotte.context.close();
 });

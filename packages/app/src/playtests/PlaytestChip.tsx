@@ -1,10 +1,13 @@
 // The sign in the toolbar that a playtest is being recorded at this table, so everyone
 // there knows; the host ends it from here.
+import type { PlaytestStatus } from '@trayful/core';
 import { openPlaytests } from '../modes';
 import { useStore } from '../store';
-import { IconButton } from '../ui/Button';
+import { startTurns } from '../turns/turns';
+import { Button, IconButton } from '../ui/Button';
 import { Menu } from '../ui/Menu';
-import { endPlaytest, startPlaytest } from './api';
+import { discardPlaytest, endPlaytest, startPlaytest } from './api';
+import { askToEnd } from './endPlaytest';
 import { addNote } from './notes';
 
 /** The time of day a playtest started, as this browser writes times. */
@@ -14,7 +17,7 @@ function clockTime(at: string): string {
 
 /**
  * A red dot and "Recording" while a playtest runs, and a button to add a note. For the
- * host, the label is a menu, and counts everyone's notes.
+ * host, the label is a menu, and counts everyone's notes; ending it asks what to do with the log.
  */
 export function PlaytestChip() {
   const playtest = useStore((s) => s.playtest);
@@ -30,6 +33,7 @@ export function PlaytestChip() {
           Recording
         </span>
         <NoteButton />
+        <TakeTurns />
       </>
     );
   }
@@ -46,10 +50,10 @@ export function PlaytestChip() {
           align="start"
           items={[
             {
-              label: 'End playtest',
+              label: 'End playtest…',
               icon: 'stop',
-              description: 'Stop recording, and keep what happened',
-              onSelect: () => void run(() => endPlaytest(at)),
+              description: 'See what was recorded, then save it or throw it away',
+              onSelect: () => void end(at, playtest),
             },
             {
               label: 'Open Playtests',
@@ -61,6 +65,7 @@ export function PlaytestChip() {
         />
       </span>
       <NoteButton />
+      <TakeTurns />
     </>
   );
 }
@@ -77,6 +82,37 @@ function NoteButton() {
       onClick={() => void addNote()}
     />
   );
+}
+
+/**
+ * While a playtest records and nobody keeps turns yet: a button for anyone at the table
+ * to start taking turns. Outside a playtest the table stays freeform.
+ */
+function TakeTurns() {
+  const table = useStore((s) => s.table);
+  const players = useStore((s) => s.players);
+  const command = useStore((s) => s.command);
+  if (!table || table.turn) return null;
+  return (
+    <Button
+      variant="quiet"
+      icon="right"
+      title="Show whose turn it is and the round, until the playtest ends. Only a reminder: anyone can still move at any time"
+      onClick={() => command(startTurns(table, players))}
+    >
+      Take turns
+    </Button>
+  );
+}
+
+/** Asks the host what to do with the playtest, then saves it, throws it away, or goes on. */
+async function end(
+  at: { project: string; table: string },
+  playtest: PlaytestStatus,
+): Promise<void> {
+  const choice = await askToEnd(at.project, playtest);
+  if (choice === 'save') await run(() => endPlaytest(at));
+  if (choice === 'discard') await run(() => discardPlaytest(at));
 }
 
 /** Starts recording a playtest at a table, showing why when it cannot. */

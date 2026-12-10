@@ -431,6 +431,12 @@
   line-height: 1.5;
 }
 
+.ui-dialog-facts {
+  margin: 0;
+  padding-left: var(--tf-space-4);
+  line-height: 1.5;
+}
+
 .ui-dialog-actions {
   display: flex;
   justify-content: flex-end;

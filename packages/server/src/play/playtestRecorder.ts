@@ -1,7 +1,13 @@
 // The playtest a table is recording, if any: started and ended by people or agents,
 // picked up again after a restart, fed every change and note, and the questions asked
 // when it ends.
-import type { HistoryStep, ServerMessage, TableEvent, TableState } from '@trayful/core';
+import {
+  CommandError,
+  type HistoryStep,
+  type ServerMessage,
+  type TableEvent,
+  type TableState,
+} from '@trayful/core';
 import {
   Playtest,
   type EndedPlaytest,
@@ -66,13 +72,49 @@ export class PlaytestRecorder {
     return playtest;
   }
 
-  /** Ends the playtest running now, asking the people who played its questions. Throws if none runs. */
+  /**
+   * Ends the playtest running now, asking the people who played its questions, and
+   * stops turns, so the table is freeform again. Throws if none runs.
+   */
   async end(by?: string): Promise<EndedPlaytest> {
-    const playtest = this.recording;
-    if (!playtest) throw new PlaytestError('No playtest is running at this table.');
+    const playtest = this.running();
+    this.stopTurns(by);
     this.recording = undefined;
     this.announce(this.message);
     return playtest.end(by, this.questions.ask(playtest.people, playtest.finished));
+  }
+
+  /**
+   * Stops the playtest running now and throws its log away: nobody is asked anything,
+   * and turns stop. What was moved on the table stays. Throws if none runs.
+   */
+  async discard(by?: string): Promise<string> {
+    const playtest = this.running();
+    this.stopTurns(by);
+    this.recording = undefined;
+    this.announce(this.message);
+    await playtest.discard();
+    return playtest.id;
+  }
+
+  /**
+   * Throws when a command would start keeping turns with no playtest running: turns
+   * are kept while recording, and the table is freeform otherwise.
+   */
+  checkTurns(command: unknown, state: TableState): void {
+    const type = (command as { type?: unknown } | undefined)?.type;
+    if (type !== 'setTurn' || this.recording || state.turn) return;
+    throw new CommandError('Turns are kept while a playtest records: start a playtest first.');
+  }
+
+  private running(): Playtest {
+    if (!this.recording) throw new PlaytestError('No playtest is running at this table.');
+    return this.recording;
+  }
+
+  /** Stops turns at the table, if anyone keeps them, as a change by `by`. */
+  private stopTurns(by: string | undefined): void {
+    if (this.table.engine.state.turn) this.table.act(by, { type: 'stopTurns' });
   }
 
   changed(event: ChangeEvent, command: HistoryStep, state: TableState): void {

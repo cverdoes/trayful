@@ -26,7 +26,7 @@ export function registerTurnTools(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Say whose turn it is',
       description:
-        'Say whose turn it is and which round, starting to keep turns at the table if nobody does yet; or stop keeping them. Left out, the player stays whose turn it was, or for new turns is the first in turn order. Turns are a reminder only: they never stop anyone moving.',
+        'Say whose turn it is and which round, starting to keep turns at the table if nobody does yet (only while a playtest records: start_playtest first); or stop keeping them. Left out, the player stays whose turn it was, or for new turns is the first in turn order. Turns are a reminder only: they never stop anyone moving.',
       inputSchema: {
         player: Player.optional().describe('The player whose turn it is now.'),
         everyone: z

@@ -37,7 +37,18 @@ describe('MCP turn tools', () => {
   });
   afterEach(() => workspace.close());
 
+  it('starts turns only while a playtest records, or with the playtest', async () => {
+    expect((await call('set_turn')).text).toMatch(/start a playtest first/);
+    workspace.active.act('claude', { type: 'addSurface', id: 'red', seat: true });
+    workspace.active.act('claude', { type: 'sit', surface: 'red', player: 'ann' });
+    expect((await call('start_playtest', { turns: true })).text).toContain('keeping turns');
+    expect(turn()).toEqual({ round: 1, player: 'ann' });
+    await call('end_playtest');
+    expect(turn()).toBeUndefined();
+  });
+
   it('starts turns, passes them on, describes them and stops', async () => {
+    await call('start_playtest');
     const started = await call('set_turn', { order: ['claude', 'ann'] });
     expect(started.json().turn).toEqual({ round: 1, player: 'claude', order: ['claude', 'ann'] });
     expect((await call('describe_table')).text).toContain(
@@ -53,6 +64,7 @@ describe('MCP turn tools', () => {
   });
 
   it('waits until it is the agent’s turn, telling what happened meanwhile', async () => {
+    await call('start_playtest');
     await call('set_turn', { order: ['ann', 'claude'] });
     const { next } = (await call('wait_for_events', { seconds: 0 })).json();
     const waiting = call('wait_for_events', { since: next, seconds: 5, until: 'my-turn' });

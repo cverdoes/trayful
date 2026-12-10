@@ -116,8 +116,6 @@ function MoreActions() {
   const host = useStore((s) => s.me?.host ?? false);
   const recording = useStore((s) => !!s.playtest);
   const seated = useStore((s) => s.view && s.table && countForSeated(s.view, s.table));
-  // The menu offers to start turns only while nobody keeps them.
-  useStore((s) => !!s.table?.turn);
   return (
     <Menu
       label="More"

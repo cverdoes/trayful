@@ -111,4 +111,37 @@ describe('the host playtests', () => {
     expect((await remove()).status).toBe(400);
     expect((await remove({}, '..%2Ftrayful.yaml')).status).toBe(400);
   });
+
+  it('keep turns only while one records, and stop them when it ends', async () => {
+    const { session } = server;
+    const start = () => session.act(undefined, { type: 'setTurn', everyone: true });
+    expect(start).toThrow(/start a playtest first/);
+    await post('/api/playtest/start');
+    start();
+    expect(session.engine.state.turn).toEqual({ round: 1 });
+    await post('/api/playtest/end');
+    expect(session.engine.state.turn).toBeUndefined();
+    const { playtests } = (await get('/api/playtests')) as { playtests: { turns?: unknown }[] };
+    expect(playtests[0]!.turns).toEqual({ rounds: 1, players: [] });
+  });
+
+  it('throw a recording away, to the host only, keeping the table as it is', async () => {
+    const remote = { 'content-type': 'application/json', 'x-forwarded-for': '203.0.113.9' };
+    await post('/api/playtest/start');
+    server.session.act(undefined, { type: 'setTurn', everyone: true });
+    server.session.act(undefined, { type: 'shuffle', id: 'deck:actions' });
+    const shuffled = server.session.engine.state.objects['deck:actions'];
+    const refused = await fetch(`${server.url}/api/playtest/discard`, {
+      method: 'POST',
+      headers: remote,
+      body: '{}',
+    });
+    expect(refused.status).toBe(403);
+    expect((await post('/api/playtest/discard')).status).toBe(200);
+    expect(await get('/api/playtests')).toEqual({ playtests: [] });
+    expect(server.session.playtests.current).toBeUndefined();
+    expect(server.session.engine.state.turn).toBeUndefined();
+    expect(server.session.engine.state.objects['deck:actions']).toBe(shuffled);
+    expect((await post('/api/playtest/discard')).status).toBe(400);
+  });
 });

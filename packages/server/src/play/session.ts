@@ -310,6 +310,7 @@ export class TableSession {
   /** Throws when a command names a piece out of the player's reach, or an unknown player. */
   checkReach(command: unknown, player: string | undefined): void {
     checkCommand(this.engine.state, this.players, command, player);
+    this.playtests.checkTurns(command, this.engine.state);
   }
 
   /** Who is at this table: everyone watching, holding pieces, or who has acted here, and `also`. */

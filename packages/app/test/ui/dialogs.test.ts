@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ask, confirm, fill, settled, useDialogs } from '../../src/ui/dialogs';
+import { ask, choose, confirm, fill, settled, useDialogs } from '../../src/ui/dialogs';
 
 beforeEach(() => useDialogs.setState({ open: undefined }));
 
@@ -15,6 +15,27 @@ describe('confirm', () => {
     shown.answer(true);
     await expect(answer).resolves.toBe(true);
     expect(open()).toBeUndefined();
+  });
+});
+
+describe('choose', () => {
+  it('gives the way on picked, or nothing when the dialog is closed', async () => {
+    const options = [
+      { value: 'back', label: 'Go back' },
+      { value: 'save', label: 'Save', variant: 'primary' as const },
+    ];
+    const picked = choose({ title: 'Save?', facts: ['3 moves'], options });
+    const first = open();
+    if (first?.kind !== 'choice') throw new Error('Expected a choice');
+    expect(first.question.facts).toEqual(['3 moves']);
+    first.answer('save');
+    await expect(picked).resolves.toBe('save');
+
+    const closed = choose({ title: 'Save?', options });
+    const second = open();
+    if (second?.kind !== 'choice') throw new Error('Expected a choice');
+    second.answer(undefined);
+    await expect(closed).resolves.toBeUndefined();
   });
 });
 
