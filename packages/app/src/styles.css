@@ -244,6 +244,25 @@ body,
   flex-shrink: 0;
 }
 
+/* Where there is room, the actions say their names: quiet buttons, like the icons. */
+.piece-bar .ui-icon-button:has(.piece-bar-label) {
+  padding: 0 var(--tf-space-2);
+}
+
+.piece-bar .ui-button-secondary {
+  padding: 0 var(--tf-space-2);
+  border-color: transparent;
+  background: transparent;
+  color: var(--tf-text-muted);
+}
+
+.piece-bar .ui-button-secondary:hover:not(:disabled),
+.piece-bar .ui-button-secondary[aria-expanded='true'] {
+  border-color: transparent;
+  background: var(--tf-hover);
+  color: var(--tf-text);
+}
+
 /* Clearing the selection keeps to the right end of the bar. */
 .piece-bar-end {
   flex: none;

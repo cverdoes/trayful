@@ -20,6 +20,13 @@ test('the piece actions slide out under the toolbar while a piece is selected', 
     .poll(async () => (await actions.boundingBox())!.y)
     .toBeGreaterThanOrEqual(bar.y + bar.height);
   await page.screenshot({ path: 'test-results/piece-bar.png' });
+  // The actions say their names where there is room, and are only icons where there is not.
+  const shuffle = actions.getByRole('button', { name: 'Shuffle' });
+  await expect(shuffle).toHaveText('Shuffle');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect(shuffle).toHaveText('');
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect(shuffle).toHaveText('Shuffle');
 
   // Esc, or the cross at its end, puts it away again.
   await page.keyboard.press('Escape');

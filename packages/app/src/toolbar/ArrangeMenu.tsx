@@ -20,7 +20,8 @@ const CHOICES: [Arrangement, string][] = [
 /** Spacing out needs a piece between the first and the last. */
 const SPACING: ReadonlySet<Arrangement> = new Set(['across', 'down']);
 
-export function ArrangeMenu() {
+/** `named` shows the menu's name beside its icon, where the bar has room for it. */
+export function ArrangeMenu({ named }: Readonly<{ named: boolean }>) {
   const table = useStore((s) => s.table);
   const types = useStore((s) => s.view?.types);
   const selection = useStore((s) => s.selection);
@@ -39,6 +40,15 @@ export function ArrangeMenu() {
     };
   });
   return (
-    <Menu label="Arrange" button={{ kind: 'icon', icon: 'grid' }} align="start" items={items} />
+    <Menu
+      label="Arrange"
+      button={
+        named
+          ? { kind: 'secondary', icon: 'grid', text: 'Arrange' }
+          : { kind: 'icon', icon: 'grid' }
+      }
+      align="start"
+      items={items}
+    />
   );
 }
