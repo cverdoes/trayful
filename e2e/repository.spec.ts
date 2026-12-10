@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { createProjectFolder, Repository, startServer, type RunningServer } from '@trayful/server';
 
 let server: RunningServer;
@@ -84,17 +84,28 @@ test('the host connects a repository, syncs, and settles a conflict', async ({ p
   expect(await readFile(manifest, 'utf8')).toContain('# laptop');
 
   // An experiment on a branch of its own, then back.
-  await page.getByRole('button', { name: /^Repository: main/ }).click();
-  await page.getByRole('menuitem', { name: /New branch/ }).click();
+  await pick(page, /^Repository: main/, /New branch/);
   await page.getByLabel('Branch name').fill('deck-v2');
   await page.getByRole('button', { name: 'Start branch' }).click();
   await expect(page.getByRole('button', { name: /^Repository: deck-v2, In sync/ })).toBeVisible();
   expect(sh(laptop, 'ls-remote', '--heads', 'origin')).toContain('refs/heads/deck-v2');
 
-  await page.getByRole('button', { name: /^Repository: deck-v2/ }).click();
-  await page.getByRole('menuitem', { name: /Switch branch/ }).click();
+  await pick(page, /^Repository: deck-v2/, /Switch branch/);
   await expect(page.getByText(/Branches: deck-v2, main, trayful\/conflict-/)).toBeVisible();
   await page.getByLabel('Branch name').fill('main');
   await page.getByRole('button', { name: 'Switch' }).click();
   await expect(page.getByRole('button', { name: /^Repository: main, In sync/ })).toBeVisible();
 });
+
+/**
+ * Picks an item from the repository chip's menu. Taking in commits reloads the project,
+ * and the reload can reach the page just after the menu opened, drawing the chip anew
+ * with its menu shut, so the menu is opened again until the pick lands.
+ */
+async function pick(page: Page, chip: RegExp, item: RegExp): Promise<void> {
+  await expect(async () => {
+    const menuItem = page.getByRole('menuitem', { name: item });
+    if (!(await menuItem.isVisible())) await page.getByRole('button', { name: chip }).click();
+    await menuItem.click({ timeout: 2000 });
+  }).toPass();
+}
