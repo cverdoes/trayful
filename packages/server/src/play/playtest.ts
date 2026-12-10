@@ -1,8 +1,9 @@
 // Recording a playtest: every change at a table, written to a log in the project as it happens.
-import { appendFile, mkdir, rename } from 'node:fs/promises';
+import { appendFile, mkdir, rename, rm } from 'node:fs/promises';
 import path from 'node:path';
 import {
   toTableFile,
+  type Command,
   type HistoryStep,
   type PlayerInfo,
   type PlaytestStatus,
@@ -46,6 +47,8 @@ export interface PlaytestTable {
   readonly prompts: PromptBoard;
   /** Who is at the table, and the players with the `also` ids wherever they are. */
   roster(also?: Iterable<string>): PlayerInfo[];
+  /** Makes a change on behalf of a player, as if they had made it themselves. */
+  act(player: string | undefined, command: Command): void;
 }
 
 /** What starting a playtest takes beyond the table. */
@@ -288,6 +291,13 @@ export class Playtest {
   async flush(): Promise<void> {
     await this.writing;
     if (this.failure) throw this.failure;
+  }
+
+  /** Stops recording and throws the log away, as if the playtest had never run. */
+  async discard(): Promise<void> {
+    this.stopListening();
+    await this.writing;
+    await rm(this.file, { force: true });
   }
 
   /** Stops listening and writes what is left, leaving the playtest to resume later. */

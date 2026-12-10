@@ -20,13 +20,20 @@ function registerRecording(server: McpServer, ctx: ToolContext): void {
     {
       title: 'Start a playtest',
       description:
-        "Start recording a playtest at the active table: every change, who comes and goes, and which version of the components is played, written to the project's playtests/ folder until end_playtest.",
+        "Start recording a playtest at the active table: every change, who comes and goes, and which version of the components is played, written to the project's playtests/ folder until end_playtest. Turns are kept only while a playtest records: `turns` starts them at once, at the first seat.",
+      inputSchema: {
+        turns: z
+          .boolean()
+          .optional()
+          .describe('Start keeping turns too, as set_turn with no player does.'),
+      },
     },
-    async () => {
+    async ({ turns }) => {
       try {
         const playtest = await workspace.startPlaytest(session(), AGENT_PLAYER);
+        if (turns) session().act(AGENT_PLAYER, { type: 'setTurn' });
         return text(
-          `Recording playtest "${playtest.id}" at table "${session().tableName}". End it with end_playtest.`,
+          `Recording playtest "${playtest.id}" at table "${session().tableName}"${turns ? ', keeping turns' : ''}. End it with end_playtest.`,
         );
       } catch (err) {
         return failure(err);
@@ -38,7 +45,8 @@ function registerRecording(server: McpServer, ctx: ToolContext): void {
     'end_playtest',
     {
       title: 'End a playtest',
-      description: 'End the playtest recording at the active table, and keep its log.',
+      description:
+        'End the playtest recording at the active table, and keep its log. Turns stop with it, so the table is freeform again.',
     },
     async () => {
       try {

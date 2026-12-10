@@ -3,7 +3,7 @@ import { listPlaytests, readPlaytestLog } from '../play/playtestReading.js';
 import type { RouteContext, TableQuery } from './context.js';
 
 /**
- * The host's playtests: starting and ending one at a table, and reading the logs back on
+ * The host's playtests: starting, ending or throwing away one at a table, and reading the logs back on
  * the Playtests page, or deleting them. Guests see only that a playtest is running, over
  * the socket.
  */
@@ -27,6 +27,13 @@ export function registerPlaytestRoutes({
     const { player } = await identify(request);
     const ended = await session.playtests.end(player?.id);
     return { id: ended.id, changes: ended.changes };
+  });
+
+  app.post<{ Body: TableQuery | undefined }>('/api/playtest/discard', async (request, reply) => {
+    if (hostOnly(request, reply)) return;
+    const session = await sessionFor(request, request.body ?? {});
+    const { player } = await identify(request);
+    return { id: await session.playtests.discard(player?.id) };
   });
 
   app.get<{ Querystring: { project?: string } }>('/api/playtests', async (request, reply) => {
