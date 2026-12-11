@@ -30,7 +30,7 @@ const ORIENTATION_LABELS: Record<Orientation, string> = {
 };
 const COPIES_LABELS: Record<Copies, string> = {
   every: 'Every copy',
-  designs: 'One of each design',
+  designs: 'One of each variant',
 };
 const SIDES_LABELS: Record<Sides, string> = {
   both: 'Fronts and backs',

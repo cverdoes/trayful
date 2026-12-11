@@ -36,9 +36,11 @@ Under **Behaviour**, pieces and zones switch on what they can do, each off until
 
 Dice and counters have **Values** instead: a **Range** of whole numbers or a list of values such as `sun, rain, frost`, and whether the value **Can be rolled** or **Steps up and down**.
 
-## Fields: what changes from card to card
+## Variants: what changes from card to card
 
-A field is a value each card (or other copy of the component) has its own of, such as a title or a cost. Open **Data fields** at the bottom of the panel; **Add field** adds one; give it a name, then pick its kind:
+A component can come in several variants: cards of one deck with different titles, say, or a worker in each player's colour. The **Design | Variants** switch at the top of the panel moves between how the component looks and what changes between its variants. **Variants** shows each variant already in the box as a picture (click one to see it on the canvas), its data fields, the fields its faces imply (a label that shows a field, an image that picks its tile, a colour per player), and its player kit. **Edit on the Inventory page** goes to where the variants are filled in.
+
+A field is a value each variant has its own of, such as a title or a cost. Under **Data fields**, **Add field** adds one; give it a name, then pick its kind:
 
 - `string`, `int`, `number` or `bool` for text, whole numbers, numbers and yes/no.
 - `color` or `image` for a colour or a picture per card.
@@ -95,7 +97,7 @@ Select a drop area in the list or by clicking one of its spots, then drag on the
 
 ## See it with real data
 
-When the component has fields, **Sample design** above the preview chooses whose values fill the faces: each distinct card of it already in the box, or stand-in values (the field's name for text, 1 for numbers, the first value for an enum) when there are none.
+When the component has fields, **Variant** above the preview chooses whose values fill the faces, as clicking a variant's picture does: each variant of it already in the box, or stand-in values (the field's name for text, 1 for numbers, the first value for an enum) when there are none.
 
 ## Saving
 
@@ -113,9 +115,9 @@ A project still in the first file format (`format: trayful/1` in its manifest) p
 
 The designer makes the component; the **Inventory** page says how many of it are in the box. Pick a component on the left; the page names it and says how many are in the box. **Add** opens a menu of ways to put more in:
 
-- **One of every tile**, for a component that picks its tile from a sheet: one design per tile, as a deck named after the component. A sheet of 24 terrain tiles becomes a deck of 24 in one click.
-- **Designs**: a grid with a column per field and a row per design, each with its own number of copies. It starts with one design; **Row** under the grid adds another. Click a `tile` cell to pick the tile from the sheet.
-- **Every combination**: values for each field, with commas between them, such as `red, green`; every combination is a design.
+- **One of every tile**, for a component that picks its tile from a sheet: one variant per tile, as a deck named after the component. A sheet of 24 terrain tiles becomes a deck of 24 in one click.
+- **Variants**: a grid with a column per field and a row per variant, each with its own number of copies. It starts with one variant; **Row** under the grid adds another. Click a `tile` cell to pick the tile from the sheet.
+- **Every combination**: values for each field, with commas between them, such as `red, green`; every combination is a variant.
 - **Import a CSV file**: copies a spreadsheet into the project's `data` folder; its rows show as a grid you can edit cell by cell. The header row names the field each column fills in; **+** adds a column named after the next field without one, and **×** takes a column or row out.
 
 Both grids work like a spreadsheet. The arrow keys and Enter move from cell to cell. Hold Shift with an arrow, Shift-click, or drag across cells to pick a block of them; **Ctrl+C** (**⌘C** on a Mac) copies the block, ready to paste into a spreadsheet app. Cells copied from a spreadsheet paste into either grid from the cell you paste in, or from the top left of the block you picked, adding rows as needed, and the paste is one step to undo. Drag the edge of a column's name to make the column wider or narrower; double-click the edge to fit it to its text again.
@@ -126,9 +128,9 @@ Each entry is a card. Its header says what it makes and how many of those are in
 
 Meeples, markers and other pieces that every player gets a set of, in their own colour, are a [player kit](../reference/players-and-hands.md#player-kits). Set it up like this:
 
-1. On the **Assets** page, tick **Player colour** beside each player's colour, in seat order (name more colours there first if you need them). **Player colours** below lists them in that order; the **×** beside one takes it out, and its pieces with it. **Player colours…** in the designer's **Player kit** section goes there.
+1. On the **Assets** page, tick **Player colour** beside each player's colour, in seat order (name more colours there first if you need them). **Player colours** below lists them in that order; the **×** beside one takes it out, and its pieces with it. **Player colours…** in the **Player kit** section of the designer's **Variants** view goes there.
 2. Give the component's **Fill** (or any other colour) **Per player**, so each piece is drawn in its player's colour. The designer draws it in the first player's colour.
-3. In the designer's **Player kit** section, tick **Part of the player kit**, and set **Copies per player**.
+3. In the **Player kit** section of the designer's **Variants** view, tick **Part of the player kit**, and set **Copies per player**.
 
 The Inventory page marks the component's entry **Player kit** and counts its pieces per player and for every player: five workers for four players read `5 per player · 20 in the box`.
 

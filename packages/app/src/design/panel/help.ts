@@ -18,8 +18,8 @@ export const HELP = {
     doc: `${GUIDE}#what-it-is-and-what-it-does`,
   },
   fields: {
-    text: 'Values each copy has its own of, such as a card’s title or cost. Faces show them with {{name}}, and the Inventory page fills them in for each design.',
-    doc: `${GUIDE}#fields-what-changes-from-card-to-card`,
+    text: 'Values each copy has its own of, such as a card’s title or cost. Faces show them with {{name}}, and the Inventory page fills them in for each variant.',
+    doc: `${GUIDE}#variants-what-changes-from-card-to-card`,
   },
   dropAreas: {
     text: 'Where other pieces land when they are dropped on this one: a grid of spaces, the points of a score track, a supply area, a discard pile, a bag and more.',

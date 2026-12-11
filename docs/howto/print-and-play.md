@@ -43,7 +43,7 @@ The list beside the sheets has every component in the box. Tick or untick a comp
 
 | Choice | What it does                                                                                                                        |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------------- |
-| Copies | **Every copy** prints as many as the box holds. **One of each design** prints each design once, such as one coin instead of twenty. |
+| Copies | **Every copy** prints as many as the box holds. **One of each variant** prints each variant once, such as one coin instead of twenty. |
 | Sides  | **Fronts and backs**, **Fronts only**, or **Backs only**, for a sheet of card backs printed once and used for every reprint.        |
 
 ## Printing on both sides

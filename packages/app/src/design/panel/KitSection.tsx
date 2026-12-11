@@ -2,7 +2,7 @@
 // it, with how many of it each player gets. The colours the kits are made in are
 // the project's, marked on the Assets page; membership is the component's
 // inventory, which the Inventory page shows too.
-import type { KitColor } from '@trayful/formats/browser';
+import { usesPlayer, type ComponentType, type KitColor } from '@trayful/formats/browser';
 import { useEffect, useState } from 'react';
 import { showDesignPage } from '../../route';
 import { useStore } from '../../store';
@@ -16,7 +16,7 @@ import { HELP } from './help';
 
 const NO_KIT: KitColor[] = [];
 
-export function KitSection({ id }: Readonly<{ id: string }>) {
+export function KitSection({ type }: Readonly<{ type: ComponentType }>) {
   const colors = useStore((s) => s.view?.playerColors ?? NO_KIT);
   return (
     <Section title="Player kit" help={HELP.playerKit}>
@@ -28,13 +28,17 @@ export function KitSection({ id }: Readonly<{ id: string }>) {
           Player colours…
         </Button>
       </p>
-      <KitMembership id={id} players={colors.length} />
+      <KitMembership id={type.id} players={colors.length} perPlayer={usesPlayer(type)} />
     </Section>
   );
 }
 
 /** Whether the component is in the kit, and how many of it each player gets. */
-function KitMembership({ id, players }: Readonly<{ id: string; players: number }>) {
+function KitMembership({
+  id,
+  players,
+  perPlayer,
+}: Readonly<{ id: string; players: number; perPlayer: boolean }>) {
   const [tray, setTray] = useState<TrayData>();
   // A new component has no inventory until it is saved; read it once it is.
   const saved = useStore((s) => Boolean(s.view?.types[id]));
@@ -65,6 +69,11 @@ function KitMembership({ id, players }: Readonly<{ id: string; players: number }
         disabled={!tray || (players === 0 && !kit)}
         onChange={(on) => tray && save({ ...tray, entries: withKit(tray.entries, on) })}
       />
+      {perPlayer && tray && !kit && (
+        <p className="muted">
+          Its colours are per player, but it is in no player kit, so it is drawn grey.
+        </p>
+      )}
       {kit && tray && (
         <Row label="Copies per player">
           {(rowId) => (

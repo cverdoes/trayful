@@ -17,7 +17,7 @@ export function TrayPreview({
   const piece = previewPiece(type, data, 'up');
   const sides = sidesOf(type) === 2 ? (['up', 'down'] as const) : (['up'] as const);
   return (
-    <aside className="tray-preview" aria-label="Design being edited">
+    <aside className="tray-preview" aria-label="Variant being edited">
       <p className="tray-preview-caption">{caption}</p>
       <div className="tray-preview-sides">
         {sides.map((face) => (

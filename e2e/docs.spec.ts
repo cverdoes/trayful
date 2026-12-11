@@ -1,10 +1,12 @@
 import { expect, test } from '@playwright/test';
+import { inspectorView } from './helpers.js';
 
 test('a question mark in the designer explains the player kit and opens the docs', async ({
   page,
   context,
 }) => {
   await page.goto('/?project=harvest-moon&design');
+  await inspectorView(page, 'Variants');
   const kit = page.getByRole('region', { name: 'Player kit' });
   const help = kit.getByRole('button', { name: 'What is player kit?' });
   await help.hover();

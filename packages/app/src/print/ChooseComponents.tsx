@@ -106,7 +106,7 @@ function ComponentChoice({
         </span>
         {several && (
           <Button variant="quiet" aria-expanded={expanded} onClick={() => setOpen(!open)}>
-            {expanded ? 'Hide designs' : `${designs.length} designs`}
+            {expanded ? 'Hide variants' : `${designs.length} variants`}
           </Button>
         )}
       </div>
