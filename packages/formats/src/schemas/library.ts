@@ -1,6 +1,15 @@
 // Components and the library files that define them.
 import { z } from 'zod';
-import { FieldName, Slug, Vec2, Size, Color, Template, REPRESENTATIONS, SHAPES } from './common.js';
+import {
+  FieldName,
+  Slug,
+  Vec2,
+  Size,
+  Color,
+  Template,
+  REPRESENTATIONS,
+  SHAPE_NAMES,
+} from './common.js';
 
 // ---------------------------------------------------------------------------
 // Fields
@@ -111,7 +120,11 @@ export const ImageLayer = z
 
 export const ShapeLayer = z
   .strictObject({
-    shape: z.enum(SHAPES).describe('The shape to draw.'),
+    shape: z
+      .enum(SHAPE_NAMES)
+      .describe(
+        'The shape to draw. A `circle` fills its box, so it is an oval when the box is not square. `ellipse` and `disc` are older names for `circle`.',
+      ),
     ...LayerCommon,
     size: Size.optional().describe('Bounding size. Use this or `r`.'),
     r: z
@@ -119,7 +132,7 @@ export const ShapeLayer = z
       .positive()
       .optional()
       .describe(
-        'Radius, for circles, discs, hexes and triangles. `at` is then the centre. Other shapes ignore it.',
+        'Radius, for circles, hexes and triangles. `at` is then the centre. Other shapes ignore it.',
       ),
     corner: z
       .number()
@@ -203,7 +216,12 @@ const SideCommon = {
 
 export const Face = z
   .strictObject({
-    shape: z.enum(SHAPES).optional().describe('Outline of the component. Default `rect`.'),
+    shape: z
+      .enum(SHAPE_NAMES)
+      .optional()
+      .describe(
+        'Outline of the component. Default `rect`. A `circle` fills the component, so it is an oval when the component is not square. `ellipse` and `disc` are older names for `circle`.',
+      ),
     corner: z
       .number()
       .nonnegative()

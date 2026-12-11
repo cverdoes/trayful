@@ -49,6 +49,11 @@ describe('drawingOf: outline and fill', () => {
     expect(draw(type, { face: 'down' })).toMatchObject({ outline: 'hex', corner: 3 });
   });
 
+  it('draws the older names `disc` and `ellipse` as a circle', () => {
+    expect(draw(piece({ face: { shape: 'disc' } })).outline).toBe('circle');
+    expect(draw(piece({ face: { shape: 'ellipse' } })).outline).toBe('circle');
+  });
+
   it('leaves a zone transparent and dashed', () => {
     expect(draw(piece({ is: 'zone' }))).toMatchObject({ fill: 'transparent', dashed: true });
   });
@@ -173,6 +178,20 @@ describe('drawingOf: labels and layers', () => {
     const [rect, hex] = draw(type).layers;
     expect(rect).toMatchObject({ shape: 'rect', r: undefined, corner: 2 });
     expect(hex).toMatchObject({ shape: 'hex', r: 5 });
+  });
+
+  it('draws a `disc` layer as a circle keeping its radius, and an `ellipse` as one filling its box', () => {
+    const type = piece({
+      face: {
+        layers: [
+          { shape: 'disc', r: 4 },
+          { shape: 'ellipse', size: [20, 10], r: 5 },
+        ],
+      },
+    });
+    const [disc, ellipse] = draw(type).layers;
+    expect(disc).toMatchObject({ shape: 'circle', r: 4 });
+    expect(ellipse).toMatchObject({ shape: 'circle', size: [20, 10], r: undefined });
   });
 
   it('finds layer images by asset name or file, and skips empty ones', () => {

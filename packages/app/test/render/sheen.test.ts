@@ -11,14 +11,14 @@ describe('sheenOf', () => {
   });
 
   it('measures from the centre for shapes drawn around their centre', () => {
-    const sheen = sheenOf({ outline: 'disc', fill: 'gold' }, 12, false);
+    const sheen = sheenOf({ outline: 'circle', fill: 'gold' }, 12, false);
     expect(sheen?.fillLinearGradientStartPoint).toEqual({ x: 0, y: -6 });
     expect(sheen?.fillLinearGradientEndPoint).toEqual({ x: 0, y: 6 });
   });
 
   it('leaves cards, boards and pieces lying flat alone', () => {
     expect(sheenOf({ outline: 'rect', fill: 'white' }, 88, false)).toBeUndefined();
-    expect(sheenOf({ outline: 'disc', fill: 'gold' }, 12, true)).toBeUndefined();
+    expect(sheenOf({ outline: 'circle', fill: 'gold' }, 12, true)).toBeUndefined();
   });
 
   it('leaves see-through pieces such as stamps alone', () => {

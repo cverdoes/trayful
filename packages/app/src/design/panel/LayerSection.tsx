@@ -1,4 +1,5 @@
 import {
+  drawnShape,
   SHAPES,
   shapeRadius,
   takesCorner,
@@ -215,7 +216,9 @@ function ShapeRows({ layer, at }: Readonly<{ layer: ShapeLayer; at: At }>) {
   return (
     <>
       <Row label="Shape" path={at('shape')}>
-        {(id) => <Select id={id} value={layer.shape} options={SHAPES} onChange={reshape} />}
+        {(id) => (
+          <Select id={id} value={drawnShape(layer.shape)} options={SHAPES} onChange={reshape} />
+        )}
       </Row>
       {/* A radius, while set, decides the size. */}
       {shapeRadius(layer) === undefined && (

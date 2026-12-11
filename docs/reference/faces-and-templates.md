@@ -6,7 +6,7 @@ A component's look is its `face`: the outline, and how the front is drawn. A com
 
 | Key      | What it does                                                                                          |
 | -------- | ----------------------------------------------------------------------------------------------------- |
-| `shape`  | The outline: `rect` (the default), `circle`, `ellipse`, `hex`, `triangle`, `meeple`, `cube` or `disc` |
+| `shape`  | The outline: `rect` (the default), `circle`, `hex`, `triangle`, `meeple` or `cube`. A `circle` fills the component, so it is an oval when the component is not square. `ellipse` and `disc` are older names for `circle` and still work. |
 | `corner` | Rounded corners, as a radius in millimetres                                                           |
 | `fill`   | The colour inside the outline, drawn first                                                            |
 | `stroke` | The outline's colour                                                                                  |
@@ -53,9 +53,9 @@ Layers draw anything a face image and labels do not: a band of colour, a circle 
 | ------- | -------------------------------------------------------- | ---------------------------------------------------- |
 | `text`  | Text, optionally wrapped to `width`                      | `at`, `font`, `color`, `align`, `valign`             |
 | `image` | An image asset by name, or a file in the project folder  | `at`, `size`, `fit`                                  |
-| `shape` | `rect`, `circle`, `ellipse`, `hex`, `triangle`, and more | `at`, `size` or `r`, `corner`, `fill`, `stroke`, `strokeWidth` |
+| `shape` | `rect`, `circle`, `hex`, `triangle`, and more | `at`, `size` or `r`, `corner`, `fill`, `stroke`, `strokeWidth` |
 
-A shape fills the box `size` gives it, from `at` as its top-left corner. Circles, discs, hexes and triangles can take a radius `r` instead, and are then drawn around `at`. Rectangles and cubes round their corners by `corner` millimetres.
+A shape fills the box `size` gives it, from `at` as its top-left corner. A circle fills its box, so a box that is not square gives an oval. Circles, hexes and triangles can take a radius `r` instead, and are then drawn around `at`. Rectangles and cubes round their corners by `corner` millimetres.
 
 Every layer and label also takes `rotate`, `opacity` and `when`. Positions are in millimetres from the face's top-left corner; see [Units and coordinates](units-and-coordinates.md).
 

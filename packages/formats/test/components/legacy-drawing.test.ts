@@ -15,6 +15,7 @@ import {
 import { renderTemplate } from '../../src/components/fields.js';
 import { loadProject } from '../../src/loading/load.js';
 import {
+  drawnShape,
   LegacyLibraryFile,
   type Layer,
   type LegacyComponentType,
@@ -41,7 +42,7 @@ function oldDrawing(
   const face = back ? type.back : type.front;
   const color = (value: string | undefined) => resolveColor(value, data, palette);
   return {
-    outline: type.shape ?? (type.base === 'meeple' ? 'meeple' : 'rect'),
+    outline: drawnShape(type.shape ?? (type.base === 'meeple' ? 'meeple' : 'rect')),
     corner: type.corner ?? (type.base === 'die' ? 2 : 0),
     fill: oldFill(type, back, color),
     stroke: color(face?.stroke) ?? '#5c5346',
@@ -104,7 +105,7 @@ function oldLayer(
     {
       kind: 'shape',
       ...common,
-      shape,
+      shape: drawnShape(shape),
       size,
       r,
       fill: color(layer.fill),

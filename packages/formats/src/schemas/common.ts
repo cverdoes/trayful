@@ -93,30 +93,39 @@ export const REPRESENTATION_INFO: Record<Representation, { summary: string; valu
   },
 };
 
-export const SHAPES = [
-  'rect',
-  'circle',
-  'ellipse',
-  'hex',
-  'triangle',
-  'meeple',
-  'cube',
-  'disc',
-] as const;
+/** The shapes a component or a shape layer is drawn as. */
+export const SHAPES = ['rect', 'circle', 'hex', 'triangle', 'meeple', 'cube'] as const;
 
-type Shape = (typeof SHAPES)[number];
+/**
+ * Every name a file may give a shape: the shapes, then older names that still load.
+ * `ellipse` and `disc` both draw a `circle`, which fills its box and so is an oval
+ * when the box is not square.
+ */
+export const SHAPE_NAMES = [...SHAPES, 'ellipse', 'disc'] as const;
 
-/** Whether a shape layer of this shape can be drawn from a radius `r` around its anchor. */
-export const takesRadius = (shape: Shape) => ['circle', 'disc', 'hex', 'triangle'].includes(shape);
+export type Shape = (typeof SHAPES)[number];
+export type ShapeName = (typeof SHAPE_NAMES)[number];
+
+/** The shape a name in a file draws: older names give the shape they became. */
+export function drawnShape(name: ShapeName): Shape {
+  return name === 'ellipse' || name === 'disc' ? 'circle' : name;
+}
+
+/**
+ * Whether a shape layer of this shape can be drawn from a radius `r` around its anchor.
+ * An `ellipse` never could, so it still ignores `r` and fills its box.
+ */
+export const takesRadius = (shape: ShapeName) =>
+  ['circle', 'disc', 'hex', 'triangle'].includes(shape);
 
 /** Whether a shape layer of this shape can have rounded corners. */
-export const takesCorner = (shape: Shape) => shape === 'rect' || shape === 'cube';
+export const takesCorner = (shape: ShapeName) => shape === 'rect' || shape === 'cube';
 
 /**
  * The radius a shape layer is drawn with: its `r` for shapes drawn around their anchor,
  * none for the others, which ignore `r` and fill their `size` box.
  */
-export function shapeRadius(layer: { shape: Shape; r?: number }): number | undefined {
+export function shapeRadius(layer: { shape: ShapeName; r?: number }): number | undefined {
   return takesRadius(layer.shape) ? layer.r : undefined;
 }
 
