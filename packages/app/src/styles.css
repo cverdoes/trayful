@@ -1860,6 +1860,31 @@ ol.design-layers {
   width: 200px;
 }
 
+.tray-sheet {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--tf-space-3);
+  padding: 0 var(--tf-space-4) var(--tf-space-4);
+}
+
+.tray-grid.tray-grid-pulled td,
+.tray-grid.tray-grid-pulled tbody th {
+  padding: 6px 8px;
+}
+
+.tray-grid.tray-grid-pulled tbody th {
+  width: 1%;
+  color: var(--tf-text-muted);
+  font-weight: 400;
+  text-align: right;
+}
+
+.tray-sheet-hint {
+  color: var(--tf-text-muted);
+  font-size: var(--tf-text-sm);
+}
+
 .tray-fields .design-number {
   width: 120px;
 }

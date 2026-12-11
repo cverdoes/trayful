@@ -69,6 +69,19 @@ describe('TraySaver', () => {
     expect(reports.at(-1)).toEqual(['failed', 'disk full']);
   });
 
+  it('tells whether a change failed saving what was waiting, or in itself', async () => {
+    const failing = setup(() => Promise.reject(new Error('disk full')));
+    failing.saver.edit(tray(1));
+    await expect(failing.saver.then(() => Promise.resolve(1))).rejects.toThrow('disk full');
+    expect(failing.saver.waitingFailed).toBe(true);
+    const { saver } = setup();
+    saver.edit(tray(1));
+    await expect(saver.then(() => Promise.reject(new Error('no sheet')))).rejects.toThrow(
+      'no sheet',
+    );
+    expect(saver.waitingFailed).toBe(false);
+  });
+
   it('saves the waiting edit at once when flushed, and only once', async () => {
     const { saver, saved } = setup();
     saver.edit(tray(3));

@@ -172,6 +172,37 @@ describe('loadProject', () => {
     ]);
   });
 
+  it('takes a sheet link only to Google Sheets', async () => {
+    const dir = await project({
+      'inventory.yaml': [
+        'kind: inventory',
+        'components:',
+        '  - component: card',
+        '    from: cards.csv',
+        '    sheet: https://example.com/cards.csv',
+      ].join('\n'),
+      'cards.csv': 'name,suit\nAlpha,red\n',
+    });
+    expect(messages(await loadProject(dir))).toEqual([
+      'inventory.yaml:5:5  error  Give a Google Sheets link, starting with "https://docs.google.com/spreadsheets/d/". (at components[0].sheet)',
+    ]);
+  });
+
+  it('takes a sheet link only beside the CSV file it is pulled into', async () => {
+    const dir = await project({
+      'inventory.yaml': [
+        'kind: inventory',
+        'components:',
+        '  - component: card',
+        '    sheet: https://docs.google.com/spreadsheets/d/abc/edit',
+        '    items: [{ name: A, suit: red }]',
+      ].join('\n'),
+    });
+    expect(messages(await loadProject(dir))).toEqual([
+      'inventory.yaml:4:5  error  A sheet is pulled into a CSV file: give the file as "from". (at components[0].sheet)',
+    ]);
+  });
+
   it('checks library rules per representation and template fields', async () => {
     const dir = await project({
       'lib.yaml': [

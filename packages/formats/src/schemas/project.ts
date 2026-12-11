@@ -4,6 +4,7 @@ import {
   FORMAT_VERSION,
   LEGACY_FORMAT,
   ProjectPath,
+  SheetLink,
   Slug,
   Vec2,
   Scalar,
@@ -165,6 +166,9 @@ export const InventoryEntry = z
     from: ProjectPath.optional().describe(
       'CSV file with one row per design. The header row names the fields; a `count` column is allowed.',
     ),
+    sheet: SheetLink.optional().describe(
+      "Google Sheets link the CSV file in `from` is pulled from, replacing its rows. The sheet must be shared so anyone with the link can view it; the tab is the link's `gid`, or the first tab.",
+    ),
     each: z
       .record(z.string(), z.array(Scalar).min(1))
       .optional()
@@ -181,7 +185,7 @@ export const InventoryEntry = z
   .meta({
     id: 'InventoryEntry',
     description:
-      'A group of components of one kind. Use at most one of `items`, `from` or `each`; with none, the entry is one design.',
+      'A group of components of one kind. Use at most one of `items`, `from` or `each`; with none, the entry is one design. `sheet` goes with `from`.',
   });
 
 export const InventoryFile = z

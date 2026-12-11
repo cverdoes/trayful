@@ -15,4 +15,5 @@ export * from './loading/upgrade.js';
 export { SourceFile } from './loading/source.js';
 export { projectPath } from './loading/paths.js';
 export { csvTable, csvText, type CsvTable } from './loading/csv.js';
+export { sheetCsvUrl } from './loading/sheets.js';
 export { toJsonSchemas } from './schemas/json-schema.js';

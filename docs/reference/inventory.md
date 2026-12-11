@@ -15,7 +15,7 @@ Each component gets a stable id built from its library component, its row and it
 
 ## InventoryEntry
 
-A group of components of one kind. Use at most one of `items`, `from` or `each`; with none, the entry is one design.
+A group of components of one kind. Use at most one of `items`, `from` or `each`; with none, the entry is one design. `sheet` goes with `from`.
 
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
@@ -25,6 +25,7 @@ A group of components of one kind. Use at most one of `items`, `from` or `each`;
 | `data` | map of text to text or number or true or false |  | Field values shared by every component in this entry. |
 | `items` | list of [InventoryRow](#inventoryrow) |  | One row per design, each with its own field values. |
 | `from` | text |  | CSV file with one row per design. The header row names the fields; a `count` column is allowed. |
+| `sheet` | text |  | Google Sheets link the CSV file in `from` is pulled from, replacing its rows. The sheet must be shared so anyone with the link can view it; the tab is the link's `gid`, or the first tab. |
 | `each` | map of text to list of text or number or true or false |  | Make one design per combination of these field values, e.g. `{ color: [red, blue] }`. |
 | `kit` | true or false |  | Part of the player kit: one set of this entry's components for each of the manifest's `playerColors`, and `count` is copies per player. Each gets its colour as `player`, for `{{player}}` on its faces. Not with `each`. |
 

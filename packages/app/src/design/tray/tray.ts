@@ -21,6 +21,8 @@ export interface TrayEntry {
   data?: Values;
   items?: Values[];
   from?: string;
+  /** The Google Sheet the CSV file in `from` is pulled from. */
+  sheet?: string;
   each?: Record<string, Scalar[]>;
   /** Part of the player kit: one set per player colour, `count` copies per player. */
   kit?: boolean;
@@ -271,7 +273,7 @@ export function broughtIn(entry: TrayEntry, table: CsvTable, columns: Column[]):
         .map(([name, text]): [string, Scalar] => [name, typedValue(name, text, fields.get(name))]),
     ),
   );
-  return { ...withKey(entry, 'from', undefined), items };
+  return { ...withKey(withKey(entry, 'from', undefined), 'sheet', undefined), items };
 }
 
 /**

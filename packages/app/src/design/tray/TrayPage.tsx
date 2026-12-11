@@ -56,11 +56,16 @@ const STATUS: Record<TrayStatus, { tone: StatusTone; text: string; title: string
   unsaved: { tone: 'quiet', text: 'Saving soon…', title: 'Saved a moment after you stop typing' },
   saving: { tone: 'busy', text: 'Saving…', title: 'Writing the inventory' },
   failed: { tone: 'bad', text: 'Not saved', title: 'The inventory could not be saved' },
+  refused: {
+    tone: 'bad',
+    text: 'Not changed',
+    title: 'Your edits are saved; that change was not made',
+  },
 };
 
 function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   const state = useTray(type.id);
-  const { tray, status, edit, addCsv, toCsv, steps, undo, redo } = state;
+  const { tray, status, edit, addCsv, toCsv, fromSheet, steps, undo, redo } = state;
   const images = useStore((s) => s.view?.assets.images ?? {});
   const inBox = useDesign((s) => s.components.filter((c) => c.type === type.id).length);
   useHistoryKeys(undo, redo);
@@ -78,6 +83,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
     tables: tray?.tables ?? {},
     onTable: (file, table, alone) => change({ tables: { ...tray?.tables, [file]: table } }, alone),
     onToCsv: status === 'failed' ? undefined : toCsv,
+    onPullSheet: status === 'failed' ? undefined : fromSheet,
     onFocusRow: (entry, row) => setEditing({ entry, row }),
   };
   const shown = editing && entries[editing.entry];

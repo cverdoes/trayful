@@ -60,6 +60,7 @@ describe('MCP tools', () => {
         'deal',
         'create_setup',
         'preview_setup',
+        'pull_sheet',
         'set_default_setup',
         'delete_setup',
         'rename_setup',

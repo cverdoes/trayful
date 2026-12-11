@@ -93,7 +93,7 @@ The server binds to `127.0.0.1` unless told otherwise (`trayful play --share` bi
 - History: `undo`, `redo`, `get_history`, `reset_table`.
 - Projects and tables: `list_projects`, `open_table`, `duplicate_table`, `rename_table`, `delete_table`, `create_project`, `validate_project`.
 - Setups: `save_setup`, `create_setup`, `preview_setup`, `list_setups`, `read_setup`, `write_setup`, `rename_setup`, `delete_setup`, `set_default_setup`: what the designer's Project page does, plus writing a new setup from YAML and seeing what one lays out without a table.
-- Authoring: `upsert_type`, `rename_type`, `remove_type`, `set_inventory` (both of these take `fromSetups` to take what they remove out of the setups too), `add_asset`, `render_component`, `migrate_project`.
+- Authoring: `upsert_type`, `rename_type`, `remove_type`, `set_inventory` (both of these take `fromSetups` to take what they remove out of the setups too), `add_asset`, `pull_sheet` (a Google Sheet into an entry's CSV file), `render_component`, `migrate_project`.
 
 Resources: `trayful://projects`, each table's state and PNG snapshot, each project's manifest and components, the JSON Schemas (`trayful://schema`), and the [docs](../../docs) (`trayful://docs` and `trayful://docs/<path>`, from `shipped/docs.ts`).
 

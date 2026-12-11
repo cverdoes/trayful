@@ -70,6 +70,10 @@
           "type": "string",
           "minLength": 1
         },
+        "sheet": {
+          "description": "Google Sheets link the CSV file in `from` is pulled from, replacing its rows. The sheet must be shared so anyone with the link can view it; the tab is the link's `gid`, or the first tab.",
+          "type": "string"
+        },
         "each": {
           "description": "Make one design per combination of these field values, e.g. `{ color: [red, blue] }`.",
           "type": "object",
@@ -97,7 +101,7 @@
         "component"
       ],
       "additionalProperties": false,
-      "description": "A group of components of one kind. Use at most one of `items`, `from` or `each`; with none, the entry is one design."
+      "description": "A group of components of one kind. Use at most one of `items`, `from` or `each`; with none, the entry is one design. `sheet` goes with `from`."
     },
     "InventoryRow": {
       "type": "object",
