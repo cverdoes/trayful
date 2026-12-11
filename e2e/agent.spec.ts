@@ -124,9 +124,13 @@ test('two agents join under names of their own, and people see who did what', as
   page,
   baseURL,
 }) => {
-  await openTable(page);
+  // A table of their own, so the agents do not sit in on other tests' turns.
+  const claude = await agent(baseURL!);
+  await claude.call('open_table', { project: 'harvest-moon', table: 'agent-seats', setup: false });
   const ada = await agent(baseURL!, 'Ada');
   const bo = await agent(baseURL!, 'Bo');
+  await page.goto('/?project=harvest-moon&table=agent-seats');
+  await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
 
   await ada.call('draw', { from: DECK, to: 'hand:ada' });
   await expect(page.locator('.activity')).toContainText('Ada');
@@ -142,7 +146,11 @@ test('two agents join under names of their own, and people see who did what', as
 
   // Each undoes only their own move: Bo's cards go back on the deck, Ada keeps hers.
   await bo.call('undo');
-  await expect.poll(async () => ((await table(page)).objects[DECK] as Stack).items.length).toBe(9);
+  const deck = async () =>
+    ((await table(page, 'harvest-moon', 'agent-seats')).objects[DECK] as Stack).items.length;
+  await expect.poll(deck).toBe(9);
+  await claude.call('open_table', { project: 'harvest-moon', table: 'table-1' });
+  await claude.client.close();
   await ada.client.close();
   await bo.client.close();
 });
