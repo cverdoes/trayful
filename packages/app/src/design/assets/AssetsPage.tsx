@@ -1,5 +1,5 @@
-import { slugify, type Asset } from '@trayful/formats/browser';
-import { useRef, useState } from 'react';
+import { freeTypeId, slugify, type Asset } from '@trayful/formats/browser';
+import { useMemo, useRef, useState } from 'react';
 import { useStore } from '../../store';
 import { Chip } from '../../ui/Badge';
 import { Button, IconButton } from '../../ui/Button';
@@ -18,8 +18,9 @@ import {
 import { assetPath } from '../edit';
 import { readImage } from '../files';
 import { renameImage } from '../projectEdits';
-import { projectId } from '../store';
+import { projectId, useDesign } from '../store';
 import { Checkbox } from '../panel/controls';
+import { fileImages, type FileImage } from './fileImages';
 import { PlayerColorList, usePlayerColors, type Run } from './PlayerColors';
 import { TilePicker } from './TilePicker';
 
@@ -71,6 +72,7 @@ export function AssetsPage() {
           </ul>
         )}
       </section>
+      <FileImagesSection run={run} />
       <ColorsSection run={run} />
       <section aria-label="Player colours">
         <h3>Player colours</h3>
@@ -182,6 +184,66 @@ function ImageCard({ name, image, run }: Readonly<{ name: string; image: Asset; 
           value={image.cols}
           onChange={(cols) => setTiles(image.rows, cols)}
         />
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Images components show straight from a file, such as card art a field names in
+ * the inventory. Naming one moves it up among the images, where it can be cut
+ * into tiles and picked in the designer; the components keep working as they are.
+ */
+function FileImagesSection({ run }: Readonly<{ run: Run }>) {
+  const view = useStore((s) => s.view);
+  const components = useDesign((s) => s.components);
+  const found = useMemo(
+    () => (view ? fileImages(view.types, components, view.assets) : []),
+    [view, components],
+  );
+  if (found.length === 0) return null;
+  return (
+    <section aria-label="Images used by file">
+      <h3>Used by file</h3>
+      <p className="muted">
+        Components show these straight from their files, such as art a field names in the inventory.
+        Name one to cut it into tiles or pick it in the designer.
+      </p>
+      <ul className="asset-images">
+        {found.map((image) => (
+          <FileImageCard key={image.file} image={image} run={run} />
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function FileImageCard({ image, run }: Readonly<{ image: FileImage; run: Run }>) {
+  const images = useStore((s) => s.view?.assets.images ?? {});
+  const stem = image.file.replace(/^.*\//, '').replace(/\.[^.]*$/, '');
+  const name = () =>
+    run(async () => {
+      const chosen = await ask({
+        title: `Name ${image.file}`,
+        text: 'Components that show the file keep showing it.',
+        label: 'Name',
+        value: freeTypeId(stem, Object.keys(images)),
+        action: 'Name',
+      });
+      const slug = chosen && slugify(chosen);
+      // Naming a file never takes the name off another image.
+      if (slug && images[slug]) throw new Error(`"${slug}" already names ${images[slug].file}.`);
+      if (slug) await setImageAsset(projectId(), slug, { file: image.file, rows: 1, cols: 1 });
+    });
+  return (
+    <li className="asset-image by-file" aria-label={image.file}>
+      <TilePicker image={{ file: image.file, rows: 1, cols: 1 }} label={`Picture ${image.file}`} />
+      <div className="asset-heading">
+        <div className="asset-name">
+          <strong>{image.file}</strong>
+          <span>Shown by {image.shownBy.join(', ')}</span>
+        </div>
+        <Button onClick={name}>Name it</Button>
       </div>
     </li>
   );

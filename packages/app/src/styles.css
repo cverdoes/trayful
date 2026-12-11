@@ -1443,6 +1443,11 @@ ol.design-layers {
   padding: var(--tf-space-3) var(--tf-space-2) 0 var(--tf-space-3);
 }
 
+/* An image used by its file has no tiles row under its heading. */
+.asset-image.by-file .asset-heading {
+  padding-bottom: var(--tf-space-3);
+}
+
 .asset-name {
   flex: 1;
   min-width: 0;
