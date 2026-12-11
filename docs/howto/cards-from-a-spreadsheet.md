@@ -43,7 +43,7 @@ If the cards live in a Google Sheet, give the entry the sheet's link as `sheet`,
 
 In the sheet, choose **Share** and set **General access** to _Anyone with the link_ can view: Trayful reads the sheet without signing in to Google. The link's `gid` picks the tab; without one, Trayful reads the first.
 
-Then, in the Tray, **Pull from sheet** replaces the rows of `data/cards.csv` with the sheet's. An agent does the same with the `pull_sheet` tool. The CSV file stays the deck's source in the project: Trayful works with the last rows pulled when it is offline, and a git diff shows what a pull changed. A pull whose rows would break the project (a value that is not a number in an `int` column, say) is not written, and the Tray says what is wrong. While an entry names a sheet, the Tray shows its rows without letting you edit them, so a pull never throws away an edit: change the cards in the sheet, or clear the link to edit them in the Tray again.
+Then, on the Inventory page, **Pull from sheet** replaces the rows of `data/cards.csv` with the sheet's. An agent does the same with the `pull_sheet` tool. The CSV file stays the deck's source in the project: Trayful works with the last rows pulled when it is offline, and a git diff shows what a pull changed. A pull whose rows would break the project (a value that is not a number in an `int` column, say) is not written, and the page says what is wrong. While an entry names a sheet, the Inventory page shows its rows without letting you edit them, so a pull never throws away an edit: change the cards in the sheet, or clear the link to edit them there again.
 
 Trayful only reads the sheet: nothing is written back to Google.
 

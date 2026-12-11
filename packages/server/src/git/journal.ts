@@ -12,7 +12,7 @@ const SUBJECT_LENGTH = 72;
 
 /**
  * Collects the changes made since the last commit, such as "upsert_type" by an
- * agent or "Tray" by a player, and turns them into a commit message.
+ * agent or "Inventory" by a player, and turns them into a commit message.
  */
 export class Journal {
   private notes: Note[] = [];
@@ -22,7 +22,7 @@ export class Journal {
   }
 
   /**
-   * A message such as "Trayful: upsert_type, add_asset (agent); Tray (Claes)", with
+   * A message such as "Trayful: upsert_type, add_asset (agent); Inventory (Claes)", with
    * each change on a line of its own below when the first line gets long.
    */
   message(): string {

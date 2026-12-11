@@ -89,7 +89,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   const shown = editing && entries[editing.entry];
   const data = shown && designData(shown, context.tables, context.columns, editing.row);
   return (
-    <main className="tray-page" aria-label="Tray">
+    <main className="tray-page" aria-label="Inventory">
       <PageHeader title={type.name ?? type.id} subtitle={`${inBox} in the box`}>
         <SaveState state={state} />
         <IconButton
@@ -117,7 +117,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
       </PageHeader>
       {entries.length === 0 && tray && (
         <EmptyState icon="box" title="None of these are in the box yet">
-          The Tray lists what the box holds of this component. Use Add to type designs in, make
+          The inventory lists what the box holds of this component. Use Add to type designs in, make
           every combination of some values, or read them from a CSV file.
         </EmptyState>
       )}

@@ -7,8 +7,8 @@ describe('Journal', () => {
     journal.note('agent', 'upsert_type');
     journal.note('agent', 'add_asset');
     journal.note('agent', 'upsert_type');
-    journal.note('Claes', 'Tray');
-    expect(journal.message()).toBe('Trayful: upsert_type, add_asset (agent); Tray (Claes)');
+    journal.note('Claes', 'Inventory');
+    expect(journal.message()).toBe('Trayful: upsert_type, add_asset (agent); Inventory (Claes)');
   });
 
   it('lists the changes below a short first line when there are many', () => {

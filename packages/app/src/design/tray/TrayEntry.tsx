@@ -128,7 +128,7 @@ function storageItems(
     const table = context.tables[entry.from!];
     return [
       {
-        label: 'Move to inventory',
+        label: 'Move to inventory.yaml',
         icon: 'move',
         hint: entry.sheet
           ? 'Keeps these designs in the inventory instead, and stops pulling the sheet. The CSV file stays in the project.'

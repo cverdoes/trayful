@@ -62,7 +62,7 @@ The [library reference](../reference/library.md) lists every key, and [Faces and
 
 ## 2. Put the cards in the box
 
-In the designer's **Tray**, add **Designs** and fill in a row per card (the card you are typing into is drawn beside the grid, both sides; an image cell shows its picture, offers the project's images, and takes a picture dropped onto it), or, in `inventory.yaml`, add an entry with `deck`, so the cards start as one pile, and one item per card design:
+In the designer's **Inventory** page, add **Designs** and fill in a row per card (the card you are typing into is drawn beside the grid, both sides; an image cell shows its picture, offers the project's images, and takes a picture dropped onto it), or, in `inventory.yaml`, add an entry with `deck`, so the cards start as one pile, and one item per card design:
 
 <!-- example: examples/harvest-moon/inventory.yaml -->
 
