@@ -86,7 +86,7 @@ Face-down cards are hidden from everyone: no one can find out which card it is f
 
 ## With an agent
 
-An agent connected over MCP plays as **Claude**, with its own hand. Ask it to "deal three cards to each of us, Bob and you included", and it deals into `hand:bob` and `hand:claude`; it can play from its hand, but never sees yours.
+An agent connected over MCP joins the table under a name of its own, such as **Claude**, and may claim a free seat; it then has its own hand. Ask it to "deal three cards to each of us, Bob and you included", and it deals into `hand:bob` and its own hand, such as `hand:claude`; it can play from its hand, but never sees yours. Several agents can join one table, each under its own name, as players of their own.
 
 ## With an engine
 

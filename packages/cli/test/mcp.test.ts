@@ -50,6 +50,8 @@ describe('trayful mcp', () => {
     const server = await startServer({ projectDir: dir, port: 4392, appDir: '/nonexistent' });
     try {
       const { client, messages, close } = await connect(dir, 4392);
+      // Who the agent joined as lasts from one relayed request to the next.
+      await client.callTool({ name: 'join_table', arguments: { name: 'Claude' } });
       await client.callTool({ name: 'draw', arguments: { from: 'deck:actions', to: [0, 300] } });
       expect((server.session.engine.state.objects['deck:actions'] as Stack).items).toHaveLength(4);
       expect(messages).toEqual(['Connecting to the open table at http://127.0.0.1:4392']);

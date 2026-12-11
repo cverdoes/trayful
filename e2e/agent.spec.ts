@@ -119,3 +119,38 @@ test('an agent move slides into place, ringed, and the agent waits for it', asyn
   await page.screenshot({ path: 'test-results/agent-ring.png' });
   await claude.client.close();
 });
+
+test('two agents join under names of their own, and people see who did what', async ({
+  page,
+  baseURL,
+}) => {
+  // A table of their own, so the agents do not sit in on other tests' turns.
+  const claude = await agent(baseURL!);
+  await claude.call('open_table', { project: 'harvest-moon', table: 'agent-seats', setup: false });
+  const ada = await agent(baseURL!, 'Ada');
+  const bo = await agent(baseURL!, 'Bo');
+  await page.goto('/?project=harvest-moon&table=agent-seats');
+  await page.waitForFunction(() => window.__trayful?.store.getState().status === 'online');
+
+  await ada.call('draw', { from: DECK, to: 'hand:ada' });
+  await expect(page.locator('.activity')).toContainText('Ada');
+  await bo.call('draw', { from: DECK, to: 'hand:bo', count: 2 });
+  await expect(page.locator('.activity')).toContainText('Bo');
+
+  // Each is a player of their own, with a hand only they see.
+  const players = page.getByRole('list', { name: 'Players' });
+  await expect(players).toContainText('Ada');
+  await expect(players).toContainText('Bo');
+  expect((await bo.call('describe_table')).content[0]!.text).toContain('ada 1');
+  await page.screenshot({ path: 'test-results/agent-seats.png' });
+
+  // Each undoes only their own move: Bo's cards go back on the deck, Ada keeps hers.
+  await bo.call('undo');
+  const deck = async () =>
+    ((await table(page, 'harvest-moon', 'agent-seats')).objects[DECK] as Stack).items.length;
+  await expect.poll(deck).toBe(9);
+  await claude.call('open_table', { project: 'harvest-moon', table: 'table-1' });
+  await claude.client.close();
+  await ada.client.close();
+  await bo.client.close();
+});

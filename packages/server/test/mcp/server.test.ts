@@ -45,6 +45,7 @@ describe('MCP tools', () => {
     await createMcpServer(workspace).connect(a);
     client = new Client({ name: 'test', version: '0' });
     await client.connect(b);
+    await client.callTool({ name: 'join_table', arguments: { name: 'Claude' } });
   });
   afterEach(() => workspace.close());
 
@@ -55,6 +56,7 @@ describe('MCP tools', () => {
         'add_asset',
         'add_note',
         'add_surface',
+        'join_table',
         'cancel_prompt',
         'create_project',
         'deal',
@@ -121,6 +123,35 @@ describe('MCP tools', () => {
         'wait_for_events',
       ].sort(),
     );
+  });
+
+  it('asks an agent who it is before it plays, and leaves people their names', async () => {
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await createMcpServer(workspace).connect(a);
+    const stranger = new Client({ name: 'test', version: '0' });
+    await stranger.connect(b);
+    const before = session.engine.state;
+    const refused = await call(stranger, 'draw', { from: DECK, to: [0, 300] });
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toContain('join_table');
+    const waiting = await call(stranger, 'wait_for_events', { until: 'my-turn', seconds: 0 });
+    expect(waiting).toMatchObject({ isError: true });
+    expect(waiting.text).toContain('join_table');
+    expect(session.engine.state).toBe(before);
+    // It reads the table before it joins, but sees no hand as its own.
+    expect((await call(stranger, 'describe_table')).text).not.toContain('Your hand');
+
+    const host = await workspace.players.host();
+    const taken = await call(stranger, 'join_table', { name: host.name.toUpperCase() });
+    expect(taken.isError).toBe(true);
+    expect(taken.text).toContain('is a person here');
+    const joined = await call(stranger, 'join_table', { name: 'Gemini' });
+    expect(joined.text).toContain('player `gemini`');
+    expect(workspace.players.get('gemini')).toMatchObject({ kind: 'agent', role: 'agent' });
+    await call(stranger, 'draw', { from: DECK, to: 'hand:gemini' });
+    expect(session.engine.canUndoFor('gemini')).toBe(true);
+    expect(session.engine.canUndoFor('claude')).toBe(false);
+    await stranger.close();
   });
 
   it('describes the table without peeking at face-down cards', async () => {
@@ -455,6 +486,7 @@ describe('MCP over HTTP', () => {
 
     const client = new Client({ name: 'test', version: '0' });
     await client.connect(new StreamableHTTPClientTransport(new URL(`${server.url}/mcp`)));
+    await call(client, 'join_table', { name: 'Claude' });
     await call(client, 'draw', { from: DECK, to: [0, 300], face: 'up' });
     expect((server.session.engine.state.objects[DECK] as Stack).items).toHaveLength(4);
 
@@ -541,6 +573,83 @@ describe('MCP over HTTP', () => {
     await client.close();
     host.close();
     guest.close();
+  });
+
+  it('keeps each agent in a session of its own, so two agents are two players', async () => {
+    const connect = async (name: string) => {
+      const transport = new StreamableHTTPClientTransport(new URL(`${server.url}/mcp`));
+      const client = new Client({ name: 'test', version: '0' });
+      await client.connect(transport);
+      await call(client, 'join_table', { name });
+      return { client, transport };
+    };
+    const ada = await connect('Ada');
+    const bo = await connect('Bo');
+    await call(ada.client, 'draw', { from: DECK, to: 'hand:ada' });
+    expect((await call(ada.client, 'describe_table')).text).toContain('Your hand (hand:ada');
+    const seenByBo = (await call(bo.client, 'describe_table')).text;
+    expect(seenByBo).not.toContain('Your hand');
+    expect(seenByBo).toContain('hidden; "hand:<player>" as "to" gives them pieces): ada 1');
+    expect((await call(bo.client, 'undo')).text).toContain('Nothing of yours');
+
+    // An ended session, or one Trayful never opened, is gone: the client must connect again.
+    const id = bo.transport.sessionId!;
+    await bo.transport.terminateSession();
+    const gone = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        'mcp-session-id': id,
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+    expect(gone.status).toBe(404);
+    // Without a session, only an initialize is answered, and it leaves nothing open.
+    const unasked = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+    expect(unasked.status).toBe(400);
+    await ada.client.close();
+    await bo.client.close();
+  });
+
+  it('keeps a session started on this computer for requests from this computer', async () => {
+    const transport = new StreamableHTTPClientTransport(new URL(`${server.url}/mcp`));
+    const client = new Client({ name: 'test', version: '0' });
+    await client.connect(transport);
+    // The same id through a tunnel is no host request at all.
+    const remote = await fetch(`${server.url}/mcp`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        accept: 'application/json, text/event-stream',
+        'x-forwarded-for': '203.0.113.9',
+        'mcp-session-id': transport.sessionId!,
+      },
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }),
+    });
+    expect(remote.status).toBe(403);
+    // Nor may anyone else end it: not from elsewhere, nor from another website.
+    const id = transport.sessionId!;
+    const others: Record<string, string>[] = [
+      { 'x-forwarded-for': '203.0.113.9' },
+      { origin: 'https://evil.example' },
+    ];
+    for (const headers of others) {
+      const ended = await fetch(`${server.url}/mcp`, {
+        method: 'DELETE',
+        headers: { ...headers, 'mcp-session-id': id },
+      });
+      expect(ended.status).toBe(403);
+    }
+    expect((await client.listTools()).tools.length).toBeGreaterThan(0);
+    await client.close();
   });
 
   it('refuses MCP requests from other websites', async () => {

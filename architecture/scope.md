@@ -15,7 +15,7 @@ A board game designer changes their components dozens of times before a prototyp
 | ------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
 | Game designer       | Writes or designs components, setups and decks; plays the table; invites others.               | [[trayful:play]], the browser app, a text editor        |
 | Playtester          | Opens an invite link and plays with a private hand. Needs no install.                          | the browser app, [[concept:join-by-invite\|an invite]]  |
-| AI agent            | Builds components and plays as player `claude`, through MCP tools.                             | [[trayful:mcp]], [[route:POST /mcp]]                    |
+| AI agent            | Builds components and plays as a player it names itself, through MCP tools.                    | [[trayful:mcp]], [[route:POST /mcp]]                    |
 | Game engine         | A program that runs a game's rules: it watches the table and asks players to choose. Advisory. | [[concept:an-engine-knocks\|a knock]], `trayful/engine` |
 | Trayful contributor | Works on this repository.                                                                      | these pages, [[concept:develop]]                        |
 

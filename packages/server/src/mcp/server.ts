@@ -1,5 +1,6 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { registerAuthoringTools } from './authoring.js';
+import { registerJoining } from './joining.js';
 import { registerRulesTools } from './rules.js';
 import { toolContext } from './context.js';
 import { registerPlayTools } from './play.js';
@@ -13,7 +14,6 @@ import { registerStarters } from './starters.js';
 import { registerSurfaceTools } from './surfaces.js';
 import { registerTableTools } from './tables.js';
 import { registerTurnTools } from './turns.js';
-import { AGENT_PLAYER } from '../play/players.js';
 import { packagedVersion } from '../shipped/resources.js';
 import type { GitLink } from '../git/link.js';
 import type { Workspace } from '../projects/workspace.js';
@@ -49,7 +49,7 @@ export function createMcpServer(workspace: Workspace, options: McpOptions = {}):
         'To play, read the rules with read_rules if the project has any, then start with describe_table. Positions are piece centres in millimetres, y grows downwards. Stacks (piles and decks) hold cards bottom to top; draw and deal take from the top.',
         'Boards declare snap targets (card slots, action spaces, tracks). Use them as `to` in move, draw and deal, e.g. `main-board/fields/3`; pieces in a spot ride along when the board moves.',
         'Face-down cards are hidden: their fields (apart from those printed on the back) and the order of piles only show with reveal: true, which is like peeking, so only use it when the game allows.',
-        `You play as the player "${AGENT_PLAYER}". Each player has a private hand that only they see: \`hand:${AGENT_PLAYER}\` is yours, \`hand:<player>\` gives a piece to someone else. Move a piece from your hand to a position or spot to play it (face up unless you say \`face: "down"\`). Other players' hands are never shown to you, not even with reveal.`,
+        'Before you play, join the table with join_table, giving the name people will see you by and, if the game has seats, a free seat to claim. Each player has a private hand that only they see: `hand:<your id>` is yours, `hand:<player>` gives a piece to someone else. Move a piece from your hand to a position or spot to play it (face up unless you say `face: "down"`). Other players\' hands are never shown to you, not even with reveal.',
         'To design components, read trayful://docs (HOWTO guides and the format reference), then use upsert_type, rename_type, set_inventory and add_asset; render_component shows a type as people will see it. Edits are checked and undone if they would break the project.',
         'To run a game or a tutorial, ask players with prompt (a message, a yes or no question, a choice, pieces or a place to click, or a number or text to type) and follow the table with wait_for_events, passing back its `next` as `since` each time. Prompts only advise: players may still move anything.',
         'Every change goes into the same history as the people at the table, but each player undoes only their own changes, you included. Trayful does not know the rules; you bring them.',
@@ -58,6 +58,7 @@ export function createMcpServer(workspace: Workspace, options: McpOptions = {}):
     },
   );
   const ctx = toolContext(workspace, options.files);
+  registerJoining(server, ctx);
   registerReadingTools(server, ctx);
   registerPlayTools(server, ctx);
   registerSurfaceTools(server, ctx);

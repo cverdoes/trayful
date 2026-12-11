@@ -1,7 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { NOTE_LENGTH } from '@trayful/formats';
 import { z } from 'zod';
-import { AGENT_PLAYER } from '../play/players.js';
 import { listPlaytests, readPlaytestLog } from '../play/playtestReading.js';
 import { count, failure, projectParam, text, type ToolContext } from './context.js';
 
@@ -14,7 +13,7 @@ export function registerPlaytestTools(server: McpServer, ctx: ToolContext): void
 
 /** Starting and ending a playtest at the active table. */
 function registerRecording(server: McpServer, ctx: ToolContext): void {
-  const { workspace, session } = ctx;
+  const { workspace, session, me } = ctx;
   server.registerTool(
     'start_playtest',
     {
@@ -30,8 +29,9 @@ function registerRecording(server: McpServer, ctx: ToolContext): void {
     },
     async ({ turns }) => {
       try {
-        const playtest = await workspace.startPlaytest(session(), AGENT_PLAYER);
-        if (turns) session().act(AGENT_PLAYER, { type: 'setTurn' });
+        const by = me();
+        const playtest = await workspace.startPlaytest(session(), by);
+        if (turns) session().act(by, { type: 'setTurn' });
         return text(
           `Recording playtest "${playtest.id}" at table "${session().tableName}"${turns ? ', keeping turns' : ''}. End it with end_playtest.`,
         );
@@ -50,7 +50,7 @@ function registerRecording(server: McpServer, ctx: ToolContext): void {
     },
     async () => {
       try {
-        const ended = await session().playtests.end(AGENT_PLAYER);
+        const ended = await session().playtests.end(me());
         return text(
           `Ended playtest "${ended.id}" after ${count(ended.changes, 'change')}. Read it with read_playtest.`,
         );
@@ -62,7 +62,7 @@ function registerRecording(server: McpServer, ctx: ToolContext): void {
 }
 
 /** Notes for the playtest running at the active table. */
-function registerNotes(server: McpServer, { session }: ToolContext): void {
+function registerNotes(server: McpServer, { session, me }: ToolContext): void {
   server.registerTool(
     'add_note',
     {
@@ -74,7 +74,13 @@ function registerNotes(server: McpServer, { session }: ToolContext): void {
       },
     },
     ({ text: note, about }) => {
-      const reply = session().handle({ type: 'note', text: note, about }, AGENT_PLAYER);
+      let by: string;
+      try {
+        by = me();
+      } catch (err) {
+        return failure(err);
+      }
+      const reply = session().handle({ type: 'note', text: note, about }, by);
       if (reply?.type === 'error') return failure(reply.message);
       return text('Noted in the playtest log.');
     },

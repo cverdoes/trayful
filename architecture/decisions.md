@@ -91,7 +91,7 @@ Each entry is a short decision record: what was decided, why, what it costs, and
 
 ## 9. Agents are players, through MCP
 
-**Decision.** Agents connect through MCP and play as the player `claude`, with the same commands, views and undo as people. Authoring tools edit the same files as the designer.
+**Decision.** Agents connect through MCP, join the table under a name of their own, and play as that player, with the same commands, views and undo as people. Trayful assumes nothing about which agent it is, so several agents at one table are several players. Over HTTP each agent gets an MCP session, so the player it joined as lasts between its requests. Authoring tools edit the same files as the designer.
 
 **Why.** An agent at the table is a playtester, a game master or a component builder, and people see its moves live. Building it on the shared command layer means agents get every new feature.
 

@@ -34,6 +34,7 @@ describe('MCP surface tools', () => {
     await createMcpServer(workspace).connect(a);
     client = new Client({ name: 'test', version: '0' });
     await client.connect(b);
+    await client.callTool({ name: 'join_table', arguments: { name: 'Claude' } });
   });
   afterEach(() => workspace.close());
 
@@ -58,6 +59,29 @@ describe('MCP surface tools', () => {
     await call('remove_surface', { id: 'red', to: 'centre' });
     expect(surfacesOf(state())).toHaveLength(1);
     expect(piece('worker.red.1')).not.toHaveProperty('surface');
+  });
+
+  it('lets another agent join and claim a free seat, but not a taken one', async () => {
+    await call('add_surface', { id: 'red', name: 'Red player', seat: true });
+    await call('add_surface', { id: 'blue', name: 'Blue player', seat: true });
+    await call('sit', { surface: 'red', player: 'claude' });
+    const [a, b] = InMemoryTransport.createLinkedPair();
+    await createMcpServer(workspace).connect(a);
+    const other = new Client({ name: 'test', version: '0' });
+    await other.connect(b);
+    const join = async (seat: string) => {
+      const result = (await other.callTool({
+        name: 'join_table',
+        arguments: { name: 'Gemini', seat },
+      })) as { content: { text: string }[]; isError?: boolean };
+      return { ...result, text: result.content[0]!.text };
+    };
+    const refused = await join('red');
+    expect(refused.isError).toBe(true);
+    expect(refused.text).toContain('"claude" already sits at "red"');
+    expect((await join('blue')).text).toContain('You sit at `blue`');
+    expect(surfacesOf(state()).map((s) => s.player)).toEqual([undefined, 'claude', 'gemini']);
+    await other.close();
   });
 
   it('explains what it cannot do', async () => {

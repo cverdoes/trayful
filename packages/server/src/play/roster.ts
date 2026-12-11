@@ -1,5 +1,5 @@
 import type { PlayerInfo } from '@trayful/core';
-import { AGENT_PLAYER, type PlayerDirectory } from './players.js';
+import type { PlayerDirectory } from './players.js';
 
 /** An agent counts as at the table this long after it last acted. */
 const AGENT_ONLINE_MS = 5 * 60_000;
@@ -26,8 +26,8 @@ export function rosterOf(
       id,
       name: id,
       color: '#6c757d',
-      kind: id === AGENT_PLAYER ? 'agent' : 'person',
-      role: id === AGENT_PLAYER ? 'agent' : 'guest',
+      kind: 'person' as const,
+      role: 'guest' as const,
     };
     const online =
       watching.has(id) || (player.kind === 'agent' && now - (seen.get(id) ?? 0) < AGENT_ONLINE_MS);

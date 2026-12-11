@@ -1,7 +1,6 @@
 import type { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { describeTable, queryObjects, type PlayerInfo } from '@trayful/core';
 import { z } from 'zod';
-import { AGENT_PLAYER } from '../play/players.js';
 import { failure, text, type ToolContext } from './context.js';
 
 /** Tools for looking at the table. */
@@ -12,7 +11,7 @@ export function registerReadingTools(server: McpServer, ctx: ToolContext): void 
 
 /** The text overview and the JSON query of what is on the table. */
 function registerDescribe(server: McpServer, ctx: ToolContext): void {
-  const { engine, types, session } = ctx;
+  const { engine, types, session, joined } = ctx;
   server.registerTool(
     'describe_table',
     {
@@ -32,7 +31,7 @@ function registerDescribe(server: McpServer, ctx: ToolContext): void {
       try {
         return text(
           [
-            describeTable(engine().state, types(), { reveal, viewer: AGENT_PLAYER, surface }),
+            describeTable(engine().state, types(), { reveal, viewer: joined()?.id, surface }),
             playerLines(session().roster()),
           ].join('\n\n'),
         );
@@ -63,7 +62,7 @@ function registerDescribe(server: McpServer, ctx: ToolContext): void {
           .string()
           .optional()
           .describe(
-            `A stack id: list its pieces, bottom to top. \`hand:${AGENT_PLAYER}\` lists your hand.`,
+            'A stack id: list its pieces, bottom to top. `hand:<your id>` lists your hand.',
           ),
         surface: z.string().optional().describe('Only objects lying on this surface.'),
         reveal: z.boolean().optional().describe('Also show face-down cards.'),
@@ -73,7 +72,7 @@ function registerDescribe(server: McpServer, ctx: ToolContext): void {
     (query) => {
       try {
         return text(
-          JSON.stringify(queryObjects(engine().state, types(), { ...query, viewer: AGENT_PLAYER })),
+          JSON.stringify(queryObjects(engine().state, types(), { ...query, viewer: joined()?.id })),
         );
       } catch (err) {
         return failure(err);
@@ -84,7 +83,7 @@ function registerDescribe(server: McpServer, ctx: ToolContext): void {
 
 /** A picture of the table, and what changed lately. */
 function registerSnapshotAndHistory(server: McpServer, ctx: ToolContext): void {
-  const { session, engine } = ctx;
+  const { session, engine, joined } = ctx;
   server.registerTool(
     'snapshot',
     {
@@ -128,7 +127,7 @@ function registerSnapshotAndHistory(server: McpServer, ctx: ToolContext): void {
         engine().history.slice(-(limit ?? 20)),
         (_key, value: unknown) => {
           const piece = typeof value === 'string' ? state.objects[value] : undefined;
-          return piece?.kind === 'piece' && piece.hand && piece.hand !== AGENT_PLAYER
+          return piece?.kind === 'piece' && piece.hand && piece.hand !== joined()?.id
             ? 'a hidden piece'
             : value;
         },

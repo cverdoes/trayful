@@ -7,7 +7,6 @@ import {
   type Command,
 } from '@trayful/core';
 import { z } from 'zod';
-import { AGENT_PLAYER } from '../play/players.js';
 import {
   count,
   Face,
@@ -290,7 +289,7 @@ function registerMarks(server: McpServer, ctx: ToolContext): void {
 
 /** Undoing and redoing the agent's own changes. */
 function registerUndoRedo(server: McpServer, ctx: ToolContext): void {
-  const { session, engine, changes } = ctx;
+  const { session, engine, changes, me } = ctx;
   server.registerTool(
     'undo',
     {
@@ -301,7 +300,8 @@ function registerUndoRedo(server: McpServer, ctx: ToolContext): void {
     async () => {
       const before = engine().state;
       try {
-        if (!session().asAgent('undid its last change', () => engine().undo(AGENT_PLAYER)))
+        const by = me();
+        if (!session().as(by, 'undid its last change', () => engine().undo(by)))
           return text('Nothing of yours to undo.');
       } catch (err) {
         return failure(err);
@@ -318,7 +318,8 @@ function registerUndoRedo(server: McpServer, ctx: ToolContext): void {
     async () => {
       const before = engine().state;
       try {
-        if (!session().asAgent('redid its change', () => engine().redo(AGENT_PLAYER)))
+        const by = me();
+        if (!session().as(by, 'redid its change', () => engine().redo(by)))
           return text('Nothing of yours to redo.');
       } catch (err) {
         return failure(err);
@@ -332,7 +333,7 @@ function registerUndoRedo(server: McpServer, ctx: ToolContext): void {
 
 /** Starting the table over from the project files. */
 function registerReset(server: McpServer, ctx: ToolContext): void {
-  const { session, engine, types } = ctx;
+  const { session, engine, types, me, joined } = ctx;
   server.registerTool(
     'reset_table',
     {
@@ -353,11 +354,12 @@ function registerReset(server: McpServer, ctx: ToolContext): void {
     },
     (again) => {
       try {
-        session().asAgent('started a new table', () => session().reset(again, AGENT_PLAYER));
+        const by = me();
+        session().as(by, 'started a new table', () => session().reset(again, by));
       } catch (err) {
         return failure(err);
       }
-      return text(describeTable(engine().state, types()));
+      return text(describeTable(engine().state, types(), { viewer: joined()?.id }));
     },
   );
 }

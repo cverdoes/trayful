@@ -2,7 +2,6 @@ import { ResourceTemplate, type McpServer } from '@modelcontextprotocol/sdk/serv
 import { withoutOtherHands } from '@trayful/core';
 import { toJsonSchemas } from '@trayful/formats';
 import { docFiles, docsIndex, readDoc } from '../shipped/docs.js';
-import { AGENT_PLAYER } from '../play/players.js';
 import type { Workspace } from '../projects/workspace.js';
 import type { ToolContext } from './context.js';
 
@@ -147,7 +146,7 @@ function registerTableResources(server: McpServer, ctx: ToolContext): void {
       const s = await workspace.table(variable(vars.project!), variable(vars.table!), {
         create: false,
       });
-      return json(uri, withoutOtherHands(s.engine.state, AGENT_PLAYER));
+      return json(uri, withoutOtherHands(s.engine.state, ctx.joined()?.id));
     },
   );
 

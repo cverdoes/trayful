@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  AGENT_PLAYER,
   FilePlayerStore,
   MemoryPlayerStore,
   Players,
@@ -23,12 +22,27 @@ describe('Players', () => {
 
     await players.dismiss('referee');
     expect(players.authenticate('referee', secret)).toBeUndefined();
-    await expect(players.dismiss(AGENT_PLAYER)).rejects.toThrow('No engine "claude"');
+    const { id } = await players.agent('Claude');
+    await expect(players.dismiss(id)).rejects.toThrow('No engine "claude"');
+  });
+
+  it('knows an agent by the name it joins with, and assumes none', async () => {
+    const players = await Players.open(new MemoryPlayerStore());
+    expect(players.list()).toEqual([]);
+    await players.join('Ada', 'guest');
+    const ada = await players.agent(' Ada ');
+    const gpt = await players.agent('GPT');
+    expect(ada).toMatchObject({ id: 'ada-2', name: 'Ada', kind: 'agent', role: 'agent' });
+    expect(gpt).toMatchObject({ id: 'gpt', kind: 'agent' });
+    expect(ada.color).not.toBe(gpt.color);
+    expect(await players.agent('ada')).toEqual(ada);
+    expect(players.authenticate(ada.id, '')).toBeUndefined();
+    await expect(players.agent('  ')).rejects.toThrow(/name/);
   });
 
   it('gives each player a unique id and a secret only they know', async () => {
     const players = await Players.open(new MemoryPlayerStore());
-    expect(players.get(AGENT_PLAYER)).toMatchObject({ name: 'Claude', kind: 'agent' });
+    await players.agent('Claude');
     const a = await players.join('  Åsa   Öberg ', 'guest');
     const b = await players.join('Åsa Öberg', 'guest');
     const c = await players.join('Claude', 'guest');
@@ -40,7 +54,6 @@ describe('Players', () => {
     expect(a.player.name).toBe('Åsa Öberg');
     expect(players.authenticate('asa-oberg', a.secret)).toEqual(a.player);
     expect(players.authenticate('asa-oberg', b.secret)).toBeUndefined();
-    expect(players.authenticate(AGENT_PLAYER, '')).toBeUndefined();
     await expect(players.join('   ', 'guest')).rejects.toThrow(/name/);
   });
 
@@ -85,7 +98,8 @@ describe('Players', () => {
     const newest = await players.welcomeBack('anna');
     expect(players.authenticate('anna', first)).toBeUndefined();
     expect([...later, newest].every((s) => players.authenticate('anna', s))).toBe(true);
-    await expect(players.welcomeBack(AGENT_PLAYER)).rejects.toThrow('No guest "claude"');
+    const { id } = await players.agent('Claude');
+    await expect(players.welcomeBack(id)).rejects.toThrow('No guest "claude"');
   });
 
   it("moves a renamed table's invite, guests, engines and return links to its new name", async () => {

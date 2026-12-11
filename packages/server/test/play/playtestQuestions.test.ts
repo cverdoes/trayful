@@ -3,7 +3,6 @@ import os from 'node:os';
 import path from 'node:path';
 import type { PlaytestLine } from '@trayful/formats';
 import { afterEach, describe, expect, it } from 'vitest';
-import { AGENT_PLAYER } from '../../src/play/players.js';
 import { playtestFiles, readPlaytest } from '../../src/play/playtestFiles.js';
 import { QUESTIONS_FROM } from '../../src/play/playtestQuestions.js';
 import { readPlaytestLog, summarize } from '../../src/play/playtestReading.js';
@@ -63,13 +62,14 @@ describe('questions at the end of a playtest', () => {
     const { player: bo } = await ws.players.join('Bo', 'guest');
     await ws.startPlaytest(ws.active);
     ws.active.handle(move, anna.id);
-    ws.active.handle(move, AGENT_PLAYER);
+    const agent = await ws.players.agent('Claude');
+    ws.active.handle(move, agent.id);
     ws.active.handle({ type: 'note', text: 'Fun' }, bo.id);
     await ws.active.playtests.end(anna.id);
 
     const [rating, confusing, change] = questionsFor(ws, anna.id);
     expect(questionsFor(ws, bo.id)).toEqual([rating, confusing, change]);
-    expect(questionsFor(ws, AGENT_PLAYER)).toEqual([]);
+    expect(questionsFor(ws, agent.id)).toEqual([]);
     expect(ws.active.prompts.status(rating!).prompt).toMatchObject({
       kind: 'choice',
       title: 'Question 1 of 3',
@@ -183,7 +183,7 @@ describe('questions at the end of a playtest', () => {
     const alone = await scratchProject();
     ws = await open(alone);
     await ws.startPlaytest(ws.active);
-    ws.active.handle(move, AGENT_PLAYER);
+    ws.active.handle(move, (await ws.players.agent('Claude')).id);
     await ws.active.playtests.end();
     expect((await onlyLog(alone)).map((l) => l.kind)).toEqual(['start', 'change', 'end']);
   });

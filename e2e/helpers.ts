@@ -64,21 +64,23 @@ export async function drag(page: Page, from: [number, number], to: [number, numb
   await page.mouse.up();
 }
 
-/** An MCP client connected to the test server, like an agent would be. */
-export async function agent(baseURL: string) {
+/** An MCP client connected to the test server and joined as `name`, like an agent would be. */
+export async function agent(baseURL: string, name = 'Claude') {
   const client = new Client({ name: 'e2e-agent', version: '0' });
   await client.connect(new StreamableHTTPClientTransport(new URL(`${baseURL}/mcp`)));
-  return {
+  const agent = {
     client,
-    async call(name: string, args: Record<string, unknown> = {}) {
-      const result = (await client.callTool({ name, arguments: args })) as {
+    async call(tool: string, args: Record<string, unknown> = {}) {
+      const result = (await client.callTool({ name: tool, arguments: args })) as {
         content: { type: string; text?: string; data?: string }[];
         isError?: boolean;
       };
-      if (result.isError) throw new Error(`${name} failed: ${result.content[0]?.text}`);
+      if (result.isError) throw new Error(`${tool} failed: ${result.content[0]?.text}`);
       return result;
     },
   };
+  await agent.call('join_table', { name });
+  return agent;
 }
 
 /**

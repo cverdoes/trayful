@@ -26,4 +26,4 @@ Every player looks at the same table, but not the same view of it. Drawing a car
 - [[server:TableSession]] calls it once per watcher for every change, and remembers who watches as whom.
 - [[app]] never receives what it may not show, so nothing hidden can leak from the browser, its devtools or a screenshot.
 
-Agents follow the same rule: an agent is the player `claude`, and its tools see only its own view ([[concept:an-agent-plays]]).
+Agents follow the same rule: an agent is the player it joined the table as, and its tools see only its own view ([[concept:an-agent-plays]]).
