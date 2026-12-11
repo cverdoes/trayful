@@ -72,7 +72,7 @@ test("a starter project's setup is edited, renamed and deleted on the Project pa
 test('a card a setup deals is taken out of the box and the setup together', async ({ page }) => {
   await newProject(page, 'Emptied', 'starter');
   await page.goto('/?project=emptied&design&tray&type=card');
-  const tray = page.getByRole('main', { name: 'Tray' });
+  const tray = page.getByRole('main', { name: 'Inventory' });
   await tray.getByRole('button', { name: 'Actions for entry 1' }).click();
   await page.getByRole('menuitem', { name: /Remove/ }).click();
   await expect(tray.locator('.ui-header')).toContainText('The setup "Start" uses');

@@ -5,6 +5,7 @@ import {
   answer,
   clickOnFront,
   dragOnFront,
+  inspectorView,
   libraryFile,
   newComponent,
   onFront,
@@ -24,11 +25,12 @@ test('a person builds a card type in the designer and deals it onto the table', 
 
   await newComponent(page, 'Season card', 'Poker card');
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
-  await inspector.getByText('Data fields').click();
+  await inspectorView(page, 'Variants');
   await inspector.getByRole('button', { name: 'Add field' }).click();
   const fieldName = inspector.locator('.design-field').getByLabel('Name');
   await fieldName.fill('title');
   await fieldName.press('Enter');
+  await inspectorView(page, 'Design');
 
   await inspector
     .getByRole('region', { name: 'Face' })
@@ -191,7 +193,7 @@ test('renaming a type or a field changes every file that uses it', async ({ page
     .getByRole('navigation', { name: 'Component list' })
     .getByRole('button', { name: /^Card/ })
     .click();
-  await inspector.getByText('Data fields').click();
+  await inspectorView(page, 'Variants');
   const title = inspector.locator('.design-field').first().getByLabel('Name');
   await expect(title).toHaveValue('title');
   await title.fill('heading');

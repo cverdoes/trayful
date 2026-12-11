@@ -197,6 +197,15 @@ export async function libraryFile(page: Page, project: string, file: string): Pr
   return readFile(path.join(health.root, project, file), 'utf8');
 }
 
+/** Switches the inspector to its Design or Variants view. */
+export async function inspectorView(page: Page, view: 'Design' | 'Variants') {
+  await page
+    .getByRole('complementary', { name: 'Inspector' })
+    .getByRole('group', { name: 'View' })
+    .getByRole('button', { name: new RegExp(`^${view}`) })
+    .click();
+}
+
 export async function waitSaved(page: Page) {
   await expect(page.getByRole('status')).toContainText('Saved');
 }

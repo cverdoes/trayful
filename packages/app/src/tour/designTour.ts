@@ -10,7 +10,7 @@ const DESIGN_STEPS: TourStep[] = [
   {
     anchor: 'design-tabs',
     title: 'Four pages',
-    text: 'Components draws each kind of piece, Tray says how many of each are in the box, Assets holds the images and colours, and Project lists the setups and project files.',
+    text: 'Components draws each kind of piece, Inventory says how many of each are in the box, Assets holds the images and colours, and Project lists the setups and project files.',
   },
   {
     anchor: 'type-list',

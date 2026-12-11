@@ -141,7 +141,7 @@ describe('the Tray', () => {
     expect(count(ws, id, 'card')).toBe(before);
   });
 
-  it('moves only designs typed into the Tray to a CSV file', async () => {
+  it('moves only designs typed into the inventory to a CSV file', async () => {
     const { ws, id } = await open();
     await expect(moveToCsv(ws, id, 'card', 0)).rejects.toThrow(/Only designs typed/);
     await expect(moveToCsv(ws, id, 'token', 0)).rejects.toThrow(/Only designs typed/);

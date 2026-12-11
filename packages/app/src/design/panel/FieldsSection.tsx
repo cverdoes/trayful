@@ -23,8 +23,7 @@ const KINDS = [...FIELD_TYPES, 'enum'] as const;
 export function FieldsSection({ type }: Readonly<{ type: ComponentType }>) {
   const fields = Object.entries(type.fields ?? {});
   return (
-    // Most components need no fields, so this starts folded.
-    <Section title="Data fields" folded help={HELP.fields}>
+    <Section title="Data fields" help={HELP.fields}>
       {fields.length === 0 && <p className="muted">No fields: every component looks the same.</p>}
       {fields.map(([name, field]) => (
         <FieldEditor key={name} name={name} field={field} />

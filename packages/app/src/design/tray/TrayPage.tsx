@@ -89,7 +89,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   const shown = editing && entries[editing.entry];
   const data = shown && designData(shown, context.tables, context.columns, editing.row);
   return (
-    <main className="tray-page" aria-label="Tray">
+    <main className="tray-page" aria-label="Inventory">
       <PageHeader title={type.name ?? type.id} subtitle={`${inBox} in the box`}>
         <SaveState state={state} />
         <IconButton
@@ -117,8 +117,8 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
       </PageHeader>
       {entries.length === 0 && tray && (
         <EmptyState icon="box" title="None of these are in the box yet">
-          The Tray lists what the box holds of this component. Use Add to type designs in, make
-          every combination of some values, or read them from a CSV file.
+          The inventory lists what the box holds of this component. Use Add to type variants in,
+          make every combination of some values, or read them from a CSV file.
         </EmptyState>
       )}
       <div className="tray-body">
@@ -162,20 +162,20 @@ function AddMenu({
   const file = useRef<HTMLInputElement>(null);
   const items: MenuItem[] = [
     {
-      label: 'Designs',
-      description: 'Type each design as a row of a grid',
+      label: 'Variants',
+      description: 'Type each variant as a row of a grid',
       icon: 'grid',
       onSelect: () => onAdd(newEntry('rows')),
     },
     {
       label: 'Every combination',
-      description: 'A design for each mix of the values you list',
+      description: 'A variant for each mix of the values you list',
       icon: 'layers',
       onSelect: () => onAdd(newEntry('each')),
     },
     {
       label: 'Import a CSV file',
-      description: 'A design for each row of a spreadsheet file',
+      description: 'A variant for each row of a spreadsheet file',
       icon: 'file',
       onSelect: () => file.current?.click(),
     },
@@ -183,7 +183,7 @@ function AddMenu({
   if (image) {
     items.splice(2, 0, {
       label: 'One of every tile',
-      description: `A design for each tile of the image, ${image.rows * image.cols} in all`,
+      description: `A variant for each tile of the image, ${image.rows * image.cols} in all`,
       icon: 'tiles',
       onSelect: () => onAdd(everyTile(type, image)),
     });

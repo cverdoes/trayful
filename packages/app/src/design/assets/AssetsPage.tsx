@@ -19,10 +19,9 @@ import { assetPath } from '../edit';
 import { readImage } from '../files';
 import { renameImage } from '../projectEdits';
 import { projectId } from '../store';
+import { Checkbox } from '../panel/controls';
+import { PlayerColorList, usePlayerColors, type Run } from './PlayerColors';
 import { TilePicker } from './TilePicker';
-
-/** Runs a change to the assets file; a refusal comes back as the message to show. */
-type Run = (change: () => Promise<unknown>) => void;
 
 /**
  * The project's images and colours, named once and used by any component. The
@@ -73,6 +72,13 @@ export function AssetsPage() {
         )}
       </section>
       <ColorsSection run={run} />
+      <section aria-label="Player colours">
+        <h3>Player colours</h3>
+        <p className="muted">
+          Each player kit is made once in each of these, and players sit in this order.
+        </p>
+        <PlayerColorList run={run} />
+      </section>
     </main>
   );
 }
@@ -213,9 +219,13 @@ function WholeNumber({
 
 const isCount = (text: string) => /^[1-9]\d*$/.test(text);
 
-/** Named colours, usable on any component by name. */
+/**
+ * Named colours, usable on any component by name. Any of them can be a player
+ * colour: player kits are made in those, in the order they were marked.
+ */
 function ColorsSection({ run }: Readonly<{ run: Run }>) {
   const colors = useStore((s) => s.view?.assets.colors ?? {});
+  const players = usePlayerColors(run);
   const [name, setName] = useState('');
   const [color, setColor] = useState('#888888');
   const add = () => {
@@ -235,6 +245,11 @@ function ColorsSection({ run }: Readonly<{ run: Run }>) {
             />
             <strong>{key}</strong>
             <Chip>{value}</Chip>
+            <Checkbox
+              label="Player colour"
+              checked={players.isPlayer(key)}
+              onChange={(on) => players.mark(key, on)}
+            />
             <IconButton
               icon="trash"
               label={`Remove colour ${key}`}

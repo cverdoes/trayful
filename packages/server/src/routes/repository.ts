@@ -17,7 +17,7 @@ export const WEBHOOK_ROUTE = '/api/repository/hook';
 /** The routes that change project files, and what to call them in a commit message. */
 const EDITING_ROUTES: [prefix: string, name: string][] = [
   ['/api/types', 'designer'],
-  ['/api/tray', 'Tray'],
+  ['/api/tray', 'Inventory'],
   ['/api/assets', 'assets'],
   ['/api/migrate', 'migrate'],
   ['/api/projects', 'new project'],

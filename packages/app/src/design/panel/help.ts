@@ -18,15 +18,15 @@ export const HELP = {
     doc: `${GUIDE}#what-it-is-and-what-it-does`,
   },
   fields: {
-    text: 'Values each copy has its own of, such as a card’s title or cost. Faces show them with {{name}}, and the Tray fills them in for each design.',
-    doc: `${GUIDE}#fields-what-changes-from-card-to-card`,
+    text: 'Values each copy has its own of, such as a card’s title or cost. Faces show them with {{name}}, and the Inventory page fills them in for each variant.',
+    doc: `${GUIDE}#variants-what-changes-from-card-to-card`,
   },
   dropAreas: {
     text: 'Where other pieces land when they are dropped on this one: a grid of spaces, the points of a score track, a supply area, a discard pile, a bag and more.',
     doc: `${GUIDE}#drop-areas-for-boards`,
   },
   playerKit: {
-    text: 'Pieces every player gets a set of, in their own colour, such as workers or score markers. The colours are the project’s; tick this component into the kit and say how many each player gets.',
+    text: 'Pieces every player gets a set of, in their own colour, such as workers or score markers. The colours are the project’s, marked on the Assets page; tick this component into the kit and say how many each player gets.',
     doc: `${GUIDE}#pieces-for-each-player`,
   },
 } satisfies Record<string, Help>;

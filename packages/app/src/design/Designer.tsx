@@ -71,7 +71,7 @@ export function Designer() {
         <ModeTitle mode="design" />
         <nav className="design-tabs" data-tour="design-tabs" aria-label="Pages">
           {tab('Components', page === 'components', () => showDesignPage('components'))}
-          {tab('Tray', page === 'tray', () => showDesignPage('tray'))}
+          {tab('Inventory', page === 'tray', () => showDesignPage('tray'))}
           {tab('Assets', page === 'assets', () => showDesignPage('assets'))}
           {tab('Rules', page === 'rules', () => showDesignPage('rules'))}
           {tab('Project', page === 'files', () => showDesignPage('files'))}
