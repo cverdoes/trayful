@@ -79,7 +79,10 @@ test('a token in each player colour, three for each player', async ({ page }) =>
   await page.getByRole('button', { name: 'Per player' }).click();
   await waitSaved(page);
 
-  await inspectorView(page, 'Variants');
+  // The fill is marked as changing by player; the mark opens the variants.
+  const varies = page.getByRole('region', { name: 'Face' }).locator('.design-varies');
+  await expect(varies).toHaveText('Varies by player');
+  await varies.click();
   const kit = page.getByRole('region', { name: 'Player kit' });
   const member = kit.getByLabel('Part of the player kit');
   await expect(member).toBeDisabled();
@@ -99,6 +102,19 @@ test('a token in each player colour, three for each player', async ({ page }) =>
   await expect
     .poll(() => libraryFile(page, PROJECT, 'inventory.yaml'))
     .toContain('  - component: marker\n    count: 3\n    kit: true\n');
+  await inspectorView(page, 'Design');
+  await expect(varies).toHaveText('Varies by player');
+
+  // Out of the kit again, the markers in the box have no player, and are drawn grey.
+  await inspectorView(page, 'Variants');
+  await member.uncheck();
+  await expect
+    .poll(() => libraryFile(page, PROJECT, 'inventory.yaml'))
+    .toMatch(/- component: marker\n {4}count: 3\n(?! {4}kit)/);
+  await inspectorView(page, 'Design');
+  await expect(varies).toHaveText('Varies by player · in no player kit, so drawn grey');
+  await inspectorView(page, 'Variants');
+  await member.check();
   await page.screenshot({ path: 'test-results/player-kit.png' });
 
   await page.getByRole('button', { name: 'Inventory', exact: true }).click();

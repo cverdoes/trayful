@@ -22,6 +22,7 @@ import { ImagePicker } from '../assets/ImagePicker';
 import { LayerSection } from './LayerSection';
 import { PageLink } from './PageLink';
 import { itemsSummary } from '../pages';
+import { itemsVary } from '../varies';
 import { Section } from './Section';
 import { editDraft, setValue, useDesign } from '../store';
 
@@ -64,12 +65,14 @@ export function SideSection({ type, side }: Readonly<{ type: ComponentType; side
         count={labels.length}
         summary={labels.join(', ') || 'None yet'}
         page={{ kind: 'labels', side }}
+        varies={itemsVary(type, side, true)}
       />
       <PageLink
         title="Drawing"
         count={drawing.length}
         summary={drawing.join(', ') || 'Shapes and pictures under the labels'}
         page={{ kind: 'drawing', side }}
+        varies={itemsVary(type, side, false)}
       />
     </Section>
   );

@@ -3105,3 +3105,27 @@ ol.design-layers {
 .assets-page .design-kit-colours {
   max-width: 320px;
 }
+
+/* Under a value that changes between variants: a small link to the Variants view. */
+.design-varies {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--tf-text-muted);
+  font: inherit;
+  font-size: var(--tf-text-xs);
+  text-align: left;
+  text-decoration: underline dotted;
+  cursor: pointer;
+}
+
+.design-varies:hover {
+  color: var(--tf-text);
+}
+
+.design-varies:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 1px;
+}

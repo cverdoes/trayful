@@ -7,6 +7,7 @@ import { useStore } from '../../store';
 import { ColourPicker } from '../../ui/ColourPicker';
 import { useDesign } from '../store';
 import { fieldSpec, type Path } from '../edit';
+import { playerless, variesAt } from '../varies';
 
 /** Problems with the value at exactly this path. */
 function useProblemsAt(path: Path | undefined): string[] {
@@ -29,6 +30,7 @@ export function Row({
       <label htmlFor={id}>{label}</label>
       <div className="design-control">
         {children(id)}
+        {path && <VariesMark path={path} />}
         {problems.map((p) => (
           <p key={p} className="design-problem">
             {p}
@@ -36,6 +38,28 @@ export function Row({
         ))}
       </div>
     </div>
+  );
+}
+
+/**
+ * A mark under a value that changes between the component's variants, opening
+ * the Variants view. A colour per player says so, and says when the component is
+ * in no player kit, as it is then drawn grey.
+ */
+function VariesMark({ path }: Readonly<{ path: Path }>) {
+  const varies = useDesign((s) => (s.draft ? variesAt(s.draft, path) : undefined));
+  const grey = useDesign((s) => s.draft !== undefined && playerless(s.draft, s.components));
+  if (!varies) return null;
+  return (
+    <button
+      type="button"
+      className="design-varies"
+      title="See the variants"
+      onClick={() => useDesign.setState({ variants: true, page: undefined })}
+    >
+      {varies === 'player' ? 'Varies by player' : 'Varies'}
+      {varies === 'player' && grey && <span> · in no player kit, so drawn grey</span>}
+    </button>
   );
 }
 
