@@ -2,7 +2,12 @@ import { SetupError } from '@trayful/core';
 import { allowed, allowedProject, caller, isTrustedOrigin } from '../play/access.js';
 import { GitError } from '../git/git.js';
 import { FreshError } from '../git/repository.js';
-import { AuthoringError, ConflictError, SetupsInTheWay } from '../projects/authoring.js';
+import {
+  AuthoringError,
+  ChangeRefused,
+  ConflictError,
+  SetupsInTheWay,
+} from '../projects/authoring.js';
 import { LimitError } from '../play/limits.js';
 import { PlayerError } from '../play/players.js';
 import { errorText } from '../play/errors.js';
@@ -43,7 +48,9 @@ export function registerGuards(
     if (status >= 500) request.log.error(err);
     // A change setups stand in the way of names them, so the page can offer to change them too.
     const setups = err instanceof SetupsInTheWay ? { setups: err.setups } : {};
-    void reply.code(status).send({ error: errorText(err), ...fresh, ...setups });
+    // A change that would break the project lists its problems, so the page can explain them.
+    const problems = err instanceof ChangeRefused ? { problems: err.problems } : {};
+    void reply.code(status).send({ error: errorText(err), ...fresh, ...setups, ...problems });
   });
 
   app.addHook('onRequest', async (request, reply) => {

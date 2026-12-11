@@ -90,10 +90,10 @@ function FieldEditor({ name, field }: Readonly<{ name: string; field: Field }>) 
         <label>
           <input
             type="checkbox"
-            checked={spec.optional}
-            onChange={(e) => update({ optional: e.target.checked })}
+            checked={!spec.optional}
+            onChange={(e) => update({ optional: !e.target.checked })}
           />{' '}
-          Optional
+          Required
         </label>
         <button
           type="button"

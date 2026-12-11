@@ -124,6 +124,24 @@ describe('designing types', () => {
     expect(((await removed.json()) as { types: object }).types).not.toHaveProperty('coin');
   });
 
+  it('lists the problems of a change that would break the project', async () => {
+    const loaded = server.workspace.project().types['action-card']!;
+    const card = { ...loaded, source: undefined, normalizedFields: undefined };
+    // Every action card in the inventory, inline and in the CSV, lacks the new field.
+    const fields = { ...card.fields, season: 'string' };
+    const refused = await put('action-card', { definition: { ...card, fields } });
+    expect(refused.status).toBe(400);
+    const body = (await refused.json()) as { problems: { file: string; line?: number }[] };
+    const missing = { message: 'Missing value for field "season".' };
+    expect(body.problems).toEqual([
+      { file: 'inventory.yaml', line: 7, ...missing },
+      { file: 'inventory.yaml', line: 13, ...missing },
+      { file: 'data/actions.csv', line: 2, ...missing },
+      { file: 'data/actions.csv', line: 3, ...missing },
+      { file: 'data/actions.csv', line: 4, ...missing },
+    ]);
+  });
+
   it('gives a type as text and saves text back', async () => {
     const got = (await (await fetch(`${server.url}/api/types/worker/text`)).json()) as {
       text: string;

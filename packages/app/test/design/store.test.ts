@@ -37,6 +37,8 @@ function fakeServer() {
     sent: [] as Sent[],
     held: undefined as (() => void) | undefined,
     hold: false,
+    /** Problems that refuse every save until cleared, as a change that breaks the project. */
+    breaks: undefined as { file: string; line?: number; message: string }[] | undefined,
     library(): Library {
       return { files: { [FILE]: `v${server.version}` }, types: { card: FILE } };
     },
@@ -57,6 +59,7 @@ function fakeServer() {
     if (body.baseHash && body.baseHash !== `v${server.version}`) {
       return reply({ error: `${FILE} changed` }, 409);
     }
+    if (server.breaks) return reply({ error: 'It would break', problems: server.breaks }, 400);
     server.version++;
     return reply(server.library());
   });
@@ -149,6 +152,25 @@ describe('editing a type', () => {
       [4, 'v2'],
     ]);
     expect(useDesign.getState().status).toBe('saved');
+  });
+});
+
+describe('a change that would break the project', () => {
+  it('keeps the problems to explain, and forgets them once a save goes through', async () => {
+    openType(card);
+    const problems = [{ file: 'inventory.yaml', line: 7, message: 'Missing value.' }];
+    server.breaks = problems;
+    setValue(['face', 'corner'])(3);
+    await vi.runAllTimersAsync();
+    expect(useDesign.getState()).toMatchObject({
+      status: 'failed',
+      refusal: { message: 'It would break', problems },
+    });
+    expect(useDesign.getState().message).toBeUndefined();
+    server.breaks = undefined;
+    setValue(['face', 'corner'])(4);
+    await vi.runAllTimersAsync();
+    expect(useDesign.getState()).toMatchObject({ status: 'saved', refusal: undefined });
   });
 });
 

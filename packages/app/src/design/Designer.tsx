@@ -18,9 +18,11 @@ import {
   openType,
   projectChanged,
   reloadType,
+  undo,
   useDesign,
   type SaveStatus,
 } from './store';
+import { explainRefusal } from './refusal';
 import { ProjectPage } from './project/ProjectPage';
 import { RulesPage } from './project/RulesPage';
 import { TrayPage } from './tray/TrayPage';
@@ -183,6 +185,7 @@ function ComponentHeader() {
 function SaveState({ file }: Readonly<{ file: string | undefined }>) {
   const status = useDesign((s) => s.status);
   const message = useDesign((s) => s.message);
+  const refusal = useDesign((s) => s.refusal);
   return (
     <>
       <Status
@@ -192,6 +195,11 @@ function SaveState({ file }: Readonly<{ file: string | undefined }>) {
         {STATUS[status].text}
         {message && <span className="error">{message}</span>}
       </Status>
+      {status === 'failed' && refusal && (
+        <Button onClick={() => void explainRefusal(refusal).then((back) => back && undo())}>
+          Why?
+        </Button>
+      )}
       {status === 'conflict' && (
         <>
           <Button onClick={() => void reloadType()}>Reload</Button>

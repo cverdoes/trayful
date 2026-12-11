@@ -9,6 +9,7 @@ import {
   flattenIssues,
   formatPath,
   projectPath,
+  type Diagnostic,
   type ResolvedProject,
 } from '@trayful/formats';
 import { isMap, isSeq, type Document, type YAMLSeq } from 'yaml';
@@ -23,6 +24,26 @@ import { createNode, parseYaml, patchNode, yamlText } from './yaml-patch.js';
  * Comments and formatting elsewhere in the YAML files are kept.
  */
 export class AuthoringError extends Error {}
+
+/** One problem that made a change break the project: where it is, and what is wrong. */
+export interface ChangeProblem {
+  /** Path relative to the project folder. */
+  file: string;
+  line?: number;
+  message: string;
+}
+
+/**
+ * A change that was not made because the project would no longer load. It lists the
+ * problems one by one, so the page can explain them rather than print the message.
+ */
+export class ChangeRefused extends AuthoringError {
+  readonly problems: ChangeProblem[];
+  constructor(message: string, errors: Diagnostic[]) {
+    super(message);
+    this.problems = errors.map(({ file, line, message }) => ({ file, line, message }));
+  }
+}
 
 /** A file changed on disk after the editor read it, so saving would overwrite someone's work. */
 export class ConflictError extends AuthoringError {}
@@ -40,12 +61,13 @@ export interface FileChange {
  * A change refused only because setups use what it takes away. It names them, so the
  * person can be offered to take those steps out of them too.
  */
-export class SetupsInTheWay extends AuthoringError {
+export class SetupsInTheWay extends ChangeRefused {
   constructor(
     message: string,
+    errors: Diagnostic[],
     readonly setups: SetupName[],
   ) {
-    super(message);
+    super(message, errors);
   }
 }
 
@@ -79,22 +101,30 @@ export async function commit(
     for (const [file, content] of setups) if (!originals.has(file)) originals.set(file, content);
   }
   if (problems.length) {
-    const inTheWay = loaded && setupsInTheWay(loaded, entry.errors);
+    const errors = entry.errors;
+    const inTheWay = loaded && setupsInTheWay(loaded, errors);
     await write(
       entry.dir,
       [...originals].map(([file, content]) => ({ file, content })),
     );
     await workspace.reload(projectId);
-    throw refusal(problems, inTheWay);
+    throw refusal(problems, errors, inTheWay);
   }
   return workspace.project(projectId);
 }
 
 /** Why a change was not made: the setups that use what it takes away, or the problems it caused. */
-function refusal(problems: string[], setups: SetupName[] | undefined): AuthoringError {
+function refusal(
+  problems: string[],
+  errors: Diagnostic[],
+  setups: SetupName[] | undefined,
+): ChangeRefused {
   const list = `\n  ${problems.join('\n  ')}`;
   if (!setups)
-    return new AuthoringError(`That change would break the project, so it was not made:${list}`);
+    return new ChangeRefused(
+      `That change would break the project, so it was not made:${list}`,
+      errors,
+    );
   const names = setups.map((s) => `"${s.name}"`).join(', ');
   const one = setups.length === 1;
   const which = one ? `The setup ${names} uses` : `The setups ${names} use`;
@@ -103,6 +133,7 @@ function refusal(problems: string[], setups: SetupName[] | undefined): Authoring
     : 'Take it out of those setups too, or change them first';
   return new SetupsInTheWay(
     `${which} what that change takes away, so it was not made.\n${fix}:${list}`,
+    errors,
     setups,
   );
 }
