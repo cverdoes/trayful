@@ -1,73 +1,36 @@
-// The player kit in the inspector: the colours the project's player kits are made
-// in, and whether the component being designed is part of the kit, with how many
-// of it each player gets. The colours are the project's; the rest is the
-// component's inventory, which the Tray shows too.
-import type { KitColor, PlayerColor } from '@trayful/formats/browser';
+// The player kit in the inspector: whether the component being designed is part of
+// it, with how many of it each player gets. The colours the kits are made in are
+// the project's, marked on the Assets page; membership is the component's
+// inventory, which the Inventory page shows too.
+import type { KitColor } from '@trayful/formats/browser';
 import { useEffect, useState } from 'react';
+import { showDesignPage } from '../../route';
 import { useStore } from '../../store';
-import { IconButton } from '../../ui/Button';
-import { fetchTray, savePlayerColors, saveTray } from '../api';
+import { Button } from '../../ui/Button';
+import { fetchTray, saveTray } from '../api';
 import { projectId, useDesign } from '../store';
 import { inKit, withKit, withKey, type TrayData } from '../tray/tray';
-import { Checkbox, NumberInput, Row, Select } from './controls';
+import { Checkbox, NumberInput, Row } from './controls';
 import { Section } from './Section';
 import { HELP } from './help';
 
 const NO_KIT: KitColor[] = [];
-const NO_COLOURS: Record<string, string> = {};
 
 export function KitSection({ id }: Readonly<{ id: string }>) {
   const colors = useStore((s) => s.view?.playerColors ?? NO_KIT);
   return (
     <Section title="Player kit" help={HELP.playerKit}>
-      <KitColors colors={colors} />
+      <p className="muted">
+        {colors.length
+          ? `Made in ${colors.map((c) => c.name).join(', ')}.`
+          : 'The project has no player colours yet.'}{' '}
+        <Button variant="quiet" onClick={() => showDesignPage('assets')}>
+          Player colours…
+        </Button>
+      </p>
       <KitMembership id={id} players={colors.length} />
     </Section>
   );
-}
-
-/** The player colours, in seat order: each can be taken out, and the project's others added. */
-function KitColors({ colors }: Readonly<{ colors: KitColor[] }>) {
-  const named = useStore((s) => s.view?.assets.colors ?? NO_COLOURS);
-  const unused = Object.keys(named).filter((name) => !colors.some((c) => c.color === name));
-  const save = (next: KitColor[]) => void run(() => savePlayerColors(projectId(), written(next)));
-  return (
-    <Row label="Player colours">
-      {(id) => (
-        <>
-          <ul className="design-kit-colours">
-            {colors.map((kit) => (
-              <li key={kit.color}>
-                <span
-                  className="ui-swatch"
-                  style={{ background: named[kit.color] ?? kit.color }}
-                  aria-hidden
-                />
-                {kit.name}
-                <IconButton
-                  icon="x"
-                  label={`Take out ${kit.name}`}
-                  onClick={() => save(colors.filter((c) => c !== kit))}
-                />
-              </li>
-            ))}
-          </ul>
-          <Select
-            id={id}
-            value={undefined}
-            options={unused}
-            empty={unused.length ? 'Add a colour…' : 'Name colours on the Assets page'}
-            onChange={(color) => color && save([...colors, { color, name: color }])}
-          />
-        </>
-      )}
-    </Row>
-  );
-}
-
-/** Colours as the manifest writes them: the name alone, unless it is shown under another. */
-function written(colors: KitColor[]): PlayerColor[] {
-  return colors.map(({ color, name }) => (name === color ? color : { color, name }));
 }
 
 /** Whether the component is in the kit, and how many of it each player gets. */

@@ -26,7 +26,7 @@ export const HELP = {
     doc: `${GUIDE}#drop-areas-for-boards`,
   },
   playerKit: {
-    text: 'Pieces every player gets a set of, in their own colour, such as workers or score markers. The colours are the project’s; tick this component into the kit and say how many each player gets.',
+    text: 'Pieces every player gets a set of, in their own colour, such as workers or score markers. The colours are the project’s, marked on the Assets page; tick this component into the kit and say how many each player gets.',
     doc: `${GUIDE}#pieces-for-each-player`,
   },
 } satisfies Record<string, Help>;
