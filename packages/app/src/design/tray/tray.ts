@@ -273,7 +273,7 @@ export function broughtIn(entry: TrayEntry, table: CsvTable, columns: Column[]):
         .map(([name, text]): [string, Scalar] => [name, typedValue(name, text, fields.get(name))]),
     ),
   );
-  return { ...withKey(entry, 'from', undefined), items };
+  return { ...withKey(withKey(entry, 'from', undefined), 'sheet', undefined), items };
 }
 
 /**

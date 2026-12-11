@@ -9,6 +9,7 @@ import { Menu, type MenuItem } from '../../ui/Menu';
 import { NumberInput, TextInput } from '../panel/controls';
 import { CsvGrid } from './CsvGrid';
 import { DesignGrid } from './DesignGrid';
+import { SheetTable } from './SheetTable';
 import { ListInput } from './TrayCells';
 import {
   broughtIn,
@@ -129,7 +130,9 @@ function storageItems(
       {
         label: 'Move to inventory',
         icon: 'move',
-        hint: 'Keeps these designs in the inventory instead. The CSV file stays in the project.',
+        hint: entry.sheet
+          ? 'Keeps these designs in the inventory instead, and stops pulling the sheet. The CSV file stays in the project.'
+          : 'Keeps these designs in the inventory instead. The CSV file stays in the project.',
         disabled: !table,
         onSelect: () => table && onChange(broughtIn(entry, table, context.columns)),
       },
@@ -222,8 +225,8 @@ function SheetBar({ link, onPull }: Readonly<{ link: string; onPull?: () => void
         </a>
       )}
       <span className="tray-sheet-hint">
-        Pulling replaces these rows with the sheet&apos;s. The sheet must be shared so anyone with
-        the link can view it.
+        Edit these rows in the sheet, then pull them in. Clear the link to edit them here. The sheet
+        must be shared so anyone with the link can view it.
       </span>
     </div>
   );
@@ -256,7 +259,10 @@ function EntryBody({
     case 'each':
       return <Combinations entry={entry} context={context} onChange={onChange} />;
     case 'csv':
-      return (
+      // A sheet's rows are edited in the sheet: the next pull would replace them here.
+      return entry.sheet ? (
+        <SheetTable table={context.tables[entry.from!] ?? { header: [], rows: [] }} />
+      ) : (
         <CsvGrid
           table={context.tables[entry.from!] ?? { header: [], rows: [] }}
           columns={context.columns}

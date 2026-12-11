@@ -136,7 +136,13 @@ describe('designs typed into an entry', () => {
         ['7', 'many', '', 'red', '', '', ''],
       ],
     };
-    expect(broughtIn({ deck: 'land', count: 2, from: 'data/land.csv' }, table, columns)).toEqual({
+    expect(
+      broughtIn(
+        { deck: 'land', count: 2, from: 'data/land.csv', sheet: 'https://docs.google.com/x' },
+        table,
+        columns,
+      ),
+    ).toEqual({
       deck: 'land',
       count: 2,
       items: [
