@@ -9,6 +9,7 @@ import { migrateFolder } from '../projects/migrate.js';
 import { renameField, renameImage, renameType } from '../projects/renaming.js';
 import { count, failure, projectParam, text, type ToolContext } from './context.js';
 import { fromSetupsParam, refused } from './setups.js';
+import { registerSheetTool } from './sheets.js';
 
 const authored = (summary: string): CallToolResult =>
   text(
@@ -27,6 +28,7 @@ export const EDITING_TOOLS: ReadonlySet<string> = new Set([
   'rename_image',
   'set_color',
   'set_inventory',
+  'pull_sheet',
   'set_player_colors',
   'add_asset',
   'migrate_project',
@@ -48,6 +50,7 @@ export function registerAuthoringTools(server: McpServer, ctx: ToolContext): voi
   registerRenameFieldTool(server, ctx);
   registerAssetNameTools(server, ctx);
   registerBoxTools(server, ctx);
+  registerSheetTool(server, ctx);
   registerKitTool(server, ctx);
   registerRender(server, ctx);
   registerMigrate(server, ctx);

@@ -27,7 +27,7 @@ Work in small steps, and look at each one:
 
 Every edit is checked before it is written. A change that would break the project is refused with the file, line and column, and nothing is written. Read the error, fix the definition and send it again.
 
-Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename things everywhere they are used; `set_color` names a colour (`fill: sea`); `set_player_colors` sets the colours of the player kits; `remove_type` deletes a type once `set_inventory` has emptied it; `add_asset` writes an image or CSV file into the project.
+Other authoring tools: `rename_type`, `rename_field` and `rename_image` rename things everywhere they are used; `set_color` names a colour (`fill: sea`); `set_player_colors` sets the colours of the player kits; `remove_type` deletes a type once `set_inventory` has emptied it; `add_asset` writes an image or CSV file into the project; `pull_sheet` replaces a CSV file's rows with those of the Google Sheet its entry names as `sheet`.
 
 ### Rules of thumb
 

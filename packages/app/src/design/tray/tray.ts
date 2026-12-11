@@ -21,6 +21,8 @@ export interface TrayEntry {
   data?: Values;
   items?: Values[];
   from?: string;
+  /** The Google Sheet the CSV file in `from` is pulled from. */
+  sheet?: string;
   each?: Record<string, Scalar[]>;
   /** Part of the player kit: one set per player colour, `count` copies per player. */
   kit?: boolean;

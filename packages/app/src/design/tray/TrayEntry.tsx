@@ -1,5 +1,5 @@
 // One inventory entry in the Tray: its deck and copies, and the designs it makes.
-import type { Asset, Scalar } from '@trayful/formats/browser';
+import { SHEET_LINK_START, type Asset, type Scalar } from '@trayful/formats/browser';
 import { Chip } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
@@ -46,6 +46,11 @@ export interface EntryContext {
    * own. Undefined while a change is not saved: the server moves what it has saved.
    */
   onToCsv?: (entry: number) => void;
+  /**
+   * Pulls the Google Sheet an entry, by its place, names into its CSV file.
+   * Undefined while a change is not saved, like `onToCsv`.
+   */
+  onPullSheet?: (entry: number) => void;
   /** A cell of a design was entered: the entry, by its place, and the design's row. */
   onFocusRow?: (entry: number, row: number) => void;
 }
@@ -96,22 +101,7 @@ export function TrayEntryCard({
         />
       }
     >
-      <div className="tray-fields">
-        <Field label="Deck">
-          <TextInput
-            value={entry.deck}
-            placeholder="none"
-            onChange={(deck) => onChange(withKey(entry, 'deck', deck))}
-          />
-        </Field>
-        <Field label={entry.kit ? 'Copies of each, per player' : 'Copies of each'}>
-          <NumberInput
-            value={entry.count}
-            placeholder="1"
-            onChange={(count) => onChange(withKey(entry, 'count', count))}
-          />
-        </Field>
-      </div>
+      <EntryFields entry={entry} index={index} context={context} onChange={onChange} />
       <EntryBody
         entry={entry}
         context={context}
@@ -158,6 +148,85 @@ function storageItems(
       onSelect: () => context.onToCsv?.(index),
     },
   ];
+}
+
+/** An entry's deck and copies, and for a CSV file, the Google Sheet it is pulled from. */
+function EntryFields({
+  entry,
+  index,
+  context,
+  onChange,
+}: Readonly<{
+  entry: TrayEntry;
+  index: number;
+  context: EntryContext;
+  onChange: (entry: TrayEntry) => void;
+}>) {
+  const shape = shapeOf(entry);
+  return (
+    <>
+      <div className="tray-fields">
+        <Field label="Deck">
+          <TextInput
+            value={entry.deck}
+            placeholder="none"
+            onChange={(deck) => onChange(withKey(entry, 'deck', deck))}
+          />
+        </Field>
+        <Field label={entry.kit ? 'Copies of each, per player' : 'Copies of each'}>
+          <NumberInput
+            value={entry.count}
+            placeholder="1"
+            onChange={(count) => onChange(withKey(entry, 'count', count))}
+          />
+        </Field>
+        {shape === 'csv' && (
+          <Field label="Google Sheet">
+            <TextInput
+              value={entry.sheet}
+              placeholder="Paste a share link to pull from"
+              onChange={(sheet) => onChange(withKey(entry, 'sheet', sheet))}
+            />
+          </Field>
+        )}
+      </div>
+      {shape === 'csv' && entry.sheet && (
+        <SheetBar link={entry.sheet} onPull={pull(context, index)} />
+      )}
+    </>
+  );
+}
+
+/** Pulls the entry's sheet, or undefined while a change is not saved. */
+function pull(context: EntryContext, index: number): (() => void) | undefined {
+  const { onPullSheet } = context;
+  return onPullSheet && (() => onPullSheet(index));
+}
+
+/** Pulling the entry's Google Sheet into its CSV file, and opening the sheet to edit it. */
+function SheetBar({ link, onPull }: Readonly<{ link: string; onPull?: () => void }>) {
+  return (
+    <div className="tray-sheet">
+      <Button
+        icon="download"
+        disabled={!onPull}
+        title={onPull ? undefined : 'Fix what is not saved first.'}
+        onClick={onPull}
+      >
+        Pull from sheet
+      </Button>
+      {/* Only a Google Sheets link is opened: the project file could hold any text. */}
+      {link.startsWith(SHEET_LINK_START) && (
+        <a className="ui-button ui-button-quiet" href={link} target="_blank" rel="noreferrer">
+          Open in Google Sheets
+        </a>
+      )}
+      <span className="tray-sheet-hint">
+        Pulling replaces these rows with the sheet&apos;s. The sheet must be shared so anyone with
+        the link can view it.
+      </span>
+    </div>
+  );
 }
 
 function EntryBody({

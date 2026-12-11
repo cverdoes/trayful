@@ -1,5 +1,7 @@
 import { importCsv, moveToCsv, readTray, saveTray, type Tray } from '../projects/tray.js';
+import { pullSheet } from '../projects/sheets.js';
 import { projectFor, type ProjectQuery } from './authoring.js';
+import type { Workspace } from '../projects/workspace.js';
 import type { RouteContext } from './context.js';
 
 /** A CSV file can hold a few thousand rows; allow more than the default body size. */
@@ -49,17 +51,28 @@ export function registerTrayRoutes(ctx: RouteContext): void {
     return importCsv(workspace, projectId, request.params.id, { name, text });
   });
 
+  entryRoute(ctx, '/api/tray/:id/to-csv', moveToCsv);
+  entryRoute(ctx, '/api/tray/:id/pull-sheet', pullSheet);
+}
+
+/** A change the server makes to one of a component's entries, by its place. */
+function entryRoute(
+  ctx: RouteContext,
+  url: string,
+  change: (workspace: Workspace, projectId: string, type: string, entry: number) => Promise<Tray>,
+): void {
+  const { app, hostOnly } = ctx;
   app.post<{
     Params: { id: string };
     Querystring: ProjectQuery;
     Body: { entry?: unknown } | undefined;
-  }>('/api/tray/:id/to-csv', async (request, reply) => {
+  }>(url, async (request, reply) => {
     if (hostOnly(request, reply)) return;
     const { workspace, projectId } = projectFor(ctx, request);
     const { entry } = request.body ?? {};
     if (typeof entry !== 'number' || !Number.isInteger(entry)) {
       return reply.code(400).send({ error: 'Send the place of the entry as "entry".' });
     }
-    return moveToCsv(workspace, projectId, request.params.id, entry);
+    return change(workspace, projectId, request.params.id, entry);
   });
 }

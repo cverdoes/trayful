@@ -259,6 +259,12 @@ class ProjectLoader {
       report([...entryPath, modes[1]!], `Use only one of "items", "from" or "each" in an entry.`);
       return undefined;
     }
+    if (entry.sheet !== undefined && entry.from === undefined) {
+      report(
+        [...entryPath, 'sheet'],
+        `A sheet is pulled into a CSV file: give the file as "from".`,
+      );
+    }
     if (!this.kitFits(entry, type, source, entryPath)) return undefined;
     // A deck that cannot stack is reported, but the rows are still checked, so their
     // problems show up in the same run.

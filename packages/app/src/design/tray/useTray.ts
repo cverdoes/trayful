@@ -1,7 +1,15 @@
 // Loading and saving one component's Tray: edits show at once and are saved a
 // moment after the last one, the way the designer saves a component.
 import { useEffect, useMemo, useState } from 'react';
-import { fetchTray, importCsv, moveToCsv, saveTray, setupsInTheWay, type SetupName } from '../api';
+import {
+  fetchTray,
+  importCsv,
+  moveToCsv,
+  pullSheet,
+  saveTray,
+  setupsInTheWay,
+  type SetupName,
+} from '../api';
 import { noSteps, redone, stepped, undone, type Steps } from '../panel/steps';
 import { projectId, UNDO_MERGE } from '../store';
 import { withUsedTables, type TrayData } from './tray';
@@ -9,7 +17,8 @@ import { withUsedTables, type TrayData } from './tray';
 /** How long after the last edit the Tray is saved, in milliseconds. */
 const SAVE_DELAY = 400;
 
-export type TrayStatus = 'loading' | 'saved' | 'unsaved' | 'saving' | 'failed';
+/** `refused`: a change the server makes was refused, and every edit is saved. */
+export type TrayStatus = 'loading' | 'saved' | 'unsaved' | 'saving' | 'failed' | 'refused';
 
 /**
  * Reports how saving is going, with what went wrong when it failed, and the setups
@@ -25,6 +34,8 @@ export class TraySaver {
   private edits = 0;
   private timer: ReturnType<typeof setTimeout> | undefined;
   private pending: TrayData | undefined;
+  /** Whether the last `then` failed saving what was waiting, rather than in its change. */
+  waitingFailed = false;
 
   constructor(
     private readonly save: (tray: TrayData) => Promise<unknown>,
@@ -58,7 +69,13 @@ export class TraySaver {
   async then<T>(change: () => Promise<T>): Promise<T> {
     this.edits++;
     this.report('saving');
-    await this.flush();
+    this.waitingFailed = false;
+    try {
+      await this.flush();
+    } catch (err) {
+      this.waitingFailed = true;
+      throw err;
+    }
     return change();
   }
 }
@@ -112,6 +129,8 @@ export interface TrayState {
   addCsv: (csv: { name: string; text: string }) => void;
   /** Moves the designs typed into an entry, by its place, to a CSV file of their own. */
   toCsv: (entry: number) => void;
+  /** Pulls the Google Sheet an entry, by its place, names into its CSV file. */
+  fromSheet: (entry: number) => void;
   steps: Steps<TrayData>;
   undo: () => void;
   redo: () => void;
@@ -174,27 +193,29 @@ export function useTray(type: string): TrayState {
 
   /**
    * A change the server makes to the files itself, after saving what is waiting; one
-   * step to undo, unless `step` is false because the edit it saves already is one.
+   * step to undo, unless `savesShown` because it saves the edit shown, which already is
+   * one. A change refused after what was waiting is saved leaves nothing unsaved.
    */
-  const change = (request: () => Promise<TrayData>, step = true) => {
+  const change = (request: () => Promise<TrayData>, savesShown = false) => {
     const before = tray;
     saver.then(request).then(
       (saved) => {
-        if (step && before) setSteps((s) => stepped(s, before, false));
+        if (!savesShown && before) setSteps((s) => stepped(s, before, false));
         joiner.reset();
         setTray(saved);
         report('saved');
       },
-      (err: unknown) => report('failed', errorText(err), setupsInTheWay(err)),
+      (err: unknown) =>
+        report(
+          saver.waitingFailed || savesShown ? 'failed' : 'refused',
+          errorText(err),
+          setupsInTheWay(err),
+        ),
     );
   };
 
   const fromSetups = () =>
-    tray && change(() => saveTray(projectId(), type, withUsedTables(tray), true), false);
-
-  const addCsv = (csv: { name: string; text: string }) =>
-    change(() => importCsv(projectId(), type, csv));
-  const toCsv = (entry: number) => change(() => moveToCsv(projectId(), type, entry));
+    tray && change(() => saveTray(projectId(), type, withUsedTables(tray), true), true);
 
   return {
     tray,
@@ -203,11 +224,24 @@ export function useTray(type: string): TrayState {
     blockedBy,
     fromSetups,
     edit,
-    addCsv,
-    toCsv,
+    ...serverChanges(type, change),
     steps,
     undo: move(undone),
     redo: move(redone),
+  };
+}
+
+/** The changes to the Tray the server makes to the files itself, made through `change`. */
+function serverChanges(
+  type: string,
+  change: (request: () => Promise<TrayData>) => void,
+): Pick<TrayState, 'addCsv' | 'toCsv' | 'fromSheet'> {
+  const byEntry = (send: typeof moveToCsv) => (entry: number) =>
+    change(() => send(projectId(), type, entry));
+  return {
+    addCsv: (csv) => change(() => importCsv(projectId(), type, csv)),
+    toCsv: byEntry(moveToCsv),
+    fromSheet: byEntry(pullSheet),
   };
 }
 

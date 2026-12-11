@@ -212,6 +212,11 @@ export async function moveToCsv(project: string, id: string, entry: number): Pro
   return post<TrayData>(trayUrl(project, id, '/to-csv'), { entry });
 }
 
+/** Replaces the rows of an entry's CSV file, by the entry's place, with those of the Google Sheet it names. */
+export async function pullSheet(project: string, id: string, entry: number): Promise<TrayData> {
+  return post<TrayData>(trayUrl(project, id, '/pull-sheet'), { entry });
+}
+
 /** Sets the colours of the player kits, in seat order; none takes them out. */
 export async function savePlayerColors(project: string, colors: PlayerColor[]) {
   return post<{ colors: PlayerColor[] }>(`/api/player-colors${query(project)}`, { colors }, 'PUT');

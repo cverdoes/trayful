@@ -55,6 +55,14 @@ export const ProjectPath = z
       'Give a path inside the project folder, such as "data/cards.csv": not absolute, and no "..".',
   });
 
+/** The start every Google Sheets link has. */
+export const SHEET_LINK_START = 'https://docs.google.com/spreadsheets/d/';
+
+/** A link to a Google Sheets document, such as the one its Share button copies. */
+export const SheetLink = z.string().refine((link) => link.startsWith(SHEET_LINK_START), {
+  error: `Give a Google Sheets link, starting with "${SHEET_LINK_START}".`,
+});
+
 /** A string that may contain `{{field}}` placeholders, filled from each component's data. */
 export const Template = z.string().meta({
   id: 'Template',

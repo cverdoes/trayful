@@ -67,4 +67,5 @@ Trayful also serves a [skill](../../skills/trayful/SKILL.md) that teaches agents
 | `write_rules`, `delete_rules`                                                    | Write, change or delete the rules and player aids, as Markdown             |
 | `migrate_project`                                                                | Rewrite a `trayful/1` project in the current file format                   |
 | `upsert_type`, `rename_type`, `remove_type`, `set_inventory`, `add_asset`        | Change components, what is in the box, and artwork                         |
+| `pull_sheet`                                                                     | Pull the Google Sheets inventory entries name into their CSV files         |
 | `render_component`                                                               | A picture of one component, as people will see it                          |
