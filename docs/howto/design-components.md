@@ -124,11 +124,11 @@ Each entry is a card. Its header says what it makes and how many of those are in
 
 ## Pieces for each player
 
-Meeples, markers and other pieces that every player gets a set of, in their own colour, are a [player kit](../reference/players-and-hands.md#player-kits). Set it up from the **Player kit** section at the bottom of the designer:
+Meeples, markers and other pieces that every player gets a set of, in their own colour, are a [player kit](../reference/players-and-hands.md#player-kits). Set it up like this:
 
-1. Under **Player colours**, pick each player's colour from **Add a colour…**, in seat order. The list offers the project's named colours (name more on the **Assets** page); the **×** beside a colour takes it out, and its pieces with it.
+1. On the **Assets** page, tick **Player colour** beside each player's colour, in seat order (name more colours there first if you need them). **Player colours** below lists them in that order; the **×** beside one takes it out, and its pieces with it. **Player colours…** in the designer's **Player kit** section goes there.
 2. Give the component's **Fill** (or any other colour) **Per player**, so each piece is drawn in its player's colour. The designer draws it in the first player's colour.
-3. Tick **Part of the player kit**, and set **Copies per player**.
+3. In the designer's **Player kit** section, tick **Part of the player kit**, and set **Copies per player**.
 
 The Inventory page marks the component's entry **Player kit** and counts its pieces per player and for every player: five workers for four players read `5 per player · 20 in the box`.
 
