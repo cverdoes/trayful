@@ -77,6 +77,8 @@ A colour button opens a picker: the colours named in the project's `assets.yaml`
 
 The **Assets** page lists the project's images and named colours, as `assets.yaml` holds them. Drop picture files anywhere on it, or click **Add images**, to save them into `assets/` and name them after their file (`Die faces.png` becomes `die-faces`). For a sheet of cards or tiles, or a strip of die faces, set **Rows** and **Columns**: the grid drawn over the image shows the tiles it is cut into, numbered left to right, then top to bottom, from 0. Each image has a **⋯** menu. **Rename** gives an image a new name and changes every component that shows it. **Remove** takes the name off an image; the file stays, and an image a component still uses cannot be removed.
 
+Below them, **Used by file** lists the pictures components show straight from a file rather than by name: a path written in a layer, or one a field fills in, such as card art named in the inventory or a CSV column (`'{{art}}'`). Each card says which components show it. **Name it** adds the file to `assets.yaml` under a name, so it can be cut into tiles and picked in the designer; the components keep showing it as before.
+
 Under **Colours**, give a colour a name with **Add colour**, change one with its picker, or remove it. Named colours appear as swatches next to every colour box.
 
 ## Drop areas for boards

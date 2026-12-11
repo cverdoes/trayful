@@ -1,0 +1,1 @@
+- The designer's **Assets** page lists the pictures components show straight from a file, such as card art a field like `{{art}}` names in the inventory or a CSV, under **Used by file**. **Name it** adds one to `assets.yaml`. See [Design components in the browser](docs/howto/design-components.md#images-and-colours).
