@@ -153,7 +153,7 @@ async function entryToCsv(
   const current = await readTray(workspace, projectId, type);
   const entry = current.entries[index];
   if (!entry || entry.from !== undefined || entry.each !== undefined) {
-    throw new AuthoringError('Only designs typed into the Tray can be moved to a CSV file.');
+    throw new AuthoringError('Only designs typed into the inventory can be moved to a CSV file.');
   }
   const table = designsTable(
     Object.keys(componentFields(project.types[type]!)),

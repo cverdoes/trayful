@@ -18,7 +18,7 @@ export const HELP = {
     doc: `${GUIDE}#what-it-is-and-what-it-does`,
   },
   fields: {
-    text: 'Values each copy has its own of, such as a card’s title or cost. Faces show them with {{name}}, and the Tray fills them in for each design.',
+    text: 'Values each copy has its own of, such as a card’s title or cost. Faces show them with {{name}}, and the Inventory page fills them in for each design.',
     doc: `${GUIDE}#fields-what-changes-from-card-to-card`,
   },
   dropAreas: {

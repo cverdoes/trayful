@@ -4,7 +4,7 @@ The designer lets you build components by clicking instead of writing YAML: name
 
 ## Open the designer
 
-Open your project on a table and press **Design** in the **Design | Play** switch at the top, next to the project's name. Only the host (the person who ran `trayful play`) can design; players who joined by invite link see the table only. With a piece selected, **Design** opens its component. After the switch, **Components**, **Tray**, **Assets** and **Project** move between how the components look, how many of each are in the box, the project's images and colours, and its setups and files.
+Open your project on a table and press **Design** in the **Design | Play** switch at the top, next to the project's name. Only the host (the person who ran `trayful play`) can design; players who joined by invite link see the table only. With a piece selected, **Design** opens its component. After the switch, **Components**, **Inventory**, **Assets** and **Project** move between how the components look, how many of each are in the box, the project's images and colours, and its setups and files.
 
 The first time you open the designer, a short tour shows you around it; close it at any step with **Esc**. Tick **Don't show this again**, or go through to the end, and it stays away. The help button at the right end of the designer's bar opens this guide, or takes the tour again.
 
@@ -111,7 +111,7 @@ A project still in the first file format (`format: trayful/1` in its manifest) p
 
 ## Put the components in the box
 
-The designer makes the component; the **Tray** says how many of it are in the box. Pick a component on the left; the page names it and says how many are in the box. **Add** opens a menu of ways to put more in:
+The designer makes the component; the **Inventory** page says how many of it are in the box. Pick a component on the left; the page names it and says how many are in the box. **Add** opens a menu of ways to put more in:
 
 - **One of every tile**, for a component that picks its tile from a sheet: one design per tile, as a deck named after the component. A sheet of 24 terrain tiles becomes a deck of 24 in one click.
 - **Designs**: a grid with a column per field and a row per design, each with its own number of copies. It starts with one design; **Row** under the grid adds another. Click a `tile` cell to pick the tile from the sheet.
@@ -120,7 +120,7 @@ The designer makes the component; the **Tray** says how many of it are in the bo
 
 Both grids work like a spreadsheet. The arrow keys and Enter move from cell to cell. Hold Shift with an arrow, Shift-click, or drag across cells to pick a block of them; **Ctrl+C** (**⌘C** on a Mac) copies the block, ready to paste into a spreadsheet app. Cells copied from a spreadsheet paste into either grid from the cell you paste in, or from the top left of the block you picked, adding rows as needed, and the paste is one step to undo. Drag the edge of a column's name to make the column wider or narrower; double-click the edge to fit it to its text again.
 
-Each entry is a card. Its header says what it makes and how many of those are in the box, and under it are its **Deck**, which makes its designs start as one pile, and **Copies of each**. The **⋯** menu on the card holds what can be done with the entry. Where an entry keeps its designs can change later: **Move to CSV** writes typed designs to a file of their own in the `data` folder, and **Move to inventory** types a CSV file's rows into `inventory.yaml`, leaving the file in the project. **Remove** takes the entry out of the box. Every change is saved to `inventory.yaml` (and the CSV file) as you go, and the components appear on the table at once. A change that would break the project is not saved, and the Tray says why. When the only trouble is a setup that uses what you took out, such as the starter's setup dealing from the deck you removed, the Tray names the setup and offers **Take it out of that setup too**, which saves the change with the setup's steps that use it taken out. **Undo** then brings the entry back, but not those steps; the setup is on the **Project** page. **Undo** and **Redo** step through the Tray's changes, a CSV import included, the same way as in the designer.
+Each entry is a card. Its header says what it makes and how many of those are in the box, and under it are its **Deck**, which makes its designs start as one pile, and **Copies of each**. The **⋯** menu on the card holds what can be done with the entry. Where an entry keeps its designs can change later: **Move to CSV** writes typed designs to a file of their own in the `data` folder, and **Move to inventory.yaml** types a CSV file's rows into `inventory.yaml`, leaving the file in the project. **Remove** takes the entry out of the box. Every change is saved to `inventory.yaml` (and the CSV file) as you go, and the components appear on the table at once. A change that would break the project is not saved, and the page says why. When the only trouble is a setup that uses what you took out, such as the starter's setup dealing from the deck you removed, the page names the setup and offers **Take it out of that setup too**, which saves the change with the setup's steps that use it taken out. **Undo** then brings the entry back, but not those steps; the setup is on the **Project** page. **Undo** and **Redo** step through the inventory's changes, a CSV import included, the same way as in the designer.
 
 ## Pieces for each player
 
@@ -130,7 +130,7 @@ Meeples, markers and other pieces that every player gets a set of, in their own 
 2. Give the component's **Fill** (or any other colour) **Per player**, so each piece is drawn in its player's colour. The designer draws it in the first player's colour.
 3. Tick **Part of the player kit**, and set **Copies per player**.
 
-The Tray marks the component's entry **Player kit** and counts its pieces per player and for every player: five workers for four players read `5 per player · 20 in the box`.
+The Inventory page marks the component's entry **Player kit** and counts its pieces per player and for every player: five workers for four players read `5 per player · 20 in the box`.
 
 You can also edit `inventory.yaml` by hand as in [Add a deck of cards](add-a-deck.md), load cards from a spreadsheet as in [Load cards from a spreadsheet](cards-from-a-spreadsheet.md), or ask an agent as in [Let an agent build components](agent-builds-components.md).
 

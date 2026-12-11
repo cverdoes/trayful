@@ -66,7 +66,7 @@ Open tables reload when the files change. To sync at once, click the branch in t
 
 The dot by the branch name says how things stand: green when in sync, yellow while changes wait to be committed, pushed or taken in, red after a conflict or a failed sync. `repository_status` tells an agent the same.
 
-Commit messages say who changed what, such as `Trayful: upsert_type, add_asset (agent); Tray (Claes)`. Saved tables (`tables/`) are never committed by a sync: they change on every move. `.trayful/`, with the players and their keys, is never committed at all.
+Commit messages say who changed what, such as `Trayful: upsert_type, add_asset (agent); Inventory (Claes)`. Saved tables (`tables/`) are never committed by a sync: they change on every move. `.trayful/`, with the players and their keys, is never committed at all.
 
 ### Sync on every push
 
