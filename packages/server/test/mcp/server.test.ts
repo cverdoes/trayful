@@ -637,10 +637,11 @@ describe('MCP over HTTP', () => {
     expect(remote.status).toBe(403);
     // Nor may anyone else end it: not from elsewhere, nor from another website.
     const id = transport.sessionId!;
-    for (const headers of [
+    const others: Record<string, string>[] = [
       { 'x-forwarded-for': '203.0.113.9' },
       { origin: 'https://evil.example' },
-    ]) {
+    ];
+    for (const headers of others) {
       const ended = await fetch(`${server.url}/mcp`, {
         method: 'DELETE',
         headers: { ...headers, 'mcp-session-id': id },
