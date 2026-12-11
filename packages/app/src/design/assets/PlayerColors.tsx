@@ -6,7 +6,9 @@ import { useStore } from '../../store';
 import { IconButton } from '../../ui/Button';
 import { savePlayerColors } from '../api';
 import { projectId } from '../store';
-import type { Run } from './AssetsPage';
+
+/** Runs a change to the project's files; a refusal comes back as the message to show. */
+export type Run = (change: () => Promise<unknown>) => void;
 
 const NO_KIT: KitColor[] = [];
 const NO_COLOURS: Record<string, string> = {};

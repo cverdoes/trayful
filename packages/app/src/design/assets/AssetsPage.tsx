@@ -20,11 +20,8 @@ import { readImage } from '../files';
 import { renameImage } from '../projectEdits';
 import { projectId } from '../store';
 import { Checkbox } from '../panel/controls';
-import { PlayerColorList, usePlayerColors } from './PlayerColors';
+import { PlayerColorList, usePlayerColors, type Run } from './PlayerColors';
 import { TilePicker } from './TilePicker';
-
-/** Runs a change to the assets file; a refusal comes back as the message to show. */
-export type Run = (change: () => Promise<unknown>) => void;
 
 /**
  * The project's images and colours, named once and used by any component. The
