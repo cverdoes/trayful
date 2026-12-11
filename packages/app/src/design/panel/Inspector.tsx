@@ -12,16 +12,15 @@ import { ask } from '../../ui/dialogs';
 import { ComponentPicker, componentOptions, NO_TYPES } from './ComponentPicker';
 import { parseValues, setIn, withRepresentation, type Path } from '../edit';
 import { Checkbox, NumberInput, PairInput, Row, SizeInput, TextInput } from './controls';
-import { FieldsSection } from './FieldsSection';
 import { KindDialog } from './KindDialog';
 import { KIND_TEXT } from '../kinds';
-import { KitSection } from './KitSection';
 import { renameDraftType } from '../projectEdits';
 import { Section } from './Section';
 import { HELP } from './help';
 import { SideSection } from './SideSection';
 import { SnapSection } from './SnapSection';
 import { pageFits, SubPage } from './SubPage';
+import { useVariants, VariantsView } from './VariantsView';
 import { editDraft, setValue, useDesign } from '../store';
 
 /**
@@ -53,7 +52,7 @@ export function Inspector() {
       }}
     >
       <Problems />
-      {shown ? <SubPage type={draft} page={shown} /> : <MainPage type={draft} />}
+      {shown ? <SubPage type={draft} page={shown} /> : <MainView type={draft} />}
       <datalist id="design-fields">
         {Object.keys(draft.fields ?? {}).map((name) => (
           <option key={name} value={`{{${name}}}`} />
@@ -63,7 +62,44 @@ export function Inspector() {
   );
 }
 
-/** The main page: every part of the component, with links to the pages for longer lists. */
+/**
+ * The main page, in one of two views: how the component looks, or its variants,
+ * the looks its copies take. A stamp has no variants, so only the first.
+ */
+function MainView({ type }: Readonly<{ type: ComponentType }>) {
+  const variants = useDesign((s) => s.variants === true) && type.is !== 'stamp';
+  return (
+    <>
+      {type.is !== 'stamp' && <ViewSwitch type={type} variants={variants} />}
+      {variants ? <VariantsView type={type} /> : <MainPage type={type} />}
+    </>
+  );
+}
+
+/** Design | Variants, with how many variants the box holds. */
+function ViewSwitch({ type, variants }: Readonly<{ type: ComponentType; variants: boolean }>) {
+  const count = useVariants(type).length;
+  const views = [
+    { label: 'Design', on: false },
+    { label: count > 1 ? `Variants (${count})` : 'Variants', on: true },
+  ];
+  return (
+    <div className="ui-mode-switch design-view-switch" role="group" aria-label="View">
+      {views.map((view) => (
+        <button
+          key={view.label}
+          type="button"
+          aria-pressed={view.on === variants}
+          onClick={() => useDesign.setState({ variants: view.on })}
+        >
+          {view.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** How the component looks: every part of it, with links to the pages for longer lists. */
 function MainPage({ type: draft }: Readonly<{ type: ComponentType }>) {
   return (
     <>
@@ -73,8 +109,6 @@ function MainPage({ type: draft }: Readonly<{ type: ComponentType }>) {
       {!isValued(draft) && draft.is !== 'stamp' && <BehaviourSection type={draft} />}
       {draft.flippable !== undefined && <SideSection type={draft} side="back" />}
       <SnapSection type={draft} />
-      {draft.is !== 'stamp' && <FieldsSection type={draft} />}
-      {draft.is !== 'stamp' && <KitSection id={draft.id} />}
     </>
   );
 }

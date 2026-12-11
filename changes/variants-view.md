@@ -1,0 +1,4 @@
+- The designer's panel has a **Design | Variants** switch. **Variants** gathers what changes between a component's copies: a picture of each variant in the box (click one to see it on the canvas), its data fields, the fields its faces imply, and its player kit. The **Design** view keeps only how the component looks. What used to be called a design of a component (one set of field values) is now called a variant throughout the app. See [Design components](docs/howto/design-components.md#variants-what-changes-from-card-to-card).
+- Player colours are marked on the **Assets** page: tick **Player colour** beside any named colour. The player kit in the designer links there.
+- A component whose colours are per player but which is in no player kit now says it is drawn grey.
+- The designer's **Tray** page is now called **Inventory**.

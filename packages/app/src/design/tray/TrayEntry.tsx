@@ -26,7 +26,7 @@ import {
 } from './tray';
 
 const SHAPE_TEXT: Record<Exclude<EntryShape, 'csv'>, string> = {
-  rows: 'Designs',
+  rows: 'Variants',
   each: 'Every combination',
 };
 
@@ -131,8 +131,8 @@ function storageItems(
         label: 'Move to inventory.yaml',
         icon: 'move',
         hint: entry.sheet
-          ? 'Keeps these designs in the inventory instead, and stops pulling the sheet. The CSV file stays in the project.'
-          : 'Keeps these designs in the inventory instead. The CSV file stays in the project.',
+          ? 'Keeps these variants in the inventory instead, and stops pulling the sheet. The CSV file stays in the project.'
+          : 'Keeps these variants in the inventory instead. The CSV file stays in the project.',
         disabled: !table,
         onSelect: () => table && onChange(broughtIn(entry, table, context.columns)),
       },
@@ -145,7 +145,7 @@ function storageItems(
       label: 'Move to CSV',
       icon: 'move',
       hint: context.onToCsv
-        ? "Keeps these designs in a CSV file of their own, in the project's data folder."
+        ? "Keeps these variants in a CSV file of their own, in the project's data folder."
         : 'Fix what is not saved first.',
       disabled: !context.onToCsv,
       onSelect: () => context.onToCsv?.(index),

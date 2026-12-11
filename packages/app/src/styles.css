@@ -1471,7 +1471,7 @@ ol.design-layers {
 /* The named colours, a row each, and a row to add one. */
 .asset-colors {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
   gap: var(--tf-space-2);
   margin: 0 0 var(--tf-space-4);
   padding: 0;
@@ -1486,6 +1486,11 @@ ol.design-layers {
   border: 1px solid var(--tf-outline);
   border-radius: var(--tf-radius-md);
   background: var(--tf-surface-raised);
+}
+
+.asset-colors li .design-check {
+  flex: none;
+  white-space: nowrap;
 }
 
 .asset-colors li strong {
@@ -3024,4 +3029,74 @@ ol.design-layers {
 
 .docs-text :target {
   scroll-margin-top: var(--tf-space-4);
+}
+
+/* The inspector's Design | Variants switch, across the top of its main page. */
+.design-view-switch {
+  display: flex;
+  margin: var(--tf-space-3) 0 var(--tf-space-1);
+}
+
+.design-view-switch button {
+  flex: 1;
+  justify-content: center;
+}
+
+/* A component's variants in the inspector: a picture of each, the one drawn on the canvas pressed. */
+.design-variants {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--tf-space-2);
+  margin: 0 0 var(--tf-space-3);
+  padding: 0;
+  list-style: none;
+}
+
+.design-variants button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--tf-space-1);
+  width: 100%;
+  height: auto;
+  padding: var(--tf-space-1);
+  border: 1px solid var(--tf-outline);
+  border-radius: var(--tf-radius-md);
+  background: var(--tf-surface-raised);
+  color: var(--tf-text);
+  font: inherit;
+  font-size: var(--tf-text-sm);
+  cursor: pointer;
+}
+
+.design-variants button span {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.design-variants button:hover {
+  background: var(--tf-hover);
+}
+
+.design-variants button[aria-pressed='true'] {
+  border-color: var(--tf-primary);
+  box-shadow: 0 0 0 1px var(--tf-primary);
+}
+
+.design-variants button:focus-visible {
+  outline: 2px solid var(--tf-focus);
+  outline-offset: 1px;
+}
+
+.design-implied {
+  margin: 0;
+  padding-left: var(--tf-space-4);
+  font-size: var(--tf-text-sm);
+}
+
+/* On the Assets page the player colours keep their × near their names. */
+.assets-page .design-kit-colours {
+  max-width: 320px;
 }

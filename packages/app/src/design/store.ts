@@ -48,6 +48,8 @@ interface DesignStore {
   page?: InspectorPage;
   /** Id of the component whose field values fill the faces; none means stand-in values. */
   sample?: string;
+  /** The inspector shows what varies between the component's variants instead of how it looks. */
+  variants?: boolean;
   problems: Problem[];
   status: SaveStatus;
   /** Why the last save or removal was refused. */

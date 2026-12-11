@@ -243,7 +243,7 @@ export function entrySummary(
 ): string {
   const designs = designCount(entry, tables);
   const pieces = pieceCount(entry, tables);
-  const made = `${designs} ${designs === 1 ? 'design' : 'designs'}`;
+  const made = `${designs} ${designs === 1 ? 'variant' : 'variants'}`;
   return entry.kit
     ? `${made} · ${pieces} per player · ${pieces * players} in the box`
     : `${made} · ${pieces} in the box`;

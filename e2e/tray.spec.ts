@@ -5,6 +5,7 @@ import {
   agent,
   agree,
   answer,
+  inspectorView,
   libraryFile,
   newComponent,
   table,
@@ -30,18 +31,18 @@ test('a sheet of 24 terrain tiles becomes a deck in a few clicks', async ({ page
   await face.getByLabel('Shows').selectOption({ label: 'Each component picks its tile' });
   await waitSaved(page);
 
-  await page.getByRole('button', { name: 'Inventory' }).click();
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   const tray = page.getByRole('main', { name: 'Inventory' });
   await add(tray, 'One of every tile');
   await waitSaved(page);
-  await expect(tray).toContainText('24 designs');
+  await expect(tray).toContainText('24 variants');
   await expect(tray.locator('.ui-header-title')).toContainText('24 in the box');
   await expect
     .poll(() => libraryFile(page, PROJECT, 'inventory.yaml'))
     .toContain('  - component: terrain\n    deck: terrain\n');
 
   // Two more of one tile, picked from the sheet.
-  await add(tray, 'Designs');
+  await add(tray, 'Variants');
   const rows = tray.getByRole('region', { name: 'Entry 2' });
   await rows.getByLabel('tile, row 1', { exact: true }).click();
   await rows.getByRole('button', { name: 'Tile 5' }).click();
@@ -67,7 +68,7 @@ test('a sheet of 24 terrain tiles becomes a deck in a few clicks', async ({ page
   await expect(page.getByRole('listitem', { name: 'landscape' })).toBeVisible();
   await page.getByRole('button', { name: 'Components' }).click();
   await expect(face.getByLabel('Image')).toHaveValue('landscape');
-  await page.getByRole('button', { name: 'Inventory' }).click();
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   await expect(tray.locator('.ui-header-title')).toContainText('26 in the box');
 });
 
@@ -78,6 +79,7 @@ test('a token in each player colour, three for each player', async ({ page }) =>
   await page.getByRole('button', { name: 'Per player' }).click();
   await waitSaved(page);
 
+  await inspectorView(page, 'Variants');
   const kit = page.getByRole('region', { name: 'Player kit' });
   const member = kit.getByLabel('Part of the player kit');
   await expect(member).toBeDisabled();
@@ -87,9 +89,9 @@ test('a token in each player colour, three for each player', async ({ page }) =>
   const players = page.getByRole('region', { name: 'Player colours' });
   const colour = (name: string) =>
     colours.getByRole('listitem').filter({ has: page.getByText(name, { exact: true }) });
-  await colour('blue').getByLabel('Player colour').check();
+  await colour('blue').getByLabel('Player colour').click();
   await expect(players.getByRole('listitem')).toHaveText(['blue']);
-  await colour('orange').getByLabel('Player colour').check();
+  await colour('orange').getByLabel('Player colour').click();
   await expect(players.getByRole('listitem')).toHaveText(['blue', 'orange']);
   await page.getByRole('button', { name: 'Components' }).click();
   await member.check();
@@ -99,7 +101,7 @@ test('a token in each player colour, three for each player', async ({ page }) =>
     .toContain('  - component: marker\n    count: 3\n    kit: true\n');
   await page.screenshot({ path: 'test-results/player-kit.png' });
 
-  await page.getByRole('button', { name: 'Inventory' }).click();
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   const tray = page.getByRole('main', { name: 'Inventory' });
   await expect(tray).toContainText('Player kit');
   await expect(tray).toContainText('3 per player · 6 in the box');
@@ -109,7 +111,7 @@ test('a token in each player colour, three for each player', async ({ page }) =>
   await page.getByRole('button', { name: 'Assets' }).click();
   await players.getByRole('button', { name: 'Take out orange' }).click();
   await expect(players.getByRole('listitem')).toHaveText(['blue']);
-  await page.getByRole('button', { name: 'Inventory' }).click();
+  await page.getByRole('button', { name: 'Inventory', exact: true }).click();
   await expect(tray.locator('.ui-header-title')).toContainText('3 in the box');
 });
 
@@ -284,7 +286,7 @@ test('designs move between the inventory and a CSV file', async ({ page }) => {
   const inBox = await inTheBox.textContent();
 
   // A new entry is one design; a second row keeps both in the inventory.
-  await add(tray, 'Designs');
+  await add(tray, 'Variants');
   const entry = tray.getByRole('region').last();
   await entry.getByLabel('color, row 1', { exact: true }).selectOption('blue');
   await waitSaved(page);

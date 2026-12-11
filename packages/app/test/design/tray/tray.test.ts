@@ -254,8 +254,8 @@ describe('the player kit', () => {
 
   it('counts a kit entry per player and for every player', () => {
     expect(entrySummary({ kit: true, count: 5 }, {}, 4)).toBe(
-      '1 design · 5 per player · 20 in the box',
+      '1 variant · 5 per player · 20 in the box',
     );
-    expect(entrySummary({ count: 5 }, {}, 4)).toBe('1 design · 5 in the box');
+    expect(entrySummary({ count: 5 }, {}, 4)).toBe('1 variant · 5 in the box');
   });
 });

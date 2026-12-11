@@ -51,7 +51,7 @@ export function ExportImages({
       start={start}
     >
       <p>
-        One PNG for each side of each chosen design{bleed}, {jobs.length}{' '}
+        One PNG for each side of each chosen variant{bleed}, {jobs.length}{' '}
         {jobs.length === 1 ? 'picture' : 'pictures'} in a ZIP file.
       </p>
       <Field label="Resolution">
