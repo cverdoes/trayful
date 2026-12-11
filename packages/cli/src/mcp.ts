@@ -99,6 +99,12 @@ async function relay(url: string, io: Stdio): Promise<number> {
   await stdio.start();
   io.stdin.once('end', () => void stdio.close());
   await closed;
+  // Ends the agent's session on the table, so it does not wait there until it times out.
+  try {
+    await http.terminateSession();
+  } catch {
+    // The table stopped first; its sessions went with it.
+  }
   await http.close();
   return 0;
 }

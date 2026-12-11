@@ -3,15 +3,11 @@ import { z } from 'zod';
 import type { PromptStatus } from '../play/prompts.js';
 import type { FeedPage } from '@trayful/core';
 import { playersFor } from '../play/engines.js';
-import { AGENT_PLAYER } from '../play/players.js';
 import { failure, text, type ToolContext } from './context.js';
 
 /** How long `wait_for_events` waits at most, so a tool call never hangs on a quiet table. */
 const MAX_WAIT_SECONDS = 50;
 const DEFAULT_WAIT_SECONDS = 25;
-
-/** The name players see as asking. The agent asks as itself. */
-const ASKER = 'Claude';
 
 /** Tools for running a game from outside: asking players things and following the table. */
 export function registerPromptTools(server: McpServer, ctx: ToolContext): void {
@@ -99,8 +95,10 @@ function registerAsking(server: McpServer, ctx: ToolContext): void {
     },
     async ({ to, wait, until, expires, ...request }) => {
       try {
+        // Players see the agent asking under the name it joined with.
+        const asker = ctx.joined()?.name ?? ctx.me();
         const players = playersFor(session(), to);
-        const status = session().prompts.ask(request, players, ASKER, { until, expires });
+        const status = session().prompts.ask(request, players, asker, { until, expires });
         return text(JSON.stringify(report(await untilClosed(ctx, status, wait ?? 0))));
       } catch (err) {
         return failure(err);
@@ -188,7 +186,8 @@ async function untilMyTurn(
 ): Promise<FeedPage & { yourTurn: boolean }> {
   const deadline = Date.now() + ms;
   const events = ctx.session().events;
-  const mine = () => ctx.engine().state.turn?.player === AGENT_PLAYER;
+  const me = ctx.me();
+  const mine = () => ctx.engine().state.turn?.player === me;
   let page = events.since(since ?? events.since().next);
   const seen = [...page.events];
   while (!mine() && Date.now() < deadline) {

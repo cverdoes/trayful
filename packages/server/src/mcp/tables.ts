@@ -23,7 +23,7 @@ export function registerTableTools(server: McpServer, ctx: ToolContext): void {
 
 /** Listing projects and switching tables. */
 function registerProjectList(server: McpServer, ctx: ToolContext): void {
-  const { workspace, session, engine, types } = ctx;
+  const { workspace, session, engine, types, joined } = ctx;
   server.registerTool(
     'list_projects',
     {
@@ -71,7 +71,9 @@ function registerProjectList(server: McpServer, ctx: ToolContext): void {
         const existed = (await workspace.tables(projectId)).includes(table);
         workspace.active = await workspace.table(projectId, table, options);
         const intro = `${existed ? 'Opened' : 'Created'} table "${table}" of ${projectId}.`;
-        return text(`${intro}\n\n${describeTable(engine().state, types())}`);
+        return text(
+          `${intro}\n\n${describeTable(engine().state, types(), { viewer: joined()?.id })}`,
+        );
       } catch (err) {
         return failure(err);
       }

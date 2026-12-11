@@ -119,3 +119,30 @@ test('an agent move slides into place, ringed, and the agent waits for it', asyn
   await page.screenshot({ path: 'test-results/agent-ring.png' });
   await claude.client.close();
 });
+
+test('two agents join under names of their own, and people see who did what', async ({
+  page,
+  baseURL,
+}) => {
+  await openTable(page);
+  const ada = await agent(baseURL!, 'Ada');
+  const bo = await agent(baseURL!, 'Bo');
+
+  await ada.call('draw', { from: DECK, to: 'hand:ada' });
+  await expect(page.locator('.activity')).toContainText('Ada');
+  await bo.call('draw', { from: DECK, to: 'hand:bo', count: 2 });
+  await expect(page.locator('.activity')).toContainText('Bo');
+
+  // Each is a player of their own, with a hand only they see.
+  const players = page.getByRole('list', { name: 'Players' });
+  await expect(players).toContainText('Ada');
+  await expect(players).toContainText('Bo');
+  expect((await bo.call('describe_table')).content[0]!.text).toContain('ada 1');
+  await page.screenshot({ path: 'test-results/agent-seats.png' });
+
+  // Each undoes only their own move: Bo's cards go back on the deck, Ada keeps hers.
+  await bo.call('undo');
+  await expect.poll(async () => ((await table(page)).objects[DECK] as Stack).items.length).toBe(9);
+  await ada.client.close();
+  await bo.client.close();
+});

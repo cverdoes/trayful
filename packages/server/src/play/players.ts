@@ -108,9 +108,6 @@ export class MemoryPlayerStore implements PlayerStore {
   }
 }
 
-/** The player agents act as over MCP. */
-export const AGENT_PLAYER = 'claude';
-
 // Bright enough to read on the dark toolbar.
 const COLORS = [
   '#e4572e',
@@ -122,6 +119,8 @@ const COLORS = [
   '#f18f01',
   '#adb5bd',
 ];
+/** Agents in colours of their own, apart from the people's. */
+const AGENT_COLORS = ['#d97757', '#9b5de5', '#00bbf9', '#f15bb5', '#00f5d4', '#fee440'];
 const MAX_NAME = 40;
 /** Engines are drawn in a quiet grey, apart from the people's colours. */
 const ENGINE_COLOR = '#8d99ae';
@@ -153,16 +152,6 @@ export class Players {
     delete (data as { invite?: string }).invite;
     for (const player of data.players) fromOneSecret(player);
     const players = new Players(data, store, hostName);
-    if (!players.get(AGENT_PLAYER)) {
-      data.players.push({
-        id: AGENT_PLAYER,
-        name: 'Claude',
-        color: '#d97757',
-        kind: 'agent',
-        role: 'agent',
-        secretHashes: [],
-      });
-    }
     await store.save(data);
     return players;
   }
@@ -298,6 +287,31 @@ export class Players {
     return this.add(name, { kind: 'agent', role: 'engine', color: ENGINE_COLOR, ...extra });
   }
 
+  /**
+   * The agent going by a name, as it introduced itself over MCP: the one that went by
+   * it before, so an agent that comes back gets its hand and seat back, or a new one.
+   * Agents prove nothing with a secret; only the host's own agents reach MCP.
+   */
+  async agent(name: string): Promise<Player> {
+    const clean = cleanName(name);
+    const same = (p: StoredPlayer) =>
+      p.role === 'agent' && p.name.toLocaleLowerCase() === clean.toLocaleLowerCase();
+    const known = this.data.players.find(same);
+    if (known) return publicPlayer(known);
+    const agents = this.data.players.filter((p) => p.role === 'agent').length;
+    const stored: StoredPlayer = {
+      id: this.freeId(clean, 'agent'),
+      name: clean,
+      color: AGENT_COLORS[agents % AGENT_COLORS.length]!,
+      kind: 'agent',
+      role: 'agent',
+      secretHashes: [],
+    };
+    this.data.players.push(stored);
+    await this.store.save(this.data);
+    return publicPlayer(stored);
+  }
+
   /** Whether a player was let see everything at a table, as `project/table`. */
   seesEverything(id: string, table: string): boolean {
     return this.data.players.find((p) => p.id === id)?.fullView?.includes(table) ?? false;
@@ -316,18 +330,24 @@ export class Players {
     details: Omit<StoredPlayer, 'id' | 'name' | 'secretHashes'>,
   ): Promise<{ player: Player; secret: string }> {
     const clean = cleanName(name);
-    const base = slug(clean) || details.role;
+    const id = this.freeId(clean, details.role);
+    const key = secret(24);
+    const stored: StoredPlayer = { id, name: clean, ...details, secretHashes: [hash(key)] };
+    this.data.players.push(stored);
+    await this.store.save(this.data);
+    return { player: publicPlayer(stored), secret: key };
+  }
+
+  /** An id made from a name that no player has yet, such as `bob-2` for a second Bob. */
+  private freeId(name: string, role: Player['role']): string {
+    const base = slug(name) || role;
     let id = base;
     let n = 2;
     while (this.data.players.some((p) => p.id === id)) {
       id = `${base}-${n}`;
       n++;
     }
-    const key = secret(24);
-    const stored: StoredPlayer = { id, name: clean, ...details, secretHashes: [hash(key)] };
-    this.data.players.push(stored);
-    await this.store.save(this.data);
-    return { player: publicPlayer(stored), secret: key };
+    return id;
   }
 
   /**

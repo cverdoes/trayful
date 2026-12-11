@@ -73,7 +73,7 @@ See [recipes.md](recipes.md) for worked examples: a deck from a tiled image, a s
 
 Play fair:
 
-- You play as the player `claude`, with your own hand `hand:claude`. Deal to someone with `hand:<player>`. You never see other players' hands.
+- Before you play, say who you are with `join_table`: the name people will see on your moves, such as your own, and a free `seat` to claim if the game has seats. Trayful makes you a player with an id from that name; your hand is `hand:<your id>`. Coming back under the same name gives you your hand and seat back, and another agent joining under another name is another player. Deal to someone with `hand:<player>`. You never see other players' hands.
 - Face-down cards and pile order stay hidden unless you pass `reveal: true`. That is peeking: use it only when the rules or the person allow it.
 - `undo` and `redo` touch only your own changes. People undo theirs. Do not undo someone else's move to fix a mistake; say what happened instead.
 

@@ -168,9 +168,9 @@ A grid spot is a box the size of its cell; a `points` spot is as large as its la
 
 > "Shuffle the deck, deal three cards to each of us and play a round."
 
-1. `describe_table` to find the deck's id (such as `deck:actions`), the players (listed by id at the end) and free spots.
-2. `shuffle` with `id: deck:actions`, then `deal` with `from: deck:actions`, `to: [hand:claude, hand:<player>]`, `count: 3`.
-3. Take turns by the rules, using `describe_table` or `query_objects` with `inside: hand:claude` to see your cards, and `get_history` to see what the others did.
+1. `join_table` with your name, then `describe_table` to find the deck's id (such as `deck:actions`), the players (listed by id at the end) and free spots.
+2. `shuffle` with `id: deck:actions`, then `deal` with `from: deck:actions`, `to: [hand:<your id>, hand:<player>]`, `count: 3`.
+3. Take turns by the rules, using `describe_table` or `query_objects` with `inside: hand:<your id>` to see your cards, and `get_history` to see what the others did.
 
 ## Player areas
 

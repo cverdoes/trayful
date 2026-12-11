@@ -14,7 +14,7 @@ import {
 import { rangeText, type ResolvedProject } from '@trayful/formats';
 import { z } from 'zod';
 import { errorText } from '../play/errors.js';
-import { AGENT_PLAYER } from '../play/players.js';
+import type { Player } from '../play/players.js';
 import type { TableSession } from '../play/session.js';
 import type { Workspace } from '../projects/workspace.js';
 
@@ -24,7 +24,15 @@ export interface ToolContext {
   session: () => TableSession;
   engine: () => TableEngine;
   types: () => Catalog;
-  /** Runs commands for the agent, all or nothing, and reports which objects changed. */
+  /**
+   * The player this agent plays as, once it joined with join_table. Each MCP session
+   * joins on its own, so two agents at one table are two players.
+   */
+  joined: () => Player | undefined;
+  /** Plays as this player from now on. */
+  join: (player: Player) => void;
+  /** The id of the player this agent plays as. Throws until it joined. */
+  me: () => string;
   /**
    * Makes the agent's commands as one change, all or nothing, and answers once people
    * watching have seen it play out.
@@ -40,13 +48,22 @@ export function toolContext(workspace: Workspace, files: readonly string[] = [])
   const session = () => workspace.active;
   const engine = () => workspace.active.engine;
   const types = () => workspace.active.project.types;
+  let player: Player | undefined;
+  const joined = () => player && (workspace.players.get(player.id) ?? player);
+  const join = (who: Player) => {
+    player = who;
+  };
+  const me = () => {
+    if (!player) throw new NotJoinedError();
+    return player.id;
+  };
 
   const changes = (before: TableState, after: TableState): string => {
     const changed = Object.values(after.objects)
       .filter(
         (o) =>
           before.objects[o.id] !== o &&
-          (onTable(o) || (o.kind === 'piece' && o.hand === AGENT_PLAYER)),
+          (onTable(o) || (o.kind === 'piece' && o.hand !== undefined && o.hand === player?.id)),
       )
       .map((o) => summarize(after, types(), o));
     const removed = Object.keys(before.objects).filter((id) => !after.objects[id]);
@@ -60,19 +77,22 @@ export function toolContext(workspace: Workspace, files: readonly string[] = [])
 
   const play = async (activity: string, commands: Command[]): Promise<CallToolResult> => {
     const before = engine().state;
+    let by: string;
     try {
+      by = me();
       // Try every command first, so a tool call changes all or nothing. Only a throw
       // matters here; the resulting state is thrown away.
       let state = before;
       for (const command of commands) state = applyCommand(state, command, types());
-      for (const command of commands) session().checkReach(command, AGENT_PLAYER);
+      for (const command of commands) session().checkReach(command, by);
     } catch (err) {
       return failure(err);
     }
-    session().asAgent(
+    session().as(
+      by,
       activity,
       () => {
-        for (const command of commands) engine().dispatch(command, AGENT_PLAYER);
+        for (const command of commands) engine().dispatch(command, by);
       },
       commands,
     );
@@ -81,7 +101,16 @@ export function toolContext(workspace: Workspace, files: readonly string[] = [])
     return result;
   };
 
-  return { workspace, session, engine, types, play, changes, files };
+  return { workspace, session, engine, types, joined, join, me, play, changes, files };
+}
+
+/** Thrown by a tool that acts at the table before the agent joined it. */
+class NotJoinedError extends Error {
+  constructor() {
+    super(
+      'Join the table first with join_table, giving the name people will see you by, such as your own.',
+    );
+  }
 }
 
 export function text(value: string): CallToolResult {
@@ -120,7 +149,7 @@ export const Target = z
       ),
   ])
   .describe(
-    'A position `[x, y]` in mm, a drop area such as `main-board/market/2`, a hand such as `hand:claude`, or a surface such as `surface:red`.',
+    'A position `[x, y]` in mm, a drop area such as `main-board/market/2`, a hand such as `hand:ann`, or a surface such as `surface:red`.',
   );
 export const OnSurface = z
   .string()

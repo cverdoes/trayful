@@ -1,6 +1,6 @@
 # Players and hands
 
-Everyone at a Trayful table is a **player**: the host who runs `trayful play`, guests who joined through an invite link, and agents connected over MCP, who all play as `claude`. Each player has a private **hand** that only they see.
+Everyone at a Trayful table is a **player**: the host who runs `trayful play`, guests who joined through an invite link, and agents connected over MCP, each under the name it joined with. Each player has a private **hand** that only they see.
 
 ## Players
 
@@ -8,7 +8,7 @@ Everyone at a Trayful table is a **player**: the host who runs `trayful play`, g
 | ------ | ----------------------------------------------------------- | ------------------------------------------------------------ |
 | Host   | Opens the table on the computer running Trayful; no sign-in | Everything: play, manage tables, print, invite               |
 | Guest  | Opens an invite link to a table, then picks a name          | Play on the tables they were invited to, and start them over |
-| Agent  | Connects to `/mcp` on the host's computer                   | Play and author, as player `claude`                          |
+| Agent  | Connects to `/mcp` on the host's computer and joins by name | Play and author, as the player it joined as                  |
 
 A player id is made from the name: lowercase letters, digits and dashes, such as `bob` or `asa-oberg` (a second "Bob" becomes `bob-2`). A browser remembers its player in a cookie, for the address it joined on, so a guest who comes back with the same browser to the same address is the same player. A guest whose browser Trayful does not know, such as after a tunnel's address changed, picks who they are on the join screen from the guests of that table who are away, and the host confirms it; they get that player back, with their seat and hand. A player stays signed in on up to five browsers. The host can also make a one-time return link for a guest who is away (`/back/…`), and put the cards in their hand on the table, face down.
 
@@ -67,11 +67,13 @@ Every player gets their own view of the table from the server:
 - Face-down pieces without their fields, apart from the fields their back is drawn with (a coin's back that shows its suit gives the suit away, as the printed coin would; in a closed pile only the top piece's back shows), and under a stand-in id such as `hidden-3f9a1c02e4` instead of their real id, since ids such as `action-card.harvest.2` would give the card away. A piece keeps its stand-in while it stays face down, just as you can follow a face-down card with your eyes; shuffling a pile, undo and starting over give every hidden piece a new one.
 - No random state or seed, since those predict shuffles.
 
-Agents see the table as player `claude`: their own hand in full, and face-down cards when they ask with `reveal: true`, but never other players' hands. `get_history` names pieces in other hands only as `a hidden piece`.
+An agent says who it is with `join_table`, giving a name and, if it likes, a free seat to claim. Trayful assumes nothing about which agent it is: the name becomes a player id the way a guest's does (`Claude` is `claude`, a second agent called `Gemini` is `gemini`), and an agent that joins again under the same name gets its hand and seat back. A name a person at the table already goes by is refused. Until it joins, an agent can read the table and design components, but not play.
+
+Agents see the table as the player they joined as: their own hand in full, and face-down cards when they ask with `reveal: true`, but never other players' hands. `get_history` names pieces in other hands only as `a hidden piece`.
 
 ## Undo
 
-Each player undoes and redoes only their own changes: **Undo** takes back your last move, even if others have moved since, and leaves theirs alone. If someone has since moved the same pieces (drawn from the pile you shuffled, say), your move can no longer be undone and the table says so. Agents undo their own moves too, as `claude`. Changes no one made, such as reloading the project files, cannot be undone from a browser.
+Each player undoes and redoes only their own changes: **Undo** takes back your last move, even if others have moved since, and leaves theirs alone. If someone has since moved the same pieces (drawn from the pile you shuffled, say), your move can no longer be undone and the table says so. Agents undo their own moves too, each only its own. Changes no one made, such as reloading the project files, cannot be undone from a browser.
 
 ## Invites and access
 

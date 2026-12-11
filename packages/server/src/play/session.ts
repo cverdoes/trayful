@@ -28,7 +28,7 @@ import { EventFeed } from './feed.js';
 import { Looking } from './looking.js';
 import { Pointing } from './pointing.js';
 import { PictureRequests, SnapshotError } from './pictures.js';
-import { AGENT_PLAYER, isHost, tableKey, type PlayerDirectory } from './players.js';
+import { isHost, tableKey, type PlayerDirectory } from './players.js';
 import { projectView } from './projectView.js';
 import { PlaytestRecorder } from './playtestRecorder.js';
 import { PromptBoard } from './prompts.js';
@@ -260,21 +260,17 @@ export class TableSession {
   }
 
   /**
-   * Makes a change on behalf of an agent, labelled so people watching see what it did.
-   * `commands` are what the change runs, so tables can animate them.
+   * Makes a change on behalf of a player, labelled with who did it and what. `commands`
+   * are what the change runs, so tables can animate them. An agent's change is held
+   * until people watching have seen it play out.
    */
-  asAgent<T>(text: string, change: () => T, commands: readonly Command[] = []): T {
-    return this.as(AGENT_PLAYER, text, change, commands);
-  }
-
-  /** Makes a change on behalf of a player, labelled with who did it and what. */
   as<T>(
     player: string | undefined,
     text: string,
     change: () => T,
     commands: readonly Command[] = [],
   ): T {
-    const agent = player === AGENT_PLAYER;
+    const agent = player !== undefined && this.players?.get(player)?.role === 'agent';
     const first = player !== undefined && !this.seen.has(player);
     if (player) this.seen.set(player, Date.now());
     if (first) this.broadcastPlayers();

@@ -7,7 +7,6 @@ import { createTable, describeTable, setupSummaries } from '@trayful/core';
 import { rangeText, type ResolvedProject } from '@trayful/formats';
 import { z } from 'zod';
 import { SetupsInTheWay } from '../projects/authoring.js';
-import { AGENT_PLAYER } from '../play/players.js';
 import { fileText, saveFileText } from '../projects/projectFiles.js';
 import { createSetup } from '../projects/savedSetups.js';
 import { deleteSetup, renameSetup, setDefaultSetup, setupFile } from '../projects/setupFiles.js';
@@ -134,7 +133,7 @@ function registerPreviewTool(server: McpServer, ctx: ToolContext): void {
         const counted = table.setup ? table.setup.players : undefined;
         const heading = `Setup "${setup}"${counted === undefined ? '' : ` for ${count(counted, 'player')}`}, laid out on a table made only to look at:`;
         return text(
-          `${heading}\n\n${describeTable(table, resolved.types, { viewer: AGENT_PLAYER })}`,
+          `${heading}\n\n${describeTable(table, resolved.types, { viewer: ctx.joined()?.id })}`,
         );
       } catch (err) {
         return failure(err);

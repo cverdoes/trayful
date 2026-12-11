@@ -38,6 +38,7 @@ describe('MCP play tools', () => {
     await createMcpServer(workspace).connect(a);
     client = new Client({ name: 'test', version: '0' });
     await client.connect(b);
+    await client.callTool({ name: 'join_table', arguments: { name: 'Claude' } });
   });
   afterEach(() => workspace.close());
 

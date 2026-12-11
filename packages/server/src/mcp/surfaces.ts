@@ -80,7 +80,7 @@ export function registerSurfaceTools(server: McpServer, ctx: ToolContext): void 
         'Sit a player at a seat surface, which makes it theirs in the browser\'s "Mine + Centre" view; leave out `player` to stand whoever sits there up. It changes nothing about who may touch what.',
       inputSchema: {
         surface: SurfaceId,
-        player: z.string().optional().describe('Player id, from describe_table, such as `claude`.'),
+        player: z.string().optional().describe('Player id, from describe_table, such as `ann`.'),
       },
     },
     ({ surface, player }) =>
