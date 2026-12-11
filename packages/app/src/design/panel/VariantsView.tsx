@@ -89,7 +89,9 @@ function impliedBy(name: string): string {
 
 /** The fields the faces imply, which vary as declared ones do but are not edited here. */
 function ImpliedFields({ type }: Readonly<{ type: ComponentType }>) {
-  const implied = Object.keys(componentFields(type)).filter((name) => !(name in (type.fields ?? {})));
+  const implied = Object.keys(componentFields(type)).filter(
+    (name) => !(name in (type.fields ?? {})),
+  );
   if (implied.length === 0) return null;
   return (
     <Section title="Also varies">

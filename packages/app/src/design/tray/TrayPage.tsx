@@ -117,8 +117,8 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
       </PageHeader>
       {entries.length === 0 && tray && (
         <EmptyState icon="box" title="None of these are in the box yet">
-          The inventory lists what the box holds of this component. Use Add to type variants in, make
-          every combination of some values, or read them from a CSV file.
+          The inventory lists what the box holds of this component. Use Add to type variants in,
+          make every combination of some values, or read them from a CSV file.
         </EmptyState>
       )}
       <div className="tray-body">
