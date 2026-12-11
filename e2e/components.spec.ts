@@ -93,16 +93,16 @@ test('inspector sections fold away and stay folded from one component to the nex
   await page.goto(`/?project=${PROJECT}&design`);
   await newComponent(page, 'Pebble', 'Round token');
   const face = page.getByRole('region', { name: 'Face' });
-  await expect(face.getByLabel('Fill')).toBeVisible();
+  await expect(face.getByLabel('Fill', { exact: true })).toBeVisible();
   // Folded from the keyboard as well as by a click.
   await face.locator('summary').first().focus();
   await page.keyboard.press('Enter');
-  await expect(face.getByLabel('Fill')).toBeHidden();
+  await expect(face.getByLabel('Fill', { exact: true })).toBeHidden();
 
   await newComponent(page, 'Shell', 'Round token');
-  await expect(face.getByLabel('Fill')).toBeHidden();
+  await expect(face.getByLabel('Fill', { exact: true })).toBeHidden();
   await face.getByText('Face', { exact: true }).click();
-  await expect(face.getByLabel('Fill')).toBeVisible();
+  await expect(face.getByLabel('Fill', { exact: true })).toBeVisible();
 });
 
 test('a component changes kind through a dialog, and a drop area is removed from its list', async ({
@@ -140,15 +140,15 @@ test('a colour is picked from the project colours, or typed in', async ({ page }
     name: 'Face',
   });
 
-  await face.getByRole('button', { name: 'Fill' }).click();
+  await face.getByRole('button', { name: 'Fill', exact: true }).click();
   const picker = page.getByRole('dialog', { name: 'Pick a colour' });
   await picker.getByRole('button', { name: 'orange' }).click();
   await expect(picker).toBeHidden();
-  await expect(face.getByRole('button', { name: 'Fill' })).toContainText('orange');
+  await expect(face.getByRole('button', { name: 'Fill', exact: true })).toContainText('orange');
   await waitSaved(page);
   await expect.poll(async () => (await savedType(page, 'tile'))?.face?.fill).toBe('orange');
 
-  await face.getByRole('button', { name: 'Fill' }).click();
+  await face.getByRole('button', { name: 'Fill', exact: true }).click();
   await picker.getByLabel('Colour value').fill('#123456');
   await picker.getByLabel('Colour value').press('Enter');
   await page.keyboard.press('Escape');
@@ -157,7 +157,7 @@ test('a colour is picked from the project colours, or typed in', async ({ page }
   await expect.poll(async () => (await savedType(page, 'tile'))?.face?.fill).toBe('#123456');
 
   // The picker leads to the Assets page, where colours get their names.
-  await face.getByRole('button', { name: 'Fill' }).click();
+  await face.getByRole('button', { name: 'Fill', exact: true }).click();
   await picker.getByRole('button', { name: 'Name a colour on Assets' }).click();
   await expect(page).toHaveURL(/[?&]assets/);
   await expect(page.getByRole('button', { name: 'Assets', exact: true })).toHaveAttribute(

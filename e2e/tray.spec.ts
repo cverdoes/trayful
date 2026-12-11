@@ -75,12 +75,12 @@ test('a sheet of 24 terrain tiles becomes a deck in a few clicks', async ({ page
 test('a token in each player colour, three for each player', async ({ page }) => {
   await page.goto(`/?project=${PROJECT}&design`);
   await newComponent(page, 'Marker', 'Round token');
-  await page.getByRole('region', { name: 'Face' }).getByLabel('Fill').click();
+  await page.getByRole('region', { name: 'Face' }).getByLabel('Fill', { exact: true }).click();
   await page.getByRole('button', { name: 'Per player' }).click();
   await waitSaved(page);
 
   // The fill is marked as changing by player; the mark opens the variants.
-  const varies = page.getByRole('region', { name: 'Face' }).locator('.design-varies');
+  const varies = page.getByRole('region', { name: 'Face' }).locator('.design-varies').first();
   await expect(varies).toHaveText('Varies by player');
   await varies.click();
   const kit = page.getByRole('region', { name: 'Player kit' });
