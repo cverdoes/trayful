@@ -39,7 +39,7 @@ export function SideSection({ type, side }: Readonly<{ type: ComponentType; side
   return (
     <Section title={name}>
       {side === 'front' && <OutlineRows type={type} />}
-      <Row label="Fill" path={at('fill')}>
+      <Row label="Fill" path={at('fill')} vary="color">
         {(id) => (
           <ColorInput
             fields
@@ -49,7 +49,7 @@ export function SideSection({ type, side }: Readonly<{ type: ComponentType; side
           />
         )}
       </Row>
-      <Row label="Outline colour" path={at('stroke')}>
+      <Row label="Outline colour" path={at('stroke')} vary="color">
         {(id) => (
           <ColorInput
             fields

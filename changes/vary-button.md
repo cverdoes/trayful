@@ -1,0 +1,1 @@
+- **Vary** under a colour, text or picture in the designer makes it differ between variants in one step: it adds a field of that kind, named as you choose, whose default is the value the row had, and makes the row read it. See [Design components](docs/howto/design-components.md#variants-what-changes-from-card-to-card).

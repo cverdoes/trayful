@@ -1,7 +1,14 @@
 import type { ComponentType } from '@trayful/formats/browser';
 import { describe, expect, it } from 'vitest';
 import type { BoxComponent } from '../../src/design/api';
-import { itemsVary, playerless, variesAt } from '../../src/design/varies';
+import {
+  asFieldName,
+  itemsVary,
+  playerless,
+  variesAt,
+  varyName,
+  withVaried,
+} from '../../src/design/varies';
 
 const card = {
   id: 'card',
@@ -57,5 +64,31 @@ describe('a component in its player colour', () => {
 
   it('says nothing before the box holds any of it', () => {
     expect(playerless(card, [marker])).toBe(false);
+  });
+});
+
+describe('making a value vary', () => {
+  it('turns it into a field, whose default keeps the look it had', () => {
+    const varied = withVaried(card, ['face', 'stroke'], 'edge', 'color');
+    expect(varied.face?.stroke).toBe('{{edge}}');
+    expect(varied.fields?.edge).toEqual({ type: 'color', default: '#000000' });
+  });
+
+  it('declares an optional field when there was no value', () => {
+    const varied = withVaried(card, ['face', 'layers', 0, 'stroke'], 'line', 'color');
+    expect(varied.fields?.line).toBe('color?');
+  });
+
+  it('uses a field the component already has as it is', () => {
+    const varied = withVaried(card, ['face', 'stroke'], 'suit', 'color');
+    expect(varied.fields).toEqual(card.fields);
+    expect(varied.face?.stroke).toBe('{{suit}}');
+  });
+
+  it('suggests a name no field has, and makes a typed one a field name', () => {
+    expect(varyName(card, 'image')).toBe('art');
+    expect(varyName({ ...card, fields: { text: 'string' } }, 'string')).toBe('text2');
+    expect(asFieldName(' rule text ')).toBe('rule_text');
+    expect(asFieldName('2nd')).toBe('_2nd');
   });
 });

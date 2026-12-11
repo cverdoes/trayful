@@ -5,9 +5,10 @@ import { useId, useState, type ReactNode } from 'react';
 import { showDesignPage } from '../../route';
 import { useStore } from '../../store';
 import { ColourPicker } from '../../ui/ColourPicker';
-import { useDesign } from '../store';
+import { ask } from '../../ui/dialogs';
+import { editDraft, useDesign } from '../store';
 import { fieldSpec, type Path } from '../edit';
-import { playerless, variesAt } from '../varies';
+import { asFieldName, playerless, variesAt, varyName, withVaried, type VaryKind } from '../varies';
 
 /** Problems with the value at exactly this path. */
 function useProblemsAt(path: Path | undefined): string[] {
@@ -21,8 +22,15 @@ function useProblemsAt(path: Path | undefined): string[] {
 export function Row({
   label,
   path,
+  vary,
   children,
-}: Readonly<{ label: string; path?: Path; children: (id: string) => ReactNode }>) {
+}: Readonly<{
+  label: string;
+  path?: Path;
+  /** The kind of field the value can be made to vary by, offered with a Vary button. */
+  vary?: VaryKind;
+  children: (id: string) => ReactNode;
+}>) {
   const id = useId();
   const problems = useProblemsAt(path);
   return (
@@ -30,7 +38,7 @@ export function Row({
       <label htmlFor={id}>{label}</label>
       <div className="design-control">
         {children(id)}
-        {path && <VariesMark path={path} />}
+        {path && <VariesMark path={path} label={label} vary={vary} />}
         {problems.map((p) => (
           <p key={p} className="design-problem">
             {p}
@@ -44,12 +52,28 @@ export function Row({
 /**
  * A mark under a value that changes between the component's variants, opening
  * the Variants view. A colour per player says so, and says when the component is
- * in no player kit, as it is then drawn grey.
+ * in no player kit, as it is then drawn grey. A value that could vary but does
+ * not offers to: Vary makes it read a new field.
  */
-function VariesMark({ path }: Readonly<{ path: Path }>) {
+function VariesMark({
+  path,
+  label,
+  vary,
+}: Readonly<{ path: Path; label: string; vary?: VaryKind }>) {
   const varies = useDesign((s) => (s.draft ? variesAt(s.draft, path) : undefined));
   const grey = useDesign((s) => s.draft !== undefined && playerless(s.draft, s.components));
-  if (!varies) return null;
+  if (!varies)
+    return vary ? (
+      <button
+        type="button"
+        className="design-varies"
+        aria-label={`Vary ${label.toLowerCase()}`}
+        title="Make this differ between variants"
+        onClick={() => void makeVary(path, label, vary)}
+      >
+        Vary
+      </button>
+    ) : null;
   return (
     <button
       type="button"
@@ -61,6 +85,21 @@ function VariesMark({ path }: Readonly<{ path: Path }>) {
       {varies === 'player' && grey && <span> · in no player kit, so drawn grey</span>}
     </button>
   );
+}
+
+/** Asks for the field's name, then makes the value at a path read it. */
+async function makeVary(path: Path, label: string, kind: VaryKind): Promise<void> {
+  const { draft } = useDesign.getState();
+  if (!draft) return;
+  const answer = await ask({
+    title: `Vary ${label.toLowerCase()}`,
+    text: 'Each variant gets its own value in this field, filled in on the Inventory page. Until then it keeps the one it has now.',
+    label: 'Field name',
+    value: varyName(draft, kind),
+    action: 'Vary',
+  });
+  const name = answer && asFieldName(answer);
+  if (name) editDraft((t) => withVaried(t, path, name, kind));
 }
 
 /** A checkbox with its label, for switching something on or off. */

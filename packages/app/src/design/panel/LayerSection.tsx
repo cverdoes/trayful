@@ -82,7 +82,7 @@ function LabelRows({ field, text, at }: Readonly<{ field?: string; text?: string
         {(id) => <TextInput id={id} value={field} onChange={setField} placeholder="fixed text" />}
       </Row>
       {field === undefined && (
-        <Row label="Text" path={at('text')}>
+        <Row label="Text" path={at('text')} vary="string">
           {(id) => <TextInput id={id} value={text} onChange={setValue(at('text'))} />}
         </Row>
       )}
@@ -94,7 +94,7 @@ function TextRows({ layer, at, label }: Readonly<{ layer: TextLayer; at: At; lab
   return (
     <>
       {!label && (
-        <Row label="Text" path={at('text')}>
+        <Row label="Text" path={at('text')} vary="string">
           {(id) => (
             <textarea
               id={id}
@@ -136,7 +136,7 @@ function TextRows({ layer, at, label }: Readonly<{ layer: TextLayer; at: At; lab
         )}
       </Row>
       <FontRows layer={layer} at={at} />
-      <Row label="Colour" path={at('color')}>
+      <Row label="Colour" path={at('color')} vary="color">
         {(id) => <ColorInput fields id={id} value={layer.color} onChange={setValue(at('color'))} />}
       </Row>
     </>
@@ -178,7 +178,7 @@ function FontRows({ layer, at }: Readonly<{ layer: TextLayer; at: At }>) {
 function ImageRows({ layer, at }: Readonly<{ layer: ImageLayer; at: At }>) {
   return (
     <>
-      <Row label="Image" path={at('image')}>
+      <Row label="Image" path={at('image')} vary="image">
         {(id) => (
           <TextInput
             id={id}
@@ -245,10 +245,10 @@ function ShapeRows({ layer, at }: Readonly<{ layer: ShapeLayer; at: At }>) {
           )}
         </Row>
       )}
-      <Row label="Fill" path={at('fill')}>
+      <Row label="Fill" path={at('fill')} vary="color">
         {(id) => <ColorInput fields id={id} value={layer.fill} onChange={setValue(at('fill'))} />}
       </Row>
-      <Row label="Outline" path={at('stroke')}>
+      <Row label="Outline" path={at('stroke')} vary="color">
         {(id) => (
           <ColorInput fields id={id} value={layer.stroke} onChange={setValue(at('stroke'))} />
         )}

@@ -233,3 +233,24 @@ test('an image dropped on a face is saved with the project and covers it', async
     'moon-art: assets/moon-art.png',
   );
 });
+
+test('a fill is made to vary between variants in one step', async ({ page }) => {
+  await page.goto(`/?project=${PROJECT}&design`);
+  await newComponent(page, 'Terrain tile', 'Round token');
+  const face = page.getByRole('region', { name: 'Face' });
+  await face.getByRole('button', { name: 'Vary fill' }).click();
+  await answer(page, 'terrain', 'Vary');
+  await expect(face.locator('.design-varies').first()).toHaveText('Varies');
+  await waitSaved(page);
+  await expect
+    .poll(async () => (await savedType(page, 'terrain-tile'))?.face?.fill)
+    .toBe('{{terrain}}');
+
+  // The field it reads is in the Variants view, its default the fill it had.
+  await inspectorView(page, 'Variants');
+  const field = page
+    .locator('.design-field')
+    .filter({ has: page.locator('input[value="terrain"]') });
+  await expect(field.getByLabel('Kind')).toHaveValue('color');
+  await expect(field.getByLabel('Default')).not.toHaveValue('');
+});
