@@ -1,7 +1,13 @@
 // Moving, resizing and rotating a layer on the designer canvas, and snapping it
 // to the grid, the face's edges and centre, and the other layers. Everything is in
 // millimetres on the face; the canvas turns pointer pixels into these first.
-import { shapeRadius, takesCorner, takesRadius, type Layer } from '@trayful/formats/browser';
+import {
+  drawnShape,
+  shapeRadius,
+  takesCorner,
+  takesRadius,
+  type Layer,
+} from '@trayful/formats/browser';
 import { layerSize, textBox } from '../../render/face';
 import { setIn } from '../edit';
 import { layerBounds, type Box } from './layout';
@@ -190,7 +196,7 @@ export function handlesOf(layer: Layer, box: Box): [Handle, Point][] {
 
 /**
  * The point a layer turns around, as the renderer draws it: a text's box corner,
- * an ellipse's or polygon's centre, and the anchor `at` for everything else.
+ * a circle's or polygon's centre, and the anchor `at` for everything else.
  */
 export function pivotOf(layer: Layer, face: Point): Point {
   if ('text' in layer) {
@@ -199,7 +205,7 @@ export function pivotOf(layer: Layer, face: Point): Point {
   }
   const [x, y] = layer.at ?? [0, 0];
   if ('image' in layer || shapeRadius(layer) !== undefined) return [x, y];
-  const centred = ['circle', 'disc', 'ellipse', 'hex', 'triangle'].includes(layer.shape);
+  const centred = ['circle', 'hex', 'triangle'].includes(drawnShape(layer.shape));
   if (!centred) return [x, y];
   const b = layerBounds(layer, face);
   return [b.x + b.w / 2, b.y + b.h / 2];

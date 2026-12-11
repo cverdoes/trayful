@@ -165,9 +165,6 @@ function Outline({
 }: { shape: string; w: number; h: number; corner: number } & Konva.ShapeConfig) {
   switch (shape) {
     case 'circle':
-    case 'disc':
-      return <Ellipse radiusX={w / 2} radiusY={h / 2} {...style} />;
-    case 'ellipse':
       return <Ellipse radiusX={w / 2} radiusY={h / 2} {...style} />;
     case 'hex':
       return <RegularPolygon sides={6} radius={Math.min(w, h) / 2} {...style} />;
@@ -272,15 +269,14 @@ function ShapeLayerView({ layer, common }: Readonly<{ layer: DrawShape; common: 
     strokeWidth: layer.strokeWidth,
   };
   const [sw, sh] = layerSize(layer.size, [0, 0]);
-  const ellipse = (
-    <Ellipse x={ax + sw / 2} y={ay + sh / 2} radiusX={sw / 2} radiusY={sh / 2} {...style} />
-  );
   switch (layer.shape) {
     case 'circle':
-    case 'disc':
-      return layer.r === undefined ? ellipse : <Circle x={ax} y={ay} radius={layer.r} {...style} />;
-    case 'ellipse':
-      return ellipse;
+      // With a radius the circle is centred on its anchor, else it fills its box.
+      return layer.r === undefined ? (
+        <Ellipse x={ax + sw / 2} y={ay + sh / 2} radiusX={sw / 2} radiusY={sh / 2} {...style} />
+      ) : (
+        <Circle x={ax} y={ay} radius={layer.r} {...style} />
+      );
     case 'hex':
     case 'triangle': {
       // With a radius the polygon is centred on its anchor, else it fills its box.

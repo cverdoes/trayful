@@ -47,13 +47,13 @@ components:
     rotates: true
     stackable: true
     face:
-      shape: disc
+      shape: circle
       fill: '{{player}}'
   - id: coins
     size: 22
     is: counter
     face:
-      shape: disc
+      shape: circle
       fill: gold
       stroke: walnut
   - id: d6

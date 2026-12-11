@@ -51,11 +51,11 @@ That is ten workers: `worker.red.1` to `worker.red.5` and `worker.green.1` to `w
   fields:
     color: { enum: [blue, orange] }
   face:
-    shape: disc
+    shape: circle
     fill: '{{color}}'
 ```
 
-A token is flat: `flippable: true` gives it a plain back, like a coin, and `stackable: true` lets tokens pile up. `shape` can be `disc`, `rect`, `hex`, `triangle`, `circle`, `ellipse`, `cube` or `meeple`. To let tokens share a pile with something else, such as coins of two values, name it: `stackable: { with: [coin-5] }`.
+A token is flat: `flippable: true` gives it a plain back, like a coin, and `stackable: true` lets tokens pile up. `shape` can be `circle`, `rect`, `hex`, `triangle`, `cube` or `meeple`; a circle on a piece that is not square is an oval. To let tokens share a pile with something else, such as coins of two values, name it: `stackable: { with: [coin-5] }`.
 
 ## Dice
 
@@ -89,7 +89,7 @@ or `range: [1, 20]` for a twenty-sided die. Double-click a die or press **R** to
   size: 22
   is: counter
   face:
-    shape: disc
+    shape: circle
     fill: gold
     stroke: walnut
 ```

@@ -58,9 +58,9 @@ describe('loading a project in the first format', () => {
         face: { ...type.face, fill: '{{color}}' },
       });
     }
-    // By hand, the example's coin counter became a gold disc.
+    // By hand, the example's coin counter became a gold circle.
     const coins = written(current.types.coins!);
-    expect(coins.face).toMatchObject({ shape: 'disc', fill: 'gold' });
+    expect(coins.face).toMatchObject({ shape: 'circle', fill: 'gold' });
     expect(written(old.types.coins!)).toEqual({ ...coins, size: [30, 20], face: undefined });
     // By hand, the example's score track became a group, which the first format did not have.
     const board = written(current.types['main-board']!);

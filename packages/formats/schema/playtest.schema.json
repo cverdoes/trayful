@@ -705,16 +705,16 @@
       "type": "object",
       "properties": {
         "shape": {
-          "description": "Outline of the component. Default `rect`.",
+          "description": "Outline of the component. Default `rect`. A `circle` fills the component, so it is an oval when the component is not square. `ellipse` and `disc` are older names for `circle`.",
           "type": "string",
           "enum": [
             "rect",
             "circle",
-            "ellipse",
             "hex",
             "triangle",
             "meeple",
             "cube",
+            "ellipse",
             "disc"
           ]
         },
@@ -1069,14 +1069,14 @@
           "enum": [
             "rect",
             "circle",
-            "ellipse",
             "hex",
             "triangle",
             "meeple",
             "cube",
+            "ellipse",
             "disc"
           ],
-          "description": "The shape to draw."
+          "description": "The shape to draw. A `circle` fills its box, so it is an oval when the box is not square. `ellipse` and `disc` are older names for `circle`."
         },
         "at": {
           "description": "Position of the layer's anchor, from the face's top-left corner. Default `[0, 0]`.",
@@ -1100,7 +1100,7 @@
           "$ref": "#/$defs/Size"
         },
         "r": {
-          "description": "Radius, for circles, discs, hexes and triangles. `at` is then the centre. Other shapes ignore it.",
+          "description": "Radius, for circles, hexes and triangles. `at` is then the centre. Other shapes ignore it.",
           "type": "number",
           "exclusiveMinimum": 0
         },

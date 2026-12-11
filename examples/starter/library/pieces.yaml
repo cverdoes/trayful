@@ -11,5 +11,5 @@ components:
     fields:
       color: { enum: [blue, orange] }
     face:
-      shape: disc
+      shape: circle
       fill: '{{color}}'

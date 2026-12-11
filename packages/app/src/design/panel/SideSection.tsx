@@ -1,7 +1,7 @@
 import { Button } from '../../ui/Button';
 import { Icon } from '../../ui/Icon';
 import { Menu } from '../../ui/Menu';
-import { SHAPES, type ComponentType } from '@trayful/formats/browser';
+import { drawnShape, SHAPES, type ComponentType } from '@trayful/formats/browser';
 import {
   addItem,
   canMove,
@@ -104,7 +104,7 @@ function OutlineRows({ type }: Readonly<{ type: ComponentType }>) {
         {(id) => (
           <Select
             id={id}
-            value={type.face?.shape}
+            value={type.face?.shape && drawnShape(type.face.shape)}
             options={SHAPES.filter((s) => s !== 'rect')}
             onChange={setValue(['face', 'shape'])}
             empty="rect"

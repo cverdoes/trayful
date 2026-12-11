@@ -5,6 +5,8 @@ import { backOf, isValued, valueIndex, valuesOf, type Asset, type Assets } from 
 import { renderTemplate } from './fields.js';
 import {
   shapeRadius,
+  drawnShape,
+  type Shape,
   type ComponentType,
   type ImageRef,
   type Label,
@@ -55,7 +57,7 @@ export interface DrawImage extends Placement {
 
 export interface DrawShape extends Placement {
   kind: 'shape';
-  shape: Extract<Layer, { shape: string }>['shape'];
+  shape: Shape;
   size?: number | [number, number];
   /** Set only for shapes drawn around their anchor; see `shapeRadius`. */
   r?: number;
@@ -68,7 +70,7 @@ export interface DrawShape extends Placement {
 export type DrawLayer = DrawText | DrawImage | DrawShape;
 
 export interface Drawing {
-  outline: NonNullable<NonNullable<ComponentType['face']>['shape']>;
+  outline: Shape;
   corner: number;
   fill: string;
   stroke: string;
@@ -100,7 +102,7 @@ export function drawingOf(type: ComponentType, shown: Shown, assets: Assets): Dr
     ...(side?.labels ?? []).flatMap((label) => drawLabel(label, context)),
   ];
   return {
-    outline: type.face?.shape ?? 'rect',
+    outline: drawnShape(type.face?.shape ?? 'rect'),
     corner: type.face?.corner ?? 0,
     fill: color(side?.fill) ?? defaultFill(type, back),
     // A stamp is only its mark, with no card around it unless it asks for one.
@@ -210,7 +212,7 @@ function drawLayer(layer: Layer, { data, assets }: Context): DrawLayer[] {
     {
       kind: 'shape',
       ...placement,
-      shape: layer.shape,
+      shape: drawnShape(layer.shape),
       size: layer.size,
       r: shapeRadius(layer),
       corner: layer.corner,

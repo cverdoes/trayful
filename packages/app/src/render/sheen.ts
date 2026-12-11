@@ -1,7 +1,7 @@
 import type { Drawing } from '@trayful/formats/browser';
 
 /** Outlines Konva draws around their centre; the others start at their top-left corner. */
-const CENTRED = new Set<Drawing['outline']>(['circle', 'disc', 'ellipse', 'hex', 'triangle']);
+const CENTRED = new Set<Drawing['outline']>(['circle', 'hex', 'triangle']);
 
 /**
  * A soft light-to-shade gradient laid over a token so it reads as a solid piece rather

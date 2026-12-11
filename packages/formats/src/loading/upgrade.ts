@@ -3,7 +3,7 @@
 // the same on the table: what has no simpler form stays in a face's advanced `layers`.
 import { isTemplate } from '../components/fields.js';
 import { slugify } from '../project/inventory.js';
-import { LEGACY_PRIMITIVES } from '../schemas/index.js';
+import { drawnShape, LEGACY_PRIMITIVES } from '../schemas/index.js';
 import type {
   AssetsFile,
   Back,
@@ -110,10 +110,11 @@ function representation(base: LegacyPrimitive): ComponentType['is'] {
 
 function upgradeFront(type: LegacyComponentType, assets: AssetCollector): Face | undefined {
   const side = upgradeSide({ fill: type.fill, ...type.front }, assets) ?? {};
-  const shape = type.shape ?? (type.base === 'meeple' ? 'meeple' : undefined);
+  // Older names for a circle are written as `circle`, which draws the same.
+  const shape = drawnShape(type.shape ?? (type.base === 'meeple' ? 'meeple' : 'rect'));
   const corner = type.corner ?? (type.base === 'die' ? 2 : undefined);
   const face: Face = {
-    ...(shape && shape !== 'rect' ? { shape } : {}),
+    ...(shape === 'rect' ? {} : { shape }),
     ...(corner ? { corner } : {}),
     ...side,
   };
