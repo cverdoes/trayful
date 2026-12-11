@@ -4,11 +4,11 @@ import { useState } from 'react';
 import {
   fieldFromSpec,
   fieldSpec,
-  freeFieldName,
   parseDefault,
   parseValues,
   setIn,
   withFieldRenamed,
+  withNewField,
   type FieldSpec,
 } from '../edit';
 import { Row, Select, TextInput } from './controls';
@@ -29,10 +29,7 @@ export function FieldsSection({ type }: Readonly<{ type: ComponentType }>) {
       {fields.map(([name, field]) => (
         <FieldEditor key={name} name={name} field={field} />
       ))}
-      <Button
-        icon="plus"
-        onClick={() => editDraft((t) => setIn(t, ['fields', freeFieldName(t)], 'string'))}
-      >
+      <Button icon="plus" onClick={() => editDraft(withNewField)}>
         Add field
       </Button>
     </Section>

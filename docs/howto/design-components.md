@@ -44,7 +44,7 @@ A field is a value each card (or other copy of the component) has its own of, su
 - `color` or `image` for a colour or a picture per card.
 - `enum` for one of a fixed list of values, typed as `spring, summer, autumn, winter`.
 
-Tick **Optional** when some cards leave it out, and set a **Default** for the value cards get when they do. Use a field on a face by writing `{{title}}` wherever a value goes; the text boxes suggest your fields as you type.
+A new field starts with **Optional** ticked, so the cards you already have, in the inventory or a spreadsheet, keep loading without a value for it; untick it once every card has one. Set a **Default** for the value cards get when they leave it out. Use a field on a face by writing `{{title}}` wherever a value goes; the text boxes suggest your fields as you type.
 
 To rename a field, type its new name and press Enter. Every `{{title}}` and label on the faces follows, and so do the component's inventory rows and the header of any spreadsheet they are loaded from.
 

@@ -325,6 +325,15 @@ export function parseDefault(text: string | undefined, spec: FieldSpec): Scalar 
   return text === undefined ? undefined : read(text);
 }
 
+/**
+ * The type with a new field. It starts optional, so the designs the inventory already
+ * has, inline or in a CSV file, still load without a value for it, and the project
+ * can be saved; its kind, a default or "required" can come once there are values.
+ */
+export function withNewField(type: ComponentType): ComponentType {
+  return setIn(type, ['fields', freeFieldName(type)], 'string?');
+}
+
 /** A field name that the type does not use yet: `field`, `field2`… */
 export function freeFieldName(type: ComponentType): string {
   const taken = new Set(Object.keys(type.fields ?? {}));

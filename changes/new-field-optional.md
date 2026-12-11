@@ -1,0 +1,1 @@
+- **Add field** in the designer adds an optional field, so a component whose cards are already in the inventory, inline or in a spreadsheet, can still be saved. Before, the new field was required and saving was refused because no card had a value for it. Untick **Optional** once every card has one.
