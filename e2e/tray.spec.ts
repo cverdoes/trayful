@@ -107,7 +107,9 @@ test('a token in each player colour, three for each player', async ({ page }) =>
 
   // Out of the kit again, the markers in the box have no player, and are drawn grey.
   await inspectorView(page, 'Variants');
+  await expect(member).toBeChecked();
   await member.uncheck();
+  await expect(member).not.toBeChecked();
   await expect
     .poll(() => libraryFile(page, PROJECT, 'inventory.yaml'))
     .toMatch(/- component: marker\n {4}count: 3\n(?! {4}kit)/);
