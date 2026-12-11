@@ -16,6 +16,7 @@ import {
   saveTypeText,
   type BoxComponent,
   type Library,
+  type Refused,
 } from './api';
 import { editType, type Path, type Side } from './edit';
 import { redone, stepped, undone, type Steps } from './panel/steps';
@@ -50,8 +51,10 @@ interface DesignStore {
   sample?: string;
   problems: Problem[];
   status: SaveStatus;
-  /** Why the last save or removal was refused. */
+  /** Why the last removal, or a save made against an older file, was refused. */
   message?: string;
+  /** Why the last save was refused, when it would have broken the project; the page explains it. */
+  refusal?: Refused;
   newTypeOpen: boolean;
   /** Earlier versions of the draft, newest last, for undo. */
   past: ComponentType[];
@@ -140,6 +143,7 @@ export function openType(type: ComponentType | undefined): void {
     problems: type ? typeDraftProblems(type) : [],
     status: 'saved',
     message: undefined,
+    refusal: undefined,
     past: [],
     future: [],
     paneText: undefined,
@@ -205,6 +209,7 @@ function showDraft(next: ComponentType): void {
     problems,
     status: problems.length ? 'invalid' : 'unsaved',
     message: undefined,
+    refusal: undefined,
   });
   clearTimeout(saveTimer);
   if (!problems.length) saveTimer = setTimeout(() => void saveDraft(), SAVE_DELAY);
@@ -235,7 +240,7 @@ async function send(draft: ComponentType): Promise<void> {
   const { baseHash, library, paneText } = useDesign.getState();
   const file = library?.types[draft.id] ?? newTypeFile;
   const sentFor = opened;
-  useDesign.setState({ status: 'saving' });
+  useDesign.setState({ status: 'saving', refusal: undefined });
   // A type already in a file, last changed by typing its YAML, is saved as that text.
   const text =
     library?.types[draft.id] && paneText && sameValue(paneText.type, draft) && paneText.text;
@@ -244,10 +249,11 @@ async function send(draft: ComponentType): Promise<void> {
     : await saveType(projectId(), draft, { baseHash, file });
   if (sentFor !== opened) return;
   if (!result.ok) {
-    useDesign.setState({
-      status: result.conflict ? 'conflict' : 'failed',
-      message: result.message,
-    });
+    useDesign.setState(
+      result.conflict
+        ? { status: 'conflict', message: result.message }
+        : { status: 'failed', refusal: result },
+    );
     return;
   }
   useDesign.setState({

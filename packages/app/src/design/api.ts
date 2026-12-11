@@ -17,19 +17,29 @@ export interface BoxComponent {
 }
 
 /** A save the server refused: because the file changed meanwhile, or for the reason it gives. */
-interface Refused {
+export interface Refused {
   ok: false;
   conflict: boolean;
+  message: string;
+  /** What would break, one problem each, when the save was refused for breaking the project. */
+  problems?: SaveProblem[];
+}
+
+/** One problem a refused save would have caused: the file and line, and what is wrong. */
+export interface SaveProblem {
+  file: string;
+  line?: number;
   message: string;
 }
 
 export type SaveResult = { ok: true; library: Library } | Refused;
 
-function refused(response: Response, body: { error?: string }): Refused {
+function refused(response: Response, body: { error?: string; problems?: SaveProblem[] }): Refused {
   return {
     ok: false,
     conflict: response.status === 409,
     message: body.error ?? response.statusText,
+    ...(body.problems ? { problems: body.problems } : {}),
   };
 }
 
@@ -84,7 +94,7 @@ export async function saveTypeText(
 }
 
 async function saveResult(response: Response): Promise<SaveResult> {
-  const body = (await response.json()) as Library & { error?: string };
+  const body = (await response.json()) as Library & { error?: string; problems?: SaveProblem[] };
   if (response.ok) return { ok: true, library: { files: body.files, types: body.types } };
   return refused(response, body);
 }

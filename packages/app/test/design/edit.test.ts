@@ -25,6 +25,7 @@ import {
   twoSided,
   withFieldRenamed,
   withItem,
+  withNewField,
   withRepresentation,
 } from '../../src/design/edit';
 
@@ -287,6 +288,11 @@ describe('fields', () => {
   it('names a new field after the ones taken', () => {
     expect(freeFieldName(card())).toBe('field');
     expect(freeFieldName(card({ fields: { field: 'string', field2: 'int' } }))).toBe('field3');
+  });
+
+  it('adds a field as optional text, so designs without a value for it still load', () => {
+    const added = withNewField(card({ fields: { name: 'string' } }));
+    expect(added.fields).toEqual({ name: 'string', field: 'string?' });
   });
 });
 
