@@ -152,7 +152,9 @@ test("a CSV file's rows are edited in the Tray", async ({ page }) => {
 
 test('a CSV file is edited like a spreadsheet', async ({ page }) => {
   await page.goto(`/?project=${PROJECT}&design&tray&type=card`);
-  const grid = page.getByRole('main', { name: 'Inventory' }).getByRole('region', { name: 'Entry 1' });
+  const grid = page
+    .getByRole('main', { name: 'Inventory' })
+    .getByRole('region', { name: 'Entry 1' });
   const cell = (name: string) => grid.getByLabel(name, { exact: true });
 
   // The keys move from cell to cell, and typing replaces the text of the cell arrived in.
