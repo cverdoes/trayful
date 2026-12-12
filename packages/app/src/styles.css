@@ -1068,13 +1068,26 @@ body.printing #root {
   accent-color: var(--tf-primary);
 }
 
-/* The designer's pages, as one control with the page shown underlined. */
-/* The designer's help menu sits at the far end of its bar. */
+/*
+ * The designer's bar lets its help menu hang below it, as the table's bar does; a
+ * scrolling bar would clip the menu inside it. When the bar is full, the pages give
+ * way and scroll instead, and the help menu stays in reach at the far end.
+ */
+.design-toolbar {
+  overflow: visible;
+}
+
 .design-help {
+  flex: none;
   margin-left: auto;
 }
 
+/* The designer's pages, as one control with the page shown underlined. */
 .design-tabs {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
   display: flex;
   gap: 4px;
   padding: 3px;
@@ -1084,6 +1097,7 @@ body.printing #root {
 }
 
 .design-tabs .tab {
+  flex: none;
   height: var(--tf-control-sm);
   border-color: transparent;
   border-radius: var(--tf-radius-sm);

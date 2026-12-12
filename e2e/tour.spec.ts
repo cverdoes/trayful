@@ -106,6 +106,10 @@ test('the designer has a tour of its own, taken again from its Help menu', async
     'Help',
   ]);
   await page.getByRole('button', { name: 'Help' }).click();
+  // The menu hangs below the bar, not clipped inside it.
+  const bar = await page.locator('.design-toolbar').boundingBox();
+  const item = await page.getByRole('menuitem', { name: 'Take the tour' }).boundingBox();
+  expect(item!.y).toBeGreaterThanOrEqual(bar!.y + bar!.height);
   await page.getByRole('menuitem', { name: 'Take the tour' }).click();
   await expect(page.getByRole('dialog', { name: 'Welcome to the designer' })).toBeVisible();
 });
