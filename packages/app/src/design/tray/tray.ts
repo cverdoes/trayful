@@ -312,10 +312,22 @@ export function broughtIn(entry: TrayEntry, table: CsvTable, columns: Column[]):
       table.header
         .map((name, j): [string, string] => [name, row[j] ?? ''])
         .filter(([name, text]) => name !== '' && text !== '')
-        .map(([name, text]): [string, Scalar] => [name, typedValue(name, text, fields.get(name))]),
+        .map(([name, text]): [string, Scalar] => [
+          rowKey(name, fields),
+          typedValue(name, text, fields.get(name)),
+        ]),
     ),
   );
   return { ...withKey(withKey(entry, 'from', undefined), 'sheet', undefined), items };
+}
+
+/**
+ * The key a CSV column has in a typed row: its own name, but `count` for the
+ * copies column, as rows typed into the inventory give their copies, beside the
+ * entry's own `count`. A field of the component keeps its name.
+ */
+function rowKey(name: string, fields: ReadonlyMap<string, unknown>): string {
+  return COPIES_NAMES.has(name) && !fields.has(name) ? 'count' : name;
 }
 
 /**

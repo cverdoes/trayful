@@ -168,7 +168,7 @@ describe('designs typed into an entry', () => {
       fields: { name: 'string', cost: 'int', wild: 'bool?', suit: { enum: ['red', 2] } },
     });
     const table = {
-      header: ['name', 'cost', 'wild', 'suit', 'count', 'note', ''],
+      header: ['name', 'cost', 'wild', 'suit', 'copies', 'note', ''],
       rows: [
         ['Forest', '2', 'yes', '2', '3', 'x', 'y'],
         ['7', 'many', '', 'red', '', '', ''],

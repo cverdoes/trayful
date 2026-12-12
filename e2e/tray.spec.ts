@@ -320,7 +320,7 @@ test('designs move between the inventory and a CSV file', async ({ page }) => {
   await expect(entry).toContainText('.csv');
   await waitSaved(page);
   const [file] = /data\/[\w-]+\.csv/.exec((await entry.textContent()) ?? '') ?? [];
-  expect(await libraryFile(page, PROJECT, file!)).toBe('color,count\nblue,\norange,2\n');
+  expect(await libraryFile(page, PROJECT, file!)).toBe('color,copies\nblue,\norange,2\n');
   await expect(inTheBox).toHaveText(typed!);
   await entry.getByRole('button', { name: /^Actions for entry/ }).click();
   // The arrow keys move through the menu, and Enter picks.
