@@ -229,9 +229,13 @@ export function withoutColumn(table: CsvTable, index: number): CsvTable {
   };
 }
 
-/** The first field a CSV table has no column for yet, to name a new column after. */
+/**
+ * What to name a new column of a CSV table: the first field it has no column for
+ * yet, then the copies column.
+ */
 export function nextColumn(table: CsvTable, columns: Column[]): string {
-  return columns.find(({ name }) => !table.header.includes(name))?.name ?? '';
+  const field = columns.find(({ name }) => !table.header.includes(name))?.name;
+  return field ?? (copiesColumn(table) < 0 ? 'copies' : '');
 }
 
 /** How many designs an entry makes, before each is copied `count` times. */
@@ -287,10 +291,10 @@ export function entrySummary(
     : `${made} · ${pieces} in the box`;
 }
 
-/** A CSV cell as a value of its field's kind; a row's `count` is a number. */
+/** A CSV cell as a value of its field's kind; a row's copies are a number. */
 export function typedValue(name: string, text: string, field: NormalizedField | undefined): Scalar {
   const kind: NormalizedField | undefined =
-    name === 'count' ? { type: 'int', optional: true } : field;
+    field ?? (COPIES_NAMES.has(name) ? { type: 'int', optional: true } : undefined);
   const coerced = kind ? coerceValue(kind, text, true) : { value: text };
   return 'value' in coerced ? coerced.value : text;
 }

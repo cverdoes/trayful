@@ -66,6 +66,39 @@ describe('resolveRow', () => {
     ]);
   });
 
+  it('takes copies under their name or the older count, not both', () => {
+    expect(resolve({ name: 'A', copies: 3 }, {}, { count: 2 }).result?.count).toBe(3);
+    expect(resolve({ name: 'A', copies: '4' }, { fromText: true }).result?.count).toBe(4);
+    expect(resolve({ name: 'A', copies: '', count: '2' }, { fromText: true }).result?.count).toBe(
+      2,
+    );
+    expect(resolve({ name: 'A', copies: 0 }).reports).toEqual([
+      'copies: "copies" must be a whole number of at least 1.',
+    ]);
+    const both = resolve({ name: 'A', copies: 2, count: 3 });
+    expect(both.result).toBeUndefined();
+    expect(both.reports).toEqual([
+      'copies: Give the number of copies as "copies" or "count", not both.',
+    ]);
+  });
+
+  it('leaves a field named copies to a component that has one', () => {
+    const tally = {
+      id: 'tally',
+      normalizedFields: { copies: normalizeField('string') },
+    } as unknown as ResolvedType;
+    const row: Row = {
+      values: { copies: 'many', count: 2 },
+      fromText: false,
+      key: undefined,
+      report: () => {},
+    };
+    expect(resolveRow(tally, { component: 'tally' }, row, 0)).toMatchObject({
+      data: { copies: 'many' },
+      count: 2,
+    });
+  });
+
   it('keys a row by its id, else the entry’s key, else its first text, else its number', () => {
     expect(resolve({ name: 'A', id: 'Big One' }).result?.key).toBe('big-one');
     expect(resolve({ name: 'A' }, { key: 'red-2' }).result?.key).toBe('red-2');

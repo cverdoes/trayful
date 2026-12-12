@@ -66,7 +66,7 @@
           }
         },
         "from": {
-          "description": "CSV file with one row per design. The header row names the fields; a `count` column is allowed.",
+          "description": "CSV file with one row per design. The header row names the fields; a `copies` column says how many of a row to make (`count` is its older name).",
           "type": "string",
           "minLength": 1
         },
@@ -115,7 +115,7 @@
           "boolean"
         ]
       },
-      "description": "Field values for one design. Keys are the component's fields (including `tile` when it picks its own tile), plus optional `count` (copies, default 1) and `id` (a stable id prefix)."
+      "description": "Field values for one design. Keys are the component's fields (including `tile` when it picks its own tile), plus optional `copies` (how many to make, default the entry's `count`, else 1; `count` is its older name) and `id` (a stable id prefix). A component's own field named `copies` keeps its name, and then `count` gives copies."
     }
   },
   "$id": "https://github.com/cverdoes/trayful/blob/main/packages/formats/schema/inventory.schema.json"

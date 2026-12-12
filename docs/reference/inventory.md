@@ -24,14 +24,14 @@ A group of components of one kind. Use at most one of `items`, `from` or `each`;
 | `deck` | text |  | Group these components into a named deck that spawns as one stack. Pattern: `^[a-z0-9][a-z0-9-]*$`. |
 | `data` | map of text to text or number or true or false |  | Field values shared by every component in this entry. |
 | `items` | list of [InventoryRow](#inventoryrow) |  | One row per design, each with its own field values. |
-| `from` | text |  | CSV file with one row per design. The header row names the fields; a `count` column is allowed. |
+| `from` | text |  | CSV file with one row per design. The header row names the fields; a `copies` column says how many of a row to make (`count` is its older name). |
 | `sheet` | text |  | Google Sheets link the CSV file in `from` is pulled from, replacing its rows. The sheet must be shared so anyone with the link can view it; the tab is the link's `gid`, or the first tab. |
 | `each` | map of text to list of text or number or true or false |  | Make one design per combination of these field values, e.g. `{ color: [red, blue] }`. |
 | `kit` | true or false |  | Part of the player kit: one set of this entry's components for each of the manifest's `playerColors`, and `count` is copies per player. Each gets its colour as `player`, for `{{player}}` on its faces. Not with `each`. |
 
 ## InventoryRow
 
-Field values for one design. Keys are the component's fields (including `tile` when it picks its own tile), plus optional `count` (copies, default 1) and `id` (a stable id prefix).
+Field values for one design. Keys are the component's fields (including `tile` when it picks its own tile), plus optional `copies` (how many to make, default the entry's `count`, else 1; `count` is its older name) and `id` (a stable id prefix). A component's own field named `copies` keeps its name, and then `count` gives copies.
 
 Type: map of text to text or number or true or false
 

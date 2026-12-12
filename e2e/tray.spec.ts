@@ -140,7 +140,7 @@ test("a CSV file's rows are edited in the Tray", async ({ page }) => {
   await waitSaved(page);
   await expect
     .poll(() => libraryFile(page, PROJECT, 'data/cards.csv'))
-    .toMatch(/^\w+,text,value,count\n\w+,Wander off\.,/);
+    .toMatch(/^\w+,text,value,copies\n\w+,Wander off\.,/);
 
   // A column named after no field is refused, and undone.
   await tray.getByLabel('Name of column 3', { exact: true }).fill('worth');

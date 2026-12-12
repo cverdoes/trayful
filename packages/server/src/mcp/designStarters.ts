@@ -53,7 +53,7 @@ const STARTERS: readonly Starter[] = [
     recipe: 'A deck from a spreadsheet',
     ask: (a) => `Load the cards in ${a.file} as a deck${a.deck ? ` called ${a.deck}` : ''}.`,
     steps: (a) => [
-      `Read ${a.file}: its header row names the fields, and a count column gives copies. If it is not in the project yet, add_asset it with its path and the CSV as text.`,
+      `Read ${a.file}: its header row names the fields, and a copies column gives how many of each. If it is not in the project yet, add_asset it with its path and the CSV as text.`,
       'upsert_type a stackable, flippable card with a label for each column worth showing (the title large, the text smaller and wrapped to the card).',
       `set_inventory with [{ deck: ${a.deck ?? '<name>'}, from: ${a.file} }].`,
       'render_component with the row that has the longest title and text, and fix the face if anything overflows.',

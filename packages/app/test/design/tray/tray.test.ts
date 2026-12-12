@@ -212,11 +212,12 @@ describe('CSV tables', () => {
     expect(withoutColumn(table, 0)).toEqual({ header: ['cost'], rows: [['2'], ['1']] });
   });
 
-  it('names a new column after the first field without one', () => {
+  it('names a new column after the first field without one, then copies', () => {
     const field = { type: 'string', optional: true } as const;
     const columns = ['title', 'suit'].map((name) => ({ name, field }));
     expect(nextColumn(table, columns)).toBe('suit');
-    expect(nextColumn(withColumn(table, 'suit'), columns)).toBe('');
+    expect(nextColumn(withColumn(table, 'suit'), columns)).toBe('copies');
+    expect(nextColumn(withColumn(withColumn(table, 'suit'), 'copies'), columns)).toBe('');
   });
 
   it('sends only the CSV files the entries still read', () => {

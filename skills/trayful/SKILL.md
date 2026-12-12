@@ -84,7 +84,7 @@ Play fair:
 - A drop area's coordinates are relative to its board's top-left corner, not the board's centre.
 - Positions belong to a surface: `[0, 0]` on `red` is not `[0, 0]` on the Centre. A position without `surface` is on the Centre for `draw`, `deal` and `take`, and on the object's own surface for `move`.
 - `move` with a position puts the _centre_ of the piece there.
-- Inventory rows may only set fields the type declares under `fields` (labels' fields count too), plus `tile`, `count` and `id`. Declare a field before filling it.
+- Inventory rows may only set fields the type declares under `fields` (labels' fields count too), plus `tile`, `copies` (or its older name `count`) and `id`. Declare a field before filling it.
 - A drop area's `accepts`, and `stackable.with`, may only name types that exist. Add the pieces before the board that takes them.
 - Every CSV row needs every column of the header, even if a value is empty.
 - Player ids are names in lowercase with dashes (`hand:sam`). `describe_table` lists everyone who has been at the table under Players; someone who never opened it is not there yet.
