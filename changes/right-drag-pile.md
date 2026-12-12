@@ -1,0 +1,1 @@
+- Drag a pile with the right mouse button to move the whole pile, as Shift and the left button do. The browser's menu no longer opens over a pile.

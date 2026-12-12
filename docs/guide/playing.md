@@ -8,15 +8,15 @@ This page covers moving pieces and every shortcut. [Tables and setups](tables.md
 
 ## Moving pieces
 
-| Do this                       | To                                                                |
-| ----------------------------- | ----------------------------------------------------------------- |
-| Drag a piece                  | Move it; dropping it near a board spot that lights up snaps it in |
-| Drag the top card off a pile  | Draw it                                                           |
-| Drop cards on a pile          | Stack them                                                        |
-| **Shift** + drag a pile       | Move the whole pile                                               |
-| Double-click                  | Flip a card, or roll a die                                        |
-| Click a piece in a group spot | List the pieces sharing it, and pick the one you want             |
-| Drag empty table, or scroll   | Pan, or zoom; **0** fits the table to the window                  |
+| Do this                                                   | To                                                                |
+| --------------------------------------------------------- | ----------------------------------------------------------------- |
+| Drag a piece                                              | Move it; dropping it near a board spot that lights up snaps it in |
+| Drag the top card off a pile                              | Draw it                                                           |
+| Drop cards on a pile                                      | Stack them                                                        |
+| **Shift** + drag a pile, or drag it with the right button | Move the whole pile                                               |
+| Double-click                                              | Flip a card, or roll a die                                        |
+| Click a piece in a group spot                             | List the pieces sharing it, and pick the one you want             |
+| Drag empty table, or scroll                               | Pan, or zoom; **0** fits the table to the window                  |
 
 Pieces on a board move along with the board. Pieces sharing a group spot, like markers on a score track, stay separate.
 

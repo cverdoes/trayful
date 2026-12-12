@@ -8,7 +8,7 @@ const SHORTCUTS: [string, string][] = [
   ['Drag onto a pile', 'Put cards or tiles on top of it'],
   ['Drag near a board spot', 'Snap into it; pieces on a board move with the board'],
   ['Drag a card in a fan or spread', 'Take that card out of the pile'],
-  ['Shift + drag a pile', 'Move the whole pile'],
+  ['Shift + drag, or right-drag, a pile', 'Move the whole pile'],
   ['Click / Shift + click', 'Select / add to the selection'],
   ['Click a piece in a group', 'Pick which of the pieces sharing that spot to take'],
   ['Click a box on a score sheet', 'Stamp it, or write in it; right-click to erase it'],
