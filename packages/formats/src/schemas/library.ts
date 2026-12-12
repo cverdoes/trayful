@@ -205,13 +205,14 @@ const SideCommon = {
   fill: Color.optional().describe('Background colour. `transparent` shows the table through.'),
   stroke: Color.optional().describe('Outline colour.'),
   image: ImageRef.optional().describe('An image covering the face.'),
-  labels: z.array(Label).optional().describe('Text drawn over the face, in order.'),
+  labels: z
+    .array(Label)
+    .optional()
+    .describe('The older form of text: drawn over the layers, in order. Use text layers instead.'),
   layers: z
     .array(Layer)
     .optional()
-    .describe(
-      'Advanced: shapes, images and text drawn in order over the image and under the labels.',
-    ),
+    .describe('Text, shapes and images drawn in order over the image, later ones on top.'),
 };
 
 export const Face = z

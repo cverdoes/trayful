@@ -220,14 +220,14 @@
           "$ref": "#/$defs/ImageRef"
         },
         "labels": {
-          "description": "Text drawn over the face, in order.",
+          "description": "The older form of text: drawn over the layers, in order. Use text layers instead.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Label"
           }
         },
         "layers": {
-          "description": "Advanced: shapes, images and text drawn in order over the image and under the labels.",
+          "description": "Text, shapes and images drawn in order over the image, later ones on top.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Layer"
@@ -661,14 +661,14 @@
           "$ref": "#/$defs/ImageRef"
         },
         "labels": {
-          "description": "Text drawn over the face, in order.",
+          "description": "The older form of text: drawn over the layers, in order. Use text layers instead.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Label"
           }
         },
         "layers": {
-          "description": "Advanced: shapes, images and text drawn in order over the image and under the labels.",
+          "description": "Text, shapes and images drawn in order over the image, later ones on top.",
           "type": "array",
           "items": {
             "$ref": "#/$defs/Layer"

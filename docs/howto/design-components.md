@@ -1,6 +1,6 @@
 # Design components in the browser
 
-The designer lets you build components by clicking instead of writing YAML: name it, say what it is, give its face a colour, an image and labels, and switch on what it can do, while a preview redraws as you go. Every change is saved to your library files, so they stay the files you would have written by hand.
+The designer lets you build components by clicking instead of writing YAML: name it, say what it is, give its face a colour, an image and text, and switch on what it can do, while a preview redraws as you go. Every change is saved to your library files, so they stay the files you would have written by hand.
 
 ## Open the designer
 
@@ -38,7 +38,7 @@ Dice and counters have **Values** instead: a **Range** of whole numbers or a lis
 
 ## Variants: what changes from card to card
 
-A component can come in several variants: cards of one deck with different titles, say, or a worker in each player's colour. The **Design | Variants** switch at the top of the panel moves between how the component looks and what changes between its variants. **Variants** shows each variant already in the box as a picture (click one to see it on the canvas), its data fields, the fields its faces imply (a label that shows a field, an image that picks its tile, a colour per player), and its player kit. **Edit on the Inventory page** goes to where the variants are filled in. In the **Design** view, anything that changes between variants is marked **Varies** under it (or **Varies** on the **Labels** and **Drawing** links), and the mark opens **Variants**. A colour per player is marked **Varies by player**, and says so when the component is in no player kit and so is drawn grey. A colour, text or picture that does not vary yet has **Vary** under it instead: it asks for a field name, adds a field of that kind whose default is the value the row had, and makes the row read it, so every variant looks the same until you give it a value of its own on the **Inventory** page.
+A component can come in several variants: cards of one deck with different titles, say, or a worker in each player's colour. The **Design | Variants** switch at the top of the panel moves between how the component looks and what changes between its variants. **Variants** shows each variant already in the box as a picture (click one to see it on the canvas), its data fields, the fields its faces imply (a field an older label shows, an image that picks its tile, a colour per player), and its player kit. **Edit on the Inventory page** goes to where the variants are filled in. In the **Design** view, anything that changes between variants is marked **Varies** under it (or **Varies** on the **Drawing** link), and the mark opens **Variants**. A colour per player is marked **Varies by player**, and says so when the component is in no player kit and so is drawn grey. A colour, text or picture that does not vary yet has **Vary** under it instead: it asks for a field name, adds a field of that kind whose default is the value the row had, and makes the row read it, so every variant looks the same until you give it a value of its own on the **Inventory** page.
 
 A field is a value each variant has its own of, such as a title or a cost. Under **Data fields**, **Add field** adds one; give it a name, then pick its kind:
 
@@ -50,9 +50,9 @@ A new field starts with **Required** unticked, so the cards you already have, in
 
 When a change would break the project, such as a required field that some cards have no value for, it is not saved: the header says **Not saved**, and **Why?** lists each problem with the file and lines it is on. The change stays in the designer, so you can undo it or fix what is listed. Use a field on a face by writing `{{title}}` wherever a value goes; the text boxes suggest your fields as you type.
 
-To rename a field, type its new name and press Enter. Every `{{title}}` and label on the faces follows, and so do the component's inventory rows and the header of any spreadsheet they are loaded from.
+To rename a field, type its new name and press Enter. Every `{{title}}` on the faces, and any older label showing it, follows, and so do the component's inventory rows and the header of any spreadsheet they are loaded from.
 
-## Faces, images, labels and layers
+## Faces, images and drawing
 
 Under **Face**, set the outline (**Shape**, and **Corner** for a rectangle), the **Fill** and **Outline colour**. **Image** covers the face with one of the project's images (see [Images and colours](#images-and-colours) below). For an image cut into tiles, **Shows** says which part of it:
 
@@ -61,13 +61,15 @@ Under **Face**, set the outline (**Shape**, and **Corner** for a rectangle), the
 - **Each component picks its tile**, given by each entry of the inventory, as on a sheet of different hex tiles.
 - **The tile of its value**, on a die or counter: a strip of six die faces shows the face it rolled.
 
-**Fit** says how an image that is not the face's shape fills it: cropped (**cover**, the default), whole (**contain**) or stretched. The **Back** section has the same settings for the back. A field the back uses (in a label, a colour or an image) is printed on the back, so every player sees it while the component lies face down; the back's fields stay hidden otherwise.
+**Fit** says how an image that is not the face's shape fills it: cropped (**cover**, the default), whole (**contain**) or stretched. The **Back** section has the same settings for the back. A field the back uses (in text, a colour or an image) is printed on the back, so every player sees it while the component lies face down; the back's fields stay hidden otherwise.
 
-Under **Labels**, **Label** adds text: pick a **Field** to show each card's own value, such as its title, or leave the field empty and type fixed **Text**. Anything else, such as a coloured band, a circle behind the cost or a small picture, goes under **Advanced drawing**, where **Text**, **Shape** and **Picture** add layers.
+Everything drawn over the image goes on the **Drawing** page: **Add layer** adds **Text**, a **Shape** or a **Picture**. New text shows the component's first field, such as `{{title}}`, so each card shows its own; **Insert a field** under the text adds another, and you can type fixed text around it. A coloured band, a circle behind the cost or a small picture are shapes and pictures in the same list.
 
-Layers are drawn first, then labels on top of them; within each, later ones in the list sit on top. The arrows move an item up or down and × removes it. Click an item in the list or on the preview to select it and edit it under **Selected label** or **Selected layer**: its text, font and alignment, its shape and colours, or its image file and fit, plus where it sits in millimetres, its rotation and opacity. **Show when** draws it only for cards where a template such as `{{rare}}` has a value, so one component can cover cards with and without it.
+Later layers in the list sit on top. The arrows move a layer up or down and × removes it. Click a layer in the list or on the preview to select it and edit it under **Selected layer**: its text, font and alignment, its shape and colours, or its image file and fit, plus where it sits in millimetres, its rotation and opacity. **Show when** draws it only for cards where a template such as `{{rare}}` has a value, so one component can cover cards with and without it.
 
-You can also work on the preview directly. Drag a label or layer to move it, drag a corner of the selected one to resize it (a text's side handle sets how wide it wraps), and drag the round handle above it to turn it. While you drag, the layer snaps to the 5 mm grid, the face's edges and centre, and the edges and centres of the other layers; an orange line shows what it lined up with. Turning snaps to steps of 15°.
+Files from earlier versions of Trayful may have **labels**: text kept apart from the layers and always drawn on top of them. They still work and are listed last on the Drawing page. **Make labels text layers** rewrites them as text layers at the end of the list, so they stay on top and look the same, and declares any field they showed that the component did not have yet.
+
+You can also work on the preview directly. Drag a layer to move it, drag a corner of the selected one to resize it (a text's side handle sets how wide it wraps), and drag the round handle above it to turn it. While you drag, the layer snaps to the 5 mm grid, the face's edges and centre, and the edges and centres of the other layers; an orange line shows what it lined up with. Turning snaps to steps of 15°.
 
 Drop a picture file from your computer onto a face to make it that side's image: it is saved into the project's `assets/` folder (next to any file of the same name, never over it) and named in `assets.yaml` after its file.
 

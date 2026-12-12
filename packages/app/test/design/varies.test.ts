@@ -43,14 +43,14 @@ describe('what changes between variants', () => {
     expect(variesAt(card, ['face', 'corner'])).toBeUndefined();
   });
 
-  it('marks the labels or the drawing of a side when any of them reads a field', () => {
-    expect(itemsVary(card, 'front', true)).toBe(true);
-    expect(itemsVary(card, 'front', false)).toBe(false);
+  it('marks the drawing of a side when any layer or label on it reads a field', () => {
+    expect(itemsVary(card, 'front')).toBe(true);
+    expect(itemsVary({ ...card, face: { layers: card.face?.layers } }, 'front')).toBe(false);
     const drawn = {
       ...card,
       face: { layers: [{ text: 'The {{title}}', at: [0, 0] }] },
     } as ComponentType;
-    expect(itemsVary(drawn, 'front', false)).toBe(true);
+    expect(itemsVary(drawn, 'front')).toBe(true);
   });
 });
 
