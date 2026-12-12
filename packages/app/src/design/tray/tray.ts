@@ -146,13 +146,10 @@ export function entrySettings(
   }
 }
 
-/** Where a CSV table's copies column is, or -1 when it has none. */
+/** Where a CSV table's copies column, `count`, is, or -1 when it has none. */
 export function copiesColumn(table: CsvTable): number {
-  return table.header.findIndex((name) => COPIES_NAMES.has(name));
+  return table.header.indexOf('count');
 }
-
-/** The reserved column names that give a design's number of copies. */
-const COPIES_NAMES = new Set(['copies', 'count']);
 
 /** Whether any of a component's entries is part of the player kit. */
 export function inKit(entries: readonly TrayEntry[]): boolean {

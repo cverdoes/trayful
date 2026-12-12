@@ -94,7 +94,7 @@ describe('the Tray', () => {
 describe('the settings an entry shows', () => {
   const columns = columnsOf(terrain);
   const tables = {
-    'data/copies.csv': { header: ['name', 'copies'], rows: [['Forest', '2']] },
+    'data/copies.csv': { header: ['name', 'count'], rows: [['Forest', '2']] },
     'data/plain.csv': { header: ['name'], rows: [['Forest']] },
   };
   const shown = (entry: TrayEntry, sets = 1, fields = columns) =>
@@ -120,9 +120,9 @@ describe('the settings an entry shows', () => {
     expect(shown({ from: 'data/plain.csv' }).copies).toBe('each');
   });
 
-  it("finds a CSV file's copies column by either name", () => {
-    expect(copiesColumn({ header: ['name', 'copies'], rows: [] })).toBe(1);
-    expect(copiesColumn({ header: ['count', 'name'], rows: [] })).toBe(0);
+  it("finds a CSV file's copies column, count", () => {
+    expect(copiesColumn({ header: ['name', 'count'], rows: [] })).toBe(1);
+    expect(copiesColumn({ header: ['copies', 'name'], rows: [] })).toBe(-1);
     expect(copiesColumn({ header: ['name'], rows: [] })).toBe(-1);
   });
 });
