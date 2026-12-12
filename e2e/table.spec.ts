@@ -37,6 +37,36 @@ test('the piece actions slide out under the toolbar while a piece is selected', 
   expect(await page.evaluate(() => window.__trayful!.store.getState().selection)).toEqual([]);
 });
 
+test('dragging a pile with the right mouse button moves the whole pile', async ({ page }) => {
+  await openTable(page);
+  const deck = (await table(page)).objects[DECK] as Stack;
+  const from = await screen(page, deck.pos[0], deck.pos[1]);
+  const to = await screen(page, deck.pos[0] + 120, deck.pos[1] + 40);
+  // The browser's own menu stays shut over the pile.
+  const menus = page.evaluate(
+    () =>
+      new Promise<boolean[]>((resolve) => {
+        const seen: boolean[] = [];
+        addEventListener('contextmenu', (e) => seen.push(e.defaultPrevented));
+        addEventListener('mouseup', () => setTimeout(() => resolve(seen), 50), { once: true });
+      }),
+  );
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down({ button: 'right' });
+  await page.mouse.move(to.x, to.y, { steps: 8 });
+  await page.mouse.up({ button: 'right' });
+
+  await expect
+    .poll(async () => ((await table(page)).objects[DECK] as Stack).pos[0])
+    .toBeCloseTo(deck.pos[0] + 120, 0);
+  const moved = (await table(page)).objects[DECK] as Stack;
+  expect(moved.pos[1]).toBeCloseTo(deck.pos[1] + 40, 0);
+  expect(moved.items).toEqual(deck.items);
+  const shown = await menus;
+  expect(shown.length).toBeGreaterThan(0);
+  expect(shown.every(Boolean)).toBe(true);
+});
+
 test('plays a hand: draw, flip, undo, shuffle and restack', async ({ page }) => {
   await openTable(page);
   await expect(page.locator('.toolbar')).toContainText('Harvest Moon');

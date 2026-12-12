@@ -16,6 +16,7 @@ import { facePiece, sizeOf, type Types } from '../render/geometry';
 import { useStore } from '../store';
 import { Pile, StackCard, type DrawEvents } from './StackCards';
 import { setCursor } from './cursor';
+import { rightDrag } from './rightDrag';
 
 interface ObjectViewProps {
   types: Types;
@@ -157,6 +158,9 @@ export function StackView({
       onDragStart={(e) => e.target === e.currentTarget && events.onDragStart()}
       onDragMove={(e) => e.target === e.currentTarget && events.onDragMove(e.currentTarget)}
       onDragEnd={(e) => e.target === e.currentTarget && events.onDragEnd(e.currentTarget)}
+      // The right button drags the whole pile too, so the browser's menu stays shut over it.
+      onMouseDown={(e) => !stack.locked && rightDrag(e.evt, e.currentTarget)}
+      onContextMenu={(e) => e.evt.preventDefault()}
       onMouseEnter={(e) => setCursor(e, stack.locked ? 'default' : 'grab')}
       onMouseLeave={(e) => setCursor(e, 'default')}
     >
