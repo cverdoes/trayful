@@ -102,7 +102,7 @@ An ordered pile of pieces, such as a deck.
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
 | `kind` | `"stack"` | yes | Marks a stack. |
-| `id` | text | yes | `deck:<name>` for decks from the inventory, `stack:<n>` for stacks made on the table. |
+| `id` | text | yes | `deck:<name>` for decks from the inventory, `pile:<component>` (or `pile:<component>:<colour>` for a kit) for the copies of a stackable component outside any deck, `stack:<n>` for stacks made on the table. |
 | `name` | text |  | Deck name, when the stack came from one. |
 | `pos` | [Vec2](#vec2) | yes | Centre position on its surface, in millimetres. |
 | `rot` | number | yes | Rotation in degrees. |

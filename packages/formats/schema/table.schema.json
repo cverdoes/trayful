@@ -324,7 +324,7 @@
         },
         "id": {
           "type": "string",
-          "description": "`deck:<name>` for decks from the inventory, `stack:<n>` for stacks made on the table."
+          "description": "`deck:<name>` for decks from the inventory, `pile:<component>` (or `pile:<component>:<colour>` for a kit) for the copies of a stackable component outside any deck, `stack:<n>` for stacks made on the table."
         },
         "name": {
           "description": "Deck name, when the stack came from one.",

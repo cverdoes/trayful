@@ -25,13 +25,13 @@ import {
 import { applyCommand, CommandError, type Command } from './commands/index.js';
 import type { SetupSummary } from './views/protocol.js';
 import { boundsOf, objectSize } from './table/layout.js';
+import { pileId, pileUp } from './table/piles.js';
 import { seedState } from './table/rng.js';
 import { resolveSpots, SnapError } from './placement/snap.js';
 import { CENTRE, surfaceOf, surfacesOf, surfaceTarget } from './table/surfaces.js';
 import {
   handTarget,
   onTable,
-  sizeOf,
   withChanges,
   type Catalog,
   type Piece,
@@ -60,21 +60,30 @@ export class SetupError extends Error {}
 
 /**
  * Creates a table: every component from the inventory comes out of the box,
- * decks as face-down stacks and everything else in rows, and then the setup
- * (if any) arranges it. Components the setup does not use wait below it.
+ * decks as face-down stacks, the copies of other stackable components in a pile
+ * of their own, and everything else in rows, and then the setup (if any)
+ * arranges it. Components the setup does not use wait below it.
  */
 export function createTable(project: ResolvedProject, options: CreateTableOptions): TableState {
   const seed = options.seed ?? Math.floor(Math.random() * 2 ** 31);
-  const state = outOfTheBox(project, options.name, seed);
   const name = options.setup === undefined ? project.manifest.setup : options.setup || undefined;
-  if (name === undefined) return options.setup === false ? { ...state, setup: false } : state;
+  if (name === undefined) {
+    const state = outOfTheBox(project, options.name, seed, { pile: true });
+    return options.setup === false ? { ...state, setup: false } : state;
+  }
   if (!project.setups[name]) {
     const known = Object.keys(project.setups);
     throw new SetupError(
       `Unknown setup "${name}". ${known.length ? `Known setups: ${known.join(', ')}.` : 'The project has no setups.'}`,
     );
   }
-  return applySetup(state, project, name, options);
+  // A setup places loose copies, so they only pile up once it has used what it needs.
+  return applySetup(
+    outOfTheBox(project, options.name, seed, { pile: false }),
+    project,
+    name,
+    options,
+  );
 }
 
 /**
@@ -118,9 +127,18 @@ export function setupSummaries(project: ResolvedProject): SetupSummary[] {
   });
 }
 
-function outOfTheBox(project: ResolvedProject, name: string, seed: number): TableState {
+/**
+ * Every component out of the box, laid out in rows: decks as face-down stacks,
+ * and with `pile`, the copies of other stackable components in one pile each.
+ */
+function outOfTheBox(
+  project: ResolvedProject,
+  name: string,
+  seed: number,
+  { pile }: { pile: boolean },
+): TableState {
   const objects: Record<string, TableObject> = {};
-  const sized: Sized[] = [];
+  const order: string[] = [];
   let z = 0;
   const decks = new Set<string>();
   for (const spec of project.components) {
@@ -136,16 +154,25 @@ function outOfTheBox(project: ResolvedProject, name: string, seed: number): Tabl
         objects[id] = newPiece(member, project.types[member.type]!, 'down', stack.id);
       }
       objects[stack.id] = stack;
-      sized.push({ id: stack.id, size: sizeOf(type) });
+      order.push(stack.id);
       continue;
     }
     objects[spec.id] = { ...newPiece(spec, type, 'up'), z: z++ };
-    sized.push({ id: spec.id, size: sizeOf(type) });
+    order.push(spec.id);
   }
+  const top = pile ? pileUp(objects, project, order) : order;
+  const state: TableState = {
+    format: TABLE_FORMAT,
+    table: name,
+    seed,
+    rng: seedState(seed),
+    objects,
+  };
+  const sized = top.map((id) => ({ id, size: objectSize(state, project.types, objects[id]!) }));
   for (const [id, pos] of groupedRows(byKit(sized, kitsOf(project)), [0, 0], BOX_WIDTH)) {
     objects[id] = { ...objects[id]!, pos };
   }
-  return { format: TABLE_FORMAT, table: name, seed, rng: seedState(seed), objects };
+  return state;
 }
 
 /**
@@ -153,7 +180,7 @@ function outOfTheBox(project: ResolvedProject, name: string, seed: number): Tabl
  * players. Each step goes through the same commands people and agents use, so
  * snapping and dealing behave the same. The table records the setup it was made from.
  */
-export function applySetup(
+function applySetup(
   initial: TableState,
   project: ResolvedProject,
   name: string,
@@ -387,8 +414,8 @@ function on(target: [number, number] | string, surface: string | undefined): { s
 }
 
 /**
- * Moves everything the setup did not use into rows below the setup's layout on
- * the Centre.
+ * Piles up the copies the setup did not use, and moves everything it did not use
+ * into rows below the setup's layout on the Centre.
  */
 function tidyLeftovers(
   state: TableState,
@@ -397,21 +424,28 @@ function tidyLeftovers(
 ): TableState {
   const top = Object.values(state.objects).filter((o) => onTable(o) && surfaceOf(o) === CENTRE);
   const placed = top.filter((o) => used.has(o.id));
-  const leftover = top.filter((o) => !used.has(o.id)).sort((a, b) => a.z - b.z);
-  if (placed.length === 0 || leftover.length === 0) return state;
-  const box = boundsOf(state, project.types, placed);
-  const sized = leftover.map((o) => ({ id: o.id, size: objectSize(state, project.types, o) }));
   const objects = { ...state.objects };
-  for (const [id, pos] of groupedRows(
-    byKit(sized, kitsOf(project)),
-    [box.x0, box.y1 + MARGIN],
-    Math.max(BOX_WIDTH, box.x1 - box.x0),
-  )) {
+  const unused = top.filter((o) => !used.has(o.id)).sort((a, b) => a.z - b.z);
+  const leftover = pileUp(
+    objects,
+    project,
+    unused.map((o) => o.id),
+  );
+  if (leftover.length === 0) return { ...state, objects };
+  const tidied = { ...state, objects };
+  const sized = leftover.map((id) => ({
+    id,
+    size: objectSize(tidied, project.types, objects[id]!),
+  }));
+  const box = placed.length ? boundsOf(state, project.types, placed) : undefined;
+  const origin: [number, number] = box ? [box.x0, box.y1 + MARGIN] : [0, 0];
+  const width = box ? Math.max(BOX_WIDTH, box.x1 - box.x0) : BOX_WIDTH;
+  for (const [id, pos] of groupedRows(byKit(sized, kitsOf(project)), origin, width)) {
     const next = { ...objects[id]!, pos };
     delete next.snap;
     objects[id] = next;
   }
-  return { ...state, objects };
+  return tidied;
 }
 
 /** The player colours, and the colour of the kit each component is part of. */
@@ -420,8 +454,18 @@ interface Kits {
   of: ReadonlyMap<string, string>;
 }
 
+/** The colour of the kit each component, and each pile of a kit's copies, is part of. */
 function kitsOf(project: ResolvedProject): ReadonlyMap<string, string> {
-  return new Map(project.components.flatMap((c) => (c.kit ? [[c.id, c.kit] as const] : [])));
+  return new Map(
+    project.components.flatMap((c) =>
+      c.kit
+        ? [
+            [c.id, c.kit],
+            [pileId(c), c.kit],
+          ]
+        : [],
+    ),
+  );
 }
 
 /** Objects outside any kit, then each kit's, in the order their colours first come. */

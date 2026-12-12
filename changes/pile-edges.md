@@ -1,0 +1,1 @@
+- A pile of round, hexagonal, triangular or meeple-shaped pieces shows the edges of the pieces underneath in their own shape and colour, instead of on a square backing card.
