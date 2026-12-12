@@ -39,8 +39,11 @@ export interface EntryContext {
   columns: Column[];
   /** How many entries the component has: its sets, which decks can keep apart. */
   sets: number;
-  /** The name a deck of the component gets when one set is stacked as a deck. */
-  deckName: string;
+  /**
+   * The name a deck of the component gets when one set is stacked as a deck;
+   * undefined for a component that does not stack.
+   */
+  deckName?: string;
   /** How many player colours the project has, so how many sets a player kit entry makes. */
   players: number;
   /** The image the component picks tiles of, if it does. */
@@ -84,8 +87,18 @@ export function TrayEntryCard({
       title={
         <>
           {shown}
-          {entry.kit && <> <Chip>Player kit</Chip></>}
-          {entry.deck !== undefined && context.sets === 1 && <> <Chip>Deck</Chip></>}
+          {entry.kit && (
+            <>
+              {' '}
+              <Chip>Player kit</Chip>
+            </>
+          )}
+          {entry.deck !== undefined && context.sets === 1 && (
+            <>
+              {' '}
+              <Chip>Deck</Chip>
+            </>
+          )}
         </>
       }
       summary={entrySummary(entry, context.tables, context.players)}
@@ -127,24 +140,28 @@ function deckItems(
   context: EntryContext,
   onChange: (entry: TrayEntry) => void,
 ): MenuItem[] {
-  if (context.sets > 1) return [];
-  return entry.deck === undefined
-    ? [
-        {
-          label: 'Stack as a deck',
-          icon: 'layers',
-          hint: 'These start face down in one pile on a new table, for setups to deal from.',
-          onSelect: () => onChange({ ...entry, deck: context.deckName }),
-        },
-      ]
-    : [
-        {
-          label: 'Stop stacking as a deck',
-          icon: 'layers',
-          hint: `Takes them out of the deck "${entry.deck}": they start face up, one by one. A setup that deals from it stops working.`,
-          onSelect: () => onChange(withKey(entry, 'deck', undefined)),
-        },
-      ];
+  const { sets, deckName } = context;
+  if (sets > 1) return [];
+  if (entry.deck === undefined) {
+    return deckName === undefined
+      ? []
+      : [
+          {
+            label: 'Stack as a deck',
+            icon: 'layers',
+            hint: 'These start face down in one pile on a new table, for setups to deal from.',
+            onSelect: () => onChange({ ...entry, deck: deckName }),
+          },
+        ];
+  }
+  return [
+    {
+      label: 'Stop stacking as a deck',
+      icon: 'layers',
+      hint: `Takes them out of the deck "${entry.deck}": they start face up, one by one. A setup that deals from it stops working.`,
+      onSelect: () => onChange(withKey(entry, 'deck', undefined)),
+    },
+  ];
 }
 
 /**
@@ -211,11 +228,13 @@ function EntryFields({
 }>) {
   const csv = shapeOf(entry) === 'csv';
   const shown = entrySettings(entry, context.sets, context.columns, context.tables);
-  if (!shown.deck && !shown.copies && !csv) return null;
+  // A component that cannot stack has no deck to name, unless the file gives one.
+  const deck = shown.deck && (context.deckName !== undefined || entry.deck !== undefined);
+  if (!deck && !shown.copies && !csv) return null;
   return (
     <>
       <div className="tray-fields">
-        {shown.deck && (
+        {deck && (
           <Field label="Deck">
             <TextInput
               value={entry.deck}

@@ -1,7 +1,7 @@
 // The Tray: what is in the box of the component picked in the list, edited in
 // place and saved to the inventory as you go.
 import { useState, useRef } from 'react';
-import type { Asset, ComponentType } from '@trayful/formats/browser';
+import { isStackable, type Asset, type ComponentType } from '@trayful/formats/browser';
 import { useStore } from '../../store';
 import { Button, IconButton } from '../../ui/Button';
 import { EmptyState } from '../../ui/EmptyState';
@@ -147,9 +147,16 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   );
 }
 
-/** What entries need to know of their component: its fields, its sets and its deck's name. */
+/**
+ * What entries need to know of their component: its fields, its sets, and the
+ * name of its deck when it can stack into one.
+ */
 function ofType(type: ComponentType, sets: number) {
-  return { columns: columnsOf(type), sets, deckName: deckName(type) };
+  return {
+    columns: columnsOf(type),
+    sets,
+    deckName: isStackable(type) ? deckName(type) : undefined,
+  };
 }
 
 /** The one way to put more of the component in the box: a menu of the kinds of entry. */
