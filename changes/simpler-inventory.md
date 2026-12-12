@@ -1,0 +1,1 @@
+- The Inventory page shows an entry's deck and copies only where they matter. A component with no fields has a plain number of copies in the box. With fields, each row gives its copies in the grid's copies column. The deck's name shows when a component has more than one set; one set is stacked as a deck, or not, from the entry's menu.
