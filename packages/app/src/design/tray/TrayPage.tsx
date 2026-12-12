@@ -11,6 +11,7 @@ import { Status, type StatusTone } from '../../ui/Status';
 import { useDesign } from '../store';
 import {
   columnsOf,
+  deckName,
   designData,
   everyTile,
   newEntry,
@@ -77,7 +78,7 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
   const change = (part: Partial<TrayData>, alone?: boolean) =>
     tray && edit({ ...tray, ...part }, alone);
   const context: EntryContext = {
-    columns: columnsOf(type),
+    ...ofType(type, entries.length),
     players: useStore((s) => s.view?.playerColors.length ?? 0),
     image,
     tables: tray?.tables ?? {},
@@ -144,6 +145,11 @@ function TrayEditor({ type }: Readonly<{ type: ComponentType }>) {
       </div>
     </main>
   );
+}
+
+/** What entries need to know of their component: its fields, its sets and its deck's name. */
+function ofType(type: ComponentType, sets: number) {
+  return { columns: columnsOf(type), sets, deckName: deckName(type) };
 }
 
 /** The one way to put more of the component in the box: a menu of the kinds of entry. */
