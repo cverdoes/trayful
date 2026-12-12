@@ -1,10 +1,10 @@
 import type { Piece, Stack, TableState } from '@trayful/core';
-import type { Assets } from '@trayful/formats/browser';
+import { drawingOf, type Assets } from '@trayful/formats/browser';
 import type Konva from 'konva';
-import { Group, Rect } from 'react-konva';
+import { Group } from 'react-konva';
 import type { Vec } from './drops';
 import { STACK_CARD } from './hover';
-import { Component, type Highlight, type Ring } from '../render/Component';
+import { Component, Outline, type Highlight, type Ring } from '../render/Component';
 import type { Place } from '../motion/glides';
 import { RIFFLE_CARDS, riffleFrame } from '../motion/shuffles';
 import { useCardGlide } from '../motion/useGlide';
@@ -53,23 +53,27 @@ export function Pile({
   const depth = Math.min(stack.items.length - 1, 4);
   const second = table.objects[stack.items.at(-2) ?? ''] as Piece | undefined;
   const secondType = second && cards.types[second.type];
+  const topType = cards.types[top.type];
+  // The pieces underneath peek out in the top piece's own shape and colour, so a
+  // pile of coins or meeples does not sit on a backing card.
+  const edge = topType && drawingOf(topType, { face: top.face, data: top.data }, cards.assets);
   return (
     <>
-      {/* Edges of the cards underneath, so a stack reads as a pile. */}
-      {Array.from({ length: depth }, (_, i) => (
-        <Rect
-          key={i}
-          x={-w / 2 + (depth - i) * 0.6}
-          y={-h / 2 + (depth - i) * 0.6}
-          width={w}
-          height={h}
-          cornerRadius={cards.types[top.type]?.face?.corner ?? 0}
-          fill="#e6e0d4"
-          stroke="#8a8072"
-          strokeWidth={0.25}
-          listening={false}
-        />
-      ))}
+      {/* Edges of the pieces underneath, so a stack reads as a pile. */}
+      {edge &&
+        Array.from({ length: depth }, (_, i) => (
+          <Group key={i} x={(depth - i) * 0.6} y={(depth - i) * 0.6} listening={false}>
+            <Outline
+              shape={edge.outline}
+              w={w}
+              h={h}
+              corner={edge.corner}
+              fill={edge.fill}
+              stroke="#8a8072"
+              strokeWidth={0.25}
+            />
+          </Group>
+        ))}
       {/* While the top card is dragged away, the next one shows underneath. */}
       {second && secondType && (
         <Group listening={false}>
