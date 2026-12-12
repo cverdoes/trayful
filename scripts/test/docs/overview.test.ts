@@ -149,8 +149,10 @@ describe('the architecture overview', () => {
     const started = pages.get('guide/getting-started.html')!;
     expect(started).toContain('href="../howto/index.html"');
     expect(started).toContain('src="../files/.github/readme/table.png"');
-    expect(pages.get('guide/command-line.html')).toContain('href="../guide/playing.html#options"');
-    expect(pages.get('guide/playing.html')).toContain('<h2 id="options">Options</h2>');
+    expect(pages.get('guide/agents.html')).toContain('href="../guide/playtests.html"');
+    expect(pages.get('guide/command-line.html')).toContain(
+      '<h2 id="play-options">Play options</h2>',
+    );
     expect(pages.get('guide/docker.html')).toMatch(
       /href="https:\/\/github\.com\/[^"]+\/compose\.yaml"/,
     );
