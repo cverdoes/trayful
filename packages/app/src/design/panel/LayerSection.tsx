@@ -9,7 +9,7 @@ import {
 import { reshapedLayer, withRadius } from '../canvas/manipulate';
 import { editType, layerKind, type Item, type Path } from '../edit';
 import { ColorInput, NumberInput, PairInput, Row, Select, SizeInput, TextInput } from './controls';
-import { editDraft, setValue } from '../store';
+import { editDraft, setValue, useDesign } from '../store';
 
 type TextLayer = Extract<Layer, { text: string }>;
 type ImageLayer = Extract<Layer, { image: string }>;
@@ -64,6 +64,22 @@ export function LayerSection({ item }: Readonly<{ item: Item }>) {
 
 type At = (...key: Path) => Path;
 
+/** A drop-down of the component's fields, to put one in the text where it ends. */
+function FieldInserter({ onPick }: Readonly<{ onPick: (field: string) => void }>) {
+  const declared = useDesign((s) => s.draft?.fields);
+  const fields = Object.keys(declared ?? {});
+  if (fields.length === 0) return null;
+  return (
+    <Select
+      label="Insert a field"
+      value={undefined}
+      options={fields}
+      empty="Insert a field…"
+      onChange={(name) => name && onPick(name)}
+    />
+  );
+}
+
 /**
  * What a label shows: a field, filled per component, or its own fixed text.
  * Giving a field drops the text, and clearing it brings text back.
@@ -96,12 +112,15 @@ function TextRows({ layer, at, label }: Readonly<{ layer: TextLayer; at: At; lab
       {!label && (
         <Row label="Text" path={at('text')}>
           {(id) => (
-            <textarea
-              id={id}
-              rows={2}
-              value={layer.text}
-              onChange={(e) => setValue(at('text'))(e.target.value)}
-            />
+            <>
+              <textarea
+                id={id}
+                rows={2}
+                value={layer.text}
+                onChange={(e) => setValue(at('text'))(e.target.value)}
+              />
+              <FieldInserter onPick={(name) => setValue(at('text'))(`${layer.text}{{${name}}}`)} />
+            </>
           )}
         </Row>
       )}

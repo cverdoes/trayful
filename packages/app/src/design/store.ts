@@ -45,7 +45,7 @@ interface DesignStore {
   layer?: number;
   /** Index of the selected drop area, when a target is selected instead of a layer. */
   target?: number;
-  /** The inspector's page open instead of its main one: a side's labels or drawing, or the drop areas. */
+  /** The inspector's page open instead of its main one: a side's drawing, or the drop areas. */
   page?: InspectorPage;
   /** Id of the component whose field values fill the faces; none means stand-in values. */
   sample?: string;
@@ -73,7 +73,7 @@ interface DesignStore {
 }
 
 /** A page of the inspector that takes the whole panel, with a way back to the main one. */
-export type InspectorPage = { kind: 'labels' | 'drawing'; side: Side } | { kind: 'drop-areas' };
+export type InspectorPage = { kind: 'drawing'; side: Side } | { kind: 'drop-areas' };
 
 export const useDesign = create<DesignStore>(() => ({
   components: [],

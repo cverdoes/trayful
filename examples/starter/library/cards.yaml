@@ -21,10 +21,9 @@ components:
       layers:
         - { shape: rect, at: [0, 0], size: [63, 16], fill: accent }
         - { shape: circle, at: [55, 78], r: 5, fill: accent }
-      labels:
-        - { field: title, at: [5, 4], font: { size: 13, weight: bold }, color: white }
-        - { field: text, at: [5, 24], width: 53, font: { size: 10 }, color: ink }
-        - field: value
+        - { text: '{{title}}', at: [5, 4], font: { size: 13, weight: bold }, color: white }
+        - { text: '{{text}}', at: [5, 24], width: 53, font: { size: 10 }, color: ink }
+        - text: '{{value}}'
           at: [55, 78]
           align: center
           valign: middle
