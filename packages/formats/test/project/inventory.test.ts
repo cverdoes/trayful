@@ -91,7 +91,7 @@ describe('resolveRow', () => {
       values: { copies: 'many', count: 2 },
       fromText: false,
       key: undefined,
-      report: () => {},
+      report: () => undefined,
     };
     expect(resolveRow(tally, { component: 'tally' }, row, 0)).toMatchObject({
       data: { copies: 'many' },

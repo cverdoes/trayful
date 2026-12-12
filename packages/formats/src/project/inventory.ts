@@ -110,13 +110,11 @@ function rowCopies(
   row: Row,
 ): { copies: Copies | undefined; rest: Record<string, Scalar>; clash: boolean } {
   const keys = COPIES_KEYS.filter((key) => !(key in type.normalizedFields));
-  const rest = { ...row.values };
-  const given: Copies[] = [];
-  for (const key of keys) {
-    const raw = rest[key];
-    delete rest[key];
-    if (raw !== undefined && !(row.fromText && raw === '')) given.push({ key, raw });
-  }
+  const given = keys.flatMap((key): Copies[] => {
+    const raw = row.values[key];
+    return raw === undefined || (row.fromText && raw === '') ? [] : [{ key, raw }];
+  });
+  const rest = Object.fromEntries(Object.entries(row.values).filter(([k]) => !keys.includes(k)));
   const clash = given.length > 1;
   if (clash) row.report('copies', 'Give the number of copies as "copies" or "count", not both.');
   return { copies: given[0], rest, clash };
