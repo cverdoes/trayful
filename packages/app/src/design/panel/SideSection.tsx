@@ -82,6 +82,11 @@ export function DrawingPage({ type, side }: Readonly<{ type: ComponentType; side
   const labels = itemsOf(type, side).some((item) => item.label);
   return (
     <>
+      <p className="muted">
+        Everything drawn over this side’s colour and image: text, shapes and pictures. Add a layer,
+        then select it here or on the preview to edit it. Later layers sit on top; the arrows
+        reorder them.
+      </p>
       <ItemList type={type} side={side} selected={selected} />
       {labels && (
         <div className="design-labels-note">
