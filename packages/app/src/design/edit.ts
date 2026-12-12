@@ -167,18 +167,39 @@ export function withItem(type: ComponentType, item: Item, layer: Layer): Compone
 
 /** A new layer of a kind, placed near the face's top-left corner. */
 export function newLayer(kind: LayerKind, type: ComponentType): Layer {
-  if (kind === 'text') return { text: 'Text', at: [5, 5], font: { size: 12 } };
+  if (kind === 'text') {
+    // Text shows the first field there is to read as text, as most text on a card does.
+    const field = fieldOfKind(type, ['string', 'int', 'number', 'enum']);
+    return { text: field ? `{{${field}}}` : 'Text', at: [5, 5], font: { size: 12 } };
+  }
   if (kind === 'shape') return { shape: 'rect', at: [5, 5], size: [20, 10], fill: '#cccccc' };
-  const imageField = Object.entries(type.fields ?? {}).find(
-    ([, f]) => fieldSpec(f).type === 'image',
-  );
-  return { image: imageField ? `{{${imageField[0]}}}` : '', at: [5, 5], size: [20, 20] };
+  const field = fieldOfKind(type, ['image']);
+  return { image: field ? `{{${field}}}` : '', at: [5, 5], size: [20, 20] };
 }
 
-/** A new label, showing the first declared field when there is one. */
-export function newLabel(type: ComponentType): Label {
-  const field = Object.keys(type.fields ?? {})[0];
-  return field ? { field, at: [5, 5] } : { text: 'Label', at: [5, 5] };
+/** The first declared field of one of some kinds. */
+function fieldOfKind(type: ComponentType, kinds: readonly FieldSpec['type'][]): string | undefined {
+  return Object.entries(type.fields ?? {}).find(([, f]) => kinds.includes(fieldSpec(f).type))?.[0];
+}
+
+/**
+ * The type with every label made a text layer, drawn on top of the side's other
+ * layers as labels are. A field a label showed without declaring it is declared
+ * as the optional text field it was, so the inventory keeps its column.
+ */
+export function withLabelsAsLayers(type: ComponentType): ComponentType {
+  let next = type;
+  for (const side of ['front', 'back'] as const) {
+    const face = sideOf(type, side);
+    if (!face?.labels?.length) continue;
+    const layers = [...(face.layers ?? []), ...face.labels.map(labelLayer)];
+    next = editType(next, [...sidePath(side), 'layers'], layers);
+    next = editType(next, [...sidePath(side), 'labels'], undefined);
+    for (const label of face.labels)
+      if (label.field && next.fields?.[label.field] === undefined)
+        next = editType(next, ['fields', label.field], 'string?');
+  }
+  return next;
 }
 
 /** Adds a layer or label to a side and returns the component and the new item's index. */

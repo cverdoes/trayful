@@ -205,7 +205,7 @@ test('renaming a type or a field changes every file that uses it', async ({ page
   await expect
     .poll(() => libraryFile(page, PROJECT, 'data/cards.csv'))
     .toMatch(/^heading,text,value,count/);
-  expect(await libraryFile(page, PROJECT, 'library/cards.yaml')).toContain('field: heading');
+  expect(await libraryFile(page, PROJECT, 'library/cards.yaml')).toContain("text: '{{heading}}'");
 });
 
 test('an image dropped on a face is saved with the project and covers it', async ({ page }) => {

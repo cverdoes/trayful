@@ -31,11 +31,11 @@ function strings(value: unknown): string[] {
   return Object.values(value).flatMap(strings);
 }
 
-/** Whether any of a side's labels (or, with `labels` false, its other layers) reads a field. */
-export function itemsVary(type: ComponentType, side: Side, labels: boolean): boolean {
-  return itemsOf(type, side)
-    .filter((item) => Boolean(item.label) === labels)
-    .some((item) => Boolean(item.label?.field) || strings(item.layer).some(templated));
+/** Whether any of a side's layers or labels reads a field. */
+export function itemsVary(type: ComponentType, side: Side): boolean {
+  return itemsOf(type, side).some(
+    (item) => Boolean(item.label?.field) || strings(item.layer).some(templated),
+  );
 }
 
 /**

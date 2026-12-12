@@ -13,8 +13,8 @@ import {
   itemsOf,
   layersOf,
   moveItem,
-  newLabel,
   newLayer,
+  withLabelsAsLayers,
   parseDefault,
   parseValues,
   removeItem,
@@ -219,9 +219,35 @@ describe('layers and labels', () => {
     expect(newLayer('image', art)).toMatchObject({ image: '{{art}}' });
   });
 
-  it('starts a label on the first field, or as fixed text', () => {
-    expect(newLabel(card())).toEqual({ text: 'Label', at: [5, 5] });
-    expect(newLabel(card({ fields: { cost: 'int' } }))).toEqual({ field: 'cost', at: [5, 5] });
+  it('starts a text layer on the first field shown as text, or as fixed text', () => {
+    expect(newLayer('text', card())).toMatchObject({ text: 'Text' });
+    const fields = card({ fields: { art: 'image', cost: 'int' } });
+    expect(newLayer('text', fields)).toMatchObject({ text: '{{cost}}' });
+  });
+
+  it('makes labels text layers on top of the others, keeping the fields they implied', () => {
+    const labelled = card({
+      fields: { cost: 'int' },
+      face: {
+        layers: [shape],
+        labels: [
+          { field: 'name', at: [1, 2], font: { size: 9 } },
+          { field: 'cost', at: [3, 4] },
+          { text: 'Fixed', at: [5, 6] },
+        ],
+      },
+      flippable: { back: { labels: [{ text: 'Back', at: [0, 0] }] } },
+    });
+    const converted = withLabelsAsLayers(labelled);
+    expect(converted.face?.labels).toBeUndefined();
+    expect(converted.face?.layers).toEqual([
+      shape,
+      { text: '{{name}}', at: [1, 2], font: { size: 9 } },
+      { text: '{{cost}}', at: [3, 4] },
+      { text: 'Fixed', at: [5, 6] },
+    ]);
+    expect(converted.fields).toEqual({ cost: 'int', name: 'string?' });
+    expect(converted.flippable).toEqual({ back: { layers: [{ text: 'Back', at: [0, 0] }] } });
   });
 
   it('names each kind of item', () => {

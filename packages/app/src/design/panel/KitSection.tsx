@@ -3,7 +3,7 @@
 // the project's, marked on the Assets page; membership is the component's
 // inventory, which the Inventory page shows too.
 import { usesPlayer, type ComponentType, type KitColor } from '@trayful/formats/browser';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { showDesignPage } from '../../route';
 import { useStore } from '../../store';
 import { Button } from '../../ui/Button';
@@ -40,14 +40,17 @@ function KitMembership({
   perPlayer,
 }: Readonly<{ id: string; players: number; perPlayer: boolean }>) {
   const [tray, setTray] = useState<TrayData>();
+  // Edits made here; a read that started before the latest one is out of date.
+  const edits = useRef(0);
   // A new component has no inventory until it is saved; read it once it is.
   const saved = useStore((s) => Boolean(s.view?.types[id]));
   useEffect(() => {
     let current = true;
     setTray(undefined);
     if (!saved) return;
+    const started = edits.current;
     fetchTray(projectId(), id).then(
-      (read) => current && setTray(read),
+      (read) => current && started === edits.current && setTray(read),
       () => undefined,
     );
     return () => {
@@ -56,6 +59,7 @@ function KitMembership({
   }, [id, saved]);
   const save = (next: TrayData) => {
     // Shown at once; the server saves edits in the order they are sent.
+    edits.current++;
     setTray(next);
     void run(() => saveTray(projectId(), id, next));
   };

@@ -259,7 +259,7 @@ interface SavedType {
   container?: unknown;
   stackable?: unknown;
   values?: unknown;
-  face?: { image?: unknown; layers?: unknown[]; fill?: string };
+  face?: { image?: unknown; layers?: unknown[]; labels?: unknown[]; fill?: string };
 }
 
 /** The component as the table has it, once a save has reached it. */

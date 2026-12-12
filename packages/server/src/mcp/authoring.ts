@@ -70,7 +70,7 @@ function registerTypeTools(server: McpServer, ctx: ToolContext): void {
         definition: z
           .record(z.string(), z.unknown())
           .describe(
-            'The type, e.g. { "id": "event-card", "size": [63, 88], "is": "piece", "flippable": true, "stackable": true, "face": { "fill": "#fff", "labels": [{ "field": "title", "at": [5, 5] }] } }.',
+            'The type, e.g. { "id": "event-card", "size": [63, 88], "is": "piece", "flippable": true, "stackable": true, "fields": { "title": "string" }, "face": { "fill": "#fff", "layers": [{ "text": "{{title}}", "at": [5, 5] }] } }. Put text in `layers`; `labels` is the older form.',
           ),
         file: z
           .string()

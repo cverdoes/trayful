@@ -77,8 +77,8 @@ How a component looks: its outline and its front side.
 | `fill` | [Color](#color) |  | Background colour. `transparent` shows the table through. |
 | `stroke` | [Color](#color) |  | Outline colour. |
 | `image` | [ImageRef](#imageref) |  | An image covering the face. |
-| `labels` | list of [Label](#label) |  | Text drawn over the face, in order. |
-| `layers` | list of [Layer](#layer) |  | Advanced: shapes, images and text drawn in order over the image and under the labels. |
+| `labels` | list of [Label](#label) |  | The older form of text: drawn over the layers, in order. Use text layers instead. |
+| `layers` | list of [Layer](#layer) |  | Text, shapes and images drawn in order over the image, later ones on top. |
 
 ## Color
 
@@ -230,8 +230,8 @@ The back of a flippable component. It has the front's outline. Fields it uses ar
 | `fill` | [Color](#color) |  | Background colour. `transparent` shows the table through. |
 | `stroke` | [Color](#color) |  | Outline colour. |
 | `image` | [ImageRef](#imageref) |  | An image covering the face. |
-| `labels` | list of [Label](#label) |  | Text drawn over the face, in order. |
-| `layers` | list of [Layer](#layer) |  | Advanced: shapes, images and text drawn in order over the image and under the labels. |
+| `labels` | list of [Label](#label) |  | The older form of text: drawn over the layers, in order. Use text layers instead. |
+| `layers` | list of [Layer](#layer) |  | Text, shapes and images drawn in order over the image, later ones on top. |
 
 ## Rotates
 

@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   addDropArea,
   addImage,
+  agent,
   clickOnFront,
   libraryFile,
   newComponent,
@@ -24,10 +25,11 @@ test('a card, a hex tile, a die and a counter are made without touching YAML', a
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
   const face = inspector.getByRole('region', { name: 'Face' });
 
-  // A card with a label on its face.
+  // A card with text on its face.
   await newComponent(page, 'Storm card', 'Poker card');
-  await face.getByRole('button', { name: /^Labels/ }).click();
-  await inspector.getByRole('button', { name: 'Add label' }).click();
+  await face.getByRole('button', { name: /^Drawing/ }).click();
+  await inspector.getByRole('button', { name: 'Add layer' }).click();
+  await inspector.getByRole('menuitem', { name: 'Text' }).click();
   await inspector.getByLabel('Text', { exact: true }).fill('Storm');
   await waitSaved(page);
   await expect
@@ -166,29 +168,51 @@ test('a colour is picked from the project colours, or typed in', async ({ page }
   );
 });
 
-test('labels have a page of their own, opened from the main page or the canvas', async ({
+test('labels from older files show on the Drawing page and become text layers in one tap', async ({
   page,
+  baseURL,
 }) => {
-  await page.goto(`/?project=${PROJECT}&design`);
-  await newComponent(page, 'Notice', 'Poker card');
+  // An older file's card: a label over a band of colour.
+  const claude = await agent(baseURL!);
+  await claude.call('open_table', { project: PROJECT, table: 'design' });
+  await claude.call('upsert_type', {
+    definition: {
+      id: 'notice',
+      name: 'Notice',
+      size: [63, 88],
+      is: 'piece',
+      face: {
+        fill: '#ffffff',
+        layers: [{ shape: 'rect', at: [0, 0], size: [63, 14], fill: '#cccccc' }],
+        labels: [{ text: 'Notice', at: [8, 7], font: { size: 14 } }],
+      },
+    },
+  });
+  await claude.client.close();
+  await page.goto(`/?project=${PROJECT}&design&type=notice`);
   const inspector = page.getByRole('complementary', { name: 'Inspector' });
-  const labels = inspector.getByRole('region', { name: 'Labels' });
   const face = inspector.getByRole('region', { name: 'Face' });
+  const drawing = inspector.getByRole('region', { name: 'Drawing' });
+  await expect(inspector.getByLabel('Id')).toHaveValue('notice');
 
-  await face.getByRole('button', { name: /^Labels/ }).click();
-  await labels.getByRole('button', { name: 'Add label' }).click();
-  await expect(labels.getByLabel('Text', { exact: true })).toHaveValue('Label');
+  // Picking the label on the canvas opens the Drawing page with it selected.
+  await clickOnFront(page, [9, 8]);
+  await expect(drawing.getByLabel('Text', { exact: true })).toHaveValue('Notice');
+  await expect(drawing.getByRole('list', { name: 'Layers' }).getByRole('listitem')).toHaveCount(2);
 
-  // Back, or Escape, goes to the main page, which counts the label.
-  await labels.getByRole('button', { name: 'Back', exact: true }).click();
-  await expect(labels).toBeHidden();
-  await expect(face.getByRole('button', { name: /^Labels/ })).toContainText('1');
+  // One tap makes it a text layer, still on top.
+  await drawing.getByRole('button', { name: 'Make labels text layers' }).click();
+  await expect(drawing.getByRole('button', { name: 'Make labels text layers' })).toBeHidden();
+  await waitSaved(page);
+  await expect.poll(async () => (await savedType(page, 'notice'))?.face?.labels).toBeUndefined();
+  expect((await savedType(page, 'notice'))?.face?.layers?.at(-1)).toMatchObject({
+    text: 'Notice',
+    at: [8, 7],
+  });
 
-  // Picking the label on the canvas opens its page with it selected.
-  await clickOnFront(page, [8, 7]);
-  await expect(labels.getByLabel('Text', { exact: true })).toHaveValue('Label');
-  await labels.getByRole('button', { name: 'Back', exact: true }).focus();
+  // Back, or Escape, goes to the main page, which counts both layers.
+  await drawing.getByRole('button', { name: 'Back', exact: true }).focus();
   await page.keyboard.press('Escape');
-  await expect(labels).toBeHidden();
-  await expect(inspector.getByRole('region', { name: 'Basics' })).toBeVisible();
+  await expect(drawing).toBeHidden();
+  await expect(face.getByRole('button', { name: /^Drawing/ })).toContainText('2');
 });

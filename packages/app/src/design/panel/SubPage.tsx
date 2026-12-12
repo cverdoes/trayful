@@ -1,11 +1,11 @@
-// A page of the inspector that takes the whole panel: a side's labels or drawing,
+// A page of the inspector that takes the whole panel: a side's drawing,
 // or the drop areas, with a way back to the main page.
 import type { ComponentType } from '@trayful/formats/browser';
 import type { KeyboardEvent } from 'react';
 import { Button } from '../../ui/Button';
 import { twoSided } from '../edit';
 import { useDesign, type InspectorPage } from '../store';
-import { SideItemsPage } from './SideSection';
+import { DrawingPage } from './SideSection';
 import { DropAreasPage, takesDropAreas } from './SnapSection';
 
 /** Leaves a page for the main one, letting go of what was selected on it. */
@@ -13,7 +13,7 @@ function backToMain(): void {
   useDesign.setState({ page: undefined, layer: undefined, target: undefined });
 }
 
-/** Whether a page still has something to show: a back for its labels, or a container's drop areas. */
+/** Whether a page still has something to show: a side that is there, or a container's drop areas. */
 export function pageFits(type: ComponentType, page: InspectorPage): boolean {
   if (page.kind === 'drop-areas') return takesDropAreas(type);
   return page.side === 'front' || twoSided(type);
@@ -22,7 +22,6 @@ export function pageFits(type: ComponentType, page: InspectorPage): boolean {
 const SIDE_NAME = { front: 'Face', back: 'Back' } as const;
 
 const TITLE: Record<InspectorPage['kind'], string> = {
-  labels: 'Labels',
   drawing: 'Drawing',
   'drop-areas': 'Drop areas',
 };
@@ -54,7 +53,7 @@ export function SubPage({ type, page }: Readonly<{ type: ComponentType; page: In
       {page.kind === 'drop-areas' ? (
         <DropAreasPage type={type} />
       ) : (
-        <SideItemsPage type={type} side={page.side} labels={page.kind === 'labels'} />
+        <DrawingPage type={type} side={page.side} />
       )}
     </section>
   );

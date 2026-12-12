@@ -3129,3 +3129,13 @@ ol.design-layers {
   outline: 2px solid var(--tf-focus);
   outline-offset: 1px;
 }
+
+/* Under the layer list, when a side still has labels: what they are, and a way out of them. */
+.design-labels-note {
+  margin: var(--tf-space-2) 0 var(--tf-space-3);
+}
+
+.design-labels-note p {
+  margin: 0 0 var(--tf-space-2);
+  font-size: var(--tf-text-sm);
+}
