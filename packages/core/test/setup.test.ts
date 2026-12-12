@@ -1,14 +1,7 @@
 import { loadProject, type ResolvedProject } from '@trayful/formats';
 import type { SetupStep, SetupSurface } from '@trayful/formats/browser';
 import { beforeAll, describe, expect, it } from 'vitest';
-import {
-  applySetup,
-  createTable,
-  keepSeats,
-  SetupError,
-  setupToRepeat,
-  startOver,
-} from '../src/setup.js';
+import { createTable, keepSeats, SetupError, setupToRepeat, startOver } from '../src/setup.js';
 import { TableEngine } from '../src/engine.js';
 import {
   checkIntegrity,
@@ -32,7 +25,8 @@ beforeAll(async () => {
   project = result.project;
 });
 
-const box = () => createTable(project, { name: 'test', seed: 42, setup: false });
+const boxed = { name: 'test', seed: 42, setup: false } as const;
+const box = () => createTable(project, boxed);
 
 /** Runs steps as a setup called "custom" on a table fresh out of the box. */
 function run(...steps: SetupStep[]): TableState {
@@ -42,7 +36,7 @@ function run(...steps: SetupStep[]): TableState {
 /** The same, for a setup that makes surfaces first. */
 function runWith(surfaces: SetupSurface[] | undefined, ...steps: SetupStep[]): TableState {
   const setup = { kind: 'setup' as const, file: '', steps, ...(surfaces ? { surfaces } : {}) };
-  return applySetup(box(), { ...project, setups: { custom: setup } }, 'custom');
+  return createTable({ ...project, setups: { custom: setup } }, { ...boxed, setup: 'custom' });
 }
 
 const piece = (s: TableState, id: string) => s.objects[id] as Piece;
@@ -93,7 +87,7 @@ describe('the setup a table remembers', () => {
 
 describe('applySetup', () => {
   it('refuses an unknown setup', () => {
-    expect(() => applySetup(box(), project, 'solo')).toThrow(SetupError);
+    expect(() => createTable(project, { ...boxed, setup: 'solo' })).toThrow(SetupError);
   });
 
   it('takes a card out of its deck, rotated and turned as asked', () => {

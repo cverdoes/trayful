@@ -72,7 +72,7 @@ const KINDS: { kind: FileKind; file: string; example?: string; intro: string }[]
     file: 'setup.md',
     example: 'setups/2-player.yaml',
     intro:
-      "Setups are scripted starting layouts in `setups/*.yaml`. A new table runs the setup named by the manifest's `setup` key; steps run in order, and anything they do not place is laid out in rows. See [Write a setup](../howto/write-a-setup.md) for a walkthrough and [Snapping](snapping.md) for how drop areas fill.",
+      "Setups are scripted starting layouts in `setups/*.yaml`. A new table runs the setup named by the manifest's `setup` key; steps run in order, and anything they do not place is laid out in rows, with the unused copies of each stackable component outside a deck in one pile. See [Write a setup](../howto/write-a-setup.md) for a walkthrough and [Snapping](snapping.md) for how drop areas fill.",
   },
   {
     kind: 'table',

@@ -66,7 +66,7 @@ export const StackObject = z
     id: z
       .string()
       .describe(
-        '`deck:<name>` for decks from the inventory, `stack:<n>` for stacks made on the table.',
+        '`deck:<name>` for decks from the inventory, `pile:<component>` (or `pile:<component>:<colour>` for a kit) for the copies of a stackable component outside any deck, `stack:<n>` for stacks made on the table.',
       ),
     name: z.string().optional().describe('Deck name, when the stack came from one.'),
     pos: Vec2.describe('Centre position on its surface, in millimetres.'),

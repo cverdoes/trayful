@@ -39,7 +39,7 @@ steps:
 - **`deal`** takes cards off the top of a deck. Dealing to a drop area such as `main-board/market` fills its free spots in order; dealing to a position makes a pile there.
 - **`shuffle`** shuffles a deck, e.g. `- shuffle: actions`.
 
-`at` and `to` are either an `[x, y]` position on the table in millimetres (the centre of what is placed; y grows downwards) or a drop area, as described in [Add a board with drop areas](board-with-snap-spots.md). Anything a setup does not place is laid out in rows below the table, so nothing in the box goes missing.
+`at` and `to` are either an `[x, y]` position on the table in millimetres (the centre of what is placed; y grows downwards) or a drop area, as described in [Add a board with drop areas](board-with-snap-spots.md). Anything a setup does not place is laid out in rows below the table, so nothing in the box goes missing; the copies of a stackable component that it does not place, outside any deck, go there as one pile. A step places those copies before they pile up, so `place: coin` still finds every coin.
 
 Nothing is locked unless a step says so. Lock the board, as above, so that dragging across it pans the table instead of moving the board and everything on it; press **L** on the table to unlock it.
 

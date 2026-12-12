@@ -1,24 +1,26 @@
 import type { Vec2 } from '@trayful/formats/browser';
 import type { ResolvedProject } from '@trayful/formats';
-import { BOX_WIDTH, deckStackId, MARGIN, newDeck, newPiece, rows, type Sized } from './box.js';
-import { boundsOf } from './layout.js';
+import { BOX_WIDTH, deckStackId, MARGIN, newDeck, newPiece, rows } from './box.js';
+import { boundsOf, objectSize } from './layout.js';
+import { pileUp } from './piles.js';
 import { CENTRE, objectsOn } from './surfaces.js';
-import { removeObject, sizeOf, type Piece, type TableObject, type TableState } from './state.js';
+import { removeObject, type Piece, type TableObject, type TableState } from './state.js';
 
 /**
  * Brings a table in line with edited project files: pieces get their component's
  * current data and type, components new to the inventory are put on the table
- * below everything else (cards join their deck when it is still there), and
- * pieces whose component is gone are taken off. Returns the same state when
- * nothing changed.
+ * below everything else (cards join their deck when it is still there, and
+ * copies of a stackable component their pile), and pieces whose component is
+ * gone are taken off. Returns the same state when nothing changed.
  */
 export function syncTable(state: TableState, project: ResolvedProject): TableState {
   const objects: Record<string, TableObject> = { ...state.objects };
   const removed = removeGone(objects, project);
   const updated = refreshPieces(objects, project);
-  const fresh = addNew(objects, project);
-  if (!removed && !updated && fresh === undefined) return state;
+  const added = addNew(objects, project);
+  if (!removed && !updated && added === undefined) return state;
   const next = { ...state, objects };
+  const fresh = added && pileUp(objects, project, added);
   return fresh?.length ? placeBelow(next, project, fresh) : next;
 }
 
@@ -59,14 +61,14 @@ function refreshPieces(objects: Record<string, TableObject>, project: ResolvedPr
 
 /**
  * Adds the components new to the inventory: cards join their deck if it is on
- * the table. Returns what still needs a place on the table, or undefined when
- * nothing was added.
+ * the table. Returns the ids of what still needs a place on the table, or
+ * undefined when nothing was added.
  */
 function addNew(
   objects: Record<string, TableObject>,
   project: ResolvedProject,
-): Sized[] | undefined {
-  const fresh: Sized[] = [];
+): string[] | undefined {
+  const fresh: string[] = [];
   let added = false;
   let z = Math.max(-1, ...Object.values(objects).map((o) => o.z)) + 1;
   for (const spec of project.components) {
@@ -75,7 +77,7 @@ function addNew(
     added = true;
     if (!spec.deck) {
       objects[spec.id] = { ...newPiece(spec, type, 'up'), z: z++ };
-      fresh.push({ id: spec.id, size: sizeOf(type) });
+      fresh.push(spec.id);
       continue;
     }
     const stackId = deckStackId(spec.deck);
@@ -86,21 +88,22 @@ function addNew(
     } else {
       // A new deck, or one whose cards have all been dealt out: start a pile.
       objects[stackId] = newDeck(spec.deck, [spec.id], z++);
-      fresh.push({ id: stackId, size: sizeOf(type) });
+      fresh.push(stackId);
     }
   }
   return added ? fresh : undefined;
 }
 
 /** Lays the fresh objects out in rows below everything else on the table. */
-function placeBelow(state: TableState, project: ResolvedProject, fresh: Sized[]): TableState {
-  const ids = new Set(fresh.map((f) => f.id));
+function placeBelow(state: TableState, project: ResolvedProject, fresh: string[]): TableState {
+  const ids = new Set(fresh);
   // Fresh pieces land on the Centre, so only what lies there is in the way.
   const others = objectsOn(state, CENTRE).filter((o) => !ids.has(o.id));
   const box = boundsOf(state, project.types, others);
   const origin: Vec2 = others.length ? [box.x0, box.y1 + MARGIN] : [0, 0];
   const objects = { ...state.objects };
-  for (const [id, pos] of rows(fresh, origin, BOX_WIDTH)) {
+  const sized = fresh.map((id) => ({ id, size: objectSize(state, project.types, objects[id]!) }));
+  for (const [id, pos] of rows(sized, origin, BOX_WIDTH)) {
     objects[id] = { ...objects[id]!, pos };
   }
   return { ...state, objects };
