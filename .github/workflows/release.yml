@@ -158,10 +158,22 @@ jobs:
       - name: Call the docs site's deploy hook
         env:
           HOOK: ${{ secrets.DOCS_DEPLOY_HOOK }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           if [ -z "$HOOK" ]; then
             echo "DOCS_DEPLOY_HOOK is not set; no site to rebuild."
             exit 0
           fi
+          # The registry can take minutes to list a version it has just accepted, and the
+          # site builds from the version `npm view trayful version` answers, so wait for it.
+          version="${TAG#v}"
+          for attempt in $(seq 1 30); do
+            if [ "$(npm view trayful version 2>/dev/null)" = "$version" ]; then break; fi
+            if [ "$attempt" = 30 ]; then
+              echo "::error::npm does not list trayful $version as latest after 10 minutes; re-run this job once it does."
+              exit 1
+            fi
+            sleep 20
+          done
           curl --fail --silent --show-error --output /dev/null -X POST "$HOOK"
           echo "Asked the docs site to rebuild."
