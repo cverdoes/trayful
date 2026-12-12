@@ -67,7 +67,7 @@ export function Designer() {
   );
   return (
     <div className={`designer ${page}`}>
-      <header className="toolbar">
+      <header className="toolbar design-toolbar">
         <ModeTitle mode="design" />
         <nav className="design-tabs" data-tour="design-tabs" aria-label="Pages">
           {tab('Components', page === 'components', () => showDesignPage('components'))}

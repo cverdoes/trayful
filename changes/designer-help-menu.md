@@ -1,0 +1,1 @@
+- The designer's **Help** menu opens below the top bar again, instead of inside it. When the window is narrow, the designer's pages scroll so the Help button stays in reach.
