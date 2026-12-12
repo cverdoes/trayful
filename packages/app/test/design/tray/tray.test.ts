@@ -5,8 +5,10 @@ import {
   columnsOf,
   designRows,
   withDesignRows,
+  copiesColumn,
   designCount,
   designData,
+  entrySettings,
   entrySummary,
   inKit,
   withKit,
@@ -86,6 +88,42 @@ describe('the Tray', () => {
     expect(withKey({ deck: 'terrain', count: 2 }, 'deck', undefined)).toEqual({ count: 2 });
     expect(replaced(['a', 'b', 'c'], 1, undefined)).toEqual(['a', 'c']);
     expect(replaced(['a', 'b'], 0, 'z')).toEqual(['z', 'b']);
+  });
+});
+
+describe('the settings an entry shows', () => {
+  const columns = columnsOf(terrain);
+  const tables = {
+    'data/copies.csv': { header: ['name', 'copies'], rows: [['Forest', '2']] },
+    'data/plain.csv': { header: ['name'], rows: [['Forest']] },
+  };
+  const shown = (entry: TrayEntry, sets = 1, fields = columns) =>
+    entrySettings(entry, sets, fields, tables);
+
+  it('names a deck only when the component has several sets', () => {
+    expect(shown({ deck: 'tiles' }).deck).toBe(false);
+    expect(shown({}, 2).deck).toBe(true);
+  });
+
+  it('gives a plain count for a component with no fields', () => {
+    expect(shown({}, 1, []).copies).toBe('plain');
+  });
+
+  it("leaves rows' copies to the grid, unless the entry already gives a default", () => {
+    expect(shown({ items: [{ name: 'Forest' }] }).copies).toBeUndefined();
+    expect(shown({ count: 2, items: [{ name: 'Forest' }] }).copies).toBe('default');
+    expect(shown({ from: 'data/copies.csv' }).copies).toBeUndefined();
+  });
+
+  it('asks for copies of each where there is no copies column', () => {
+    expect(shown({ each: { tile: [0, 1] } }).copies).toBe('each');
+    expect(shown({ from: 'data/plain.csv' }).copies).toBe('each');
+  });
+
+  it("finds a CSV file's copies column by either name", () => {
+    expect(copiesColumn({ header: ['name', 'copies'], rows: [] })).toBe(1);
+    expect(copiesColumn({ header: ['count', 'name'], rows: [] })).toBe(0);
+    expect(copiesColumn({ header: ['name'], rows: [] })).toBe(-1);
   });
 });
 

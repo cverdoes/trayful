@@ -1,4 +1,5 @@
-// One inventory entry in the Tray: its deck and copies, and the designs it makes.
+// One inventory entry in the Tray: the designs it makes, and its deck and copies
+// where they matter.
 import { SHEET_LINK_START, type Asset, type Scalar } from '@trayful/formats/browser';
 import { Chip } from '../../ui/Badge';
 import { Button } from '../../ui/Button';
@@ -14,6 +15,7 @@ import { ListInput } from './TrayCells';
 import {
   broughtIn,
   designRows,
+  entrySettings,
   entrySummary,
   withDesignRows,
   shapeOf,
@@ -35,6 +37,13 @@ const SHAPE_ICON: Record<EntryShape, IconName> = { rows: 'grid', each: 'layers',
 /** What an entry needs to show its designs. */
 export interface EntryContext {
   columns: Column[];
+  /** How many entries the component has: its sets, which decks can keep apart. */
+  sets: number;
+  /**
+   * The name a deck of the component gets when one set is stacked as a deck;
+   * undefined for a component that does not stack.
+   */
+  deckName?: string;
   /** How many player colours the project has, so how many sets a player kit entry makes. */
   players: number;
   /** The image the component picks tiles of, if it does. */
@@ -76,13 +85,21 @@ export function TrayEntryCard({
       label={`Entry ${index + 1}`}
       icon={SHAPE_ICON[shape]}
       title={
-        entry.kit ? (
-          <>
-            {shown} <Chip>Player kit</Chip>
-          </>
-        ) : (
-          shown
-        )
+        <>
+          {shown}
+          {entry.kit && (
+            <>
+              {' '}
+              <Chip>Player kit</Chip>
+            </>
+          )}
+          {entry.deck !== undefined && context.sets === 1 && (
+            <>
+              {' '}
+              <Chip>Deck</Chip>
+            </>
+          )}
+        </>
       }
       summary={entrySummary(entry, context.tables, context.players)}
       actions={
@@ -90,6 +107,7 @@ export function TrayEntryCard({
           label={`Actions for entry ${index + 1}`}
           button={{ kind: 'icon', icon: 'more' }}
           items={[
+            ...deckItems(entry, context, onChange),
             ...storageItems(entry, index, context, onChange),
             {
               label: 'Remove',
@@ -111,6 +129,39 @@ export function TrayEntryCard({
       />
     </Card>
   );
+}
+
+/**
+ * One set of a component is stacked as a deck, or not, from its menu: the deck's
+ * name only shows, to be typed, when the component has several sets.
+ */
+function deckItems(
+  entry: TrayEntry,
+  context: EntryContext,
+  onChange: (entry: TrayEntry) => void,
+): MenuItem[] {
+  const { sets, deckName } = context;
+  if (sets > 1) return [];
+  if (entry.deck === undefined) {
+    return deckName === undefined
+      ? []
+      : [
+          {
+            label: 'Stack as a deck',
+            icon: 'layers',
+            hint: 'These start face down in one pile on a new table, for setups to deal from.',
+            onSelect: () => onChange({ ...entry, deck: deckName }),
+          },
+        ];
+  }
+  return [
+    {
+      label: 'Stop stacking as a deck',
+      icon: 'layers',
+      hint: `Takes them out of the deck "${entry.deck}": they start face up, one by one. A setup that deals from it stops working.`,
+      onSelect: () => onChange(withKey(entry, 'deck', undefined)),
+    },
+  ];
 }
 
 /**
@@ -153,7 +204,17 @@ function storageItems(
   ];
 }
 
-/** An entry's deck and copies, and for a CSV file, the Google Sheet it is pulled from. */
+/** The labels of an entry's number of copies, by where the Tray shows it. */
+const COPIES_LABEL = {
+  plain: { own: 'Copies in the box', kit: 'Copies per player' },
+  each: { own: 'Copies of each', kit: 'Copies of each, per player' },
+  default: { own: 'Copies of a row with none', kit: 'Copies of a row with none, per player' },
+};
+
+/**
+ * An entry's deck and copies where they matter (see `entrySettings`), and for a
+ * CSV file, the Google Sheet it is pulled from.
+ */
 function EntryFields({
   entry,
   index,
@@ -165,25 +226,33 @@ function EntryFields({
   context: EntryContext;
   onChange: (entry: TrayEntry) => void;
 }>) {
-  const shape = shapeOf(entry);
+  const csv = shapeOf(entry) === 'csv';
+  const shown = entrySettings(entry, context.sets, context.columns, context.tables);
+  // A component that cannot stack has no deck to name, unless the file gives one.
+  const deck = shown.deck && (context.deckName !== undefined || entry.deck !== undefined);
+  if (!deck && !shown.copies && !csv) return null;
   return (
     <>
       <div className="tray-fields">
-        <Field label="Deck">
-          <TextInput
-            value={entry.deck}
-            placeholder="none"
-            onChange={(deck) => onChange(withKey(entry, 'deck', deck))}
-          />
-        </Field>
-        <Field label={entry.kit ? 'Copies of each, per player' : 'Copies of each'}>
-          <NumberInput
-            value={entry.count}
-            placeholder="1"
-            onChange={(count) => onChange(withKey(entry, 'count', count))}
-          />
-        </Field>
-        {shape === 'csv' && (
+        {deck && (
+          <Field label="Deck">
+            <TextInput
+              value={entry.deck}
+              placeholder="none"
+              onChange={(deck) => onChange(withKey(entry, 'deck', deck))}
+            />
+          </Field>
+        )}
+        {shown.copies && (
+          <Field label={COPIES_LABEL[shown.copies][entry.kit ? 'kit' : 'own']}>
+            <NumberInput
+              value={entry.count}
+              placeholder="1"
+              onChange={(count) => onChange(withKey(entry, 'count', count))}
+            />
+          </Field>
+        )}
+        {csv && (
           <Field label="Google Sheet">
             <TextInput
               value={entry.sheet}
@@ -193,9 +262,7 @@ function EntryFields({
           </Field>
         )}
       </div>
-      {shape === 'csv' && entry.sheet && (
-        <SheetBar link={entry.sheet} onPull={pull(context, index)} />
-      )}
+      {csv && entry.sheet && <SheetBar link={entry.sheet} onPull={pull(context, index)} />}
     </>
   );
 }
