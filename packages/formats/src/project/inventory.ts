@@ -30,10 +30,11 @@ export function resolveRow(
   row: Row,
   index: number,
 ): ResolvedRow | undefined {
-  const { count: rawCount, id: rawId, ...values } = row.values;
+  const { copies, rest, clash } = rowCopies(type, row);
+  const { id: rawId, ...values } = rest;
   const data = rowData(type, entry, values, row);
-  const count = rowCount(entry, rawCount, row);
-  if (!data || count === undefined) return undefined;
+  const count = rowCount(entry, copies, row);
+  if (!data || count === undefined || clash) return undefined;
   const key = rawId !== undefined && rawId !== '' ? slugify(String(rawId)) : row.key;
   return { data, count, key: key ?? rowKey(data, index) };
 }
@@ -93,12 +94,41 @@ function missingFields(
     .map(([name]) => name);
 }
 
-/** The row's `count`, else the entry's, else 1; undefined when the row's is not valid. */
-function rowCount(entry: InventoryEntry, raw: Scalar | undefined, row: Row): number | undefined {
-  if (raw === undefined || (row.fromText && raw === '')) return entry.count ?? 1;
-  const n = Number(raw);
+/** A row's number of copies, by the key it gave it under, when it gave one. */
+interface Copies {
+  key: string;
+  raw: Scalar;
+}
+
+/**
+ * Splits a row's number of copies from its other values. A row gives it as
+ * `copies`, or by its older name `count`; a component with a field named
+ * `copies` of its own keeps that field, and only `count` gives copies.
+ */
+function rowCopies(
+  type: ResolvedType,
+  row: Row,
+): { copies: Copies | undefined; rest: Record<string, Scalar>; clash: boolean } {
+  const keys = COPIES_KEYS.filter((key) => !(key in type.normalizedFields));
+  const given = keys.flatMap((key): Copies[] => {
+    const raw = row.values[key];
+    return raw === undefined || (row.fromText && raw === '') ? [] : [{ key, raw }];
+  });
+  const rest = Object.fromEntries(Object.entries(row.values).filter(([k]) => !keys.includes(k)));
+  const clash = given.length > 1;
+  if (clash) row.report('copies', 'Give the number of copies as "copies" or "count", not both.');
+  return { copies: given[0], rest, clash };
+}
+
+/** The keys a row gives its number of copies under: the name, then the older name. */
+const COPIES_KEYS = ['copies', 'count'];
+
+/** The row's copies, else the entry's, else 1; undefined when the row's is not valid. */
+function rowCount(entry: InventoryEntry, copies: Copies | undefined, row: Row): number | undefined {
+  if (!copies) return entry.count ?? 1;
+  const n = Number(copies.raw);
   if (Number.isInteger(n) && n >= 1) return n;
-  row.report('count', `"count" must be a whole number of at least 1.`);
+  row.report(copies.key, `"${copies.key}" must be a whole number of at least 1.`);
   return undefined;
 }
 

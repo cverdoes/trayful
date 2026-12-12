@@ -27,7 +27,7 @@ import { yamlText } from './yaml-patch.js';
  */
 
 /** Keys an inventory row uses for itself, so no field can be named after them. */
-const ROW_KEYS = new Set(['count', 'id']);
+const ROW_KEYS = new Set(['copies', 'count', 'id']);
 
 /** The files one rename reads, and the new contents of those it changed. */
 class FileEdits {

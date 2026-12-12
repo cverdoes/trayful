@@ -25,7 +25,7 @@ Worked examples for common asks. Each shows the tool calls in order. Definitions
      image: { asset: creatures, tile: instance }
    ```
 
-3. `set_inventory` for `creature`, one row per tile, numbered from 0, left to right and then down. Leave out tiles that are blank on the sheet. Rows may only use fields the type declares (`name` above), apart from `tile`, `count` and `id`.
+3. `set_inventory` for `creature`, one row per tile, numbered from 0, left to right and then down. Leave out tiles that are blank on the sheet. Rows may only use fields the type declares (`name` above), apart from `tile`, `copies` (or its older name `count`) and `id`.
 
    ```yaml
    - deck: creatures
@@ -145,7 +145,7 @@ A grid spot is a box the size of its cell; a `points` spot is as large as its la
 
 > "Load the event cards from `data/events.csv`."
 
-1. `add_asset` with `path: data/events.csv` and the CSV as `text`, or copy the file into the project folder. The header row names the fields, and a `count` column gives copies. Every row needs every column, even if empty.
+1. `add_asset` with `path: data/events.csv` and the CSV as `text`, or copy the file into the project folder. The header row names the fields, and a `copies` column gives how many of each (`count` is its older name). Every row needs every column, even if empty.
 2. `upsert_type` with labels for the fields:
 
    ```yaml
