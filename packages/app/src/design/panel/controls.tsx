@@ -1,12 +1,12 @@
 // Small form controls for the inspector. Each edits one value and shows the
 // problems found at its path in the type.
-import { formatPath, type ComponentType } from '@trayful/formats/browser';
+import { formatPath, type ComponentType, type Scalar } from '@trayful/formats/browser';
 import { useId, useState, type ReactNode } from 'react';
 import { showDesignPage } from '../../route';
 import { useStore } from '../../store';
 import { ColourPicker } from '../../ui/ColourPicker';
 import { useDesign } from '../store';
-import { fieldSpec, type Path } from '../edit';
+import { fieldSpec, parseValues, type Path } from '../edit';
 import { playerless, variesAt } from '../varies';
 
 /** Problems with the value at exactly this path. */
@@ -294,4 +294,43 @@ function colourFields(fields: ComponentType['fields']): string[] {
   return Object.entries(fields ?? {})
     .filter(([, field]) => ['color', 'enum'].includes(fieldSpec(field).type))
     .map(([name]) => name);
+}
+
+/**
+ * A list of values typed with commas between them, such as `red, green`. What is
+ * typed stays while it is typed, a trailing comma or space too; the values are
+ * reported on every change, and none as `undefined`.
+ */
+export function ListInput({
+  id,
+  values,
+  label,
+  placeholder = 'values, with commas between',
+  onChange,
+}: Readonly<{
+  id?: string;
+  values: readonly Scalar[] | undefined;
+  /** For a box with no label of its own next to it, such as a table cell. */
+  label?: string;
+  placeholder?: string;
+  onChange: (values: (string | number)[] | undefined) => void;
+}>) {
+  const shown = (values ?? []).join(', ');
+  const [typed, setTyped] = useState(shown);
+  // A change from elsewhere (an undo, a reload) shows the new values.
+  const text = parseValues(typed).join(', ') === shown ? typed : shown;
+  return (
+    <input
+      id={id}
+      type="text"
+      aria-label={label}
+      value={text}
+      placeholder={placeholder}
+      onChange={(e) => {
+        setTyped(e.target.value);
+        const list = parseValues(e.target.value);
+        onChange(list.length ? list : undefined);
+      }}
+    />
+  );
 }

@@ -83,6 +83,11 @@ describe('describe and query', () => {
     expect(
       queryObjects(e.state, project.types, { type: 'worker', where: { player: 'red' } }),
     ).toHaveLength(5);
+    const costs = queryObjects(e.state, project.types, { inside: DECK, reveal: true });
+    const cost = costs[0]!.top.data!.cost as number;
+    const byText = { inside: DECK, reveal: true, where: { cost: String(cost) } };
+    const sameCost = costs.filter((c) => c.top.data!.cost === cost);
+    expect(queryObjects(e.state, project.types, byText)).toHaveLength(sameCost.length);
     const inside = queryObjects(e.state, project.types, { inside: DECK });
     expect(inside).toHaveLength(9);
     expect(inside[0]!.top.data).toBeUndefined();

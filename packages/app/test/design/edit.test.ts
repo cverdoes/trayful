@@ -6,7 +6,9 @@ import {
   canMove,
   editType,
   fieldFromSpec,
+  fieldKinds,
   fieldSpec,
+  KIND_NAMES,
   freeFieldName,
   getIn,
   itemLabel,
@@ -287,12 +289,25 @@ describe('fields', () => {
       default: 2,
     });
     expect(fieldFromSpec({ type: 'enum', values: [], optional: true })).toEqual({
-      enum: ['a'],
+      enum: [],
       optional: true,
     });
     expect(
       fieldFromSpec({ type: 'string', values: [], optional: false, description: 'Shown' }),
     ).toEqual({ description: 'Shown' });
+  });
+
+  it('offers text, colour, image and a choice list, and keeps an older kind', () => {
+    expect(fieldKinds('string')).toEqual(['string', 'color', 'image', 'enum']);
+    expect(fieldKinds('enum')).toEqual(['string', 'color', 'image', 'enum']);
+    expect(fieldKinds('int')).toEqual(['string', 'color', 'image', 'enum', 'int']);
+    expect(fieldKinds('int').map((kind) => KIND_NAMES[kind])).toEqual([
+      'Text',
+      'Colour',
+      'Image',
+      'Choice list',
+      'Whole number',
+    ]);
   });
 
   it('reads typed values and defaults by kind', () => {

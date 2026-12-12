@@ -71,7 +71,7 @@ export interface ObjectQuery {
   type?: string;
   /** Only objects whose (top) piece is a `piece`, `zone`, `die` or `counter`. */
   is?: string;
-  /** Only objects whose visible data matches all these fields. */
+  /** Only objects whose visible data matches all these fields, compared as text. */
   where?: Record<string, string | number | boolean>;
   /** Only objects whose centre lies in this rectangle: `[x, y, width, height]` in mm. */
   region?: [number, number, number, number];
@@ -173,11 +173,7 @@ export function queryObjects(
     .filter((s) => {
       if (query.type && s.top.type !== query.type) return false;
       if (query.is && s.top.is !== query.is) return false;
-      if (query.where) {
-        for (const [key, value] of Object.entries(query.where)) {
-          if (s.top.data?.[key] !== value) return false;
-        }
-      }
+      if (query.where && !matchesData(s.top.data, query.where)) return false;
       if (query.region) {
         const [x, y, w, h] = query.region;
         if (s.pos[0] < x || s.pos[0] > x + w || s.pos[1] < y || s.pos[1] > y + h) return false;
@@ -418,6 +414,18 @@ function dataText(data: Record<string, unknown> | undefined): string {
     .filter(([, v]) => v !== undefined && v !== '')
     .map(([k, v]) => `${k}: ${typeof v === 'string' ? v : JSON.stringify(v)}`);
   return fields.length ? ` {${fields.join('; ')}}` : '';
+}
+
+/**
+ * Whether data has every one of these values. Values compare as text, so `3`
+ * finds a cost of `"3"` and `"3"` a cost of `3`, whatever kind the field is.
+ */
+function matchesData(
+  data: Record<string, unknown> | undefined,
+  wanted: Record<string, string | number | boolean>,
+): boolean {
+  const asText = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value));
+  return Object.entries(wanted).every(([key, value]) => asText(data?.[key]) === asText(value));
 }
 
 function where(s: ObjectSummary): string {

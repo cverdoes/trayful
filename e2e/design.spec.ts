@@ -208,6 +208,30 @@ test('renaming a type or a field changes every file that uses it', async ({ page
   expect(await libraryFile(page, PROJECT, 'library/cards.yaml')).toContain("text: '{{heading}}'");
 });
 
+test('a field becomes a choice list, typed one choice after another', async ({ page }) => {
+  await page.goto(`/?project=${PROJECT}`);
+  await page.getByRole('group', { name: 'Mode' }).getByRole('button', { name: 'Design' }).click();
+  await newComponent(page, 'Weather card', 'Poker card');
+  const inspector = page.getByRole('complementary', { name: 'Inspector' });
+  await inspectorView(page, 'Variants');
+  await inspector.getByRole('button', { name: 'Add field' }).click();
+  const field = inspector.locator('.design-field');
+  await field.getByLabel('Name').fill('weather');
+  await field.getByLabel('Name').press('Enter');
+  const kind = field.getByLabel('Kind');
+  await expect(kind.locator('option')).toHaveText(['Text', 'Colour', 'Image', 'Choice list']);
+  await kind.selectOption({ label: 'Choice list' });
+  // Typed key by key, as a person types: the comma and the space stay.
+  const choices = field.getByLabel('Choices');
+  await choices.pressSequentially('sun, light rain');
+  await expect(choices).toHaveValue('sun, light rain');
+  await field.getByLabel('Default').selectOption('light rain');
+  await waitSaved(page);
+  await expect
+    .poll(async () => (await savedType(page, 'weather-card'))?.fields?.weather)
+    .toEqual({ enum: ['sun', 'light rain'], default: 'light rain', optional: true });
+});
+
 test('an image dropped on a face is saved with the project and covers it', async ({ page }) => {
   await page.goto(`/?project=${PROJECT}&design&type=card`);
   await expect(page.getByRole('complementary', { name: 'Inspector' }).getByLabel('Id')).toHaveValue(

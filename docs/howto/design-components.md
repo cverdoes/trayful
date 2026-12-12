@@ -42,9 +42,11 @@ A component can come in several variants: cards of one deck with different title
 
 A field is a value each variant has its own of, such as a title or a cost. Under **Data fields**, **Add field** adds one; give it a name, then pick its kind:
 
-- `string`, `int`, `number` or `bool` for text, whole numbers, numbers and yes/no.
-- `color` or `image` for a colour or a picture per card.
-- `enum` for one of a fixed list of values, typed as `spring, summer, autumn, winter`.
+- **Text** for words or numbers, such as a title or a cost.
+- **Colour** or **Image** for a colour or a picture per card; the Inventory grid offers a colour picker or a picture for them.
+- **Choice list** for one of a fixed set of values, typed under **Choices** with commas between them, such as `spring, summer, autumn, winter`. The Inventory grid offers them in a drop-down, and **Default** picks one of them.
+
+Use **Text** for numbers too: faces show every value as text, and a layer's `when:` hides it for an empty value, `0` or `false` whatever the field's kind. Files written by hand, or by earlier versions of Trayful, may give a field the kind `int`, `number` or `bool`; it keeps working, keeps checking that values are numbers or yes/no, and shows in the designer as **Whole number**, **Number** or **Yes or no** until you change it. In the file, a choice list is written as `enum`.
 
 A new field starts with **Required** unticked, so the cards you already have, in the inventory or a spreadsheet, keep loading without a value for it. Tick it once every card has one. Set a **Default** for the value cards get when they leave it out.
 
@@ -103,7 +105,7 @@ Select a drop area in the list or by clicking one of its spots, then drag on the
 
 ## See it with real data
 
-When the component has fields, **Variant** above the preview chooses whose values fill the faces, as clicking a variant's picture does: each variant of it already in the box, or stand-in values (the field's name for text, 1 for numbers, the first value for an enum) when there are none.
+When the component has fields, **Variant** above the preview chooses whose values fill the faces, as clicking a variant's picture does: each variant of it already in the box, or stand-in values (the field's name for text, 1 for numbers, the first choice of a choice list) when there are none.
 
 ## Saving
 

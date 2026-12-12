@@ -259,6 +259,7 @@ interface SavedType {
   container?: unknown;
   stackable?: unknown;
   values?: unknown;
+  fields?: Record<string, unknown>;
   face?: { image?: unknown; layers?: unknown[]; labels?: unknown[]; fill?: string };
 }
 

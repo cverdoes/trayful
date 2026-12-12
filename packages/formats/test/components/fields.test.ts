@@ -7,6 +7,7 @@ import {
   templateRefs,
   type NormalizedField,
 } from '../../src/components/fields.js';
+import { Field } from '../../src/schemas/library.js';
 
 const field = (type: NormalizedField['type'], extra: Partial<NormalizedField> = {}) => ({
   type,
@@ -18,6 +19,13 @@ describe('normalizeField', () => {
   it('reads a shorthand type, with "?" for optional', () => {
     expect(normalizeField('int')).toEqual({ type: 'int', optional: false });
     expect(normalizeField('image?')).toEqual({ type: 'image', optional: true });
+  });
+
+  it('asks for at least one value in a choice list', () => {
+    const result = Field.safeParse({ enum: [] });
+    expect(result.error?.issues.map((i) => i.message)).toContain(
+      'Give at least one value to choose from.',
+    );
   });
 
   it('reads an object, defaulting to string, or enum when values are listed', () => {

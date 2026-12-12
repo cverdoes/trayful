@@ -6,11 +6,10 @@ import { Card } from '../../ui/Card';
 import { Field } from '../../ui/Field';
 import type { IconName } from '../../ui/Icon';
 import { Menu, type MenuItem } from '../../ui/Menu';
-import { NumberInput, TextInput } from '../panel/controls';
+import { ListInput, NumberInput, TextInput } from '../panel/controls';
 import { CsvGrid } from './CsvGrid';
 import { DesignGrid } from './DesignGrid';
 import { SheetTable } from './SheetTable';
-import { ListInput } from './TrayCells';
 import {
   broughtIn,
   designRows,

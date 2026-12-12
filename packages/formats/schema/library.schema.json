@@ -140,7 +140,7 @@
           "type": "object",
           "properties": {
             "type": {
-              "description": "Field type. Defaults to `string`, or `enum` when `enum` is given.",
+              "description": "Field type. Defaults to `string`, or `enum` when `enum` is given. The designer offers `string` (Text), `color`, `image` and `enum` (Choice list); `int`, `number` and `bool` also check that each value is a number, a whole number, or true or false.",
               "type": "string",
               "enum": [
                 "string",
@@ -152,7 +152,7 @@
               ]
             },
             "enum": {
-              "description": "Allowed values. Inventory rows must use one of these.",
+              "description": "Allowed values: a choice list, picked from in the editor. Inventory rows must use one of these.",
               "minItems": 1,
               "type": "array",
               "items": {
