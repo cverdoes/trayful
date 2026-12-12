@@ -156,7 +156,8 @@ function RingView({
   );
 }
 
-function Outline({
+/** A component's outline, centred on (0, 0): a rectangle with its corners, a circle, a hex and so on. */
+export function Outline({
   shape,
   w,
   h,
