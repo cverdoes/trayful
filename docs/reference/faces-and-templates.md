@@ -11,43 +11,14 @@ A component's look is its `face`: the outline, and how the front is drawn. A com
 | `fill`   | The colour inside the outline, drawn first                                                            |
 | `stroke` | The outline's colour                                                                                  |
 | `image`  | An image from the assets file covering the face, or one tile of it                                    |
-| `layers` | Advanced: shapes, images and text, drawn over the image                                               |
-| `labels` | Text, drawn last, on top of everything else                                                           |
+| `layers` | Text, shapes and images, drawn over the image                                                         |
+| `labels` | The older form of text, drawn last, on top of everything else                                         |
 
 The back takes the same keys apart from `shape` and `corner`: both sides share one outline. A flippable component that describes no back gets a plain dark one.
 
-## Labels
-
-A label is a piece of text. Give it a `field` to show each component's own value of that field, or `text` for fixed text:
-
-<!-- example: examples/harvest-moon/library/cards.yaml -->
-
-```yaml
-labels:
-  - field: name
-    at: [5, 8]
-    valign: middle
-    font: { size: 15, weight: bold, family: 'Georgia, serif' }
-    color: parchment
-  - field: text
-    at: [6.5, 64]
-    width: 50
-    align: center
-    font: { size: 12, style: italic, family: 'Georgia, serif' }
-    color: ink
-  - field: cost
-    at: [55, 8]
-    align: center
-    valign: middle
-    font: { size: 12, weight: bold, family: 'Georgia, serif' }
-    color: ink
-```
-
-`at` places the label, `width` wraps it, `align` and `valign` say which corner or edge `at` is, and `font` and `color` style it. A label's `field` need not be declared under `fields`: it then becomes an optional text field.
-
 ## Layers
 
-Layers draw anything a face image and labels do not: a band of colour, a circle behind a number, a picture placed somewhere on the face. There are three kinds, chosen by their first key:
+Layers draw everything over the face's image: its text, a band of colour, a circle behind a number, a picture placed somewhere on the face. There are three kinds, chosen by their first key:
 
 | Layer   | Draws                                                    | Main keys                                            |
 | ------- | -------------------------------------------------------- | ---------------------------------------------------- |
@@ -61,9 +32,24 @@ Every layer and label also takes `rotate`, `opacity` and `when`. Positions are i
 
 A face is drawn in this order: `fill`, then `image`, then `layers` in list order, then `labels` in list order. Later items sit on top of earlier ones.
 
+A text layer shows its `text`, with `{{field}}` placeholders filled in from each component, so `text: '{{name}}'` shows each card's name:
+
+```yaml
+layers:
+  - { shape: rect, at: [0, 0], size: [63, 16], fill: forest }
+  - { text: '{{name}}', at: [5, 8], valign: middle, font: { size: 15, weight: bold }, color: parchment }
+  - { text: '{{text}}', at: [6.5, 64], width: 50, align: center, font: { size: 12, style: italic } }
+```
+
+`at` places the text, `width` wraps it, `align` and `valign` say which corner or edge `at` is, and `font` and `color` style it.
+
+## Labels
+
+Files from earlier versions of Trayful may keep their text under `labels` instead: the same keys as a text layer, with `field: name` as a short way to write `text: '{{name}}'`, always drawn after the layers. A label's `field` need not be declared under `fields`: it then becomes an optional text field. Labels still work, but new text belongs in `layers`; the designer's **Make labels text layers** rewrites a component's labels as text layers that look the same.
+
 ## Templates
 
-Label and layer text, image layers' images and colours may contain `{{field}}` placeholders. A face's own `image` names an asset and takes no placeholders; use `tile: instance` to vary it per component. Each component fills them in from its own data, which comes from the inventory:
+Text layers' and labels' text, image layers' images and colours may contain `{{field}}` placeholders. A face's own `image` names an asset and takes no placeholders; use `tile: instance` to vary it per component. Each component fills them in from its own data, which comes from the inventory:
 
 ```yaml
 fields:
@@ -71,7 +57,7 @@ fields:
   suit: { enum: [red, green] }
 face:
   fill: '{{suit}}'
-  labels:
+  layers:
     - { text: 'The {{name}}', at: [5, 5] }
 ```
 
