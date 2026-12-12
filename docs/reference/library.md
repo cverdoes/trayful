@@ -60,8 +60,8 @@ Full field definition.
 
 | Key | Type | Required | Description |
 | --- | --- | --- | --- |
-| `type` | `"string"`, `"int"`, `"number"`, `"bool"`, `"image"`, `"color"` |  | Field type. Defaults to `string`, or `enum` when `enum` is given. |
-| `enum` | list of text or number |  | Allowed values. Inventory rows must use one of these. |
+| `type` | `"string"`, `"int"`, `"number"`, `"bool"`, `"image"`, `"color"` |  | Field type. Defaults to `string`, or `enum` when `enum` is given. The designer offers `string` (Text), `color`, `image` and `enum` (Choice list); `int`, `number` and `bool` also check that each value is a number, a whole number, or true or false. |
+| `enum` | list of text or number |  | Allowed values: a choice list, picked from in the editor. Inventory rows must use one of these. |
 | `default` | text or number or true or false |  | Value used when a row leaves the field out. |
 | `optional` | true or false |  | When true, rows may leave the field out without a default. |
 | `description` | text |  | What the field means; shown in the editor and to agents. |

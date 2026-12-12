@@ -1,8 +1,6 @@
 // The inputs the Tray fills field values in with: one per kind of field.
 import type { Asset, Scalar } from '@trayful/formats/browser';
-import { useState } from 'react';
 import { ColorInput, NumberInput, TextInput } from '../panel/controls';
-import { parseValues } from '../edit';
 import { TilePicker } from '../assets/TilePicker';
 import { ImageCell } from './ImageCell';
 import type { Column } from './tray';
@@ -107,38 +105,5 @@ function TileInput({
       <summary aria-label={label}>Tile {tile}</summary>
       <TilePicker image={image} selected={tile} label={`Pick ${label}`} onPick={onChange} />
     </details>
-  );
-}
-
-/**
- * A list of values typed with commas between them, such as `red, green`. What is
- * typed stays while it is typed; the values are reported on every change.
- */
-export function ListInput({
-  values,
-  label,
-  onChange,
-}: Readonly<{
-  values: Scalar[] | undefined;
-  label: string;
-  onChange: (values: Scalar[] | undefined) => void;
-}>) {
-  const shown = (values ?? []).join(', ');
-  const [typed, setTyped] = useState(shown);
-  const parsed = (text: string) => parseValues(text);
-  // A change from elsewhere (an undo, a reload) shows the new values.
-  const text = parsed(typed).join(', ') === shown ? typed : shown;
-  return (
-    <input
-      type="text"
-      aria-label={label}
-      value={text}
-      placeholder="values, with commas between"
-      onChange={(e) => {
-        setTyped(e.target.value);
-        const list = parsed(e.target.value);
-        onChange(list.length ? list : undefined);
-      }}
-    />
   );
 }

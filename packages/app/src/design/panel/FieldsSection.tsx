@@ -1,23 +1,22 @@
-import { FIELD_TYPES, type ComponentType, type Field } from '@trayful/formats/browser';
+import type { ComponentType, Field } from '@trayful/formats/browser';
 import { Button } from '../../ui/Button';
 import { useState } from 'react';
 import {
   fieldFromSpec,
+  fieldKinds,
   fieldSpec,
+  KIND_NAMES,
   parseDefault,
-  parseValues,
   setIn,
   withFieldRenamed,
   withNewField,
   type FieldSpec,
 } from '../edit';
-import { Row, Select, TextInput } from './controls';
+import { ListInput, Row, Select, TextInput } from './controls';
 import { renameDraftField } from '../projectEdits';
 import { Section } from './Section';
 import { HELP } from './help';
 import { editDraft } from '../store';
-
-const KINDS = [...FIELD_TYPES, 'enum'] as const;
 
 /** The type's data fields, which the inventory fills in for each design. */
 export function FieldsSection({ type }: Readonly<{ type: ComponentType }>) {
@@ -49,31 +48,36 @@ function FieldEditor({ name, field }: Readonly<{ name: string; field: Field }>) 
           <Select
             id={id}
             value={spec.type}
-            options={KINDS}
+            options={fieldKinds(spec.type)}
+            labels={KIND_NAMES}
             onChange={(kind) => update({ type: kind ?? 'string' })}
           />
         )}
       </Row>
       {spec.type === 'enum' && (
-        <Row label="Values" path={['fields', name, 'enum']}>
+        <Row label="Choices" path={['fields', name, 'enum']}>
           {(id) => (
-            <TextInput
+            <ListInput
               id={id}
-              value={spec.values.join(', ')}
+              values={spec.values}
               placeholder="red, green, blue"
-              onChange={(text) => update({ values: parseValues(text ?? '') })}
+              onChange={(values) => update({ values: values ?? [] })}
             />
           )}
         </Row>
       )}
       <Row label="Default" path={['fields', name, 'default']}>
-        {(id) => (
-          <TextInput
-            id={id}
-            value={spec.default?.toString()}
-            onChange={(text) => update({ default: parseDefault(text, spec) })}
-          />
-        )}
+        {(id) =>
+          spec.type === 'enum' ? (
+            <ChoiceDefault id={id} spec={spec} onChange={(value) => update({ default: value })} />
+          ) : (
+            <TextInput
+              id={id}
+              value={spec.default?.toString()}
+              onChange={(text) => update({ default: parseDefault(text, spec) })}
+            />
+          )
+        }
       </Row>
       <Row label="Description" path={['fields', name, 'description']}>
         {(id) => (
@@ -102,6 +106,27 @@ function FieldEditor({ name, field }: Readonly<{ name: string; field: Field }>) 
         </button>
       </div>
     </div>
+  );
+}
+
+/** A choice list's default: one of its choices, or none. */
+function ChoiceDefault({
+  id,
+  spec,
+  onChange,
+}: Readonly<{
+  id: string;
+  spec: FieldSpec;
+  onChange: (value: string | number | undefined) => void;
+}>) {
+  return (
+    <Select
+      id={id}
+      value={spec.default === undefined ? undefined : String(spec.default)}
+      options={spec.values.map(String)}
+      empty="None"
+      onChange={(text) => onChange(spec.values.find((v) => String(v) === text))}
+    />
   );
 }
 

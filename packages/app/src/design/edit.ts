@@ -300,6 +300,29 @@ export function fieldSpec(field: Field): FieldSpec {
   };
 }
 
+/** The kinds of field the designer offers: text, a colour, a picture, or one of a list. */
+const DESIGNER_KINDS: readonly FieldSpec['type'][] = ['string', 'color', 'image', 'enum'];
+
+/** What the designer calls each kind of field, older ones included. */
+export const KIND_NAMES: Record<FieldSpec['type'], string> = {
+  string: 'Text',
+  color: 'Colour',
+  image: 'Image',
+  enum: 'Choice list',
+  int: 'Whole number',
+  number: 'Number',
+  bool: 'Yes or no',
+};
+
+/**
+ * The kinds a field can be changed to in the designer. A field of an older kind
+ * (a number, a whole number, yes or no) keeps it until it is changed, so it is
+ * offered too; files keep every kind.
+ */
+export function fieldKinds(current: FieldSpec['type']): FieldSpec['type'][] {
+  return DESIGNER_KINDS.includes(current) ? [...DESIGNER_KINDS] : [...DESIGNER_KINDS, current];
+}
+
 /** Writes a field back the short way (`int?`) when nothing needs the long one. */
 export function fieldFromSpec(spec: FieldSpec): Field {
   const long = spec.type === 'enum' || spec.default !== undefined || Boolean(spec.description);
@@ -313,7 +336,8 @@ function shortField(spec: FieldSpec): string {
 
 function longField(spec: FieldSpec): Exclude<Field, string> {
   const field: Exclude<Field, string> = {};
-  if (spec.type === 'enum') field.enum = spec.values.length ? spec.values : ['a'];
+  // A choice list with no choices yet is written as it is, for the checks to report.
+  if (spec.type === 'enum') field.enum = spec.values;
   else if (spec.type !== 'string') field.type = spec.type;
   if (spec.default !== undefined) field.default = spec.default;
   if (spec.optional) field.optional = true;

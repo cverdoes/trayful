@@ -33,12 +33,16 @@ const FieldObject = z
     type: z
       .enum(FIELD_TYPES)
       .optional()
-      .describe('Field type. Defaults to `string`, or `enum` when `enum` is given.'),
+      .describe(
+        'Field type. Defaults to `string`, or `enum` when `enum` is given. The designer offers `string` (Text), `color`, `image` and `enum` (Choice list); `int`, `number` and `bool` also check that each value is a number, a whole number, or true or false.',
+      ),
     enum: z
       .array(z.union([z.string(), z.number()]))
-      .min(1)
+      .min(1, { error: 'Give at least one value to choose from.' })
       .optional()
-      .describe('Allowed values. Inventory rows must use one of these.'),
+      .describe(
+        'Allowed values: a choice list, picked from in the editor. Inventory rows must use one of these.',
+      ),
     default: z
       .union([z.string(), z.number(), z.boolean()])
       .optional()

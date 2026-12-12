@@ -53,7 +53,9 @@ function registerDescribe(server: McpServer, ctx: ToolContext): void {
         where: z
           .record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
           .optional()
-          .describe('Field values that must all match, such as `{ "suit": "red" }`.'),
+          .describe(
+            'Field values that must all match, compared as text (`3` matches `"3"`), such as `{ "suit": "red" }`.',
+          ),
         region: z
           .tuple([z.number(), z.number(), z.number(), z.number()])
           .optional()
