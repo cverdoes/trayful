@@ -127,8 +127,10 @@ test('two players draw from a bag, and nobody sees inside it', async ({
   const sack = objects.find((o): o is Piece => o.kind === 'piece' && o.type === 'sack')!;
   const cubes = objects.filter((o) => o.kind === 'piece' && o.type === 'cube').map((o) => o.id);
   expect(cubes).toHaveLength(4);
+  // The cubes come out of the box as one pile, which comes apart in the bag.
+  expect(objects.find((o) => o.id === 'pile:cube')).toMatchObject({ kind: 'stack' });
   await claude.call('move', { ids: [sack.id], to: [0, 0] });
-  await claude.call('move', { ids: cubes, to: `${sack.id}/bag` });
+  await claude.call('move', { ids: ['pile:cube'], to: `${sack.id}/bag` });
   const { context, guest } = await inviteGuest(page, browser, 'Ann');
   const bag = `${sack.id}/bag`;
   for (const viewer of [page, guest])
