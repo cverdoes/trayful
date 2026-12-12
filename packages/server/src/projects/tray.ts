@@ -126,16 +126,24 @@ async function addCsv(
 /** Copies a CSV file into the project's `data` folder and adds an entry that reads it. */
 export const importCsv = oneAtATime(addCsv);
 
-/** The designs an entry has typed in: its rows, each over the values the entry shares. */
-function typedDesigns(entry: Record<string, unknown>): Record<string, Scalar>[] {
+/**
+ * The designs an entry has typed in: its rows, each over the values the entry
+ * shares. A row's copies, typed in as `count`, go in a CSV file under their
+ * name, `copies`, unless the component has a field of that name.
+ */
+function typedDesigns(entry: Record<string, unknown>, fields: string[]): Record<string, Scalar>[] {
   const shared = (entry.data ?? {}) as Record<string, Scalar>;
   const items = (entry.items ?? [{}]) as Record<string, Scalar>[];
-  return items.map((item) => ({ ...shared, ...item }));
+  return items.map((item) => {
+    const { count, ...design } = { ...shared, ...item };
+    const keep = count === undefined || fields.includes('copies') || 'copies' in design;
+    return keep ? { ...shared, ...item } : { ...design, copies: count };
+  });
 }
 
 /**
  * Designs as a CSV table: a column per field of the component, then one per
- * other value the designs give, such as `count`. A value not given is an empty cell.
+ * other value the designs give, such as `copies`. A value not given is an empty cell.
  */
 export function designsTable(fields: string[], designs: Record<string, Scalar>[]): CsvTable {
   const header = [...new Set([...fields, ...designs.flatMap((design) => Object.keys(design))])];
@@ -155,10 +163,8 @@ async function entryToCsv(
   if (!entry || entry.from !== undefined || entry.each !== undefined) {
     throw new AuthoringError('Only designs typed into the inventory can be moved to a CSV file.');
   }
-  const table = designsTable(
-    Object.keys(componentFields(project.types[type]!)),
-    typedDesigns(entry),
-  );
+  const fields = Object.keys(componentFields(project.types[type]!));
+  const table = designsTable(fields, typedDesigns(entry, fields));
   const stem = slugify(typeof entry.deck === 'string' ? entry.deck : type) || 'designs';
   const file = unusedPath(project.dir, `data/${stem}.csv`);
   // The entry keeps its deck and copies; its designs are in the file from here on.

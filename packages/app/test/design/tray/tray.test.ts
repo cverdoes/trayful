@@ -5,8 +5,10 @@ import {
   columnsOf,
   designRows,
   withDesignRows,
+  copiesColumn,
   designCount,
   designData,
+  entrySettings,
   entrySummary,
   inKit,
   withKit,
@@ -89,6 +91,42 @@ describe('the Tray', () => {
   });
 });
 
+describe('the settings an entry shows', () => {
+  const columns = columnsOf(terrain);
+  const tables = {
+    'data/copies.csv': { header: ['name', 'copies'], rows: [['Forest', '2']] },
+    'data/plain.csv': { header: ['name'], rows: [['Forest']] },
+  };
+  const shown = (entry: TrayEntry, sets = 1, fields = columns) =>
+    entrySettings(entry, sets, fields, tables);
+
+  it('names a deck only when the component has several sets', () => {
+    expect(shown({ deck: 'tiles' }).deck).toBe(false);
+    expect(shown({}, 2).deck).toBe(true);
+  });
+
+  it('gives a plain count for a component with no fields', () => {
+    expect(shown({}, 1, []).copies).toBe('plain');
+  });
+
+  it("leaves rows' copies to the grid, unless the entry already gives a default", () => {
+    expect(shown({ items: [{ name: 'Forest' }] }).copies).toBeUndefined();
+    expect(shown({ count: 2, items: [{ name: 'Forest' }] }).copies).toBe('default');
+    expect(shown({ from: 'data/copies.csv' }).copies).toBeUndefined();
+  });
+
+  it('asks for copies of each where there is no copies column', () => {
+    expect(shown({ each: { tile: [0, 1] } }).copies).toBe('each');
+    expect(shown({ from: 'data/plain.csv' }).copies).toBe('each');
+  });
+
+  it("finds a CSV file's copies column by either name", () => {
+    expect(copiesColumn({ header: ['name', 'copies'], rows: [] })).toBe(1);
+    expect(copiesColumn({ header: ['count', 'name'], rows: [] })).toBe(0);
+    expect(copiesColumn({ header: ['name'], rows: [] })).toBe(-1);
+  });
+});
+
 describe('designs typed into an entry', () => {
   it('are rows, whether the inventory has one design or several', () => {
     expect(designRows({})).toEqual([{}]);
@@ -130,7 +168,7 @@ describe('designs typed into an entry', () => {
       fields: { name: 'string', cost: 'int', wild: 'bool?', suit: { enum: ['red', 2] } },
     });
     const table = {
-      header: ['name', 'cost', 'wild', 'suit', 'count', 'note', ''],
+      header: ['name', 'cost', 'wild', 'suit', 'copies', 'note', ''],
       rows: [
         ['Forest', '2', 'yes', '2', '3', 'x', 'y'],
         ['7', 'many', '', 'red', '', '', ''],
@@ -174,11 +212,12 @@ describe('CSV tables', () => {
     expect(withoutColumn(table, 0)).toEqual({ header: ['cost'], rows: [['2'], ['1']] });
   });
 
-  it('names a new column after the first field without one', () => {
+  it('names a new column after the first field without one, then copies', () => {
     const field = { type: 'string', optional: true } as const;
     const columns = ['title', 'suit'].map((name) => ({ name, field }));
     expect(nextColumn(table, columns)).toBe('suit');
-    expect(nextColumn(withColumn(table, 'suit'), columns)).toBe('');
+    expect(nextColumn(withColumn(table, 'suit'), columns)).toBe('copies');
+    expect(nextColumn(withColumn(withColumn(table, 'suit'), 'copies'), columns)).toBe('');
   });
 
   it('sends only the CSV files the entries still read', () => {

@@ -135,7 +135,7 @@ describe('the Tray', () => {
     const moved = await moveToCsv(ws, id, 'card', 1);
     expect(moved.entries[1]).toEqual({ deck: 'extras', count: 2, from: 'data/extras.csv' });
     const text = await readFile(path.join(dir, 'data/extras.csv'), 'utf8');
-    expect(text.split('\n')[0]).toMatch(/^title,.*value.*,count$/);
+    expect(text.split('\n')[0]).toMatch(/^title,.*value.*,copies$/);
     expect(text).toContain('"Rest, then go"');
     // The same designs and copies are in the box as before.
     expect(count(ws, id, 'card')).toBe(before);

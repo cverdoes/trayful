@@ -112,9 +112,47 @@ export function everyTile(type: ComponentType, image: Asset): TrayEntry {
 }
 
 /** A deck name that suits the component: its name as a slug. */
-function deckName(type: ComponentType): string {
+export function deckName(type: ComponentType): string {
   return slugify(type.name ?? type.id) || 'deck';
 }
+
+/**
+ * Which settings of an entry the Tray shows beside its designs. The deck's name
+ * only matters to tell a component's sets apart, so it shows when there are
+ * several; one set is stacked as a deck or not from the entry's menu. The number
+ * of copies shows where there is no copies column to give it in: for a component
+ * with no fields, for every combination, and for a CSV file with no such column.
+ * An entry that already gives its own number keeps showing it, as the default for
+ * rows that give none.
+ */
+export function entrySettings(
+  entry: TrayEntry,
+  sets: number,
+  columns: readonly Column[],
+  tables: Record<string, CsvTable>,
+): { deck: boolean; copies: 'plain' | 'each' | 'default' | undefined } {
+  const deck = sets > 1;
+  switch (shapeOf(entry)) {
+    case 'each':
+      return { deck, copies: 'each' };
+    case 'rows':
+      if (columns.length === 0) return { deck, copies: 'plain' };
+      return { deck, copies: entry.count === undefined ? undefined : 'default' };
+    case 'csv': {
+      const table = tables[entry.from!];
+      if (table && copiesColumn(table) < 0) return { deck, copies: 'each' };
+      return { deck, copies: entry.count === undefined ? undefined : 'default' };
+    }
+  }
+}
+
+/** Where a CSV table's copies column is, or -1 when it has none. */
+export function copiesColumn(table: CsvTable): number {
+  return table.header.findIndex((name) => COPIES_NAMES.has(name));
+}
+
+/** The reserved column names that give a design's number of copies. */
+const COPIES_NAMES = new Set(['copies', 'count']);
 
 /** Whether any of a component's entries is part of the player kit. */
 export function inKit(entries: readonly TrayEntry[]): boolean {
@@ -191,9 +229,13 @@ export function withoutColumn(table: CsvTable, index: number): CsvTable {
   };
 }
 
-/** The first field a CSV table has no column for yet, to name a new column after. */
+/**
+ * What to name a new column of a CSV table: the first field it has no column for
+ * yet, then the copies column.
+ */
 export function nextColumn(table: CsvTable, columns: Column[]): string {
-  return columns.find(({ name }) => !table.header.includes(name))?.name ?? '';
+  const field = columns.find(({ name }) => !table.header.includes(name))?.name;
+  return field ?? (copiesColumn(table) < 0 ? 'copies' : '');
 }
 
 /** How many designs an entry makes, before each is copied `count` times. */
@@ -223,7 +265,7 @@ export function pieceCount(entry: TrayEntry, tables: Record<string, CsvTable>): 
       return designCount(entry, tables) * copies;
     case 'csv': {
       const table = tables[entry.from!] ?? { header: [], rows: [] };
-      const at = table.header.indexOf('count');
+      const at = copiesColumn(table);
       // An empty or unreadable cell leaves the number to the entry.
       return sum(
         table.rows.map((row) => (/^\d+$/.test(row[at] ?? '') ? Number(row[at]) : undefined)),
@@ -249,10 +291,10 @@ export function entrySummary(
     : `${made} · ${pieces} in the box`;
 }
 
-/** A CSV cell as a value of its field's kind; a row's `count` is a number. */
+/** A CSV cell as a value of its field's kind; a row's copies are a number. */
 export function typedValue(name: string, text: string, field: NormalizedField | undefined): Scalar {
   const kind: NormalizedField | undefined =
-    name === 'count' ? { type: 'int', optional: true } : field;
+    field ?? (COPIES_NAMES.has(name) ? { type: 'int', optional: true } : undefined);
   const coerced = kind ? coerceValue(kind, text, true) : { value: text };
   return 'value' in coerced ? coerced.value : text;
 }
@@ -270,10 +312,22 @@ export function broughtIn(entry: TrayEntry, table: CsvTable, columns: Column[]):
       table.header
         .map((name, j): [string, string] => [name, row[j] ?? ''])
         .filter(([name, text]) => name !== '' && text !== '')
-        .map(([name, text]): [string, Scalar] => [name, typedValue(name, text, fields.get(name))]),
+        .map(([name, text]): [string, Scalar] => [
+          rowKey(name, fields),
+          typedValue(name, text, fields.get(name)),
+        ]),
     ),
   );
   return { ...withKey(withKey(entry, 'from', undefined), 'sheet', undefined), items };
+}
+
+/**
+ * The key a CSV column has in a typed row: its own name, but `count` for the
+ * copies column, as rows typed into the inventory give their copies, beside the
+ * entry's own `count`. A field of the component keeps its name.
+ */
+function rowKey(name: string, fields: ReadonlyMap<string, unknown>): string {
+  return COPIES_NAMES.has(name) && !fields.has(name) ? 'count' : name;
 }
 
 /**

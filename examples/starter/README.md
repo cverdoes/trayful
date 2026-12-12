@@ -9,7 +9,7 @@ The smallest useful prototype: a deck of cards whose text comes from a spreadshe
 | `library/cards.yaml`  | A card with labels, a coloured band and an image back        |
 | `library/pieces.yaml` | A round, flippable token in two colours                      |
 | `inventory.yaml`      | A deck loaded from CSV, and tokens made with `each`          |
-| `data/cards.csv`      | One row per card design, with a `count` column               |
+| `data/cards.csv`      | One row per card design, with a `copies` column              |
 | `setups/start.yaml`   | Shuffling, dealing face up and placing tokens                |
 
 The [HOWTO guides](../../docs/howto/README.md) start from this project.

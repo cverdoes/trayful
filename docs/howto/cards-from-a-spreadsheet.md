@@ -4,12 +4,12 @@ When a deck has more than a handful of cards, keep their text in a CSV file. You
 
 ## The CSV file
 
-The first row names the fields of the card. Every other row is one card design. An optional `count` column says how many copies to make. This is the starter's `data/cards.csv`:
+The first row names the fields of the card. Every other row is one card design. An optional `copies` column says how many of each to make (older files call it `count`, which still works). The name is reserved for copies, unless the component has a field called `copies` of its own. This is the starter's `data/cards.csv`:
 
 <!-- example: examples/starter/data/cards.csv -->
 
 ```csv
-title,text,value,count
+title,text,value,copies
 Explore,Draw two cards and keep one.,1,2
 Build,Pay 2 to place a token.,2,2
 Trade,Swap a card with another player.,1,1

@@ -141,7 +141,7 @@ export const ManifestFile = z
 export const InventoryRow = z.record(z.string(), Scalar).meta({
   id: 'InventoryRow',
   description:
-    "Field values for one design. Keys are the component's fields (including `tile` when it picks its own tile), plus optional `count` (copies, default 1) and `id` (a stable id prefix).",
+    "Field values for one design. Keys are the component's fields (including `tile` when it picks its own tile), plus optional `copies` (how many to make, default the entry's `count`, else 1; `count` is its older name) and `id` (a stable id prefix). A component's own field named `copies` keeps its name, and then `count` gives copies.",
 });
 
 export const InventoryEntry = z
@@ -164,7 +164,7 @@ export const InventoryEntry = z
       .optional()
       .describe('One row per design, each with its own field values.'),
     from: ProjectPath.optional().describe(
-      'CSV file with one row per design. The header row names the fields; a `count` column is allowed.',
+      'CSV file with one row per design. The header row names the fields; a `copies` column says how many of a row to make (`count` is its older name).',
     ),
     sheet: SheetLink.optional().describe(
       "Google Sheets link the CSV file in `from` is pulled from, replacing its rows. The sheet must be shared so anyone with the link can view it; the tab is the link's `gid`, or the first tab.",
