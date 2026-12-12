@@ -1,1 +1,0 @@
-- The copies of a stackable component that is in no deck now come out of the box in one pile, instead of each copy lying on the table on its own. Each player's kit gets a pile of its own, a setup still places the copies one by one, and what it leaves piles up below it. New copies join their pile on open tables; tables already open keep their loose copies.

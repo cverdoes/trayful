@@ -1,3 +1,0 @@
-- The designer offers four kinds of data field: **Text**, **Colour**, **Image** and **Choice list** (an `enum` in the file). Fields of the older kinds `int`, `number` and `bool` keep working and keep their checks, and show as **Whole number**, **Number** or **Yes or no** until changed.
-- A choice list's **Choices** can now be typed one after another with commas between them; before, the comma vanished as it was typed. Its **Default** is picked from the choices, and a list with no choices says so instead of quietly becoming `a`.
-- Agents finding objects by field value match it as text, so `3` finds a cost written as `"3"` and the other way round.
