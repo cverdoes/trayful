@@ -22,10 +22,10 @@ describe('pageFor', () => {
     expect(pageFor(board, { side: 'front', target: 0 })).toEqual({ kind: 'drop-areas' });
   });
 
-  it('opens a side’s labels for a label, and its drawing for any other layer', () => {
-    expect(pageFor(board, { side: 'front', layer: 1 })).toEqual({ kind: 'labels', side: 'front' });
+  it('opens a side’s drawing for a layer or a label', () => {
+    expect(pageFor(board, { side: 'front', layer: 1 })).toEqual({ kind: 'drawing', side: 'front' });
     expect(pageFor(board, { side: 'front', layer: 0 })).toEqual({ kind: 'drawing', side: 'front' });
-    expect(pageFor(board, { side: 'back', layer: 0 })).toEqual({ kind: 'labels', side: 'back' });
+    expect(pageFor(board, { side: 'back', layer: 0 })).toEqual({ kind: 'drawing', side: 'back' });
   });
 
   it('has no page for nothing selected, or a layer that is gone', () => {
@@ -35,9 +35,8 @@ describe('pageFor', () => {
 });
 
 describe('itemsSummary', () => {
-  it('names labels by their field or text, and other layers by what they draw', () => {
-    expect(itemsSummary(board, 'front', true)).toEqual(['name', 'Score']);
-    expect(itemsSummary(board, 'front', false)).toEqual(['shape circle']);
-    expect(itemsSummary(board, 'back', false)).toEqual([]);
+  it('names layers by what they draw, then labels by their field or text', () => {
+    expect(itemsSummary(board, 'front')).toEqual(['shape circle', 'name', 'Score']);
+    expect(itemsSummary(board, 'back')).toEqual(['Back']);
   });
 });
