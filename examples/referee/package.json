@@ -10,6 +10,6 @@
     "node": ">=22.18"
   },
   "dependencies": {
-    "trayful": "^0.6.0"
+    "trayful": "^0.7.0"
   }
 }

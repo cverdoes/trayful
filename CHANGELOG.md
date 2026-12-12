@@ -2,6 +2,41 @@
 
 What changed in each version of the `trayful` npm package. The Release workflow uses the section for a version as the notes of its GitHub release.
 
+## 0.7.0
+
+### Designing components
+
+- **Variants.** The designer's panel has a **Design | Variants** switch. **Variants** gathers what changes between a component's copies: a picture of each variant in the box (click one to see it on the canvas), its data fields, the fields its faces imply, and its player kit. **Design** keeps only how the component looks, and marks each value that changes between variants as **Varies**, or **Varies by player**. What used to be called a design of a component is now a variant, and the **Tray** page is now called **Inventory**. See [Design components](docs/howto/design-components.md#variants-what-changes-from-card-to-card).
+- **A simpler Inventory page.** An entry's deck and copies show only where they matter: a component with no fields has a plain number of copies in the box, and with fields each row gives its copies in the grid's copies column. The deck's name shows when a component has more than one set.
+- **Four kinds of data field:** **Text**, **Colour**, **Image** and **Choice list**. Fields of the older kinds `int`, `number` and `bool` keep working, and show as **Whole number**, **Number** or **Yes or no** until changed. **Add field** now adds a field that is not required, so a component whose cards are already in the inventory can still be saved.
+- **Text is a layer.** The **Labels** page is gone: text is a text layer on the **Drawing** page, beside shapes and pictures, and **Insert a field** adds a `{{field}}` to it. Files with `labels` still work, and **Make labels text layers** rewrites them so they look the same.
+- **Cards from Google Sheets.** An inventory entry that reads a CSV file can name the Google Sheet it comes from. **Pull from sheet** on the Inventory page, or the `pull_sheet` tool for agents, replaces the file's rows with the sheet's. The sheet must be shared so anyone with the link can view it; Trayful only reads it. See [Load cards from a spreadsheet](docs/howto/cards-from-a-spreadsheet.md#keep-the-cards-in-google-sheets).
+- **Rules and player aids** are Markdown files in a project's `rules/` folder. Write them on the designer's new **Rules** page, with a live preview, and read them at the table in a **Rules** panel that stays open while you play. Harvest Moon has a rules document and a turn summary.
+
+### At the table
+
+- **Stackable copies come out in one pile.** The copies of a stackable component that is in no deck now start in one pile instead of lying loose on the table, one pile per player kit. A pile of round, hexagonal, triangular or meeple-shaped pieces shows the edges underneath in their own shape and colour.
+- **Right-drag a pile** to move the whole pile, as Shift and the left button do. The browser's menu no longer opens over a pile.
+- **A bar for piece actions.** What can be done with the selected pieces moves out of the toolbar into a bar that slides out under it while pieces are selected, with every action as a button of its own. The toolbar keeps its room for the table, whose turn it is and the players.
+
+### Playtests
+
+- **Keep turns.** While a playtest records, **Take turns** shows the round and whose turn it is, rings that player's seat, and gives them an **End turn** button. Turns are a reminder: they never stop anyone moving, can be undone, and stop when the playtest ends. Playtest logs record every turn, and a playtest's page shows the rounds and each player's turns.
+- **End playtest…** first sums up the playtest, then lets the host **Save** it, **Discard** it or **Keep recording**.
+
+### Agents
+
+- **Agents say who they are.** Before playing, an agent joins the table with `join_table` under the name people will see on its moves, and can claim a free seat. Trayful no longer assumes the agent is Claude, so several agents can play at one table, each with its own hand, seat, colour and undo. Until it joins, an agent can read the table and design components, but not play. Agents over HTTP each get their own MCP session.
+- New tools follow the features above: `read_rules`, `write_rules` and `delete_rules`; turns in `describe_table`, `start_playtest`, `set_turn`, `end_turn` and `wait_for_events` with `until: my-turn`; and `pull_sheet`. Finding objects by field value matches it as text, so `3` finds a cost written as `"3"`.
+
+### Smaller changes
+
+- `circle` is now the one round shape; `disc` and `ellipse` still load, and `trayful migrate` writes `circle` for them.
+- The **Assets** page marks player colours, and lists pictures that components show straight from a file under **Used by file**, with **Name it** to add one to `assets.yaml`.
+- When the designer cannot save a change, the header says **Not saved** with a **Why?** button that lists each problem and offers to undo the change.
+- The user guide is split into shorter pages, with every shortcut in a table.
+- Fixes: commas in a choice list's **Choices** no longer vanish as you type; the designer's **Help** menu opens below its bar; pieces moved into a free area land beside what is in the middle, not in its corner; the toolbar's right-hand buttons stay in the window when it is full.
+
 ## 0.6.0
 
 - In the designer, the **?** beside **Basics** sits on the heading's line again instead of over the **Name** field.
