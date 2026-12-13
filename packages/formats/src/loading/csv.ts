@@ -19,9 +19,16 @@ export function csvTable(text: string): CsvTable {
   return { header, rows: rows.map((row) => header.map((_, i) => row[i] ?? '')) };
 }
 
-/** Writes a table as CSV, quoting only the cells that need it. */
+/**
+ * Writes a table as CSV, quoting only the cells that need it. A row of one empty cell
+ * is written as `""`, since a blank line would be skipped as no row at all.
+ */
 export function csvText({ header, rows }: CsvTable): string {
-  return `${[header, ...rows].map((row) => row.map(csvCell).join(',')).join('\n')}\n`;
+  return `${[header, ...rows].map(csvLine).join('\n')}\n`;
+}
+
+function csvLine(row: string[]): string {
+  return row.length === 1 && row[0] === '' ? '""' : row.map(csvCell).join(',');
 }
 
 function csvCell(cell: string): string {
