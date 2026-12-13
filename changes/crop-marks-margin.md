@@ -1,0 +1,1 @@
+- With a margin under 2 mm, the print page no longer draws crop marks over the pictures next to the paper's edge; it leaves out the marks there is no room for.
