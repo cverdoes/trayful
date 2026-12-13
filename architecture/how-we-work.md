@@ -29,6 +29,7 @@ The limits are fixed (see [[concept:decisions]], entry 14): cognitive complexity
 ## Testing
 
 - **Core logic** gets unit tests in [[core]]: commands, placement, views. Most behaviour can be shown there without a browser.
+- **Properties of the core** that must hold for every table are checked on random games in `packages/core/test/properties/` with [[npm:fast-check]]: a refused command changes nothing, no piece is made or lost, undo and redo restore exactly, tables save and load unchanged, and two tables that differ only in what a player may not see look the same to them. A new command gets a line in the move builder in `games.ts`, so it is played there too. A failure prints the seed that found it; pass it to `fc.assert` to replay.
 - **The server** is tested with real sessions, real WebSockets and a real MCP client against example projects.
 - **The app's** plain modules have unit tests; its React components are covered by the e2e suite instead and left out of the coverage report.
 - **Flows** a person sees (drag a card, invite a friend, design a component) get an e2e test.
