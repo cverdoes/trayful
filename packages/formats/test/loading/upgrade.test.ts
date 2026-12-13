@@ -179,6 +179,11 @@ describe('upgradeType', () => {
         .face,
     ).toEqual({ layers: [{ image: 'a', fit: 'contain' }] });
   });
+  it('leaves out an empty snap list, and keeps an empty back the card’s own', () => {
+    const { component } = upgrade({ base: 'card', snap: [], back: {} });
+    expect(component.container).toBeUndefined();
+    expect(component.flippable).toEqual({ back: {} });
+  });
 });
 
 describe('AssetCollector', () => {

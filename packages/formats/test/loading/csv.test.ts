@@ -18,4 +18,10 @@ describe('CSV tables', () => {
     expect(text).toBe('name,text\nRaid,"Steal 1, ""maybe"" 2"\n');
     expect(csvTable(text)).toEqual(table);
   });
+
+  it('keeps an empty cell in a file of one column, which a blank line would lose', () => {
+    const table = { header: ['name'], rows: [['Raid'], [''], ['Trade']] };
+    expect(csvText(table)).toBe('name\nRaid\n""\nTrade\n');
+    expect(csvTable(csvText(table))).toEqual(table);
+  });
 });
