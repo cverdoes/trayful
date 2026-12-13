@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "@trayful/formats": "workspace:*"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0"
   }
 }

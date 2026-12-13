@@ -223,6 +223,16 @@ describe('TableEngine', () => {
     expect(piece(e.state, 'worker.red.2').pos).toEqual([blue[0], blue[1] - 5]);
   });
 
+  it('refuses to take away a surface someone has put pieces on since', () => {
+    const e = engine();
+    e.dispatch({ type: 'addSurface', id: 'extra' }, 'alice');
+    e.dispatch({ type: 'move', ids: ['worker.red.1'], to: 'surface:extra' }, 'bob');
+    expect(e.canUndoFor('alice')).toBe(false);
+    expect(() => e.undo('alice')).toThrow(/Someone has changed those pieces/);
+    expect(e.undo('bob')).toBe(true);
+    expect(e.undo('alice')).toBe(true);
+  });
+
   it('refuses to undo a change someone else has built on', () => {
     const e = engine();
     e.dispatch({ type: 'move', ids: ['worker.red.1'], by: [5, 0] }, 'alice');

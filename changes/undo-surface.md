@@ -1,0 +1,1 @@
+- Undoing a new surface is refused once someone has put pieces on it, instead of leaving those pieces on a surface that no longer exists, which stopped the table from opening again.

@@ -1,5 +1,6 @@
 import { applyCommand, CommandError, type Command } from './commands/index.js';
 import { removeObject, type Catalog, type TableObject, type TableState } from './table/state.js';
+import { surfacesOf } from './table/surfaces.js';
 
 /** A history step: a command, or a whole-table replacement such as a reset. */
 export type HistoryStep = Command | { type: 'replace' };
@@ -154,7 +155,21 @@ export class TableEngine {
     if (this.current === entry[side]) return true;
     const expected = entry[side].objects;
     if (wholeChanged(entry).some((key) => this.current[key] !== entry[side][key])) return false;
-    return changedIds(entry).every((id) => this.current.objects[id] === expected[id]);
+    if (!changedIds(entry).every((id) => this.current.objects[id] === expected[id])) return false;
+    return this.surfacesKept(entry, side === 'after' ? 'before' : 'after');
+  }
+
+  /**
+   * Whether the surfaces on the step's other side still hold everything the step did
+   * not change: a surface someone has put pieces on since cannot be taken away again.
+   */
+  private surfacesKept(entry: HistoryEntry, to: 'before' | 'after'): boolean {
+    if (!wholeChanged(entry).includes('surfaces')) return true;
+    const kept = new Set(surfacesOf(entry[to]).map((s) => s.id));
+    const changed = new Set(changedIds(entry));
+    return Object.values(this.current.objects).every(
+      (o) => changed.has(o.id) || o.surface === undefined || kept.has(o.surface),
+    );
   }
 
   /** Puts the objects a step changed back from `from` to `to`, leaving everything else. */
