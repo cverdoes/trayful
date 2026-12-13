@@ -1,0 +1,2 @@
+- An empty cell in a data file of one column is kept when the Inventory saves it, instead of the row disappearing the next time the file is read.
+- `trayful migrate` no longer writes an empty `container` list, which the current format refuses, for an old type with an empty `snap` list; and an old card with an empty `back` keeps its plain back without the default back's pattern, as it was drawn before.

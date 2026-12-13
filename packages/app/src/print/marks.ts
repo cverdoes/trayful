@@ -65,9 +65,14 @@ function reach(box: Box, others: readonly Box[], height: number): [number, numbe
   return [Math.max(EDGE, ...above), Math.min(height - EDGE, ...below)];
 }
 
-/** A mark from `from` outward to `limit`, at most `MARK_LENGTH` long, or none when too short. */
-function span(from: number, limit: number): [number, number] | undefined {
-  const direction = Math.sign(limit - from);
+/**
+ * A mark from `from` outward to `limit`, at most `MARK_LENGTH` long, or none when too
+ * short. `direction` is outward: 1 down or right, -1 up or left. With a margin
+ * narrower than the paper's unprintable edge, `limit` lies inside the grid, and there
+ * is no room for a mark.
+ */
+function span(from: number, limit: number, direction: 1 | -1): [number, number] | undefined {
+  if (Math.sign(limit - from) !== direction) return undefined;
   const start = from + direction * MARK_GAP;
   const end =
     direction > 0 ? Math.min(limit, start + MARK_LENGTH) : Math.max(limit, start - MARK_LENGTH);
@@ -92,12 +97,12 @@ export function cropMarks<T>(items: readonly Placed<T>[], size: PaperSize, bleed
     const xs = cuts(block.flatMap((item) => [item.x, item.x + item.w]));
     const ys = cuts(block.flatMap((item) => [item.y, item.y + item.h]));
     const lines: Line[] = [];
-    for (const [y1, y2] of [span(box.top, top), span(box.bottom, bottom)].filter(
+    for (const [y1, y2] of [span(box.top, top, -1), span(box.bottom, bottom, 1)].filter(
       (s) => s !== undefined,
     )) {
       lines.push(...xs.map((x) => ({ x1: x, y1, x2: x, y2 })));
     }
-    for (const [x1, x2] of [span(box.left, EDGE), span(box.right, size[0] - EDGE)].filter(
+    for (const [x1, x2] of [span(box.left, EDGE, -1), span(box.right, size[0] - EDGE, 1)].filter(
       (s) => s !== undefined,
     )) {
       lines.push(...ys.map((y) => ({ x1, y1: y, x2, y2: y })));

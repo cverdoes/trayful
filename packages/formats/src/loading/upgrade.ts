@@ -82,7 +82,8 @@ export function upgradeType(
   if (type.fields) component.fields = type.fields;
   const face = upgradeFront(type, assets);
   if (face) component.face = face;
-  if (type.snap) component.container = type.snap.map((t) => upgradeTarget(t, bases));
+  // An empty `snap` list held nothing, and the current format wants at least one area.
+  if (type.snap?.length) component.container = type.snap.map((t) => upgradeTarget(t, bases));
   return component;
 }
 
@@ -95,7 +96,8 @@ function twoSidedBehaviours(
   assets: AssetCollector,
   bases: Readonly<Record<string, readonly string[]>>,
 ): Pick<ComponentType, 'flippable' | 'stackable'> {
-  const back = type.back && upgradeSide(type.back, assets);
+  // An empty back is still a back of its own, drawn without the plain back's pattern.
+  const back = type.back && (upgradeSide(type.back, assets) ?? {});
   const partners = (bases[type.base] ?? []).filter((id) => id !== type.id);
   return {
     flippable: back ? { back } : true,

@@ -1,0 +1,1 @@
+- In owner mode, a sign-in cookie, agent token or client id with anything added after its signature is now refused, instead of being taken for the one it was made from.
