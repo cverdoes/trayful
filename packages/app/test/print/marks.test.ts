@@ -43,6 +43,15 @@ describe('cropMarks', () => {
     expect(marks.filter((m) => m.y1 === 103).map((m) => m.y2)).toEqual([99.5, 99.5]);
   });
 
+  it('leaves out marks there is no margin for, rather than draw them over the picture', () => {
+    const [page] = layOut(cards(1), { size: A4, margin: 0, bleed: 1, marks: true });
+    const card = page![0]!;
+    const vertical = cropMarks(page!, A4, 1).filter((m) => m.x1 === m.x2);
+    // No room above the card, so only the marks below it are left.
+    expect(vertical.every((m) => Math.min(m.y1, m.y2) >= card.y + card.h + 1 + 1)).toBe(true);
+    expect(vertical).toHaveLength(2);
+  });
+
   it('marks nothing on an empty sheet', () => {
     expect(cropMarks([], A4, 0)).toEqual([]);
   });
