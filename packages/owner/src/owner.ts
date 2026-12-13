@@ -65,7 +65,7 @@ export class Owner {
   /** The client an id was made for, or undefined if this server did not make it. */
   client(clientId: string): OAuthClient | undefined {
     if (!clientId.startsWith(CLIENT_PREFIX)) return undefined;
-    const [body = '', signature = ''] = clientId.slice(CLIENT_PREFIX.length).split('.');
+    const [body = '', signature = ''] = parts(clientId.slice(CLIENT_PREFIX.length), 2);
     if (!this.signed(`client.${body}`, signature)) return undefined;
     return JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as OAuthClient;
   }
@@ -122,9 +122,10 @@ export class Owner {
   /** The subject of a token of this kind that this server signed and that has not expired. */
   private verify(token: string, kind: TokenKind): string | undefined {
     if (!Owner.isToken(token)) return undefined;
-    const [tokenKind = '', expires = '', subject = '', signature = ''] = token
-      .slice(TOKEN_PREFIX.length)
-      .split('.');
+    const [tokenKind = '', expires = '', subject = '', signature = ''] = parts(
+      token.slice(TOKEN_PREFIX.length),
+      4,
+    );
     const body = `${tokenKind}.${expires}.${subject}`;
     if (tokenKind !== kind || !this.signed(body, signature)) return undefined;
     if (Number(expires) < this.now()) return undefined;
@@ -196,4 +197,13 @@ function sha256(text: string): Buffer {
 
 function base64url(data: string | Buffer): string {
   return Buffer.from(data).toString('base64url');
+}
+
+/**
+ * The dot-separated parts of a token, or none if it has another number of them, so a
+ * token with something added after its signature is not taken for the token itself.
+ */
+function parts(text: string, count: number): string[] {
+  const split = text.split('.');
+  return split.length === count ? split : [];
 }

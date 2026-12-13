@@ -111,4 +111,10 @@ describe('Owner', () => {
     expect(Owner.isToken(new Owner(SECRET).webToken())).toBe(true);
     expect(Owner.isToken('player-1:secret')).toBe(false);
   });
+
+  it('refuses a token or client id with a part added after its signature', () => {
+    const owner = new Owner(SECRET);
+    expect(owner.accepts(`${owner.webToken()}.`, 'web')).toBe(false);
+    expect(owner.client(`${owner.registerClient(CLIENT)}.x`)).toBeUndefined();
+  });
 });
