@@ -9,14 +9,12 @@ const cellArb = fc.oneof(
   fc.constantFrom('', ' ', ' a ', 'a,b', '"', 'say "hi"', 'two\nlines', 'cr\r\nlf', '\t', '#'),
 );
 
-const tableArb: fc.Arbitrary<CsvTable> = fc
-  .integer({ min: 1, max: 5 })
-  .chain((width) =>
-    fc.record({
-      header: fc.array(cellArb, { minLength: width, maxLength: width }),
-      rows: fc.array(fc.array(cellArb, { minLength: width, maxLength: width }), { maxLength: 6 }),
-    }),
-  );
+const tableArb: fc.Arbitrary<CsvTable> = fc.integer({ min: 1, max: 5 }).chain((width) =>
+  fc.record({
+    header: fc.array(cellArb, { minLength: width, maxLength: width }),
+    rows: fc.array(fc.array(cellArb, { minLength: width, maxLength: width }), { maxLength: 6 }),
+  }),
+);
 
 describe('CSV data files', () => {
   it('read back every cell as it was written', () => {

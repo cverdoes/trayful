@@ -32,15 +32,32 @@ function credentials(owner: Owner, client: OAuthClient) {
   const code = owner.issueCode({ clientId, redirectUri, challenge: CHALLENGE });
   const tokens = owner.redeemCode(code, { clientId, redirectUri, verifier: VERIFIER });
   if (!tokens) throw new Error('A fresh code should trade for tokens');
-  return { clientId, web: owner.webToken(), access: tokens.access_token, refresh: tokens.refresh_token };
+  return {
+    clientId,
+    web: owner.webToken(),
+    access: tokens.access_token,
+    refresh: tokens.refresh_token,
+  };
 }
 
 /** One small change to a string: a character replaced, put in or taken out, or a part added. */
 const editArb = fc.oneof(
-  fc.record({ kind: fc.constant('replace' as const), at: fc.nat(), text: fc.string({ minLength: 1, maxLength: 1 }) }),
-  fc.record({ kind: fc.constant('insert' as const), at: fc.nat(), text: fc.string({ minLength: 1, maxLength: 3 }) }),
+  fc.record({
+    kind: fc.constant('replace' as const),
+    at: fc.nat(),
+    text: fc.string({ minLength: 1, maxLength: 1 }),
+  }),
+  fc.record({
+    kind: fc.constant('insert' as const),
+    at: fc.nat(),
+    text: fc.string({ minLength: 1, maxLength: 3 }),
+  }),
   fc.record({ kind: fc.constant('delete' as const), at: fc.nat(), text: fc.constant('') }),
-  fc.record({ kind: fc.constant('append' as const), at: fc.constant(0), text: fc.string({ maxLength: 8 }) }),
+  fc.record({
+    kind: fc.constant('append' as const),
+    at: fc.constant(0),
+    text: fc.string({ maxLength: 8 }),
+  }),
 );
 
 type Edit = typeof editArb extends fc.Arbitrary<infer T> ? T : never;
@@ -122,14 +139,19 @@ describe('owner credentials', () => {
 
   it('run out when their time is up, and not before', () => {
     fc.assert(
-      fc.property(secretArb, clientArb, fc.nat({ max: 400 * 24 * 60 }), (secret, client, minutes) => {
-        const { owner, at } = ownerAt(secret);
-        const { clientId, web, access, refresh } = credentials(owner, client);
-        at(minutes);
-        expect(owner.accepts(web, 'web')).toBe(minutes <= 365 * 24 * 60);
-        expect(owner.accepts(access, 'access')).toBe(minutes <= 60);
-        expect(owner.refresh(refresh, clientId) !== undefined).toBe(minutes <= 30 * 24 * 60);
-      }),
+      fc.property(
+        secretArb,
+        clientArb,
+        fc.nat({ max: 400 * 24 * 60 }),
+        (secret, client, minutes) => {
+          const { owner, at } = ownerAt(secret);
+          const { clientId, web, access, refresh } = credentials(owner, client);
+          at(minutes);
+          expect(owner.accepts(web, 'web')).toBe(minutes <= 365 * 24 * 60);
+          expect(owner.accepts(access, 'access')).toBe(minutes <= 60);
+          expect(owner.refresh(refresh, clientId) !== undefined).toBe(minutes <= 30 * 24 * 60);
+        },
+      ),
       RUNS,
     );
   });
@@ -148,13 +170,17 @@ describe('owner credentials', () => {
           const code = owner.issueCode({ clientId, redirectUri, challenge: CHALLENGE });
           at(minutes);
           const request = {
-            clientId: right.client ? clientId : owner.registerClient({ ...client, name: `${client.name}!` }),
+            clientId: right.client
+              ? clientId
+              : owner.registerClient({ ...client, name: `${client.name}!` }),
             redirectUri: right.redirect ? redirectUri : `${redirectUri}/elsewhere`,
             verifier: right.verifier ? VERIFIER : `${VERIFIER}x`,
           };
           const allRight = right.verifier && right.client && right.redirect && minutes <= 1;
           expect(owner.redeemCode(code, request) !== undefined).toBe(allRight);
-          expect(owner.redeemCode(code, { clientId, redirectUri, verifier: VERIFIER })).toBeUndefined();
+          expect(
+            owner.redeemCode(code, { clientId, redirectUri, verifier: VERIFIER }),
+          ).toBeUndefined();
         },
       ),
       RUNS,
