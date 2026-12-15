@@ -9,7 +9,7 @@
   },
   "dependencies": {
     "@trayful/server": "workspace:*",
-    "fastify": "^5.12.8"
+    "fastify": "^5.12.9"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
