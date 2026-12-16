@@ -63,9 +63,9 @@ describe('setups', () => {
         },
       },
     };
-    expect(() => createTable(broken, { name: 't', setup: 'bad' })).toThrow(SetupError);
-    expect(() => createTable(broken, { name: 't', setup: 'bad' })).toThrow(/step 1: .*5 spots/);
-    expect(() => createTable(broken, { name: 't', setup: 'nope' })).toThrow(/Unknown setup "nope"/);
+    expect(() => createTable(broken, { name: 't', seed: 1, setup: 'bad' })).toThrow(SetupError);
+    expect(() => createTable(broken, { name: 't', seed: 1, setup: 'bad' })).toThrow(/step 1: .*5 spots/);
+    expect(() => createTable(broken, { name: 't', seed: 1, setup: 'nope' })).toThrow(/Unknown setup "nope"/);
   });
 });
 
