@@ -2,7 +2,7 @@ import type { Vec2 } from '@trayful/formats/browser';
 import type { StackLayout } from '../table/layout.js';
 import { erase, mark } from './marks.js';
 import { arrange, move } from './move.js';
-import { flip, roll, rotate, setValue } from './pieces.js';
+import { flip, lock, roll, rotate, setValue } from './pieces.js';
 import { deal, draw, layout, order, shuffle, stack, take } from './piles.js';
 import { settle } from './settle.js';
 import { addSurface, editSurface, removeSurface, sit } from './surfaces.js';
@@ -190,8 +190,7 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       setValue(tx, command.id, command.value);
       break;
     case 'lock':
-      for (const id of unique(command.ids))
-        tx.update(tx.onTable(id), { locked: command.locked || undefined });
+      for (const id of unique(command.ids)) lock(tx, id, command.locked);
       break;
     case 'mark':
       mark(tx, command);
@@ -221,7 +220,8 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       stopTurns(tx);
       break;
     default:
-      throw new CommandError(`Unknown command "${(command as { type: string }).type}".`);
+      // A command from the wire may name any type; a command type without a case fails to compile.
+      throw new CommandError(`Unknown command "${(command satisfies never as Command).type}".`);
   }
   settle(tx);
   return tx.commit();

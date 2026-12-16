@@ -402,6 +402,10 @@ export class TableSession {
         case 'stop-looking':
           this.looking.handle(player, message, this.engine.state, this.aliases);
           return undefined;
+        // Engine messages: the socket hands these to the `EngineLink`, never here.
+        case 'ask':
+        case 'cancel-prompt':
+        case 'follow':
         default:
           return {
             type: 'error',

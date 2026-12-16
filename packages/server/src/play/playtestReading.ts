@@ -174,7 +174,8 @@ function textOf(line: PlaytestLine): string | undefined {
       return 'Trayful started again after a gap';
     case 'end':
       return 'The playtest ended';
-    default:
+    case 'start':
+    case 'answer':
       return undefined;
   }
 }

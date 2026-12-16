@@ -21,6 +21,11 @@ export function flip(tx: Transaction, id: string): void {
   if (object.kind === 'stack') tx.update(object, { items: [...object.items].reverse() });
 }
 
+/** Locks an object lying on the table in place, or unlocks it. */
+export function lock(tx: Transaction, id: string, locked: boolean): void {
+  tx.update(tx.onTable(id), { locked: locked || undefined });
+}
+
 /** A locked object stays as it is: it cannot be moved, turned or flipped. */
 function unlocked<T extends TableObject>(object: T, verb: string): T {
   if (object.locked) throw new CommandError(`"${object.id}" is locked, so it cannot be ${verb}.`);

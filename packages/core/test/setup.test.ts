@@ -52,9 +52,9 @@ describe('createTable', () => {
     expect(() => createTable(project, { name: 'test', seed: 42, setup: 'solo' })).toThrow(
       'Unknown setup "solo". Known setups: 2-player-farms, 2-player.',
     );
-    expect(() => createTable({ ...project, setups: {} }, { name: 'test', seed: 42, setup: 'solo' })).toThrow(
-      'The project has no setups.',
-    );
+    expect(() =>
+      createTable({ ...project, setups: {} }, { name: 'test', seed: 42, setup: 'solo' }),
+    ).toThrow('The project has no setups.');
   });
 });
 
@@ -68,7 +68,10 @@ describe('the setup a table remembers', () => {
     expect(createTable(project, { name: 'test', seed: 1 }).setup).toEqual({ name: '2-player' });
     const rows = createTable(project, { name: 'test', seed: 1, setup: false });
     expect(setupToRepeat(rows, setups)).toEqual({ setup: false });
-    expect(startOver(farms, project, { seed: 42 }).surfaces?.map((s) => s.id)).toEqual(['red', 'green']);
+    expect(startOver(farms, project, { seed: 42 }).surfaces?.map((s) => s.id)).toEqual([
+      'red',
+      'green',
+    ]);
     expect(startOver(farms, project, { seed: 42, setup: false }).setup).toBe(false);
   });
 
@@ -362,12 +365,18 @@ describe('setups for a number of players', () => {
   it('starts over for as many players, keeping players in the seats they took', () => {
     const one = make();
     const seated = { ...one, surfaces: one.surfaces!.map((s) => ({ ...s, player: 'ann' })) };
-    expect(startOver(seated, withCounted(), { seed: 42 }).setup).toEqual({ name: 'counted', players: 1 });
+    expect(startOver(seated, withCounted(), { seed: 42 }).setup).toEqual({
+      name: 'counted',
+      players: 1,
+    });
     const two = startOver(seated, withCounted(), { seed: 42, players: 2 });
     expect(surfacesOf(two).find((s) => s.id === 'red')?.player).toBe('ann');
 
     const atGreen = { ...two, surfaces: [{ ...two.surfaces![1]!, player: 'bo' }] };
-    expect(seatIds(startOver(atGreen, withCounted(), { seed: 42, players: 1 }))).toEqual([CENTRE, 'green']);
+    expect(seatIds(startOver(atGreen, withCounted(), { seed: 42, players: 1 }))).toEqual([
+      CENTRE,
+      'green',
+    ]);
   });
 });
 

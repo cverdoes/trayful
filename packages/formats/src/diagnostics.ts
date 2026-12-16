@@ -100,7 +100,15 @@ function friendlyMessage(issue: Issue): string {
         .replace(/^Invalid option: /, '')
         .replace(/^Invalid input: /, '')
         .replaceAll('"|"', '", "');
-    default:
+    case 'custom':
+    case 'invalid_element':
+    case 'invalid_format':
+    case 'invalid_key':
+    case 'invalid_union':
+    case 'not_multiple_of':
+    case 'too_big':
+    case 'too_small':
+      // Zod's own words already say what to fix.
       return issue.message;
   }
 }

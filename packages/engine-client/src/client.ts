@@ -273,8 +273,18 @@ export class TableConnection {
       case 'error':
         this.settle(message);
         break;
-      default:
-        // Prompts for the engine's own player, pictures and project changes are for browsers.
+      case 'prompts':
+      case 'render-request':
+      case 'snapshot-request':
+      case 'project':
+      case 'problems':
+      case 'moved':
+      case 'playtest':
+      case 'looking':
+      case 'lookers':
+      case 'pointed':
+        // Prompts for the engine's own player, pictures, project changes and what
+        // people look at or point to are for browsers.
         break;
     }
   }

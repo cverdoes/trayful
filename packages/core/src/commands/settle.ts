@@ -1,7 +1,7 @@
 // What drop areas do with what landed in them, once a command has put things
 // down: piles gather into one stack, groups spread out around their spot, rows
 // close up left to right, and bags take their contents out of sight.
-import type { Vec2 } from '@trayful/formats/browser';
+import type { DropMode, Vec2 } from '@trayful/formats/browser';
 import { objectSize } from '../table/layout.js';
 import { stack } from './piles.js';
 import { roundPos } from '../placement/room.js';
@@ -22,13 +22,26 @@ import type { Transaction } from './transaction.js';
 export function settle(tx: Transaction): void {
   const touched = touchedSpots(tx);
   for (const spot of allSpots(tx.current(), tx.catalog)) {
-    if (!touched.has(spot.ref)) continue;
-    if (spot.mode === 'pile') gather(tx, spot);
-    else if (spot.mode === 'group') spread(tx, spot);
-    else if (spot.mode === 'row') lineUp(tx, spot);
-    else if (spot.mode === 'bag') bagUp(tx, spot);
+    if (touched.has(spot.ref)) SETTLE[spot.mode]?.(tx, spot);
   }
 }
+
+/**
+ * What each drop mode does once things land in it or leave it: every mode is listed,
+ * so a new one is a decision here. Single spots, free areas and the spots that take
+ * marks leave things where they lie.
+ */
+const SETTLE: Readonly<Record<DropMode, ((tx: Transaction, spot: SnapSpot) => void) | undefined>> =
+  {
+    pile: gather,
+    group: spread,
+    row: lineUp,
+    bag: bagUp,
+    single: undefined,
+    free: undefined,
+    stamp: undefined,
+    text: undefined,
+  };
 
 /** The spots that changed objects lie in now or lay in before the command. */
 function touchedSpots(tx: Transaction): Set<string> {

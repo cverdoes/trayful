@@ -1,5 +1,11 @@
 // Bags on the table: what they hold, as far as anyone may know, and drawing out of them.
-import { allSpots, surfaceOf, type Command, type SnapSpot, type TableContents } from '@trayful/core';
+import {
+  allSpots,
+  surfaceOf,
+  type Command,
+  type SnapSpot,
+  type TableContents,
+} from '@trayful/core';
 import { landing } from './drops';
 import type { Types } from '../render/geometry';
 
