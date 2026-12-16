@@ -18,7 +18,11 @@ export function setupLines(state: TableContents, only: string | undefined): stri
 }
 
 /** Whose turn it is, when anyone keeps turns, said to `viewer` as theirs when it is. */
-export function turnLines(state: TableContents, only: string | undefined, viewer?: string): string[] {
+export function turnLines(
+  state: TableContents,
+  only: string | undefined,
+  viewer?: string,
+): string[] {
   const { turn } = state;
   if (only !== undefined || !turn) return [];
   let whose = "everyone's turn";

@@ -24,12 +24,20 @@ export function facePiece(table: TableContents, object: TableObject): Piece | un
 }
 
 /** Width and height of an object, including a fanned or spread-out stack, before rotation. */
-export function objectSize(table: TableContents, types: Types, object: TableObject): [number, number] {
+export function objectSize(
+  table: TableContents,
+  types: Types,
+  object: TableObject,
+): [number, number] {
   return coreObjectSize(table, types, object);
 }
 
 /** Size of one piece of the object: itself, or the top piece of a stack. */
-export function pieceSize(table: TableContents, types: Types, object: TableObject): [number, number] {
+export function pieceSize(
+  table: TableContents,
+  types: Types,
+  object: TableObject,
+): [number, number] {
   const piece = facePiece(table, object);
   const type = piece && types[piece.type];
   return type ? sizeOf(type) : [20, 20];

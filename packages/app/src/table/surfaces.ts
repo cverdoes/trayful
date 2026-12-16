@@ -80,7 +80,10 @@ export function hasSurfaces(table: Pick<TableContents, 'surfaces'>): boolean {
 }
 
 /** The surfaces a player sits at. */
-export function seatsOf(table: Pick<TableContents, 'surfaces'>, player: string | undefined): string[] {
+export function seatsOf(
+  table: Pick<TableContents, 'surfaces'>,
+  player: string | undefined,
+): string[] {
   return surfacesOf(table)
     .filter((s) => player !== undefined && s.player === player)
     .map((s) => s.id);
