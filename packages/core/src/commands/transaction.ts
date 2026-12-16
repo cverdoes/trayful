@@ -29,6 +29,7 @@ import {
   type Stack,
   type TableObject,
   type TableState,
+  whereIs,
   withChanges,
 } from '../table/state.js';
 import { CENTRE, hasSurface, surfaceOf, surfaceTarget } from '../table/surfaces.js';
@@ -82,7 +83,7 @@ export class Transaction {
     for (const object of Object.values(this.objects)) {
       if (!object.snap) continue;
       const owner = this.objects[snapOwner(object.snap)];
-      if (!onTable(object) || owner?.kind !== 'piece' || owner.parent || owner.hand)
+      if (!onTable(object) || owner?.kind !== 'piece' || !onTable(owner))
         this.update(object, { snap: undefined });
     }
     this.settleSurfaces();
@@ -159,39 +160,47 @@ export class Transaction {
     return object;
   }
 
-  /** An object that sits directly on the table (not inside a stack or a bag). */
-  topLevel(id: string): TableObject {
+  /** An object lying on the table, or a piece in a player's hand: not in a stack or a bag. */
+  inHandOrOnTable(id: string): TableObject {
     const object = this.get(id);
-    if (object.kind === 'piece' && object.parent) {
-      throw new CommandError(`"${id}" is inside stack "${object.parent}"; draw it first.`);
+    if (object.kind === 'stack') return object;
+    const where = whereIs(object);
+    switch (where.in) {
+      case 'stack':
+        throw new CommandError(`"${id}" is inside stack "${where.stack}"; draw it first.`);
+      case 'bag':
+        throw new CommandError(`"${id}" is in bag "${where.bag}"; draw from the bag instead.`);
+      case 'hand':
+      case 'table':
+        return object;
     }
-    if (object.kind === 'piece' && object.bag) {
-      throw new CommandError(`"${id}" is in bag "${object.bag}"; draw from the bag instead.`);
-    }
-    return object;
   }
 
-  /** An object lying on the table itself: not in a stack, and not in anyone's hand. */
+  /** An object lying on the table itself: not in a stack, a bag or anyone's hand. */
   onTable(id: string): TableObject {
-    const object = this.topLevel(id);
-    if (object.kind === 'piece' && object.hand) {
+    const object = this.inHandOrOnTable(id);
+    if (object.kind === 'piece' && whereIs(object).in === 'hand') {
       throw new CommandError(`"${id}" is in a player's hand; play it to the table first.`);
     }
     return object;
   }
 
-  piece(id: string): Piece {
+  /** A single piece lying on the table, not a stack. */
+  pieceOnTable(id: string): Piece {
     const object = this.onTable(id);
     if (object.kind !== 'piece') throw new CommandError(`"${id}" is a stack, not a single piece.`);
     return object;
   }
 
-  /** A piece in a stack, by id. */
-  stackItem(id: string): Piece {
-    return this.get(id) as Piece;
+  /** A piece a stack lists, by id. */
+  pieceInStack(id: string): Piece {
+    const object = this.get(id);
+    // A stack lists only pieces: `checkIntegrity` holds every table to that.
+    if (object.kind !== 'piece') throw new Error(`A stack lists "${id}", which is not a piece.`);
+    return object;
   }
 
-  stackObject(id: string): Stack {
+  stack(id: string): Stack {
     const object = this.get(id);
     if (object.kind !== 'stack') throw new CommandError(`"${id}" is not a stack.`);
     return object;
@@ -206,7 +215,7 @@ export class Transaction {
 
   /** The pieces an object is made of: itself, or a stack's items from the bottom up. */
   piecesOf(object: TableObject): Piece[] {
-    return object.kind === 'stack' ? object.items.map((i) => this.stackItem(i)) : [object];
+    return object.kind === 'stack' ? object.items.map((i) => this.pieceInStack(i)) : [object];
   }
 
   typeOf(piece: Piece) {

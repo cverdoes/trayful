@@ -272,11 +272,11 @@ class SetupRunner {
   }
 
   run(step: PlannedStep): void {
-    const before = this.topLevel();
+    const before = this.idsOnTable();
     if ('place' in step) this.place(step);
     else if ('deal' in step) this.deal(step.deal);
     else this.command({ type: 'shuffle', id: this.deckId(step.shuffle) });
-    for (const id of this.topLevel()) if (!before.has(id)) this.used.add(id);
+    for (const id of this.idsOnTable()) if (!before.has(id)) this.used.add(id);
   }
 
   private deal({
@@ -348,7 +348,7 @@ class SetupRunner {
     this.state = { ...this.state, objects: { ...this.state.objects, [id]: next } };
   }
 
-  private topLevel(): Set<string> {
+  private idsOnTable(): Set<string> {
     return new Set(
       Object.values(this.state.objects)
         .filter(onTable)

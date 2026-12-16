@@ -7,6 +7,7 @@ import {
   type TableObject,
   type TableContents,
   type TableState,
+  whereIs,
   withChanges,
 } from '../table/state.js';
 import type { HistoryStep, Listener } from '../engine.js';
@@ -36,9 +37,28 @@ export const HIDDEN_PREFIX = 'hidden-';
 
 /** Whether a piece's identity is hidden from `viewer`. */
 export function isHidden(piece: Piece, viewer: string | undefined): boolean {
-  if (piece.bag) return true;
-  if (piece.hand) return piece.hand !== viewer;
-  return piece.face === 'down';
+  const where = whereIs(piece);
+  switch (where.in) {
+    case 'bag':
+      return true;
+    case 'hand':
+      return where.player !== viewer;
+    case 'stack':
+    case 'table':
+      return piece.face === 'down';
+  }
+}
+
+/** A piece keeps its stand-in while it lies face down where others see it: on the table or in a stack. */
+function keepsStandIn(piece: Piece): boolean {
+  const where = whereIs(piece).in;
+  return piece.face === 'down' && (where === 'table' || where === 'stack');
+}
+
+/** Whether a piece is out of a viewer's sight altogether: in a bag, or in someone else's hand. */
+function outOfSight(piece: Piece, viewer: string | undefined): boolean {
+  const where = whereIs(piece);
+  return where.in === 'bag' || (where.in === 'hand' && where.player !== viewer);
 }
 
 /**
@@ -106,7 +126,7 @@ function viewObject(
     const items = object.items.map(name);
     return withChanges(object, { items, snap: object.snap && renameSnap(object.snap, name) });
   }
-  if (object.bag || (object.hand && object.hand !== viewer)) return undefined;
+  if (outOfSight(object, viewer)) return undefined;
   if (isHidden(object, viewer)) {
     const id = name(object.id);
     return withChanges(object, {
@@ -244,7 +264,7 @@ export class AliasBook implements Aliases {
     const stale: string[] = [];
     for (const id of this.byId.keys()) {
       const piece = state.objects[id];
-      if (piece?.kind !== 'piece' || piece.hand || piece.bag || piece.face === 'up') stale.push(id);
+      if (piece?.kind !== 'piece' || !keepsStandIn(piece)) stale.push(id);
     }
     this.forget(stale);
   }
@@ -287,9 +307,7 @@ export function fullView(state: TableState): TableView {
  */
 export function withoutOtherHands(state: TableState, viewer: string | undefined): TableView {
   const objects = Object.fromEntries(
-    Object.entries(state.objects).filter(
-      ([, o]) => !(o.kind === 'piece' && (o.bag !== undefined || (o.hand && o.hand !== viewer))),
-    ),
+    Object.entries(state.objects).filter(([, o]) => !(o.kind === 'piece' && outOfSight(o, viewer))),
   );
   return { ...withoutGenerator(state), objects, ...counts(state, (id) => id) };
 }

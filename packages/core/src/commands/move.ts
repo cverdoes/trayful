@@ -47,7 +47,7 @@ export function move(tx: Transaction, options: MoveOptions): void {
     throw new CommandError('Give exactly one of "by" or "to".');
   if (surface !== undefined && (by !== undefined || typeof to === 'string'))
     throw new CommandError('Give "surface" only with a position in "to".');
-  const given = unique(ids).map((id) => tx.topLevel(id));
+  const given = unique(ids).map((id) => tx.inHandOrOnTable(id));
   const locked = given.find((o) => o.locked);
   if (locked) throw new CommandError(`"${locked.id}" is locked.`);
   const player = handTarget(to);

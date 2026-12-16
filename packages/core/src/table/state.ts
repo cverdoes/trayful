@@ -46,12 +46,28 @@ export interface TableState extends TableContents {
   rng: number;
 }
 
+/**
+ * Where a piece is: lying on the table, or held in a stack, a player's hand or a bag.
+ * The file keeps this as three fields, `parent`, `hand` and `bag`, of which a piece
+ * has at most one (`checkIntegrity` refuses a table where one has two); code that asks
+ * where a piece is goes through `whereIs`, so every place is handled by name.
+ */
+export type Whereabouts =
+  | { readonly in: 'table' }
+  | { readonly in: 'stack'; readonly stack: string }
+  | { readonly in: 'hand'; readonly player: string }
+  | { readonly in: 'bag'; readonly bag: string };
+
+export function whereIs(piece: Piece): Whereabouts {
+  if (piece.parent !== undefined) return { in: 'stack', stack: piece.parent };
+  if (piece.hand !== undefined) return { in: 'hand', player: piece.hand };
+  if (piece.bag !== undefined) return { in: 'bag', bag: piece.bag };
+  return { in: 'table' };
+}
+
 /** Whether an object lies directly on the table: not inside a stack, a player's hand or a bag. */
 export function onTable(object: TableObject): boolean {
-  return !(
-    object.kind === 'piece' &&
-    (object.parent !== undefined || object.hand !== undefined || object.bag !== undefined)
-  );
+  return object.kind === 'stack' || whereIs(object).in === 'table';
 }
 
 /** How many pieces each bag holds, by the bag's `owner/target`. */
