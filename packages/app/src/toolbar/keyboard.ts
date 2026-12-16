@@ -148,7 +148,18 @@ function perform(shortcut: Shortcut): boolean {
       if (!state.playtest || !state.me?.player) return false;
       void addNote();
       return true;
-    default: {
+    case 'decrement':
+    case 'draw':
+    case 'flip':
+    case 'increment':
+    case 'layout':
+    case 'lock':
+    case 'look':
+    case 'roll':
+    case 'rotateLeft':
+    case 'rotateRight':
+    case 'shuffle': {
+      // What happens to the selected pieces, as the piece bar would do it.
       const action = actionFor(keyActions(), shortcut);
       action?.();
       return action !== undefined;

@@ -32,6 +32,11 @@ export default tseslint.config(
         { allowNumber: true, allowBoolean: true },
       ],
       '@typescript-eslint/no-confusing-void-expression': 'off',
+      // A switch over a union names every member, so adding one is a decision at each switch.
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: false },
+      ],
       'sonarjs/no-nested-template-literals': 'off',
       // Security hotspots meant for human review, not build failures. Seeded RNG and
       // loopback addresses are deliberate here.
