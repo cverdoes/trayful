@@ -15,7 +15,7 @@ type Face = 'up' | 'down';
 
 /** Puts objects on top of a piece or stack, in the order given (last ends on top). */
 export function stack(tx: Transaction, ids: string[], ontoId: string): void {
-  const sources = unique(ids).map((id) => tx.topLevel(id));
+  const sources = unique(ids).map((id) => tx.inHandOrOnTable(id));
   if (sources.some((s) => s.id === ontoId))
     throw new CommandError('Cannot stack an object onto itself.');
   const onto = tx.onTable(ontoId);
@@ -91,7 +91,7 @@ export function draw(tx: Transaction, options: DrawOptions): void {
     drawFromBag(tx, { ...options, count });
     return;
   }
-  const source = tx.stackObject(from);
+  const source = tx.stack(from);
   if (count > source.items.length) {
     throw new CommandError(`"${from}" holds ${source.items.length} pieces; cannot draw ${count}.`);
   }
@@ -102,7 +102,7 @@ export function draw(tx: Transaction, options: DrawOptions): void {
     : source.items.slice(source.items.length - count).reverse();
   const place = tx.place(
     to,
-    drawn.map((id) => tx.stackItem(id)),
+    drawn.map((id) => tx.pieceInStack(id)),
     surface,
   );
   takeOff(tx, source, [{ ids: drawn, place }], face);
@@ -147,7 +147,7 @@ export function deal(
   }: { from: string; to: Target | Target[]; count?: number; face?: Face; surface?: string },
 ): void {
   requireCount(count);
-  const source = tx.stackObject(from);
+  const source = tx.stack(from);
   const targets = targetList(to);
   if (targets.length === 0) throw new CommandError('Give at least one place to deal to.');
   const cards = tx.piecesOf(source);
@@ -181,7 +181,7 @@ export function take(
   const piece = tx.get(id);
   if (piece.kind !== 'piece') throw new CommandError(`"${id}" is a stack; use draw or move.`);
   if (!piece.parent) throw new CommandError(`"${id}" is not in a stack; use move.`);
-  const source = tx.stackObject(piece.parent);
+  const source = tx.stack(piece.parent);
   const place = tx.place(to, [piece], surface);
   takeOff(tx, source, [{ ids: [id], place }], face);
 }
@@ -189,7 +189,7 @@ export function take(
 export function layout(tx: Transaction, id: string, layout: StackLayout): void {
   if (!['pile', 'fan', 'spread'].includes(layout))
     throw new CommandError('"layout" must be pile, fan or spread.');
-  const stack = tx.stackObject(id);
+  const stack = tx.stack(id);
   tx.update(stack, { layout: layout === 'pile' ? undefined : layout });
 }
 
@@ -210,7 +210,7 @@ export function order(tx: Transaction, id: string, items: unknown): void {
     items.forEach((piece, z) => tx.update(tx.get(piece), { z }));
     return;
   }
-  const stack = tx.stackObject(id);
+  const stack = tx.stack(id);
   requireSame(id, stack.items, items, 'from bottom to top');
   tx.update(stack, { items: [...items] });
 }
@@ -235,7 +235,7 @@ function requireSame(
 }
 
 export function shuffle(tx: Transaction, id: string): void {
-  const stack = tx.stackObject(id);
+  const stack = tx.stack(id);
   const items = tx.random((rng) => shuffled(stack.items, rng));
   tx.update(stack, { items });
 }
@@ -268,7 +268,7 @@ function land(tx: Transaction, rot: number, piles: Pile[], face?: Face): void {
     if (place.hand === undefined) {
       layDown(tx, ids, { ...place, rot: place.rot ?? rot }, face);
     } else {
-      const pieces = ids.map((id) => tx.update(tx.stackItem(id), { parent: undefined }));
+      const pieces = ids.map((id) => tx.update(tx.pieceInStack(id), { parent: undefined }));
       tx.toHand(pieces, place.hand);
     }
   }
@@ -284,7 +284,7 @@ function layDown(
   const { pos, rot, snap, surface } = place;
   let z = tx.topZ();
   for (const id of ids) {
-    const piece = tx.stackItem(id);
+    const piece = tx.pieceInStack(id);
     tx.update(piece, {
       parent: undefined,
       pos,
@@ -307,7 +307,7 @@ function layDown(
       surface,
     };
     tx.add(stack);
-    for (const id of ids) tx.update(tx.stackItem(id), { parent: stack.id, z: 0 });
+    for (const id of ids) tx.update(tx.pieceInStack(id), { parent: stack.id, z: 0 });
   }
 }
 
@@ -320,7 +320,7 @@ function setStackItems(tx: Transaction, stack: Stack, items: string[]): void {
   tx.remove(stack.id);
   const last = items[0];
   if (last) {
-    tx.update(tx.stackItem(last), {
+    tx.update(tx.pieceInStack(last), {
       parent: undefined,
       pos: stack.pos,
       rot: stack.rot,

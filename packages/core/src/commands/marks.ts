@@ -93,7 +93,7 @@ function markSpot(tx: Transaction, at: string): { spot: SnapSpot; owner: Piece }
     throw new CommandError(`"${spot.owner}/${spot.target}" is not a stamp or text spot.`);
   if (spots.length > 1 || spot.index === undefined)
     throw new CommandError(`Name one spot, such as "${spot.ref}".`);
-  return { spot, owner: tx.piece(spot.owner) };
+  return { spot, owner: tx.pieceOnTable(spot.owner) };
 }
 
 function textMark(spot: SnapSpot, stamp: unknown, text: unknown): Mark {
