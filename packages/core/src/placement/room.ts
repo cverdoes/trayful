@@ -2,7 +2,7 @@
 import type { Vec2 } from '@trayful/formats/browser';
 import { boundsOf, type Bounds } from '../table/layout.js';
 import { occupants, toLocal, toTable, type SnapSpot } from './snap.js';
-import type { Catalog, TableState } from '../table/state.js';
+import type { Catalog, TableContents } from '../table/state.js';
 import { objectsOn } from '../table/surfaces.js';
 
 /** Space kept between things placed side by side in an area, in millimetres. */
@@ -21,7 +21,7 @@ export interface Newcomer {
  * own size laid out from the middle. The middle again when the area is full.
  */
 export function roomIn(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   area: SnapSpot,
   { size, ignore }: Newcomer,
@@ -85,7 +85,7 @@ const SURFACE_GAP = 10;
  * the surface's origin when nothing does, else just below everything, at the left.
  */
 export function roomOn(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   surface: string,
   { size, ignore }: Newcomer,

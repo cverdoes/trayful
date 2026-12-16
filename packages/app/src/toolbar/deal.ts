@@ -3,7 +3,7 @@ import {
   surfacesOf,
   type Command,
   type PlayerInfo,
-  type TableState,
+  type TableContents,
 } from '@trayful/core';
 import { fill } from '../ui/dialogs';
 
@@ -22,7 +22,7 @@ const MOST_EACH = 20;
  * now but engines, starting left of the dealer.
  */
 export function dealHands(
-  table: Pick<TableState, 'surfaces'>,
+  table: Pick<TableContents, 'surfaces'>,
   players: readonly PlayerInfo[],
   dealer: string | undefined,
 ): DealHand[] {
@@ -47,7 +47,7 @@ const handOf = (player: PlayerInfo): DealHand => ({
  * or too few cards.
  */
 export function dealAction(
-  table: TableState,
+  table: TableContents,
   selection: string[],
   hands: DealHand[],
   command: (command: Command) => void,

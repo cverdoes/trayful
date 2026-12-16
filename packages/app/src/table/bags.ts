@@ -1,5 +1,5 @@
 // Bags on the table: what they hold, as far as anyone may know, and drawing out of them.
-import { allSpots, surfaceOf, type Command, type SnapSpot, type TableState } from '@trayful/core';
+import { allSpots, surfaceOf, type Command, type SnapSpot, type TableContents } from '@trayful/core';
 import { landing } from './drops';
 import type { Types } from '../render/geometry';
 
@@ -16,7 +16,7 @@ export interface Bag {
  * only how many there are.
  */
 export function bagsOn(
-  table: TableState & { bags?: Record<string, number> },
+  table: TableContents & { bags?: Record<string, number> },
   types: Types,
   surface?: string,
 ): Bag[] {
@@ -46,7 +46,7 @@ export function drawFromBag(bag: Bag, player: string | undefined): Command | und
 
 /** Drawing from the bag on the one selected piece, when that bag holds anything. */
 export function selectedBagDraw(
-  table: TableState & { bags?: Record<string, number> },
+  table: TableContents & { bags?: Record<string, number> },
   types: Types,
   selection: string[],
   player: string | undefined,

@@ -12,6 +12,7 @@ import {
   type Piece,
   type ServerMessage,
   type TableState,
+  type TableView,
 } from '@trayful/core';
 import fc from 'fast-check';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -73,7 +74,7 @@ interface Twin {
   aliases: Map<string, Aliases>;
   heard: Map<string, ServerMessage[]>;
   /** The last table each player was shown, in stable names. */
-  shown: Map<string, TableState>;
+  shown: Map<string, TableView>;
 }
 
 async function openTwin(at: Scratch, name: string, game: { seed: number; setup: boolean }) {

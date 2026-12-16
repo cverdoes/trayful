@@ -1,4 +1,4 @@
-import { allSpots, onTable, surfaceOf, type PlayerPrompt, type TableState } from '@trayful/core';
+import { allSpots, onTable, surfaceOf, type PlayerPrompt, type TableContents } from '@trayful/core';
 import type { CSSProperties } from 'react';
 import type { Types } from '../render/geometry';
 
@@ -11,7 +11,7 @@ const ROOM_ABOVE = 240;
 
 /** What of the page a bubble needs to find its place. */
 interface InView {
-  table?: TableState;
+  table?: TableContents;
   view?: { types: Types };
   /** Where a point on a surface is on the page, or nothing when its tile is not shown. */
   pageOf: (surface: string, point: readonly [number, number]) => [number, number] | undefined;

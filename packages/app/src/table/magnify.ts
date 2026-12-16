@@ -5,7 +5,7 @@ import {
   type Bounds,
   type Piece,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from '@trayful/core';
 import type { Types } from '../render/geometry';
 import { useStore } from '../store';
@@ -48,7 +48,7 @@ export function closeMagnifier(): void {
  * the player may see, so face-down cards show their backs and other players' hands
  * are not there at all. Cards in the player's own hand show their faces, as in the hand.
  */
-export function magnifiedPiece(table: TableState, id: string): Piece | undefined {
+export function magnifiedPiece(table: TableContents, id: string): Piece | undefined {
   const piece = table.objects[id];
   if (piece?.kind !== 'piece') return undefined;
   return { ...piece, pos: [0, 0], rot: 0, face: piece.hand ? 'up' : piece.face };
@@ -69,7 +69,7 @@ export interface MagnifiedScene {
  * so riders show as they do there.
  */
 export function magnifiedScene(
-  table: TableState,
+  table: TableContents,
   types: Types,
   id: string,
 ): MagnifiedScene | undefined {

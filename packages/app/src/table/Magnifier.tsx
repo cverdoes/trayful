@@ -1,4 +1,4 @@
-import { stackOffsets, type TableObject, type TableState } from '@trayful/core';
+import { stackOffsets, type TableObject, type TableContents } from '@trayful/core';
 import type { Assets } from '@trayful/formats/browser';
 import { useEffect } from 'react';
 import { Group, Layer, Stage } from 'react-konva';
@@ -62,7 +62,7 @@ function Rider({
   table,
   types,
   assets,
-}: Readonly<{ object: TableObject; table: TableState; types: Types; assets: Assets }>) {
+}: Readonly<{ object: TableObject; table: TableContents; types: Types; assets: Assets }>) {
   const top = facePiece(table, object);
   const topType = top && types[top.type];
   if (!top || !topType) return null;

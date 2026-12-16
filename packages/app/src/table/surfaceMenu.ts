@@ -1,12 +1,12 @@
 // What a viewer can change about the table's surfaces from the chip row.
-import { CENTRE, surfacesOf, type Command, type TableState } from '@trayful/core';
+import { CENTRE, surfacesOf, type Command, type TableContents } from '@trayful/core';
 import type { Surface } from '@trayful/formats/browser';
 import type { MenuItem } from '../ui/Menu';
 import type { Confirmation, Question } from '../ui/dialogs';
 
 /** What a menu on the chip row needs: the table, who is looking, and how to act. */
 export interface MenuContext {
-  table: Pick<TableState, 'surfaces'>;
+  table: Pick<TableContents, 'surfaces'>;
   /** The viewer's player id, when they have joined. */
   player?: string;
   command: (command: Command) => void;
@@ -18,7 +18,7 @@ export interface MenuContext {
 }
 
 /** A surface id made from a name, not yet taken on the table: "Red player" gives `red-player`. */
-export function surfaceId(name: string, table: Pick<TableState, 'surfaces'>): string {
+export function surfaceId(name: string, table: Pick<TableContents, 'surfaces'>): string {
   const words = name
     .toLowerCase()
     .split(/[^a-z0-9]+/)

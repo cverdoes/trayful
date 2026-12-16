@@ -103,7 +103,8 @@ describe('viewFor', () => {
     expect(alice.objects[own[0]!.id]).toMatchObject({ hand: 'alice', data: own[0]!.data });
     for (const card of bobs) expect(alice.objects[card.id]).toBeUndefined();
     expect(alice.hands).toEqual({ alice: 2, bob: 2 });
-    expect(alice.rng).toBe(0);
+    expect(alice).not.toHaveProperty('rng');
+    expect(alice).not.toHaveProperty('seed');
 
     // The deck's cards are face down: stand-in ids, no data.
     const deck = alice.objects[DECK] as Stack;
@@ -158,7 +159,8 @@ describe('viewFor', () => {
     const view = fullView(state);
     expect(view.objects[handOf(state, 'bob')[0]!.id]).toBeDefined();
     expect(view.hands).toEqual({ alice: 1, bob: 1 });
-    expect(view.rng).toBe(0);
+    expect(view).not.toHaveProperty('rng');
+    expect(view).not.toHaveProperty('seed');
   });
 
   it('gives shuffled cards new stand-ins', () => {
