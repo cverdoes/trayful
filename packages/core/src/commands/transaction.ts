@@ -78,16 +78,12 @@ export class Transaction {
         this.update(object, { snap: undefined });
     }
     this.settleSurfaces();
-    const next: TableState = {
-      ...this.state,
+    return withChanges(this.state, {
       rng: this.rng,
-      surfaces: this.surfaceList,
+      surfaces: this.surfaceList?.length ? this.surfaceList : undefined,
       turn: this.turn,
       objects: this.objects,
-    };
-    if (!next.surfaces?.length) delete next.surfaces;
-    if (!next.turn) delete next.turn;
-    return next;
+    });
   }
 
   /**

@@ -58,3 +58,11 @@ export function boundsOf(state: TableContents, catalog: Catalog, objects: TableO
   }
   return { x0, y0, x1, y1 };
 }
+
+/**
+ * A length in millimetres to a tenth of a millimetre: how positions are kept, so
+ * things that have settled stay put and files and descriptions stay readable.
+ */
+export function toTenth(n: number): number {
+  return Math.round(n * 10) / 10;
+}

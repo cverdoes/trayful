@@ -4,7 +4,9 @@ import {
   type SetupStep,
   type SetupSurface,
   type Vec2,
+  type FaceSide,
 } from '@trayful/formats/browser';
+import { toTenth } from './table/layout.js';
 import { CENTRE, surfacesOf } from './table/surfaces.js';
 import {
   itemsOf,
@@ -100,7 +102,7 @@ function where(object: TableObject): {
   rot?: number;
 } {
   if (object.snap) return { at: object.snap };
-  const at: Vec2 = [round(object.pos[0]), round(object.pos[1])];
+  const at: Vec2 = [toTenth(object.pos[0]), toTenth(object.pos[1])];
   return {
     at,
     ...(object.surface && object.surface !== CENTRE ? { surface: object.surface } : {}),
@@ -108,9 +110,7 @@ function where(object: TableObject): {
   };
 }
 
-function topFace(state: TableContents, stack: TableObject & { kind: 'stack' }): 'up' | 'down' {
+function topFace(state: TableContents, stack: TableObject & { kind: 'stack' }): FaceSide {
   const top = state.objects[stack.items.at(-1) ?? ''];
   return top?.kind === 'piece' ? top.face : 'down';
 }
-
-const round = (n: number) => Math.round(n * 10) / 10;

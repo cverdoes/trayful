@@ -137,6 +137,7 @@ export const FaceSide = z.enum(['up', 'down']);
 
 export type Vec2 = z.infer<typeof Vec2>;
 export type Size = z.infer<typeof Size>;
+export type FaceSide = z.infer<typeof FaceSide>;
 export type Scalar = z.infer<typeof Scalar>;
 
 /** A surface's colour, for its tile frame and chip. */

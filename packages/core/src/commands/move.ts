@@ -1,4 +1,4 @@
-import { holdsMany, sidesOf, type Vec2 } from '@trayful/formats/browser';
+import { holdsMany, sidesOf, type FaceSide, type Vec2 } from '@trayful/formats/browser';
 import { boundsOf } from '../table/layout.js';
 import { roomIn, roomOn } from '../placement/room.js';
 import { rowEnd, type AreaSpot } from '../placement/snap.js';
@@ -192,7 +192,7 @@ function areaOffset(tx: Transaction, area: AreaSpot, group: Group): Vec2 {
 function playFromHand(
   tx: Transaction,
   pieces: Piece[],
-  { to, face, surface }: { to: Target; face: 'up' | 'down'; surface?: string },
+  { to, face, surface }: { to: Target; face: FaceSide; surface?: string },
 ): void {
   const place = tx.place(to, pieces, surface);
   if (place.hand !== undefined) {

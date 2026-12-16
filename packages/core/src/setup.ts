@@ -10,6 +10,7 @@ import {
   type PlanOptions,
   type Problem,
   type SetupSurface,
+  type FaceSide,
 } from '@trayful/formats/browser';
 import type { ResolvedProject } from '@trayful/formats';
 import {
@@ -398,7 +399,7 @@ class SetupRunner {
     return found.map((o) => o.id);
   }
 
-  private setFace(object: TableObject, face: 'up' | 'down'): void {
+  private setFace(object: TableObject, face: FaceSide): void {
     for (const piece of piecesOf(this.state, object)) {
       if (piece.face === face) continue;
       const type = this.catalog[piece.type];
@@ -449,9 +450,7 @@ function tidyLeftovers(
   const origin: [number, number] = box ? [box.x0, box.y1 + MARGIN] : [0, 0];
   const width = box ? Math.max(BOX_WIDTH, box.x1 - box.x0) : BOX_WIDTH;
   for (const [id, pos] of groupedRows(byKit(sized, kitsOf(project)), origin, width)) {
-    const next = { ...objects[id]!, pos };
-    delete next.snap;
-    objects[id] = next;
+    objects[id] = withChanges(objects[id]!, { pos, snap: undefined });
   }
   return tidied;
 }
