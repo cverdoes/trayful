@@ -67,7 +67,7 @@ Each entry is a short decision record: what was decided, why, what it costs, and
 
 **Cost.** Anything that needs time or files lives in the server and passes values in.
 
-**Where.** [[core/table/rng.ts]], `.dependency-cruiser.cjs` (core may not use Node built-ins).
+**Where.** [[core/table/rng.ts]], `.dependency-cruiser.cjs` (core may not use Node built-ins), `eslint.config.js` (no `Math.random`, `Date` or `performance` in core). The server picks a new table's seed.
 
 ## 7. The server holds the table, and each player sees their own view
 
