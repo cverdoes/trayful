@@ -32,6 +32,7 @@ import { handTarget, surfaceTarget } from './table/refs.js';
 import { CENTRE, surfaceOf, surfacesOf } from './table/surfaces.js';
 import {
   onTable,
+  piecesOf,
   withChanges,
   type Catalog,
   type Piece,
@@ -398,15 +399,13 @@ class SetupRunner {
   }
 
   private setFace(object: TableObject, face: 'up' | 'down'): void {
-    const pieces = object.kind === 'stack' ? object.items : [object.id];
-    for (const id of pieces) {
-      const piece = this.state.objects[id] as Piece;
+    for (const piece of piecesOf(this.state, object)) {
       if (piece.face === face) continue;
       const type = this.catalog[piece.type];
       if (!type || sidesOf(type) !== 2) {
         throw new SetupError(`"${piece.id}" has only one side.`);
       }
-      this.edit(id, { face });
+      this.edit(piece.id, { face });
     }
   }
 }

@@ -66,6 +66,30 @@ export function whereIs(piece: Piece): Whereabouts {
   return { in: 'table' };
 }
 
+/** The piece with this id, or undefined when there is none or it is a stack. */
+export function pieceAt(state: Pick<TableContents, 'objects'>, id: string): Piece | undefined {
+  const object = state.objects[id];
+  return object?.kind === 'piece' ? object : undefined;
+}
+
+/**
+ * The pieces a stack holds, bottom to top. A stack lists only pieces, and
+ * `checkIntegrity` holds every table to that, so a stack that lists anything else is
+ * a bug in Trayful, not in the table, and throws.
+ */
+export function itemsOf(state: Pick<TableContents, 'objects'>, stack: Stack): Piece[] {
+  return stack.items.map((id) => {
+    const piece = pieceAt(state, id);
+    if (!piece) throw new Error(`Stack "${stack.id}" lists "${id}", which is not a piece.`);
+    return piece;
+  });
+}
+
+/** The pieces an object is made of: itself, or a stack's pieces from the bottom up. */
+export function piecesOf(state: Pick<TableContents, 'objects'>, object: TableObject): Piece[] {
+  return object.kind === 'stack' ? itemsOf(state, object) : [object];
+}
+
 /** Whether an object lies directly on the table: not inside a stack, a player's hand or a bag. */
 export function onTable(object: TableObject): boolean {
   return object.kind === 'stack' || whereIs(object).in === 'table';
