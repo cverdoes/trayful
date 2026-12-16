@@ -40,7 +40,7 @@ export default defineConfig({
         'packages/server/src/**': { statements: 92, branches: 84, functions: 94, lines: 94 },
         'packages/owner/src/**': { statements: 90, branches: 79, functions: 96, lines: 94 },
         'packages/cli/src/**': { statements: 92, branches: 88, functions: 87, lines: 94 },
-        'packages/engine-client/src/**': { statements: 92, branches: 88, functions: 91, lines: 95 },
+        'packages/engine-client/src/**': { statements: 93, branches: 88, functions: 91, lines: 96 },
         'packages/app/src/**': { statements: 82, branches: 80, functions: 82, lines: 83 },
       },
     },
