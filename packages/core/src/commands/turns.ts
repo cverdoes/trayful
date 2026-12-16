@@ -1,5 +1,5 @@
 // Commands that keep turns: pass the turn on, say whose it is, or stop keeping them.
-import { Slug } from '@trayful/formats/browser';
+import { isPlayerId } from '../table/refs.js';
 import { turnAfter, turnOrder, type TableTurn } from '../table/turns.js';
 import { CommandError, type Transaction } from './transaction.js';
 
@@ -57,7 +57,7 @@ function checkTurn({ player, everyone, round, order = [] }: TurnFields): void {
   if (order.length > MAX_ORDER)
     throw new CommandError(`A turn order lists at most ${MAX_ORDER} players.`);
   for (const id of player === undefined ? order : [player, ...order])
-    if (!Slug.safeParse(id).success) throw new CommandError(`"${id}" does not name a player.`);
+    if (!isPlayerId(id)) throw new CommandError(`"${id}" does not name a player.`);
   if (round !== undefined && !(Number.isInteger(round) && round > 0))
     throw new CommandError('A round is a whole number from 1.');
 }

@@ -8,9 +8,10 @@ import { settle } from './settle.js';
 import { addSurface, editSurface, removeSurface, sit } from './surfaces.js';
 import { endTurn, setTurn, stopTurns } from './turns.js';
 import type { Catalog, TableState } from '../table/state.js';
-import { CommandError, Transaction, unique, type Target } from './transaction.js';
+import type { Target } from '../table/refs.js';
+import { CommandError, Transaction, unique } from './transaction.js';
 
-export { CommandError, type Target };
+export { CommandError };
 
 /**
  * Every change to a table is one of these commands. The UI and the MCP server

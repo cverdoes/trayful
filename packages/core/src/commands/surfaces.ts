@@ -2,6 +2,7 @@ import { seatHand, Slug, SurfaceColor, type Surface, type Vec2 } from '@trayful/
 import { boundsOf } from '../table/layout.js';
 import { roomOn } from '../placement/room.js';
 import { ridersOf } from '../placement/snap.js';
+import { isPlayerId } from '../table/refs.js';
 import { handOf } from '../table/state.js';
 import { CENTRE, objectsOn, surfacesOf } from '../table/surfaces.js';
 import { CommandError, type Transaction } from './transaction.js';
@@ -84,7 +85,7 @@ export function removeSurface(tx: Transaction, id: string, to: string | undefine
 export function sit(tx: Transaction, id: string, player: string | undefined): void {
   const seat = find(tx, id);
   if (!seat.seat) throw new CommandError(`"${id}" is not a seat.`);
-  if (player !== undefined && !Slug.safeParse(player).success)
+  if (player !== undefined && !isPlayerId(player))
     throw new CommandError(`"${player}" does not name a player.`);
   if (player !== undefined && seat.player !== undefined && seat.player !== player)
     throw new CommandError(`"${seat.player}" already sits at "${id}".`);

@@ -10,6 +10,7 @@ import {
   whereIs,
   withChanges,
 } from '../table/state.js';
+import { snapOwner, withSnapOwner } from '../table/refs.js';
 import type { HistoryStep, Listener } from '../engine.js';
 
 /**
@@ -147,17 +148,15 @@ function counts(state: TableState, name: (id: string) => string) {
 
 /** A snap reference with its owner under the name the viewer knows it by. */
 function renameSnap(snap: string, name: (id: string) => string): string {
-  const [owner, ...rest] = snap.split('/');
-  return [name(owner!), ...rest].join('/');
+  return withSnapOwner(snap, name(snapOwner(snap)));
 }
 
 /** Swaps stand-in ids in a message from a player back to the real ids, at any depth. */
 export function resolveAliases<T>(value: T, aliases: Aliases): T {
   if (typeof value === 'string') {
     if (!value.includes(HIDDEN_PREFIX)) return value;
-    const [first, ...rest] = value.split('/');
-    const real = aliases.resolve(first!);
-    return (real ? [real, ...rest].join('/') : value) as T;
+    const real = aliases.resolve(snapOwner(value));
+    return (real ? withSnapOwner(value, real) : value) as T;
   }
   if (Array.isArray(value)) return (value as unknown[]).map((v) => resolveAliases(v, aliases)) as T;
   if (value && typeof value === 'object') {

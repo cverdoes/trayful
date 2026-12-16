@@ -13,6 +13,7 @@ import {
   type TableTurn,
   type Vec2,
 } from '@trayful/formats/browser';
+import { snapOwner } from './refs.js';
 
 /**
  * A piece on the table. Read-only: undo finds what a step changed by comparing objects
@@ -94,15 +95,6 @@ export function handCounts(state: TableContents): Record<string, number> {
       counts[object.hand] = (counts[object.hand] ?? 0) + 1;
   }
   return counts;
-}
-
-/** `hand:<player>` names a player's private hand as a target. */
-export const HAND_PREFIX = 'hand:';
-
-export function handTarget(target: unknown): string | undefined {
-  return typeof target === 'string' && target.startsWith(HAND_PREFIX)
-    ? target.slice(HAND_PREFIX.length)
-    : undefined;
 }
 
 /** The components the engine works with, by id. */
@@ -229,7 +221,7 @@ function objectSurfaceProblem(
   surfaces: ReadonlySet<string>,
 ): string | undefined {
   const lying = onTable(object);
-  const host = object.snap && lying ? state.objects[object.snap.split('/')[0]!] : undefined;
+  const host = object.snap && lying ? state.objects[snapOwner(object.snap)] : undefined;
   if (host && (host.surface ?? CENTRE) !== (object.surface ?? CENTRE))
     return `"${object.id}" sits on "${host.id}" but lies on another surface.`;
   if (object.surface === undefined) return undefined;

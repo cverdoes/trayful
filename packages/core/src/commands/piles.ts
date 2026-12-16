@@ -1,15 +1,9 @@
 import { isStackable, stacksWith, type ComponentType } from '@trayful/formats/browser';
 import type { StackLayout } from '../table/layout.js';
 import { shuffled } from '../table/rng.js';
-import { HAND_PREFIX, handOf, type Stack, type TableObject } from '../table/state.js';
-import {
-  CommandError,
-  isVec2,
-  unique,
-  type Place,
-  type Target,
-  type Transaction,
-} from './transaction.js';
+import { handTarget, isVec2, spotParts, type Target } from '../table/refs.js';
+import { handOf, type Stack, type TableObject } from '../table/state.js';
+import { CommandError, unique, type Place, type Transaction } from './transaction.js';
 
 type Face = 'up' | 'down';
 
@@ -86,7 +80,8 @@ interface DrawOptions {
 export function draw(tx: Transaction, options: DrawOptions): void {
   const { from, count = 1, bottom, to, face, surface } = options;
   requireCount(count);
-  if (from.includes('/')) {
+  // A bag is a drop area, named `owner/target`; a stack is named by its id.
+  if (spotParts(from)) {
     if (bottom) throw new CommandError(`"${from}" is a bag; it has no bottom to draw from.`);
     drawFromBag(tx, { ...options, count });
     return;
@@ -199,8 +194,9 @@ export function layout(tx: Transaction, id: string, layout: StackLayout): void {
  * exactly the pieces there, so nothing comes or goes.
  */
 export function order(tx: Transaction, id: string, items: unknown): void {
-  if (id.startsWith(HAND_PREFIX)) {
-    const hand = handOf(tx.current(), id.slice(HAND_PREFIX.length));
+  const player = handTarget(id);
+  if (player !== undefined) {
+    const hand = handOf(tx.current(), player);
     requireSame(
       id,
       hand.map((piece) => piece.id),

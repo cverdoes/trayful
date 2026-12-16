@@ -28,9 +28,9 @@ import { boundsOf, objectSize } from './table/layout.js';
 import { pileId, pileUp } from './table/piles.js';
 import { seedState } from './table/rng.js';
 import { resolveSpots, SnapError } from './placement/snap.js';
-import { CENTRE, surfaceOf, surfacesOf, surfaceTarget } from './table/surfaces.js';
+import { handTarget, surfaceTarget } from './table/refs.js';
+import { CENTRE, surfaceOf, surfacesOf } from './table/surfaces.js';
 import {
-  handTarget,
   onTable,
   withChanges,
   type Catalog,
