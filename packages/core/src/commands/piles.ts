@@ -3,6 +3,7 @@ import type { StackLayout } from '../table/layout.js';
 import { shuffled } from '../table/rng.js';
 import { handTarget, isVec2, spotParts, type Target } from '../table/refs.js';
 import { handOf, type Stack, type TableObject } from '../table/state.js';
+import type { CommandOf } from './command.js';
 import { CommandError, unique, type Place, type Transaction } from './transaction.js';
 
 type Face = 'up' | 'down';
@@ -63,15 +64,7 @@ function asStack(tx: Transaction, object: TableObject): Stack {
 }
 
 /** What to draw, how many, and where they go. */
-interface DrawOptions {
-  from: string;
-  count?: number;
-  /** Off the bottom of the stack instead of its top. */
-  bottom?: boolean;
-  to: Target;
-  face?: Face;
-  surface?: string;
-}
+type DrawOptions = CommandOf<'draw'>;
 
 /**
  * Takes cards off the top of a stack, or its bottom, to a target, or pieces at
@@ -133,13 +126,7 @@ function drawFromBag(
  */
 export function deal(
   tx: Transaction,
-  {
-    from,
-    to,
-    count = 1,
-    face,
-    surface,
-  }: { from: string; to: Target | Target[]; count?: number; face?: Face; surface?: string },
+  { from, to, count = 1, face, surface }: CommandOf<'deal'>,
 ): void {
   requireCount(count);
   const source = tx.stack(from);
@@ -169,10 +156,7 @@ export function deal(
 }
 
 /** Takes one particular piece out of a stack, wherever it is in the pile. */
-export function take(
-  tx: Transaction,
-  { id, to, face, surface }: { id: string; to: Target; face?: Face; surface?: string },
-): void {
+export function take(tx: Transaction, { id, to, face, surface }: CommandOf<'take'>): void {
   const piece = tx.get(id);
   if (piece.kind !== 'piece') throw new CommandError(`"${id}" is a stack; use draw or move.`);
   if (!piece.parent) throw new CommandError(`"${id}" is not in a stack; use move.`);
