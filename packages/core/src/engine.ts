@@ -1,5 +1,11 @@
 import { applyCommand, CommandError, type Command } from './commands/index.js';
-import { removeObject, type Catalog, type TableObject, type TableState } from './table/state.js';
+import {
+  removeObject,
+  withChanges,
+  type Catalog,
+  type TableObject,
+  type TableState,
+} from './table/state.js';
 import { surfacesOf } from './table/surfaces.js';
 
 /** A history step: a command, or a whole-table replacement such as a reset. */
@@ -190,15 +196,11 @@ export class TableEngine {
     const changed = wholeChanged(entry);
     const whole = <K extends Whole>(key: K) =>
       (changed.includes(key) ? entry[to] : this.current)[key];
-    const state: TableState = {
-      ...this.current,
+    return withChanges(this.current, {
       surfaces: whole('surfaces'),
       turn: whole('turn'),
       objects,
-    };
-    if (!state.surfaces) delete state.surfaces;
-    if (!state.turn) delete state.turn;
-    return state;
+    });
   }
 
   private emit(kind: 'apply' | 'undo' | 'redo', command: HistoryStep, player?: string): void {

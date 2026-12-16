@@ -1,5 +1,5 @@
 // The commands that change a table, as data: what the UI, the MCP server and the history log send.
-import type { Vec2 } from '@trayful/formats/browser';
+import type { FaceSide, Vec2 } from '@trayful/formats/browser';
 import type { StackLayout } from '../table/layout.js';
 import type { Target } from '../table/refs.js';
 
@@ -24,7 +24,7 @@ export type Command =
       by?: Vec2;
       to?: Target;
       into?: string;
-      face?: 'up' | 'down';
+      face?: FaceSide;
       surface?: string;
     }
   /**
@@ -50,7 +50,7 @@ export type Command =
       /** Off the bottom of the stack instead of its top. */
       bottom?: boolean;
       to: Target;
-      face?: 'up' | 'down';
+      face?: FaceSide;
       surface?: string;
     }
   /**
@@ -63,11 +63,11 @@ export type Command =
       from: string;
       to: Target | Target[];
       count?: number;
-      face?: 'up' | 'down';
+      face?: FaceSide;
       surface?: string;
     }
   /** Take one particular piece out of a stack, wherever it is in the pile. */
-  | { type: 'take'; id: string; to: Target; face?: 'up' | 'down'; surface?: string }
+  | { type: 'take'; id: string; to: Target; face?: FaceSide; surface?: string }
   /** Change how a stack's pieces lie: in a pile, a fan, or spread out side by side. */
   | { type: 'layout'; id: string; layout: StackLayout }
   | { type: 'shuffle'; id: string }

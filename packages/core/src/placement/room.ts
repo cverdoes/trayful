@@ -1,6 +1,6 @@
 // Where something can go in a free area without covering what already lies there.
 import type { Vec2 } from '@trayful/formats/browser';
-import { boundsOf, type Bounds } from '../table/layout.js';
+import { boundsOf, toTenth, type Bounds } from '../table/layout.js';
 import { occupants, toLocal, toTable, type AreaSpot } from './snap.js';
 import type { Catalog, TableContents } from '../table/state.js';
 import { objectsOn } from '../table/surfaces.js';
@@ -107,5 +107,5 @@ function overlaps(a: Bounds, b: Bounds): boolean {
 
 /** A position to a tenth of a millimetre, so things that have settled stay put. */
 export function roundPos([x, y]: Vec2): Vec2 {
-  return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  return [toTenth(x), toTenth(y)];
 }

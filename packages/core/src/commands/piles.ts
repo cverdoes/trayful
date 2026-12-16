@@ -1,12 +1,15 @@
-import { isStackable, stacksWith, type ComponentType } from '@trayful/formats/browser';
+import {
+  isStackable,
+  stacksWith,
+  type ComponentType,
+  type FaceSide,
+} from '@trayful/formats/browser';
 import type { StackLayout } from '../table/layout.js';
 import { shuffled } from '../table/rng.js';
 import { handTarget, isVec2, spotParts, type Target } from '../table/refs.js';
 import { handOf, type Stack, type TableObject } from '../table/state.js';
 import type { CommandOf } from './command.js';
 import { CommandError, unique, type Place, type Transaction } from './transaction.js';
-
-type Face = 'up' | 'down';
 
 /** Puts objects on top of a piece or stack, in the order given (last ends on top). */
 export function stack(tx: Transaction, ids: string[], ontoId: string): void {
@@ -232,7 +235,7 @@ interface Pile {
 }
 
 /** Takes piles of pieces off a stack and puts them at their places. */
-function takeOff(tx: Transaction, source: Stack, piles: Pile[], face?: Face): void {
+function takeOff(tx: Transaction, source: Stack, piles: Pile[], face?: FaceSide): void {
   land(tx, source.rot, piles, face);
   const gone = new Set(piles.flatMap((p) => p.ids));
   setStackItems(
@@ -243,7 +246,7 @@ function takeOff(tx: Transaction, source: Stack, piles: Pile[], face?: Face): vo
 }
 
 /** Puts piles at their places, turned to `rot` unless the place says otherwise. */
-function land(tx: Transaction, rot: number, piles: Pile[], face?: Face): void {
+function land(tx: Transaction, rot: number, piles: Pile[], face?: FaceSide): void {
   for (const { ids, place } of piles) {
     if (place.hand === undefined) {
       layDown(tx, ids, { ...place, rot: place.rot ?? rot }, face);
@@ -259,7 +262,7 @@ function layDown(
   tx: Transaction,
   ids: string[],
   place: Place & { rot: number },
-  face?: Face,
+  face?: FaceSide,
 ): void {
   const { pos, rot, snap, surface } = place;
   let z = tx.topZ();
