@@ -65,9 +65,8 @@ function loosePiles(
 
 /** A pile lying where its first piece lay, on the same surface. */
 function newPile(id: string, first: Piece, items: string[]): Stack {
-  const stack: Stack = { kind: 'stack', id, pos: first.pos, rot: first.rot, z: first.z, items };
-  if (first.surface !== undefined) stack.surface = first.surface;
-  return stack;
+  const { pos, rot, z, surface } = first;
+  return { kind: 'stack', id, pos, rot, z, items, ...(surface === undefined ? {} : { surface }) };
 }
 
 function withoutSnap(piece: Piece): Piece {

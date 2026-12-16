@@ -139,12 +139,12 @@ describe('server', () => {
     a.send({ type: 'reset', seed: 3 });
     const reset = await a.next();
     expect(
-      reset.type === 'state' && (reset.state.objects[DECK] as { items: string[] }).items,
+      reset.type === 'state' && (reset.state.objects[DECK] as { items: readonly string[] }).items,
     ).toHaveLength(5);
     a.send({ type: 'undo' });
     const undone = await a.next();
     expect(
-      undone.type === 'state' && (undone.state.objects[DECK] as { items: string[] }).items,
+      undone.type === 'state' && (undone.state.objects[DECK] as { items: readonly string[] }).items,
     ).toHaveLength(4);
     a.socket.close();
   });

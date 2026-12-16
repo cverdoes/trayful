@@ -43,10 +43,9 @@ function table(): TableState {
   const objects: Record<string, Piece> = {};
   types.forEach((type, z) => {
     const { id } = type;
-    const piece: Piece = { kind: 'piece', id, type: id, pos: [z * 300, 0], rot: 0, face: 'up', z };
     const value = startValue(type);
-    if (value !== undefined) piece.value = value;
-    objects[id] = piece;
+    const piece: Piece = { kind: 'piece', id, type: id, pos: [z * 300, 0], rot: 0, face: 'up', z };
+    objects[id] = value === undefined ? piece : { ...piece, value };
   });
   return { format: TABLE_FORMAT, table: 't', seed: 1, rng: seedState(1), objects };
 }

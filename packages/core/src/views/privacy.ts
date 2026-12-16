@@ -4,10 +4,10 @@ import {
   type Catalog,
   handCounts,
   type Piece,
-  type Stack,
   type TableObject,
   type TableContents,
   type TableState,
+  withChanges,
 } from '../table/state.js';
 import type { HistoryStep, Listener } from '../engine.js';
 
@@ -103,19 +103,18 @@ function viewObject(
 ): TableObject | undefined {
   // Each branch names the object before its snap, so stand-in ids are handed out in a stable order.
   if (object.kind === 'stack') {
-    const stack: Stack = { ...object, items: object.items.map(name) };
-    if (object.snap) stack.snap = renameSnap(object.snap, name);
-    return stack;
+    const items = object.items.map(name);
+    return withChanges(object, { items, snap: object.snap && renameSnap(object.snap, name) });
   }
   if (object.bag || (object.hand && object.hand !== viewer)) return undefined;
   if (isHidden(object, viewer)) {
-    const hidden: Piece = { ...object, id: name(object.id) };
-    const data = buried.has(object.id) ? undefined : backData(object, catalog);
-    if (data) hidden.data = data;
-    else delete hidden.data;
-    delete hidden.marks;
-    if (object.snap) hidden.snap = renameSnap(object.snap, name);
-    return hidden;
+    const id = name(object.id);
+    return withChanges(object, {
+      id,
+      data: buried.has(object.id) ? undefined : backData(object, catalog),
+      marks: undefined,
+      snap: object.snap && renameSnap(object.snap, name),
+    });
   }
   return object.snap ? { ...object, snap: renameSnap(object.snap, name) } : object;
 }

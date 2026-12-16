@@ -4,7 +4,7 @@ import { BOX_WIDTH, deckStackId, MARGIN, newDeck, newPiece, rows } from './box.j
 import { boundsOf, objectSize } from './layout.js';
 import { pileUp } from './piles.js';
 import { CENTRE, objectsOn } from './surfaces.js';
-import { removeObject, type Piece, type TableObject, type TableState } from './state.js';
+import { removeObject, withChanges, type TableObject, type TableState } from './state.js';
 
 /**
  * Brings a table in line with edited project files: pieces get their component's
@@ -50,10 +50,7 @@ function refreshPieces(objects: Record<string, TableObject>, project: ResolvedPr
     const spec = specs.get(object.id)!;
     const data = Object.keys(spec.data).length ? spec.data : undefined;
     if (spec.type === object.type && JSON.stringify(data) === JSON.stringify(object.data)) continue;
-    const next: Piece = { ...object, type: spec.type };
-    if (data) next.data = data;
-    else delete next.data;
-    objects[object.id] = next;
+    objects[object.id] = withChanges(object, { type: spec.type, data });
     changed = true;
   }
   return changed;

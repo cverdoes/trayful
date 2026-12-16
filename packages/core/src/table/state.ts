@@ -14,8 +14,13 @@ import {
   type Vec2,
 } from '@trayful/formats/browser';
 
-export type Piece = PieceObject;
-export type Stack = StackObject;
+/**
+ * A piece on the table. Read-only: undo finds what a step changed by comparing objects
+ * by identity, so a change is always a new object (see `withChanges`), never an edit.
+ */
+export type Piece = Readonly<PieceObject>;
+/** A stack of pieces, bottom to top; read-only for the same reason as `Piece`. */
+export type Stack = Readonly<Omit<StackObject, 'items'>> & { readonly items: readonly string[] };
 export type TableObject = Piece | Stack;
 
 /**
@@ -28,9 +33,9 @@ export interface TableContents {
   /** The setup the table was made from, or `false` for none; see `TableFile`. */
   setup?: TableSetup | false;
   /** The surfaces besides the Centre, and the Centre when renamed; see `surfacesOf`. */
-  surfaces?: readonly Surface[];
+  surfaces?: readonly Readonly<Surface>[];
   /** Whose turn it is, once someone keeps turns; only a reminder, never a rule. */
-  turn?: TableTurn;
+  turn?: Readonly<TableTurn>;
   objects: Readonly<Record<string, TableObject>>;
 }
 
@@ -106,7 +111,9 @@ export function toTableFile(state: TableState): TableFile {
     ...(state.setup === undefined ? {} : { setup: state.setup }),
     ...(state.surfaces?.length ? { surfaces: [...state.surfaces] } : {}),
     ...(state.turn ? { turn: state.turn } : {}),
-    objects: Object.values(state.objects).sort((a, b) => byCodeUnit(a.id, b.id)),
+    objects: Object.values(state.objects)
+      .sort((a, b) => byCodeUnit(a.id, b.id))
+      .map((o) => (o.kind === 'stack' ? { ...o, items: [...o.items] } : o)),
   };
 }
 

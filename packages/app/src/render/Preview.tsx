@@ -16,7 +16,8 @@ export function previewPiece(
   data: Data | undefined,
   face: 'up' | 'down',
 ): Piece {
-  const piece: Piece = {
+  const value = startValue(type);
+  return {
     kind: 'piece',
     id: 'preview',
     type: type.id,
@@ -24,11 +25,9 @@ export function previewPiece(
     rot: 0,
     face,
     z: 0,
+    ...(data && Object.keys(data).length ? { data } : {}),
+    ...(value === undefined ? {} : { value }),
   };
-  if (data && Object.keys(data).length) piece.data = data;
-  const value = startValue(type);
-  if (value !== undefined) piece.value = value;
-  return piece;
 }
 
 /** Which sides of a type to show: both for two-sided types unless one is asked for. */

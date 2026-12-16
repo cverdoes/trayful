@@ -22,13 +22,19 @@ export function newPiece(
   face: 'up' | 'down',
   parent?: string,
 ): Piece {
-  const piece: Piece = { kind: 'piece', id, type: type.id, data, pos: [0, 0], rot: 0, face, z: 0 };
-  if (Object.keys(data).length === 0) delete piece.data;
-  if (parent) piece.parent = parent;
   const value = startValue(type);
-  if (value !== undefined) piece.value = value;
-  if (sidesOf(type) === 1) piece.face = 'up';
-  return piece;
+  return {
+    kind: 'piece',
+    id,
+    type: type.id,
+    ...(Object.keys(data).length === 0 ? {} : { data }),
+    pos: [0, 0],
+    rot: 0,
+    face: sidesOf(type) === 1 ? 'up' : face,
+    z: 0,
+    ...(parent ? { parent } : {}),
+    ...(value === undefined ? {} : { value }),
+  };
 }
 
 /** The stack id a deck gets on the table. */

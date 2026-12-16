@@ -53,7 +53,7 @@ export interface Stack {
   pos: Vec2;
   rot: number;
   z: number;
-  items: string[];
+  readonly items: readonly string[];
   locked?: boolean;
   /** The surface it lies on; none for the Centre. */
   surface?: string;
