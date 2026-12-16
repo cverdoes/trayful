@@ -49,10 +49,10 @@ describe('createTable', () => {
   });
 
   it('names the known setups when asked for an unknown one', () => {
-    expect(() => createTable(project, { name: 'test', setup: 'solo' })).toThrow(
+    expect(() => createTable(project, { name: 'test', seed: 42, setup: 'solo' })).toThrow(
       'Unknown setup "solo". Known setups: 2-player-farms, 2-player.',
     );
-    expect(() => createTable({ ...project, setups: {} }, { name: 'test', setup: 'solo' })).toThrow(
+    expect(() => createTable({ ...project, setups: {} }, { name: 'test', seed: 42, setup: 'solo' })).toThrow(
       'The project has no setups.',
     );
   });
@@ -68,8 +68,8 @@ describe('the setup a table remembers', () => {
     expect(createTable(project, { name: 'test', seed: 1 }).setup).toEqual({ name: '2-player' });
     const rows = createTable(project, { name: 'test', seed: 1, setup: false });
     expect(setupToRepeat(rows, setups)).toEqual({ setup: false });
-    expect(startOver(farms, project).surfaces?.map((s) => s.id)).toEqual(['red', 'green']);
-    expect(startOver(farms, project, { setup: false }).setup).toBe(false);
+    expect(startOver(farms, project, { seed: 42 }).surfaces?.map((s) => s.id)).toEqual(['red', 'green']);
+    expect(startOver(farms, project, { seed: 42, setup: false }).setup).toBe(false);
   });
 
   it("falls back to the manifest's when the table does not say, or its setup is gone", () => {
@@ -79,6 +79,7 @@ describe('the setup a table remembers', () => {
       { ...project, manifest: { ...project.manifest, setup: undefined } },
       {
         name: 'test',
+        seed: 42,
       },
     );
     expect(plain.setup).toBeUndefined();
@@ -361,12 +362,12 @@ describe('setups for a number of players', () => {
   it('starts over for as many players, keeping players in the seats they took', () => {
     const one = make();
     const seated = { ...one, surfaces: one.surfaces!.map((s) => ({ ...s, player: 'ann' })) };
-    expect(startOver(seated, withCounted()).setup).toEqual({ name: 'counted', players: 1 });
-    const two = startOver(seated, withCounted(), { players: 2 });
+    expect(startOver(seated, withCounted(), { seed: 42 }).setup).toEqual({ name: 'counted', players: 1 });
+    const two = startOver(seated, withCounted(), { seed: 42, players: 2 });
     expect(surfacesOf(two).find((s) => s.id === 'red')?.player).toBe('ann');
 
     const atGreen = { ...two, surfaces: [{ ...two.surfaces![1]!, player: 'bo' }] };
-    expect(seatIds(startOver(atGreen, withCounted(), { players: 1 }))).toEqual([CENTRE, 'green']);
+    expect(seatIds(startOver(atGreen, withCounted(), { seed: 42, players: 1 }))).toEqual([CENTRE, 'green']);
   });
 });
 
@@ -410,7 +411,7 @@ describe('dealing into the hands of seats', () => {
   it('deals straight into the hands of players who sit there when the table starts over', () => {
     const table = make();
     const seated = { ...table, surfaces: table.surfaces!.map((s) => ({ ...s, player: 'ann' })) };
-    const again = startOver(seated, withDealt());
+    const again = startOver(seated, withDealt(), { seed: 42 });
     expect(held(again, 'ann')).toHaveLength(4);
     expect(checkIntegrity(again)).toEqual([]);
   });
@@ -418,7 +419,7 @@ describe('dealing into the hands of seats', () => {
   it('refuses to deal into a hand outside a step for each seat', () => {
     const lone = { ...dealt, steps: [{ deal: { from: 'actions', to: 'hand', count: 2 } }] };
     expect(() =>
-      createTable({ ...project, setups: { lone } }, { name: 'test', setup: 'lone' }),
+      createTable({ ...project, setups: { lone } }, { name: 'test', seed: 42, setup: 'lone' }),
     ).toThrow('step 1: "to: hand" deals into the hands of the seats in play');
   });
 });

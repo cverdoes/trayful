@@ -48,6 +48,29 @@ export default tseslint.config(
     },
   },
   {
+    // The core is pure and deterministic (decision 6): randomness comes from the seeded
+    // generator stored in the table, and times are passed in by the server.
+    files: ['packages/core/src/**'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'The core is deterministic: draw from the seeded generator in table/rng.ts.',
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'Date', message: 'The core reads no clock: have the server pass the time in.' },
+        {
+          name: 'performance',
+          message: 'The core reads no clock: have the server pass the time in.',
+        },
+      ],
+    },
+  },
+  {
     files: ['packages/*/test/**', 'scripts/test/**', 'examples/*/test/**', 'e2e/**'],
     rules: {
       'max-lines': 'off',

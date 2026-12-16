@@ -6,6 +6,7 @@ import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { createTable, describeTable, setupSummaries } from '@trayful/core';
 import { rangeText, type ResolvedProject } from '@trayful/formats';
 import { z } from 'zod';
+import { newSeed } from '../play/tableFiles.js';
 import { SetupsInTheWay } from '../projects/authoring.js';
 import { fileText, saveFileText } from '../projects/projectFiles.js';
 import { createSetup } from '../projects/savedSetups.js';
@@ -129,7 +130,12 @@ function registerPreviewTool(server: McpServer, ctx: ToolContext): void {
       try {
         const resolved = workspace.project(project ?? session().projectId);
         setupFile(resolved, setup);
-        const table = createTable(resolved, { name: 'preview', setup, players, seed });
+        const table = createTable(resolved, {
+          name: 'preview',
+          setup,
+          players,
+          seed: seed ?? newSeed(),
+        });
         const counted = table.setup ? table.setup.players : undefined;
         const heading = `Setup "${setup}"${counted === undefined ? '' : ` for ${count(counted, 'player')}`}, laid out on a table made only to look at:`;
         return text(

@@ -41,7 +41,11 @@ import {
 
 export interface CreateTableOptions {
   name: string;
-  seed?: number;
+  /**
+   * Starts the table's random generator. Core never picks one itself (it is
+   * deterministic), so whoever makes the table passes a fresh one in.
+   */
+  seed: number;
   /**
    * Setup to start from, by name. Default: the manifest's `setup`. `false` starts
    * with everything laid out in rows, straight out of the box.
@@ -53,8 +57,13 @@ export interface CreateTableOptions {
   taken?: ReadonlySet<string>;
 }
 
-/** How to make a table, besides its name: what Start over and a new table may be asked for. */
-export type NewTableOptions = Omit<CreateTableOptions, 'name' | 'taken'>;
+/**
+ * How to make a table, besides its name: what Start over and a new table may be asked
+ * for. Without a seed, the server picks a fresh one.
+ */
+export type NewTableOptions = Omit<CreateTableOptions, 'name' | 'taken' | 'seed'> & {
+  seed?: number;
+};
 
 export class SetupError extends Error {}
 
@@ -65,7 +74,7 @@ export class SetupError extends Error {}
  * arranges it. Components the setup does not use wait below it.
  */
 export function createTable(project: ResolvedProject, options: CreateTableOptions): TableState {
-  const seed = options.seed ?? Math.floor(Math.random() * 2 ** 31);
+  const { seed } = options;
   const name = options.setup === undefined ? project.manifest.setup : options.setup || undefined;
   if (name === undefined) {
     const state = outOfTheBox(project, options.name, seed, { pile: true });
@@ -93,7 +102,7 @@ export function createTable(project: ResolvedProject, options: CreateTableOption
 export function startOver(
   before: TableState,
   project: ResolvedProject,
-  { seed, setup, players }: NewTableOptions = {},
+  { seed, setup, players }: NewTableOptions & { seed: number },
 ): TableState {
   const again =
     setup === undefined ? setupToRepeat(before, Object.keys(project.setups)) : { setup };
