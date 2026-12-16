@@ -60,9 +60,9 @@ function asStack(tx: Transaction, object: TableObject): Stack {
     rot: object.rot,
     z: object.z,
     items: [object.id],
+    ...(object.snap ? { snap: object.snap } : {}),
+    ...(object.surface ? { surface: object.surface } : {}),
   };
-  if (object.snap) stack.snap = object.snap;
-  if (object.surface) stack.surface = object.surface;
   tx.add(stack);
   tx.update(object, { parent: stack.id, snap: undefined });
   return stack;
@@ -296,9 +296,16 @@ function layDown(
     });
   }
   if (ids.length > 1) {
-    const stack: Stack = { kind: 'stack', id: tx.newStackId(), pos, rot, z, items: ids };
-    if (snap) stack.snap = snap;
-    stack.surface = surface;
+    const stack: Stack = {
+      kind: 'stack',
+      id: tx.newStackId(),
+      pos,
+      rot,
+      z,
+      items: ids,
+      ...(snap ? { snap } : {}),
+      surface,
+    };
     tx.add(stack);
     for (const id of ids) tx.update(tx.stackItem(id), { parent: stack.id, z: 0 });
   }

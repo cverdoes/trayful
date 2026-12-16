@@ -65,7 +65,7 @@ export class Transaction {
   private rng: number;
   private surfaceList: readonly Surface[] | undefined;
   /** Whose turn it is; see `TableState.turn`. */
-  turn: TableTurn | undefined;
+  turn: Readonly<TableTurn> | undefined;
 
   constructor(
     private readonly state: TableState,

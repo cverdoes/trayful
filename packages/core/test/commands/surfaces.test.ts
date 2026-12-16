@@ -203,7 +203,7 @@ describe('moving onto a surface', () => {
       surface: 'red',
     });
     expect(objectsOn(dealt, 'red')).toHaveLength(2);
-    const card = (setUp.objects['deck:actions'] as { items: string[] }).items[0]!;
+    const card = (setUp.objects['deck:actions'] as { items: readonly string[] }).items[0]!;
     const taken = run(withRed(), { type: 'take', id: card, to: [5, 5], surface: 'red' });
     expect(piece(taken, card)).toMatchObject({ surface: 'red', pos: [5, 5] });
   });
