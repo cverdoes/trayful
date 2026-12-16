@@ -4,7 +4,7 @@ import {
   surfaceOf,
   type Piece,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from '@trayful/core';
 
 /** How long the ring in the mover's colour stays on what they changed, fading at the end. */
@@ -72,8 +72,8 @@ export interface GlideFrame {
  */
 export function glidesFor(
   glides: Readonly<Record<string, Glide>>,
-  before: TableState,
-  after: TableState,
+  before: TableContents,
+  after: TableContents,
   options: GlideOptions,
 ): Record<string, Glide> {
   const { now } = options;
@@ -96,8 +96,8 @@ export function glidesFor(
 }
 
 function glideOf(
-  before: TableState,
-  after: TableState,
+  before: TableContents,
+  after: TableContents,
   object: TableObject,
   { now, color, still, from: origins }: GlideOptions,
 ): Glide | undefined {
@@ -155,8 +155,8 @@ export function landIn(glides: Readonly<Record<string, Glide>>, now: number): nu
 }
 
 /** Whether anything about an object, or the cards in it, is different from before. */
-function changedSince(before: TableState, after: TableState, object: TableObject): boolean {
-  const sig = (state: TableState, o: TableObject | undefined) =>
+function changedSince(before: TableContents, after: TableContents, object: TableObject): boolean {
+  const sig = (state: TableContents, o: TableObject | undefined) =>
     o === undefined
       ? ''
       : JSON.stringify([o, o.kind === 'stack' ? o.items.map((id) => state.objects[id]) : []]);
@@ -165,7 +165,7 @@ function changedSince(before: TableState, after: TableState, object: TableObject
 
 /** Where an object lay on `surface` before: by itself, or as part of a stack lying there. */
 function placeBefore(
-  before: TableState,
+  before: TableContents,
   id: string | undefined,
   surface: string,
 ): Place | undefined {
@@ -183,14 +183,14 @@ function moved(from: Place, now: TableObject | undefined): boolean {
 }
 
 /** Whether a card in a stack is drawn by itself: on top of a pile, or anywhere in a spread. */
-function shownInStack(state: TableState, object: TableObject): boolean {
+function shownInStack(state: TableContents, object: TableObject): boolean {
   if (object.kind !== 'piece' || !object.parent) return false;
   const stack = state.objects[object.parent];
   if (stack?.kind !== 'stack') return false;
   return stack.layout !== undefined || stack.items.at(-1) === object.id;
 }
 
-function stackSurface(state: TableState, object: TableObject): string | undefined {
+function stackSurface(state: TableContents, object: TableObject): string | undefined {
   const stack = object.kind === 'piece' && object.parent ? state.objects[object.parent] : undefined;
   return stack && onTable(stack) ? surfaceOf(stack) : undefined;
 }

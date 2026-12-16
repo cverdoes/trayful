@@ -36,6 +36,7 @@ import { rosterOf } from './roster.js';
 import { checkCommand, checkPromptReach, promptAsSeenBy } from './reach.js';
 import { SetupWatch } from './setupWatch.js';
 import {
+  newSeed,
   ProjectLoadError,
   promptsFile,
   readOrMakeTable,
@@ -401,6 +402,10 @@ export class TableSession {
         case 'stop-looking':
           this.looking.handle(player, message, this.engine.state, this.aliases);
           return undefined;
+        // Engine messages: the socket hands these to the `EngineLink`, never here.
+        case 'ask':
+        case 'cancel-prompt':
+        case 'follow':
         default:
           return {
             type: 'error',
@@ -419,7 +424,8 @@ export class TableSession {
    * given. Players sitting at a seat the new table also has stay seated there.
    */
   reset(again: NewTableOptions, player?: string): void {
-    this.engine.replace(startOver(this.engine.state, this.project, again), player);
+    const seed = again.seed ?? newSeed();
+    this.engine.replace(startOver(this.engine.state, this.project, { ...again, seed }), player);
   }
 
   /**

@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,6 +15,14 @@ import type { ResolvedProject } from '@trayful/formats';
 import type { PromptStatus } from './prompts.js';
 
 export class ProjectLoadError extends Error {}
+
+/**
+ * A fresh seed for a new table's random generator. Core is deterministic and never
+ * picks one itself, so the server does, here.
+ */
+export function newSeed(): number {
+  return randomInt(2 ** 31);
+}
 
 /**
  * A table as saved, brought in line with the project files, or a new one made from
@@ -39,7 +48,10 @@ export async function readOrMakeTable(
   }
   try {
     const { seed, setup, playerCount: players } = options;
-    return { state: createTable(project, { name, seed, setup, players }), fresh: true };
+    return {
+      state: createTable(project, { name, seed: seed ?? newSeed(), setup, players }),
+      fresh: true,
+    };
   } catch (err) {
     if (err instanceof SetupError) throw new ProjectLoadError(err.message);
     throw err;

@@ -255,6 +255,7 @@ export class TableConnection {
   }
 
   private handle(message: TableMessage): void {
+    if (isForBrowsers(message)) return;
     switch (message.type) {
       case 'state':
         this.state = message.state;
@@ -272,9 +273,6 @@ export class TableConnection {
       case 'asked':
       case 'error':
         this.settle(message);
-        break;
-      default:
-        // Prompts for the engine's own player, pictures and project changes are for browsers.
         break;
     }
   }
@@ -323,4 +321,28 @@ export class TableConnection {
   private emit<K extends keyof TableEvents>(kind: K, value: TableEvents[K]): void {
     for (const listener of this.listeners.get(kind) ?? []) (listener as Listener<K>)(value);
   }
+}
+
+/**
+ * What the server sends that only a browser acts on: prompts for the engine's own
+ * player, pictures, project changes, and what people look at or point to. Listing
+ * them keeps the engine's own switch over the rest exhaustive.
+ */
+const FOR_BROWSERS = [
+  'prompts',
+  'render-request',
+  'snapshot-request',
+  'project',
+  'problems',
+  'moved',
+  'playtest',
+  'looking',
+  'lookers',
+  'pointed',
+] as const;
+
+function isForBrowsers(
+  message: TableMessage,
+): message is Extract<TableMessage, { type: (typeof FOR_BROWSERS)[number] }> {
+  return (FOR_BROWSERS as readonly string[]).includes(message.type);
 }

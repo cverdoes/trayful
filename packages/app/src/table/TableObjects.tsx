@@ -1,4 +1,4 @@
-import { stackOffsets, type Piece, type Stack, type TableState } from '@trayful/core';
+import { stackOffsets, type Piece, type Stack, type TableContents } from '@trayful/core';
 import type { Assets, ComponentType } from '@trayful/formats/browser';
 import type Konva from 'konva';
 import { useContext } from 'react';
@@ -124,7 +124,7 @@ export function StackView({
 }: ObjectViewProps &
   DrawEvents & {
     stack: Stack;
-    table: TableState;
+    table: TableContents;
     wholeStack: boolean;
   }) {
   const moving = useStore((s) => s.moving[stack.id]);

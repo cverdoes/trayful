@@ -6,7 +6,7 @@ import {
   surfaceOf,
   type Piece,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from '@trayful/core';
 import { isStackable, stacksWith, type ComponentType } from '@trayful/formats/browser';
 
@@ -17,26 +17,34 @@ export function sizeOf(type: Pick<ComponentType, 'size'>): [number, number] {
 }
 
 /** The piece that represents an object: itself, or the top piece of a stack. */
-export function facePiece(table: TableState, object: TableObject): Piece | undefined {
+export function facePiece(table: TableContents, object: TableObject): Piece | undefined {
   if (object.kind === 'piece') return object;
   const top = table.objects[object.items.at(-1)!];
   return top?.kind === 'piece' ? top : undefined;
 }
 
 /** Width and height of an object, including a fanned or spread-out stack, before rotation. */
-export function objectSize(table: TableState, types: Types, object: TableObject): [number, number] {
+export function objectSize(
+  table: TableContents,
+  types: Types,
+  object: TableObject,
+): [number, number] {
   return coreObjectSize(table, types, object);
 }
 
 /** Size of one piece of the object: itself, or the top piece of a stack. */
-export function pieceSize(table: TableState, types: Types, object: TableObject): [number, number] {
+export function pieceSize(
+  table: TableContents,
+  types: Types,
+  object: TableObject,
+): [number, number] {
   const piece = facePiece(table, object);
   const type = piece && types[piece.type];
   return type ? sizeOf(type) : [20, 20];
 }
 
 /** Axis-aligned bounds of an object, ignoring rotation. */
-export function bounds(table: TableState, types: Types, object: TableObject) {
+export function bounds(table: TableContents, types: Types, object: TableObject) {
   const [w, h] = objectSize(table, types, object);
   return { x: object.pos[0] - w / 2, y: object.pos[1] - h / 2, w, h };
 }
@@ -45,7 +53,7 @@ export function bounds(table: TableState, types: Types, object: TableObject) {
  * Objects lying directly on the table, bottom to top. Only the Centre is drawn for
  * now; the other surfaces get tiles of their own later.
  */
-export function topLevel(table: TableState, surface = CENTRE): TableObject[] {
+export function topLevel(table: TableContents, surface = CENTRE): TableObject[] {
   return Object.values(table.objects)
     .filter((o) => onTable(o) && surfaceOf(o) === surface)
     .sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1));
@@ -53,7 +61,7 @@ export function topLevel(table: TableState, surface = CENTRE): TableObject[] {
 
 /** The library component of an object: its own, or that of the top piece of a stack. */
 export function typeOf(
-  table: TableState,
+  table: TableContents,
   types: Types,
   object: TableObject,
 ): ComponentType | undefined {
@@ -66,7 +74,7 @@ export function typeOf(
  * surface: the topmost unlocked object under the point that it may share a stack with.
  */
 export function dropTarget(
-  table: TableState,
+  table: TableContents,
   types: Types,
   drop: { dragged: string[]; point: [number, number]; surface: string },
 ): TableObject | undefined {

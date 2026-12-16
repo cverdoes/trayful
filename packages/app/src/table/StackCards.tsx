@@ -1,4 +1,4 @@
-import type { Piece, Stack, TableState } from '@trayful/core';
+import type { Piece, Stack, TableContents } from '@trayful/core';
 import { drawingOf, type Assets } from '@trayful/formats/browser';
 import type Konva from 'konva';
 import { Group } from 'react-konva';
@@ -41,7 +41,7 @@ export function Pile({
   shuffling,
 }: Readonly<{
   stack: Stack;
-  table: TableState;
+  table: TableContents;
   top: Piece;
   size: Vec;
   cards: CardOptions;
@@ -95,7 +95,7 @@ function Riffle({
   cards,
 }: Readonly<{
   stack: Stack;
-  table: TableState;
+  table: TableContents;
   elapsed: number;
   width: number;
   cards: CardOptions;

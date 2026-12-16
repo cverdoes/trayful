@@ -315,8 +315,15 @@ function besideTheTable(
         : { prompts: message.prompts, picked: [] };
     case 'error':
       return { error: { message: message.message, at: Date.now() }, redrawKey: s.redrawKey + 1 };
-    default:
-      // Picture requests are answered by the connection itself.
+    case 'snapshot-request':
+    case 'render-request':
+    case 'moved':
+      // Answered by the connection itself, before the store hears of them.
+      return {};
+    case 'asked':
+    case 'done':
+    case 'events':
+      // Replies and the event feed for engines; the browser has no use for them.
       return {};
   }
 }

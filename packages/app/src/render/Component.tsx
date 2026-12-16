@@ -294,6 +294,8 @@ function ShapeLayerView({ layer, common }: Readonly<{ layer: DrawShape; common: 
     }
     case 'meeple':
       return <Path data={meeplePath(sw, sh)} x={ax} y={ay} {...style} />;
+    case 'rect':
+    case 'cube':
     default:
       return (
         <Rect

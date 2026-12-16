@@ -18,7 +18,7 @@ import {
   type Catalog,
   type Piece,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
 import { overviewLines, setupLines, surfaceLines, turnLines } from './overview.js';
@@ -105,7 +105,7 @@ export function summarizePiece(piece: Piece, catalog: Catalog, reveal = false): 
 }
 
 export function summarize(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   object: TableObject,
   reveal = false,
@@ -143,14 +143,14 @@ export function summarize(
 }
 
 /** Objects lying directly on the table, bottom to top. */
-export function tableObjects(state: TableState): TableObject[] {
+export function tableObjects(state: TableContents): TableObject[] {
   return Object.values(state.objects)
     .filter(onTable)
     .sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1));
 }
 
 export function queryObjects(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   query: ObjectQuery = {},
 ): ObjectSummary[] {
@@ -184,7 +184,7 @@ export function queryObjects(
 
 /** A compact text description of the table, for a language model to read. */
 export function describeTable(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   options: { reveal?: boolean; viewer?: string; surface?: string } = {},
 ): string {
@@ -272,7 +272,7 @@ function pieceLines(pieces: ObjectSummary[], catalog: Catalog): string[] {
 }
 
 /** The viewer's own hand in full, and how many pieces everyone else holds. */
-function handLines(state: TableState, catalog: Catalog, viewer: string | undefined): string[] {
+function handLines(state: TableContents, catalog: Catalog, viewer: string | undefined): string[] {
   const lines: string[] = [];
   const own = viewer ? handOf(state, viewer) : [];
   if (own.length) {
@@ -315,7 +315,7 @@ function byTarget(spots: SnapSpot[]): Map<string, SnapSpot[]> {
  * its piece lies face down and `reveal` is off.
  */
 function markLines(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   spots: SnapSpot[],
   reveal: boolean,
@@ -353,7 +353,7 @@ function stampNames(spot: SnapSpot, catalog: Catalog): string {
 }
 
 /** One line per snap target on the table, saying which spots are taken and by what. */
-function snapTargets(state: TableState, spots: SnapSpot[]): string[] {
+function snapTargets(state: TableContents, spots: SnapSpot[]): string[] {
   return [...byTarget(spots)].map(([key, spots]) => {
     const first = spots[0]!;
     const accepts = first.accepts ? ` (accepts ${first.accepts.join(', ')})` : '';

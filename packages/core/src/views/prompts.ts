@@ -147,7 +147,9 @@ export function checkAnswer(prompt: PromptRequest, answer: PromptAnswer): void {
     case 'text':
       checkText(answer);
       return;
-    default:
+    case 'choice':
+    case 'pick':
+    case 'place':
       checkPicks(prompt, answer);
   }
 }

@@ -11,7 +11,7 @@ import {
   type Catalog,
   type Piece,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from './table/state.js';
 
 /** A table written down as a setup, and what a setup cannot say about it. */
@@ -27,7 +27,7 @@ export interface SavedSetup {
  * them. Decks lying face down are shuffled. Placing a card takes it out of its deck,
  * wherever the deck is then. Pieces in hands stay in the box, or in their deck.
  */
-export function setupOf(state: TableState, catalog: Catalog, name: string): SavedSetup {
+export function setupOf(state: TableContents, catalog: Catalog, name: string): SavedSetup {
   const objects = Object.values(state.objects);
   const top = objects.filter(onTable).sort((a, b) => a.z - b.z);
   const surfaces = surfacesOf(state)
@@ -43,7 +43,7 @@ export function setupOf(state: TableState, catalog: Catalog, name: string): Save
   };
 }
 
-function objectSteps(state: TableState, catalog: Catalog, object: TableObject): SetupStep[] {
+function objectSteps(state: TableContents, catalog: Catalog, object: TableObject): SetupStep[] {
   if (object.kind === 'piece') return [pieceStep(object, catalog)];
   return object.name === undefined ? pileSteps(state, object) : [deckStep(state, object)];
 }
@@ -54,7 +54,7 @@ function savedSurface(surface: ReturnType<typeof surfacesOf>[number]): SetupSurf
 }
 
 /** A deck where it lies, shuffled when it lies face down. */
-function deckStep(state: TableState, deck: TableObject & { kind: 'stack' }): SetupStep {
+function deckStep(state: TableContents, deck: TableObject & { kind: 'stack' }): SetupStep {
   const face = topFace(state, deck);
   return {
     place: { deck: deck.name! },
@@ -68,7 +68,7 @@ function deckStep(state: TableState, deck: TableObject & { kind: 'stack' }): Set
  * A pile made on the table, one piece at a time from the bottom. In a drop area they
  * pile up again; elsewhere each lies on its own where the pile was.
  */
-function pileSteps(state: TableState, pile: TableObject & { kind: 'stack' }): SetupStep[] {
+function pileSteps(state: TableContents, pile: TableObject & { kind: 'stack' }): SetupStep[] {
   return pile.items.map((id) => {
     const piece = state.objects[id] as Piece;
     return { place: id, ...where(pile), face: piece.face, ...(pile.locked ? { lock: true } : {}) };
@@ -105,7 +105,7 @@ function where(object: TableObject): {
   };
 }
 
-function topFace(state: TableState, stack: TableObject & { kind: 'stack' }): 'up' | 'down' {
+function topFace(state: TableContents, stack: TableObject & { kind: 'stack' }): 'up' | 'down' {
   const top = state.objects[stack.items.at(-1) ?? ''];
   return top?.kind === 'piece' ? top.face : 'down';
 }

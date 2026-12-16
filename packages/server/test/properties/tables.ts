@@ -4,7 +4,7 @@
 import { cp, mkdtemp } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import type { Catalog, ClientMessage, TableState } from '@trayful/core';
+import type { Catalog, ClientMessage, TableView } from '@trayful/core';
 import { Workspace } from '../../src/projects/workspace.js';
 import { examplePath } from '../paths.js';
 // The random moves of the core's property tests, so both play the same games.
@@ -46,7 +46,7 @@ export function moverOf(move: Move, players: readonly string[]): string {
  */
 export function messageFor(
   move: Move,
-  view: TableState,
+  view: TableView,
   catalog: Catalog,
   players: readonly string[],
 ): ClientMessage {
@@ -67,6 +67,10 @@ export function messageFor(
     case 3:
       return { type: 'stop-looking' };
     default:
-      return { type: 'command', command: commandFor(view, catalog, move, players) };
+      // A view is a table without its random generator, which picking a move never reads.
+      return {
+        type: 'command',
+        command: commandFor({ ...view, seed: 0, rng: 0 }, catalog, move, players),
+      };
   }
 }

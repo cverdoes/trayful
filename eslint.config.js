@@ -32,6 +32,11 @@ export default tseslint.config(
         { allowNumber: true, allowBoolean: true },
       ],
       '@typescript-eslint/no-confusing-void-expression': 'off',
+      // A switch over a union names every member, so adding one is a decision at each switch.
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: false },
+      ],
       'sonarjs/no-nested-template-literals': 'off',
       // Security hotspots meant for human review, not build failures. Seeded RNG and
       // loopback addresses are deliberate here.
@@ -45,6 +50,29 @@ export default tseslint.config(
       'max-params': ['error', 4],
       'max-lines-per-function': ['error', { max: 80, skipBlankLines: true, skipComments: true }],
       'max-lines': ['error', { max: 400, skipBlankLines: true, skipComments: true }],
+    },
+  },
+  {
+    // The core is pure and deterministic (decision 6): randomness comes from the seeded
+    // generator stored in the table, and times are passed in by the server.
+    files: ['packages/core/src/**'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        {
+          object: 'Math',
+          property: 'random',
+          message: 'The core is deterministic: draw from the seeded generator in table/rng.ts.',
+        },
+      ],
+      'no-restricted-globals': [
+        'error',
+        { name: 'Date', message: 'The core reads no clock: have the server pass the time in.' },
+        {
+          name: 'performance',
+          message: 'The core reads no clock: have the server pass the time in.',
+        },
+      ],
     },
   },
   {

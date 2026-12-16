@@ -21,8 +21,6 @@ const players = [
 const table = (more: Partial<TableView> = {}): TableView => ({
   format: 'trayful/1',
   table: 't',
-  seed: 0,
-  rng: 0,
   objects: {},
   hands: {},
   bags: {},

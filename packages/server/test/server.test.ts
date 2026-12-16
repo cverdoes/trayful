@@ -53,7 +53,8 @@ describe('server', () => {
     const table = (await (await fetch(`${server.url}/api/table`)).json()) as TableView;
     expect(table.table).toBe('table-1');
     // The seed predicts shuffles, so no one is shown it.
-    expect(table.seed).toBe(0);
+    expect(table).not.toHaveProperty('seed');
+    expect(table).not.toHaveProperty('rng');
     expect(server.session.engine.state.seed).toBe(7);
   });
 

@@ -16,7 +16,7 @@ import {
   type Catalog,
   type Piece,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from '../table/state.js';
 
 /**
@@ -60,7 +60,7 @@ export function rowEnd(row: SnapSpot, after = 0): Vec2 {
  * the area grows to the right to take it all in, with room for one more of the
  * last thing, so a drop anywhere along the row (or just after it) joins it.
  */
-function grownRow(state: TableState, catalog: Catalog, row: SnapSpot): SnapSpot {
+function grownRow(state: TableContents, catalog: Catalog, row: SnapSpot): SnapSpot {
   const [width, height] = row.area!;
   let reach = width / 2;
   for (const object of occupants(state, row.ref)) {
@@ -73,7 +73,7 @@ function grownRow(state: TableState, catalog: Catalog, row: SnapSpot): SnapSpot 
 }
 
 /** The spots and areas of one piece as they stand on this table, rows grown to fit. */
-function placedSpotsOf(state: TableState, catalog: Catalog, piece: Piece, type: ComponentType) {
+function placedSpotsOf(state: TableContents, catalog: Catalog, piece: Piece, type: ComponentType) {
   return spotsOf(piece, type).map((s) => (s.mode === 'row' ? grownRow(state, catalog, s) : s));
 }
 
@@ -151,7 +151,7 @@ export function spotsOf(piece: Piece, type: ComponentType): SnapSpot[] {
 }
 
 /** All snap spots on the table, or on one surface, from pieces lying directly on it. */
-export function allSpots(state: TableState, catalog: Catalog, surface?: string): SnapSpot[] {
+export function allSpots(state: TableContents, catalog: Catalog, surface?: string): SnapSpot[] {
   const spots: SnapSpot[] = [];
   for (const object of Object.values(state.objects)) {
     if (object.kind !== 'piece' || !onTable(object)) continue;
@@ -166,7 +166,7 @@ export function allSpots(state: TableState, catalog: Catalog, surface?: string):
  * Resolves `owner/target` (every spot, in order) or `owner/target/index` (one spot).
  * The owner can be a piece id, or a type id when exactly one piece has that type.
  */
-export function resolveSpots(state: TableState, catalog: Catalog, ref: string): SnapSpot[] {
+export function resolveSpots(state: TableContents, catalog: Catalog, ref: string): SnapSpot[] {
   const [ownerRef, targetId, index, ...rest] = ref.split('/');
   if (!ownerRef || !targetId || rest.length > 0) {
     throw new SnapError(`"${ref}" should look like "board/target" or "board/target/index".`);
@@ -189,7 +189,7 @@ export function resolveSpots(state: TableState, catalog: Catalog, ref: string): 
   return [spot];
 }
 
-function findOwner(state: TableState, ref: string): Piece {
+function findOwner(state: TableContents, ref: string): Piece {
   const direct = state.objects[ref];
   if (direct?.kind === 'piece') {
     if (direct.parent) throw new SnapError(`"${ref}" is inside a stack.`);
@@ -215,7 +215,7 @@ export function accepts(spot: SnapSpot, type: ComponentType | undefined): boolea
 }
 
 /** Objects on the table that sit in a spot. */
-export function occupants(state: TableState, ref: string): TableObject[] {
+export function occupants(state: TableContents, ref: string): TableObject[] {
   return Object.values(state.objects).filter((o) => o.snap === ref && onTable(o));
 }
 
@@ -245,7 +245,7 @@ export interface Drop {
  * spot within its radius, preferring free spots.
  */
 export function snapFor(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   { type, point, radius, ignore = new Set(), surface }: Drop,
 ): SnapSpot | undefined {

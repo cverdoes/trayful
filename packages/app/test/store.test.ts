@@ -1,4 +1,4 @@
-import type { ServerMessage, TableState } from '@trayful/core';
+import { fullView, type ServerMessage, type TableState } from '@trayful/core';
 import type { ResolvedProject } from '@trayful/formats';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useStore, type Me } from '../src/store';
@@ -19,7 +19,7 @@ beforeEach(() => {
 const state = (revision: number, on = table, activity?: object): ServerMessage =>
   ({
     type: 'state',
-    state: { ...on, hands: {} },
+    state: fullView(on),
     revision,
     canUndo: true,
     canRedo: false,

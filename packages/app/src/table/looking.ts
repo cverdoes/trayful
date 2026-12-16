@@ -1,7 +1,7 @@
 // Looking through a face-down pile in private: the server sends the faces to this
 // player alone, and the others see who is looking. Taking a card or putting the pile
 // in a new order are ordinary commands.
-import { HAND_PREFIX, type Command, type ServerMessage, type TableState } from '@trayful/core';
+import { HAND_PREFIX, type Command, type ServerMessage, type TableContents } from '@trayful/core';
 import { fill } from '../ui/dialogs';
 
 /** A pile one player is looking through: its id, how many off the top, and the cards bottom to top. */
@@ -15,7 +15,7 @@ const MOST_TOP = 10;
  * looking does not apply: not one pile, an empty one, or a watcher who has not joined.
  */
 export function lookAction(
-  table: TableState,
+  table: TableContents,
   selection: readonly string[],
   player: string | undefined,
   send: (message: { type: 'look'; id: string; top?: number }) => void,
@@ -62,7 +62,7 @@ export function takeCommand(card: string, player: string): Command {
  * Undefined when the card is not in the pile or already there.
  */
 export function moveWithin(
-  table: TableState,
+  table: TableContents,
   look: Looking,
   card: string,
   to: 'top' | 'bottom',

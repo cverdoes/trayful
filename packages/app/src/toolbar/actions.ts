@@ -1,4 +1,4 @@
-import { surfaceOf, type Command, type TableObject, type TableState } from '@trayful/core';
+import { surfaceOf, type Command, type TableObject, type TableContents } from '@trayful/core';
 import {
   rotationStep,
   sidesOf,
@@ -72,7 +72,7 @@ function actionsOn(ids: string[]): Actions {
 
 /** The actions for some objects on a table. Each action sends one command per kind of object. */
 export function actionsFor(
-  table: TableState,
+  table: TableContents,
   types: Types,
   selection: string[],
   command: (command: Command) => void,
@@ -125,7 +125,7 @@ export function actionsFor(
 
 /** Deals the top card of a pile just to the right of it, on the pile's surface. */
 function drawBeside(
-  table: TableState,
+  table: TableContents,
   types: Types,
   stack: TableObject,
 ): Extract<Command, { type: 'draw' }> {

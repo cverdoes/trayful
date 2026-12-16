@@ -6,6 +6,7 @@ import {
   type Piece,
   type Stack,
   type TableObject,
+  type TableContents,
   type TableState,
 } from '../table/state.js';
 import type { HistoryStep, Listener } from '../engine.js';
@@ -17,7 +18,7 @@ import type { HistoryStep, Listener } from '../engine.js';
  * so neither their text nor their id gives them away. The random generator's state is left out too, since it
  * predicts shuffles.
  */
-export interface TableView extends TableState {
+export interface TableView extends TableContents {
   /** How many pieces each player holds, by player id. */
   hands: Record<string, number>;
   /** How many pieces each bag holds, by `owner/target`. */
@@ -70,7 +71,7 @@ export function viewFor(
     const seen = viewObject(object, { viewer, name, catalog, buried });
     if (seen) objects[seen.id] = seen;
   }
-  return { ...state, seed: 0, rng: 0, objects, ...counts(state, name) };
+  return { ...withoutGenerator(state), objects, ...counts(state, name) };
 }
 
 /** Who is looking, the names they know objects by, and what each component is. */
@@ -277,7 +278,7 @@ export function lookedAt(
  * let see everything. Only the random generator's state is left out.
  */
 export function fullView(state: TableState): TableView {
-  return { ...state, seed: 0, rng: 0, ...counts(state, (id) => id) };
+  return { ...withoutGenerator(state), ...counts(state, (id) => id) };
 }
 
 /**
@@ -291,7 +292,12 @@ export function withoutOtherHands(state: TableState, viewer: string | undefined)
       ([, o]) => !(o.kind === 'piece' && (o.bag !== undefined || (o.hand && o.hand !== viewer))),
     ),
   );
-  return { ...state, objects, ...counts(state, (id) => id) };
+  return { ...withoutGenerator(state), objects, ...counts(state, (id) => id) };
+}
+
+/** A table without its random generator's seed and state, which predict every shuffle. */
+function withoutGenerator({ seed: _seed, rng: _rng, ...rest }: TableState) {
+  return rest;
 }
 
 /** The objects a command names by id, such as the pieces it flips or moves. */
