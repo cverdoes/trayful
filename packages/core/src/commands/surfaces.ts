@@ -5,20 +5,14 @@ import { ridersOf } from '../placement/snap.js';
 import { isPlayerId } from '../table/refs.js';
 import { handOf } from '../table/state.js';
 import { CENTRE, objectsOn, surfacesOf } from '../table/surfaces.js';
+import type { CommandOf } from './command.js';
 import { CommandError, type Transaction } from './transaction.js';
 
 /**
  * What a surface can be told: its name, whether it is a seat, its colour, and where
  * its tile goes.
  */
-interface SurfaceFields {
-  name?: string;
-  seat?: boolean;
-  /** A colour name from the project or a CSS colour; `""` takes the colour off. */
-  color?: string;
-  /** The surface whose tile it follows; `centre` puts it first after the Centre. */
-  after?: string;
-}
+type SurfaceFields = Omit<CommandOf<'addSurface' | 'editSurface'>, 'id'>;
 
 /** Adds a surface, after the last one or after `after`. */
 export function addSurface(tx: Transaction, id: string, fields: SurfaceFields): void {

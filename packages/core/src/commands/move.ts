@@ -5,17 +5,8 @@ import { rowEnd, type AreaSpot } from '../placement/snap.js';
 import { handTarget, isVec2, snapOwner, surfaceTarget, type Target } from '../table/refs.js';
 import { sizeOf, type Piece, type TableObject } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
+import type { CommandOf } from './command.js';
 import { CommandError, unique, type Transaction } from './transaction.js';
-
-/** The fields of a `move` command; see `Command` for what each does. */
-interface MoveOptions {
-  ids: string[];
-  by?: Vec2;
-  to?: Target;
-  into?: string;
-  face?: 'up' | 'down';
-  surface?: string;
-}
 
 /** The objects a move carries, apart from those that ride along on another one. */
 interface Group {
@@ -42,7 +33,7 @@ export function arrange(tx: Transaction, ids: unknown, at: unknown): void {
 }
 
 /** Moves objects by an offset, to a position or snap target, or into or out of a hand. */
-export function move(tx: Transaction, options: MoveOptions): void {
+export function move(tx: Transaction, options: CommandOf<'move'>): void {
   const { ids, by, to, into, face, surface } = options;
   if ((by === undefined) === (to === undefined))
     throw new CommandError('Give exactly one of "by" or "to".');
