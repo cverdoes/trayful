@@ -12,7 +12,6 @@ import { allSpots, occupants, type SnapSpot } from '../placement/snap.js';
 import {
   handCounts,
   handOf,
-  handTarget,
   onTable,
   bagCounts,
   type Catalog,
@@ -20,6 +19,7 @@ import {
   type TableObject,
   type TableContents,
 } from '../table/state.js';
+import { handTarget } from '../table/refs.js';
 import { surfaceOf } from '../table/surfaces.js';
 import { overviewLines, setupLines, surfaceLines, turnLines } from './overview.js';
 

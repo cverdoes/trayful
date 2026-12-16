@@ -11,7 +11,8 @@ import {
   type Piece,
   type TableState,
 } from '../../src/table/state.js';
-import { objectsOn, surfacesOf, surfaceTarget } from '../../src/table/surfaces.js';
+import { surfaceTarget } from '../../src/table/refs.js';
+import { objectsOn, surfacesOf } from '../../src/table/surfaces.js';
 import { describeTable, queryObjects } from '../../src/views/describe.js';
 import { examplePath } from '../paths.js';
 

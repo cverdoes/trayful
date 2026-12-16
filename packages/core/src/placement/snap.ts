@@ -9,6 +9,7 @@ import {
   type Vec2,
 } from '@trayful/formats/browser';
 import { objectSize } from '../table/layout.js';
+import { snapOwner, spotParts } from '../table/refs.js';
 import { surfaceOf } from '../table/surfaces.js';
 import {
   onTable,
@@ -167,10 +168,11 @@ export function allSpots(state: TableContents, catalog: Catalog, surface?: strin
  * The owner can be a piece id, or a type id when exactly one piece has that type.
  */
 export function resolveSpots(state: TableContents, catalog: Catalog, ref: string): SnapSpot[] {
-  const [ownerRef, targetId, index, ...rest] = ref.split('/');
-  if (!ownerRef || !targetId || rest.length > 0) {
+  const parts = spotParts(ref);
+  if (!parts) {
     throw new SnapError(`"${ref}" should look like "board/target" or "board/target/index".`);
   }
+  const { owner: ownerRef, target: targetId, index } = parts;
   const owner = findOwner(state, ownerRef);
   const type = catalog[owner.type];
   const spots = type
@@ -275,11 +277,6 @@ export function snapFor(
  */
 function catches(area: SnapSpot, point: Vec2, radius: number): boolean {
   return insideArea(area, point, area.mode === 'row' ? radius : 0);
-}
-
-/** The piece id a `snap` reference belongs to. */
-export function snapOwner(snap: string): string {
-  return snap.split('/')[0]!;
 }
 
 /**

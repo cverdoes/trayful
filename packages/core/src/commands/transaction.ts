@@ -13,14 +13,13 @@ import {
   resolveSpots,
   ridersOf,
   rowEnd,
-  snapOwner,
   SnapError,
   toLocal,
   toTable,
   type SnapSpot,
 } from '../placement/snap.js';
+import { isPlayerId, parseTarget, snapOwner, type Target } from '../table/refs.js';
 import {
-  handTarget,
   onTable,
   removeObject,
   sizeOf,
@@ -32,15 +31,7 @@ import {
   whereIs,
   withChanges,
 } from '../table/state.js';
-import { CENTRE, hasSurface, surfaceOf, surfaceTarget } from '../table/surfaces.js';
-
-/**
- * Where something goes: an `[x, y]` position in millimetres, a snap target such
- * as `main-board/market/2` (one spot) or `main-board/market` (the target's spots,
- * filled in order, or its free area), a player's private hand as `hand:<player>`, or
- * somewhere free on a surface as `surface:<id>`.
- */
-export type Target = Vec2 | string;
+import { CENTRE, hasSurface, surfaceOf } from '../table/surfaces.js';
 
 export class CommandError extends Error {}
 
@@ -376,36 +367,37 @@ export class Transaction {
    * spot, or every spot of a snap target (its centre, for a free area).
    */
   places(target: Target, pieces: Piece[], surface?: string): Place[] {
-    if (typeof target !== 'string') {
-      if (!isVec2(target)) throw new CommandError('A position must be an [x, y] pair.');
-      return [{ pos: target, surface: this.surface(surface ?? CENTRE) }];
-    }
-    if (surface !== undefined) {
+    const parsed = parseTarget(target);
+    if (!parsed) throw new CommandError('A position must be an [x, y] pair.');
+    if (parsed.kind !== 'position' && surface !== undefined) {
       throw new CommandError(
-        `"${target}" already says where things go; give "surface" only with a position.`,
+        `"${target as string}" already says where things go; give "surface" only with a position.`,
       );
     }
-    const player = handTarget(target);
-    if (player !== undefined) return [{ pos: [0, 0], surface: CENTRE, hand: checkPlayer(player) }];
-    const onSurface = surfaceTarget(target);
-    if (onSurface !== undefined) {
-      return [
-        {
-          pos: roomOn(this.current(), this.catalog, this.surface(onSurface), {
-            size: this.sizeOf(pieces),
-            ignore: new Set(pieces.map((p) => p.id)),
-          }),
-          surface: onSurface,
-        },
-      ];
+    switch (parsed.kind) {
+      case 'position':
+        return [{ pos: parsed.pos, surface: this.surface(surface ?? CENTRE) }];
+      case 'hand':
+        return [{ pos: [0, 0], surface: CENTRE, hand: checkPlayer(parsed.player) }];
+      case 'surface':
+        return [{ pos: this.roomOn(parsed.surface, pieces), surface: parsed.surface }];
+      case 'spot':
+        return this.spots(parsed.ref, pieces, new Set()).map((s) => ({
+          pos: this.landing(s, pieces),
+          surface: surfaceOf(this.get(s.owner)),
+          rot: s.area ? undefined : s.rot,
+          snap: s.ref,
+          shared: holdsMany(s.mode),
+        }));
     }
-    return this.spots(target, pieces, new Set()).map((s) => ({
-      pos: this.landing(s, pieces),
-      surface: surfaceOf(this.get(s.owner)),
-      rot: s.area ? undefined : s.rot,
-      snap: s.ref,
-      shared: holdsMany(s.mode),
-    }));
+  }
+
+  /** Free room on a surface for pieces about to land there together. */
+  private roomOn(surface: string, pieces: Piece[]): Vec2 {
+    return roomOn(this.current(), this.catalog, this.surface(surface), {
+      size: this.sizeOf(pieces),
+      ignore: new Set(pieces.map((p) => p.id)),
+    });
   }
 
   /** Where pieces land in a spot: after the end of a row, in free room in an area, or on the spot. */
@@ -445,19 +437,10 @@ export function unique(ids: string[]): string[] {
 
 /** A player's id, or a seat's hand that waits for whoever sits there, such as `seat:red`. */
 function checkPlayer(player: string): string {
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(seatOfHand(player) ?? player)) {
+  if (!isPlayerId(seatOfHand(player) ?? player)) {
     throw new CommandError(`"hand:${player}" does not name a player.`);
   }
   return player;
-}
-
-export function isVec2(value: unknown): value is Vec2 {
-  return (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    typeof value[0] === 'number' &&
-    typeof value[1] === 'number'
-  );
 }
 
 function normalize(degrees: number): number {
