@@ -1,7 +1,7 @@
 // What drop areas do with what landed in them, once a command has put things
 // down: piles gather into one stack, groups spread out around their spot, rows
 // close up left to right, and bags take their contents out of sight.
-import type { DropMode, Vec2 } from '@trayful/formats/browser';
+import type { Vec2 } from '@trayful/formats/browser';
 import { objectSize } from '../table/layout.js';
 import { stack } from './piles.js';
 import { roundPos } from '../placement/room.js';
@@ -11,6 +11,7 @@ import {
   ROW_GAP,
   toLocal,
   toTable,
+  type AreaSpot,
   type SnapSpot,
 } from '../placement/snap.js';
 import type { Transaction } from './transaction.js';
@@ -22,26 +23,32 @@ import type { Transaction } from './transaction.js';
 export function settle(tx: Transaction): void {
   const touched = touchedSpots(tx);
   for (const spot of allSpots(tx.current(), tx.catalog)) {
-    if (touched.has(spot.ref)) SETTLE[spot.mode]?.(tx, spot);
+    if (touched.has(spot.ref)) settleSpot(tx, spot);
   }
 }
 
 /**
- * What each drop mode does once things land in it or leave it: every mode is listed,
- * so a new one is a decision here. Single spots, free areas and the spots that take
- * marks leave things where they lie.
+ * What a spot or area does once things land in it or leave it: every drop mode is
+ * named, so a new one is a decision here. Single spots, free areas and the spots
+ * that take marks leave things where they lie.
  */
-const SETTLE: Readonly<Record<DropMode, ((tx: Transaction, spot: SnapSpot) => void) | undefined>> =
-  {
-    pile: gather,
-    group: spread,
-    row: lineUp,
-    bag: bagUp,
-    single: undefined,
-    free: undefined,
-    stamp: undefined,
-    text: undefined,
-  };
+function settleSpot(tx: Transaction, spot: SnapSpot): void {
+  switch (spot.mode) {
+    case 'pile':
+      return gather(tx, spot);
+    case 'group':
+      return spread(tx, spot);
+    case 'row':
+      return lineUp(tx, spot);
+    case 'bag':
+      return bagUp(tx, spot);
+    case 'single':
+    case 'free':
+    case 'stamp':
+    case 'text':
+      return;
+  }
+}
 
 /** The spots that changed objects lie in now or lay in before the command. */
 function touchedSpots(tx: Transaction): Set<string> {
@@ -96,14 +103,14 @@ function spread(tx: Transaction, spot: SnapSpot): void {
  * A row has no end: when it all does not fit, it runs on past the right end of
  * its area (which grows to match), so everything in it stays in full view.
  */
-function lineUp(tx: Transaction, row: SnapSpot): void {
+function lineUp(tx: Transaction, row: AreaSpot): void {
   const state = tx.current();
   const local = (pos: Vec2) => toLocal(row, [0, 0], pos)[0];
   const items = occupants(state, row.ref)
     .sort((a, b) => local(a.pos) - local(b.pos) || a.z - b.z)
     .map((object) => ({ object, width: objectSize(state, tx.catalog, object)[0] }));
   if (items.length === 0) return;
-  let left = -row.area![0] / 2;
+  let left = -row.area[0] / 2;
   for (const { object, width } of items) {
     const pos = roundPos(toTable(row, [0, 0], [left + width / 2, 0]));
     if (pos[0] !== object.pos[0] || pos[1] !== object.pos[1] || object.rot !== row.rot)

@@ -1,7 +1,7 @@
 import { holdsMany, sidesOf, type Vec2 } from '@trayful/formats/browser';
 import { boundsOf } from '../table/layout.js';
 import { roomIn, roomOn } from '../placement/room.js';
-import { rowEnd, type SnapSpot } from '../placement/snap.js';
+import { rowEnd, type AreaSpot } from '../placement/snap.js';
 import { handTarget, isVec2, snapOwner, surfaceTarget, type Target } from '../table/refs.js';
 import { sizeOf, type Piece, type TableObject } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
@@ -189,7 +189,7 @@ function intoSpot(tx: Transaction, group: Group, into: string): string {
  * How far to shift a group so it lands in a free area while keeping its shape:
  * in the middle, or in the clear room nearest it.
  */
-function areaOffset(tx: Transaction, area: SnapSpot, group: Group): Vec2 {
+function areaOffset(tx: Transaction, area: AreaSpot, group: Group): Vec2 {
   const box = boundsOf(tx.current(), tx.catalog, group.objects);
   const centre: Vec2 = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
   const size: Vec2 = [box.x1 - box.x0, box.y1 - box.y0];
