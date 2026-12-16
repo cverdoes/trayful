@@ -8,7 +8,7 @@ import {
   type Piece,
   type Stack,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from '@trayful/core';
 import { seatOfHand, type Assets } from '@trayful/formats/browser';
 import { useEffect, useRef, useState } from 'react';
@@ -59,7 +59,7 @@ function SurfaceCanvas({
   types,
   assets,
   surface,
-}: Readonly<{ table: TableState; types: Types; assets: Assets; surface: string }>) {
+}: Readonly<{ table: TableContents; types: Types; assets: Assets; surface: string }>) {
   const [box, width] = useWidth();
   const [x0, y0, x1, y1] = tableBounds(table, types, surface) ?? [0, 0, 100, 100];
   const [w, h] = [x1 - x0 + 2 * PADDING_MM, y1 - y0 + 2 * PADDING_MM];
@@ -110,7 +110,7 @@ function ObjectAt({
   table,
   types,
   assets,
-}: Readonly<{ object: TableObject; table: TableState; types: Types; assets: Assets }>) {
+}: Readonly<{ object: TableObject; table: TableContents; types: Types; assets: Assets }>) {
   if (object.kind === 'stack') {
     return <StackAt stack={object} table={table} types={types} assets={assets} />;
   }
@@ -129,7 +129,7 @@ function StackAt({
   table,
   types,
   assets,
-}: Readonly<{ stack: Stack; table: TableState; types: Types; assets: Assets }>) {
+}: Readonly<{ stack: Stack; table: TableContents; types: Types; assets: Assets }>) {
   const pieces = stack.items
     .map((id) => table.objects[id])
     .filter((p): p is Piece => p?.kind === 'piece');
@@ -163,7 +163,7 @@ function Hands({
   table,
   types,
   players,
-}: Readonly<{ table: TableState; types: Types; players: Record<string, string> }>) {
+}: Readonly<{ table: TableContents; types: Types; players: Record<string, string> }>) {
   const hands = new Map<string, Piece[]>();
   for (const object of Object.values(table.objects)) {
     if (object.kind !== 'piece' || !object.hand) continue;

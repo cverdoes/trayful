@@ -8,7 +8,7 @@ import {
   type SnapSpot,
   type Stack,
   type TableObject,
-  type TableState,
+  type TableContents,
 } from '@trayful/core';
 import { sidesOf, valuesOf } from '@trayful/formats/browser';
 import { dropTarget, facePiece, pieceSize, type Types } from '../render/geometry';
@@ -35,7 +35,7 @@ function snapRadius(size: [number, number]): number {
 
 /** The spots on its own surface a dragged object could snap to, apart from those on objects being moved. */
 export function snapHint(
-  table: TableState,
+  table: TableContents,
   types: Types,
   object: TableObject,
   ignore: ReadonlySet<string>,
@@ -60,7 +60,7 @@ interface Drop {
 }
 
 /** The spot a drop at `point` snaps to. Groups only snap into free areas. */
-export function snapAt(table: TableState, types: Types, drop: Drop): SnapSpot | undefined {
+export function snapAt(table: TableContents, types: Types, drop: Drop): SnapSpot | undefined {
   const piece = facePiece(table, drop.object);
   const radius = snapRadius(pieceSize(table, types, drop.object));
   const spot = snapFor(table, types, {
@@ -105,7 +105,7 @@ export interface Move {
  * object), or else shifted, recording a free area it lands in. A drop on another
  * surface's tile does the same there, the lead object landing under the pointer.
  */
-export function moveCommands(table: TableState, types: Types, move: Move): Command[] {
+export function moveCommands(table: TableContents, types: Types, move: Move): Command[] {
   const ordered = move.moved.toSorted((a, b) => table.objects[a]!.z - table.objects[b]!.z);
   if (move.hand) return [{ type: 'move', ids: ordered, to: `hand:${move.hand}` }];
   const { onto } = move;
@@ -147,7 +147,7 @@ export interface Draw {
  * `select` is the card to select afterwards.
  */
 export function drawCommands(
-  table: TableState,
+  table: TableContents,
   types: Types,
   { stack, piece, local, hand, onto }: Draw,
 ): { commands: Command[]; select?: string } {
@@ -174,7 +174,7 @@ export function drawCommands(
  * (unless played face down), into a snap spot, or onto the surface where it was dropped.
  */
 export function handDropCommands(
-  table: TableState,
+  table: TableContents,
   types: Types,
   drop: { id: string; point: Vec; surface: string; faceDown: boolean },
 ): Command[] {
@@ -216,7 +216,7 @@ export function landing(to: Vec | string, surface: string): { to: Vec | string; 
 
 /** Double-click rolls a die that can be rolled, and flips anything flippable. */
 export function doubleClickCommand(
-  table: TableState,
+  table: TableContents,
   types: Types,
   object: TableObject,
 ): Command | undefined {

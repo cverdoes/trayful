@@ -1,0 +1,1 @@
+- The table-state resource for agents no longer includes the table's random generator, which would let an agent predict the next shuffle or draw from a bag. Views sent to engines (`trayful/engine`) leave out `seed` and `rng` instead of sending them as 0.

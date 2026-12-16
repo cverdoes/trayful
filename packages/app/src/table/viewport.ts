@@ -1,4 +1,4 @@
-import { CENTRE, type TableState } from '@trayful/core';
+import { CENTRE, type TableContents } from '@trayful/core';
 import { handTrayHeight } from './hand';
 import { tilesFor, type Box as PageBox, type Tile } from './surfaces';
 import { bounds, topLevel, type Types } from '../render/geometry';
@@ -13,7 +13,7 @@ const EMPTY_SCALE = 2;
 type Box = [number, number, number, number];
 
 /** The rectangle `[x0, y0, x1, y1]` in mm that holds every object on a surface, or nothing when it is empty. */
-export function tableBounds(table: TableState, types: Types, surface = CENTRE): Box | undefined {
+export function tableBounds(table: TableContents, types: Types, surface = CENTRE): Box | undefined {
   const objects = topLevel(table, surface);
   if (objects.length === 0) return undefined;
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -49,7 +49,7 @@ function clearInside(tile: Tile): PageBox {
 }
 
 /** Zooms and pans so every object on a tile's surface is in view in it. */
-export function fitTile(table: TableState, types: Types, tile: Tile): void {
+export function fitTile(table: TableContents, types: Types, tile: Tile): void {
   const clear = clearInside(tile);
   const box = tableBounds(table, types, tile.surface);
   setViewport(tile.surface, box ? fitted(box, clear) : centred(clear));

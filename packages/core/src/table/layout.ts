@@ -1,5 +1,5 @@
 import type { StackObject, Vec2 } from '@trayful/formats/browser';
-import { sizeOf, type Catalog, type Piece, type TableObject, type TableState } from './state.js';
+import { sizeOf, type Catalog, type Piece, type TableObject, type TableContents } from './state.js';
 
 export type StackLayout = NonNullable<StackObject['layout']>;
 
@@ -33,7 +33,7 @@ export function stackSize(layout: StackLayout | undefined, count: number, size: 
 }
 
 /** Width and height of an object on the table, before rotation, including a stack's fan or spread. */
-export function objectSize(state: TableState, catalog: Catalog, object: TableObject): Vec2 {
+export function objectSize(state: TableContents, catalog: Catalog, object: TableObject): Vec2 {
   const top =
     object.kind === 'stack' ? (state.objects[object.items.at(-1)!] as Piece | undefined) : object;
   const type = top && catalog[top.type];
@@ -49,7 +49,7 @@ export interface Bounds {
   y1: number;
 }
 
-export function boundsOf(state: TableState, catalog: Catalog, objects: TableObject[]): Bounds {
+export function boundsOf(state: TableContents, catalog: Catalog, objects: TableObject[]): Bounds {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const o of objects) {
     const [w, h] = objectSize(state, catalog, o);

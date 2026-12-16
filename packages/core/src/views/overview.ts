@@ -1,6 +1,6 @@
 // The opening lines of a table description: its surfaces, and how much lies where.
 import { boundsOf } from '../table/layout.js';
-import type { Catalog, TableState } from '../table/state.js';
+import type { Catalog, TableContents } from '../table/state.js';
 import { CENTRE, objectsOn, surfacesOf } from '../table/surfaces.js';
 import { turnOrder } from '../table/turns.js';
 
@@ -11,14 +11,14 @@ interface Placed {
 }
 
 /** Which setup the table was made from, for how many players, when it was set up for a count. */
-export function setupLines(state: TableState, only: string | undefined): string[] {
+export function setupLines(state: TableContents, only: string | undefined): string[] {
   if (only !== undefined || !state.setup || state.setup.players === undefined) return [];
   const { name, players } = state.setup;
   return [`Set up with "${name}" for ${players} ${players === 1 ? 'player' : 'players'}.`];
 }
 
 /** Whose turn it is, when anyone keeps turns, said to `viewer` as theirs when it is. */
-export function turnLines(state: TableState, only: string | undefined, viewer?: string): string[] {
+export function turnLines(state: TableContents, only: string | undefined, viewer?: string): string[] {
   const { turn } = state;
   if (only !== undefined || !turn) return [];
   let whose = "everyone's turn";
@@ -35,7 +35,7 @@ export function turnLines(state: TableState, only: string | undefined, viewer?: 
  * The surfaces a table has, with who sits where and how much lies on each, when it
  * has more than the Centre; or the one surface being described.
  */
-export function surfaceLines(state: TableState, only: string | undefined): string[] {
+export function surfaceLines(state: TableContents, only: string | undefined): string[] {
   const all = surfacesOf(state);
   if (all.length === 1 && only === undefined) return [];
   const listed = only === undefined ? all : all.filter((s) => s.id === only);
@@ -53,7 +53,7 @@ export function surfaceLines(state: TableState, only: string | undefined): strin
 
 /** How many objects there are, the area each surface's cover, and where there is room. */
 export function overviewLines(
-  state: TableState,
+  state: TableContents,
   catalog: Catalog,
   summaries: Placed[],
   only: string | undefined,

@@ -1,5 +1,5 @@
 // Group spots on the table: separate pieces sharing one spot, any of which can be picked.
-import { allSpots, occupants, type Command, type Piece, type TableState } from '@trayful/core';
+import { allSpots, occupants, type Command, type Piece, type TableContents } from '@trayful/core';
 import type { Types } from '../render/geometry';
 
 /** A group's pieces, for the picker: where they lie, and the one that was clicked. */
@@ -13,7 +13,7 @@ export interface GroupPick {
 }
 
 /** The pieces that share a group spot with an object, top first, when there are two or more. */
-export function groupMembers(table: TableState, types: Types, id: string): string[] | undefined {
+export function groupMembers(table: TableContents, types: Types, id: string): string[] | undefined {
   const spot = table.objects[id]?.snap;
   if (!spot || allSpots(table, types).find((s) => s.ref === spot)?.mode !== 'group') return;
   const members = occupants(table, spot).sort((a, b) => b.z - a.z);
@@ -22,7 +22,7 @@ export function groupMembers(table: TableState, types: Types, id: string): strin
 
 /** The picker for a clicked object, at a point on the screen, when it lies in a crowded group. */
 export function pickFor(
-  table: TableState,
+  table: TableContents,
   types: Types,
   id: string,
   at: GroupPick['at'],
@@ -36,7 +36,7 @@ export function pickFor(
  * the top piece of a stack. Pieces moved away since it opened drop out.
  */
 export function pickEntries(
-  table: TableState,
+  table: TableContents,
   { spot, ids }: Pick<GroupPick, 'spot' | 'ids'>,
 ): { id: string; piece: Piece }[] {
   return ids.flatMap((id) => {

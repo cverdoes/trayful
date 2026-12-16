@@ -1,6 +1,6 @@
 // Surfaces: separate play spaces on one table, each with its own positions.
 import { CENTRE, type Surface } from '@trayful/formats/browser';
-import { onTable, type TableObject, type TableState } from './state.js';
+import { onTable, type TableObject, type TableContents } from './state.js';
 
 export { CENTRE };
 
@@ -23,18 +23,18 @@ export function surfaceOf(object: TableObject): string {
 }
 
 /** Every surface of a table in tile order, the Centre first, whether or not it is listed. */
-export function surfacesOf(state: Pick<TableState, 'surfaces'>): Surface[] {
+export function surfacesOf(state: Pick<TableContents, 'surfaces'>): Surface[] {
   const listed = state.surfaces ?? [];
   const centre = listed.find((s) => s.id === CENTRE) ?? DEFAULT_CENTRE;
   return [centre, ...listed.filter((s) => s.id !== CENTRE)];
 }
 
 /** Whether a table has a surface with this id; the Centre always counts. */
-export function hasSurface(state: Pick<TableState, 'surfaces'>, id: string): boolean {
+export function hasSurface(state: Pick<TableContents, 'surfaces'>, id: string): boolean {
   return id === CENTRE || (state.surfaces ?? []).some((s) => s.id === id);
 }
 
 /** The objects lying directly on one surface. */
-export function objectsOn(state: TableState, surface: string): TableObject[] {
+export function objectsOn(state: TableContents, surface: string): TableObject[] {
   return Object.values(state.objects).filter((o) => onTable(o) && surfaceOf(o) === surface);
 }

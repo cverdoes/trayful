@@ -18,12 +18,13 @@ export type Piece = PieceObject;
 export type Stack = StackObject;
 export type TableObject = Piece | Stack;
 
-/** The in-memory table: the saved file's data, with objects keyed by id. */
-export interface TableState {
+/**
+ * What lies on a table and how it is set out: everything a table holds but its random
+ * generator. Code that only reads a table asks for this, so a player's view will do.
+ */
+export interface TableContents {
   format: typeof TABLE_FORMAT;
   table: string;
-  seed: number;
-  rng: number;
   /** The setup the table was made from, or `false` for none; see `TableFile`. */
   setup?: TableSetup | false;
   /** The surfaces besides the Centre, and the Centre when renamed; see `surfacesOf`. */
@@ -31,6 +32,13 @@ export interface TableState {
   /** Whose turn it is, once someone keeps turns; only a reminder, never a rule. */
   turn?: TableTurn;
   objects: Readonly<Record<string, TableObject>>;
+}
+
+/** The in-memory table: the saved file's data, with objects keyed by id. */
+export interface TableState extends TableContents {
+  seed: number;
+  /** The random generator's state, which predicts every shuffle; never shown to a player. */
+  rng: number;
 }
 
 /** Whether an object lies directly on the table: not inside a stack, a player's hand or a bag. */
@@ -42,7 +50,7 @@ export function onTable(object: TableObject): boolean {
 }
 
 /** How many pieces each bag holds, by the bag's `owner/target`. */
-export function bagCounts(state: TableState): Record<string, number> {
+export function bagCounts(state: TableContents): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const object of Object.values(state.objects)) {
     if (object.kind === 'piece' && object.bag) counts[object.bag] = (counts[object.bag] ?? 0) + 1;
@@ -51,14 +59,14 @@ export function bagCounts(state: TableState): Record<string, number> {
 }
 
 /** The pieces in a player's hand, in the order they were picked up. */
-export function handOf(state: TableState, player: string): Piece[] {
+export function handOf(state: TableContents, player: string): Piece[] {
   return Object.values(state.objects)
     .filter((o): o is Piece => o.kind === 'piece' && o.hand === player)
     .sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1));
 }
 
 /** How many pieces each player holds in their hand. */
-export function handCounts(state: TableState): Record<string, number> {
+export function handCounts(state: TableContents): Record<string, number> {
   const counts: Record<string, number> = {};
   for (const object of Object.values(state.objects)) {
     if (object.kind === 'piece' && object.hand)
@@ -127,7 +135,7 @@ export function fromTableFile(data: unknown): TableState {
 }
 
 /** Problems with stack membership; an empty list means the table is consistent. */
-export function checkIntegrity(state: TableState): string[] {
+export function checkIntegrity(state: TableContents): string[] {
   const problems: string[] = [];
   /** The stack each piece was first seen in, to catch pieces listed by two. */
   const seen = new Map<string, string>();
@@ -143,7 +151,7 @@ export function checkIntegrity(state: TableState): string[] {
 }
 
 /** A stack must hold pieces that name it as their parent, and share none with another stack. */
-function stackProblems(state: TableState, stack: Stack, seen: Map<string, string>): string[] {
+function stackProblems(state: TableContents, stack: Stack, seen: Map<string, string>): string[] {
   const problems: string[] = [];
   if (stack.items.length === 0) problems.push(`Stack "${stack.id}" is empty.`);
   for (const id of stack.items) {
@@ -161,7 +169,7 @@ function stackProblems(state: TableState, stack: Stack, seen: Map<string, string
 }
 
 /** A piece's stack must list it, and a piece is in at most one of a stack, a hand and a bag. */
-function pieceProblem(state: TableState, piece: Piece): string | undefined {
+function pieceProblem(state: TableContents, piece: Piece): string | undefined {
   if (piece.bag && (piece.parent || piece.hand))
     return `Piece "${piece.id}" cannot be in a bag and in a stack or hand at once.`;
   if (!piece.parent) return undefined;
@@ -172,7 +180,7 @@ function pieceProblem(state: TableState, piece: Piece): string | undefined {
 }
 
 /** Problems with a table's surfaces and with what lies on them. */
-function surfaceProblems(state: TableState): string[] {
+function surfaceProblems(state: TableContents): string[] {
   const problems: string[] = [];
   const ids = new Set<string>([CENTRE]);
   (state.surfaces ?? []).forEach((surface, i) => {
@@ -193,7 +201,7 @@ function surfaceProblems(state: TableState): string[] {
 
 /** An object lies on a known surface only while on the table, and on the surface of what it sits on. */
 function objectSurfaceProblem(
-  state: TableState,
+  state: TableContents,
   object: TableObject,
   surfaces: ReadonlySet<string>,
 ): string | undefined {

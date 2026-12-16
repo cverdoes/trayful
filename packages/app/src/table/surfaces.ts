@@ -1,5 +1,5 @@
 // Which of a table's surfaces this viewer shows as tiles, and where each tile goes.
-import { CENTRE, surfaceOf, surfacesOf, SURFACE_PREFIX, type TableState } from '@trayful/core';
+import { CENTRE, surfaceOf, surfacesOf, SURFACE_PREFIX, type TableContents } from '@trayful/core';
 import type { Surface } from '@trayful/formats/browser';
 
 /** The views a viewer can pick from the chip row's menu. */
@@ -50,7 +50,7 @@ export function toSurface(surface: string): string {
  * may move.
  */
 export function sendTargets(
-  table: TableState,
+  table: TableContents,
   selection: readonly string[],
 ): { ids: string[]; to: { id: string; name: string }[] } {
   const movable = selection
@@ -75,12 +75,12 @@ export function surfaceColor(
 }
 
 /** Whether a table has surfaces besides the Centre, and so shows chips and tiles. */
-export function hasSurfaces(table: Pick<TableState, 'surfaces'>): boolean {
+export function hasSurfaces(table: Pick<TableContents, 'surfaces'>): boolean {
   return surfacesOf(table).length > 1;
 }
 
 /** The surfaces a player sits at. */
-export function seatsOf(table: Pick<TableState, 'surfaces'>, player: string | undefined): string[] {
+export function seatsOf(table: Pick<TableContents, 'surfaces'>, player: string | undefined): string[] {
   return surfacesOf(table)
     .filter((s) => player !== undefined && s.player === player)
     .map((s) => s.id);
@@ -88,7 +88,7 @@ export function seatsOf(table: Pick<TableState, 'surfaces'>, player: string | un
 
 /** Where a viewer starts: their own surfaces and the Centre when they sit somewhere, else all. */
 export function defaultChoice(
-  table: Pick<TableState, 'surfaces'>,
+  table: Pick<TableContents, 'surfaces'>,
   player: string | undefined,
 ): SurfaceChoice {
   return { preset: seatsOf(table, player).length > 0 ? 'mine' : 'all' };
@@ -99,7 +99,7 @@ export function defaultChoice(
  * choice that would show nothing shows the Centre, so the table never goes blank.
  */
 export function shownSurfaces(
-  table: Pick<TableState, 'surfaces'>,
+  table: Pick<TableContents, 'surfaces'>,
   choice: SurfaceChoice,
   player: string | undefined,
   focus?: string,
@@ -117,7 +117,7 @@ export function shownSurfaces(
 
 /** The choice after switching one surface on or off. */
 export function toggled(
-  table: Pick<TableState, 'surfaces'>,
+  table: Pick<TableContents, 'surfaces'>,
   choice: SurfaceChoice,
   player: string | undefined,
   surface: string,
@@ -138,7 +138,7 @@ export function toggled(
  * the hand tray as before; with surfaces, the tiles share the room under the chips.
  */
 export function tilesFor(
-  table: Pick<TableState, 'surfaces'>,
+  table: Pick<TableContents, 'surfaces'>,
   shown: string[],
   page: { width: number; height: number; hand: number },
 ): Tile[] {
@@ -213,7 +213,7 @@ function split(surfaces: string[], box: Box, across: boolean): { surface: string
 }
 
 /** The surfaces where something was added, changed or taken away between two tables. */
-export function changedSurfaces(before: TableState, after: TableState): Set<string> {
+export function changedSurfaces(before: TableContents, after: TableContents): Set<string> {
   const changed = new Set<string>();
   for (const [id, object] of Object.entries(after.objects)) {
     const old = before.objects[id];

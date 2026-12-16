@@ -1,6 +1,6 @@
 // Lining up, spacing out and laying out the selected pieces, as one move each: the
 // positions are worked out here and sent as one `arrange` command, undone in one step.
-import { surfaceOf, type Command, type TableObject, type TableState } from '@trayful/core';
+import { surfaceOf, type Command, type TableObject, type TableContents } from '@trayful/core';
 import { bounds, type Types } from '../render/geometry';
 
 /** The ways to arrange a selection. */
@@ -24,7 +24,7 @@ interface Placed {
  * at least two of them, or three to space out evenly. Undefined when it cannot.
  */
 export function arrangeable(
-  table: TableState,
+  table: TableContents,
   types: Types,
   ids: readonly string[],
 ): Placed[] | undefined {

@@ -89,10 +89,8 @@ export interface TableTurn {
 /** The table as the engine may see it. */
 export interface TableView {
   format: 'trayful/1';
+  /** The table's name. Never its random generator, whose state would predict shuffles. */
   table: string;
-  /** Always 0: the random generator's state would predict shuffles. */
-  seed: number;
-  rng: number;
   /** The surfaces besides the Centre, in tile order; the Centre is listed only when renamed. */
   surfaces?: readonly Surface[];
   /** Whose turn it is, once someone keeps turns. */

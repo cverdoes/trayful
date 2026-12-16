@@ -4,7 +4,14 @@
 import fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand } from '../../src/commands/index.js';
-import { AliasBook, backData, isHidden, viewFor } from '../../src/views/privacy.js';
+import {
+  AliasBook,
+  backData,
+  fullView,
+  isHidden,
+  viewFor,
+  withoutOtherHands,
+} from '../../src/views/privacy.js';
 import type { Catalog, Piece, TableObject, TableState } from '../../src/table/state.js';
 import { commandFor, gameArb, loadExamples, PLAYERS, startOf, type Game } from './games.js';
 
@@ -134,6 +141,25 @@ describe('what a player sees', () => {
         const secret = hidden[pick % hidden.length]!.id;
         const twin = renamed(state, secret, 'a-different-id');
         expect(seenBy(twin, viewer, types)).toEqual(seenBy(state, viewer, types));
+      }),
+    );
+  });
+
+  it('never includes the random generator, which predicts the next shuffle', () => {
+    fc.assert(
+      fc.property(gameArb, viewerArb, (game, viewer) => {
+        const { types } = examples[game.example];
+        const state = play(game);
+        let next = 0;
+        const views = [
+          viewFor(state, viewer, new AliasBook(() => String(++next)), types),
+          fullView(state),
+          withoutOtherHands(state, viewer),
+        ];
+        for (const view of views) {
+          expect(view).not.toHaveProperty('seed');
+          expect(view).not.toHaveProperty('rng');
+        }
       }),
     );
   });
