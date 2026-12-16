@@ -1,8 +1,10 @@
 import {
+  AREA_MODES,
   areaAccepts,
   dropAreas,
   dropMode,
   holdsMany,
+  SPOT_MODES,
   takesMarks,
   type ComponentType,
   type DropMode,
@@ -20,29 +22,46 @@ import {
   type TableContents,
 } from '../table/state.js';
 
+/** What a numbered spot does with what lands on it. */
+export type SpotMode = (typeof SPOT_MODES)[number];
+/** What an area does with what lands in it. */
+export type AreaMode = (typeof AREA_MODES)[number];
+
 /**
  * Containers declare drop areas, made of numbered spots or an area. A spot is
  * written `owner/target/index` and an area `owner/target`, where owner is the id
- * of the piece that declares them.
+ * of the piece that declares them. `if (spot.area)` tells the two apart.
  */
-export interface SnapSpot {
+export type SnapSpot = PointSpot | AreaSpot;
+
+interface SpotBase {
   ref: string;
   owner: string;
   target: string;
-  /** Spot number, or undefined for a free area. */
-  index?: number;
   /** Centre of the spot (or of the area) on the table. */
   pos: Vec2;
   /** Rotation of the owner, which snapped pieces take on. */
   rot: number;
   /** Component ids or representations allowed here; undefined allows anything. */
   accepts?: string[];
-  /** What the spot or area does with what lands in it. */
-  mode: DropMode;
-  /** Areas only: width and height before rotation. */
-  area?: Vec2;
+}
+
+/** One numbered spot, from a list of points or a grid. */
+export interface PointSpot extends SpotBase {
+  mode: SpotMode;
+  index: number;
   /** Grid spots only: the distance between cell centres, which is a cell's size. */
   cell?: Vec2;
+  area?: undefined;
+}
+
+/** A whole area, such as a free area, a row or a bag. */
+export interface AreaSpot extends SpotBase {
+  mode: AreaMode;
+  /** Width and height before rotation. */
+  area: Vec2;
+  index?: undefined;
+  cell?: undefined;
 }
 
 /** Space between things lying in a row, in millimetres. */
@@ -52,8 +71,8 @@ export const ROW_GAP = 2;
  * Just past the right end of a row, `after` places further: what lands there
  * lines up after everything already in the row once it settles.
  */
-export function rowEnd(row: SnapSpot, after = 0): Vec2 {
-  return toTable(row, [0, 0], [row.area![0] / 2 + 1 + after, 0]);
+export function rowEnd(row: AreaSpot, after = 0): Vec2 {
+  return toTable(row, [0, 0], [row.area[0] / 2 + 1 + after, 0]);
 }
 
 /**
@@ -61,8 +80,8 @@ export function rowEnd(row: SnapSpot, after = 0): Vec2 {
  * the area grows to the right to take it all in, with room for one more of the
  * last thing, so a drop anywhere along the row (or just after it) joins it.
  */
-function grownRow(state: TableContents, catalog: Catalog, row: SnapSpot): SnapSpot {
-  const [width, height] = row.area!;
+function grownRow(state: TableContents, catalog: Catalog, row: AreaSpot): AreaSpot {
+  const [width, height] = row.area;
   let reach = width / 2;
   for (const object of occupants(state, row.ref)) {
     const [w] = objectSize(state, catalog, object);
@@ -105,13 +124,7 @@ export function spotsOf(piece: Piece, type: ComponentType): SnapSpot[] {
   const size = sizeOf(type);
   const spots: SnapSpot[] = [];
   for (const target of dropAreas(type)) {
-    const common = {
-      owner: piece.id,
-      target: target.id,
-      rot: piece.rot,
-      accepts: target.accepts,
-      mode: dropMode(target),
-    };
+    const common = { owner: piece.id, target: target.id, rot: piece.rot, accepts: target.accepts };
     let locals: Vec2[] = [];
     let cell: Vec2 | undefined;
     if (target.grid) {
@@ -133,6 +146,7 @@ export function spotsOf(piece: Piece, type: ComponentType): SnapSpot[] {
       spots.push({
         ...common,
         ref: `${piece.id}/${target.id}`,
+        mode: modeOf(target, AREA_MODES),
         pos: toTable(piece, size, centre),
         area: areaSize,
       });
@@ -142,6 +156,7 @@ export function spotsOf(piece: Piece, type: ComponentType): SnapSpot[] {
       spots.push({
         ...common,
         ref: `${piece.id}/${target.id}/${index}`,
+        mode: modeOf(target, SPOT_MODES),
         index,
         pos: toTable(piece, size, local),
         ...(cell ? { cell } : {}),
@@ -149,6 +164,23 @@ export function spotsOf(piece: Piece, type: ComponentType): SnapSpot[] {
     );
   }
   return spots;
+}
+
+/**
+ * A drop area's mode, from those its kind may have: loading a project refuses an area
+ * with a spot's mode and the other way round, so the fallback to the kind's default
+ * (`free` or `single`, as `dropMode` gives) only covers a catalog nobody checked.
+ */
+function modeOf<M extends DropMode>(
+  target: Parameters<typeof dropMode>[0],
+  modes: readonly [M, ...M[]],
+): M {
+  const mode = dropMode(target);
+  return isOneOf(mode, modes) ? mode : modes[0];
+}
+
+function isOneOf<M extends string>(value: string, options: readonly M[]): value is M {
+  return (options as readonly string[]).includes(value);
 }
 
 /** All snap spots on the table, or on one surface, from pieces lying directly on it. */
