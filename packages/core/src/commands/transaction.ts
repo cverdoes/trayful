@@ -365,9 +365,9 @@ export class Transaction {
   places(target: Target, pieces: Piece[], surface?: string): Place[] {
     const parsed = parseTarget(target);
     if (!parsed) throw new CommandError('A position must be an [x, y] pair.');
-    if (parsed.kind !== 'position' && surface !== undefined) {
+    if (typeof target === 'string' && surface !== undefined) {
       throw new CommandError(
-        `"${target as string}" already says where things go; give "surface" only with a position.`,
+        `"${target}" already says where things go; give "surface" only with a position.`,
       );
     }
     switch (parsed.kind) {
