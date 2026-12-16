@@ -13,6 +13,8 @@ import {
   handCounts,
   handOf,
   onTable,
+  pieceAt,
+  piecesOf,
   bagCounts,
   type Catalog,
   type Piece,
@@ -110,8 +112,7 @@ export function summarize(
   object: TableObject,
   reveal = false,
 ): ObjectSummary {
-  const pieces =
-    object.kind === 'stack' ? object.items.map((id) => state.objects[id] as Piece) : [object];
+  const pieces = piecesOf(state, object);
   const top = pieces.at(-1)!;
   const layout = object.kind === 'stack' ? object.layout : undefined;
   return {
@@ -322,7 +323,8 @@ function markLines(
 ): string[] {
   return [...byTarget(spots)].map(([key, group]) => {
     const first = group[0]!;
-    const owner = state.objects[first.owner] as Piece;
+    // Spots come from pieces lying on the table, so the owner is one.
+    const owner = pieceAt(state, first.owner)!;
     const spotWord = group.length === 1 ? 'spot' : 'spots';
     const kind =
       first.mode === 'text'

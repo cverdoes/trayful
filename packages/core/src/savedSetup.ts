@@ -7,6 +7,7 @@ import {
 } from '@trayful/formats/browser';
 import { CENTRE, surfacesOf } from './table/surfaces.js';
 import {
+  itemsOf,
   onTable,
   type Catalog,
   type Piece,
@@ -69,10 +70,12 @@ function deckStep(state: TableContents, deck: TableObject & { kind: 'stack' }): 
  * pile up again; elsewhere each lies on its own where the pile was.
  */
 function pileSteps(state: TableContents, pile: TableObject & { kind: 'stack' }): SetupStep[] {
-  return pile.items.map((id) => {
-    const piece = state.objects[id] as Piece;
-    return { place: id, ...where(pile), face: piece.face, ...(pile.locked ? { lock: true } : {}) };
-  });
+  return itemsOf(state, pile).map((piece) => ({
+    place: piece.id,
+    ...where(pile),
+    face: piece.face,
+    ...(pile.locked ? { lock: true } : {}),
+  }));
 }
 
 /** A piece where it lies. Cards say which side is up: out of a deck they would lie face down. */
