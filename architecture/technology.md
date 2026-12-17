@@ -15,7 +15,7 @@ Trayful is TypeScript from end to end: one language for the file formats, the en
 
 ## File formats
 
-- [[npm:zod]] declares every file format once. The same schemas give the TypeScript types, validate files with readable errors, and are turned into JSON Schema and the reference pages by `pnpm generate` ([[formats:toJsonSchemas]]).
+- [[npm:zod]] declares every file format once. The same schemas give the TypeScript types, validate files with readable errors, and are turned into JSON Schema and the reference pages by `pnpm generate` ([[formats:toJsonSchemas]]). Core reads commands sent as JSON with it too ([[core:parseCommand]]).
 - [[npm:yaml]] parses project files with positions, so an error points at a line and column, and edits them as documents, so the designer keeps people's comments and layout ([[server/projects/yaml-patch.ts]]). The app uses it for its YAML pane.
 - [[npm:csv-parse]] reads card data from spreadsheets exported as CSV.
 - [[npm:tinyglobby]] finds the files a manifest names with globs. It replaced fast-glob for a smaller, audited dependency tree.

@@ -127,6 +127,20 @@ describe('replaying a playtest', () => {
     await expect(replayPlaytest(dir, 'nope', 0)).rejects.toThrow('There is no playtest "nope".');
   });
 
+  it('stops at a logged command it cannot read, as it would refuse one from a browser', async () => {
+    const dir = await scratchProject();
+    const ws = await open(dir);
+    await ws.startPlaytest(ws.active);
+    ws.active.handle(move);
+    await ws.active.playtests.end();
+    const [log] = await playtestFiles(dir);
+    const text = await readFile(log!.file, 'utf8');
+    await writeFile(log!.file, text.replace('"ids":["coins"]', '"ids":"coins"'));
+    await expect(replayPlaytest(dir, log!.id, 1)).rejects.toThrow(
+      'The replay cannot follow step 1: The "move" command is not right: ids: expected array',
+    );
+  });
+
   it('asks the limits before it rebuilds a log, but not for one it already holds', async () => {
     const dir = await scratchProject();
     const ws = await open(dir);

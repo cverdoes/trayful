@@ -3,9 +3,9 @@
 // so it is for the host, and only once the game is over.
 import {
   fromTableFile,
+  parseCommand,
   TableEngine,
   toTableFile,
-  type Command,
   type TableState,
 } from '@trayful/core';
 import type { ComponentType, PlaytestLine, TableFile } from '@trayful/formats';
@@ -134,8 +134,8 @@ function replayChange(
     if (line.change === 'undo') engine.undo(line.player);
     else if (line.change === 'redo') engine.redo(line.player);
     else if (line.state) engine.replace(fromTableFile(line.state), line.player);
-    // The engine checks a logged command as it checks one from a browser.
-    else if (line.command) engine.dispatch(line.command as Command, line.player);
+    // A logged command is read and checked as one from a browser is.
+    else if (line.command) engine.dispatch(parseCommand(line.command), line.player);
   } catch (err) {
     // A log edited by hand, or from a newer Trayful, may hold a change this one cannot make.
     const why = err instanceof Error ? err.message : String(err);

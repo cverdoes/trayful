@@ -48,14 +48,8 @@ describe('commands refuse what they cannot do', () => {
     ['a piece as a stack', { type: 'shuffle', id: 'coins' }, '"coins" is not a stack.'],
     ['stacking onto itself', { type: 'stack', ids: ['coins'], onto: 'coins' }, 'onto itself'],
     ['dealing nowhere', { type: 'deal', from: 'deck:actions', to: [] }, 'at least one place'],
-    [
-      'a bad position',
-      { type: 'draw', from: 'deck:actions', to: [1, 2, 3] as never },
-      '[x, y] pair',
-    ],
     ['a bad count', { type: 'draw', from: 'deck:actions', count: 0, to: [0, 0] }, '"count"'],
     ['taking a stack', { type: 'take', id: 'deck:actions', to: [0, 0] }, 'use draw or move'],
-    ['a bad layout', { type: 'layout', id: 'deck:actions', layout: 'heap' as never }, 'pile, fan'],
     ['an unknown snap target', { type: 'move', ids: ['coins'], to: 'nowhere/x' }, 'No piece'],
     [
       'a full snap target',

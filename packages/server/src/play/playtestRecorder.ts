@@ -3,6 +3,7 @@
 // when it ends.
 import {
   CommandError,
+  type Command,
   type HistoryStep,
   type ServerMessage,
   type TableEvent,
@@ -101,9 +102,8 @@ export class PlaytestRecorder {
    * Throws when a command would start keeping turns with no playtest running: turns
    * are kept while recording, and the table is freeform otherwise.
    */
-  checkTurns(command: unknown, state: TableState): void {
-    const type = (command as { type?: unknown } | undefined)?.type;
-    if (type !== 'setTurn' || this.recording || state.turn) return;
+  checkTurns(command: Command, state: TableState): void {
+    if (command.type !== 'setTurn' || this.recording || state.turn) return;
     throw new CommandError('Turns are kept while a playtest records: start a playtest first.');
   }
 

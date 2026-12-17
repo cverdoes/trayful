@@ -28,13 +28,12 @@ describe('putting a pile in a new order', () => {
     expect(checkIntegrity(after)).toEqual([]);
   });
 
-  it.each<[string, (items: string[]) => unknown]>([
+  it.each<[string, (items: string[]) => string[]]>([
     ['a piece left out', (items) => items.slice(1)],
-    ['a piece twice', (items) => [items[0], ...items.slice(0, -1)]],
+    ['a piece twice', (items) => [items[0]!, ...items.slice(0, -1)]],
     ['a piece from elsewhere', (items) => ['coins', ...items.slice(1)]],
-    ['no list', () => 'all'],
   ])('refuses %s', (_, make) => {
-    const items = make([...itemsOf(setUp)]) as string[];
+    const items = make([...itemsOf(setUp)]);
     expect(() => run(setUp, { type: 'order', id: DECK, items })).toThrow('"items" must be');
   });
 

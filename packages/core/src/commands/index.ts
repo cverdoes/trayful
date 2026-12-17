@@ -11,6 +11,7 @@ import { CommandError, Transaction, unique } from './transaction.js';
 
 export { CommandError };
 export type { Command, CommandOf, CommandType } from './command.js';
+export { isCommandType, parseCommand } from './parse.js';
 
 /** Applies a command and returns the new state. The input state is never modified. */
 export function applyCommand(state: TableState, command: Command, catalog: Catalog): TableState {
@@ -20,7 +21,7 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       move(tx, command);
       break;
     case 'arrange':
-      arrange(tx, command.ids, command.at);
+      arrange(tx, command);
       break;
     case 'flip':
       for (const id of unique(command.ids)) flip(tx, id);
@@ -47,7 +48,7 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       shuffle(tx, command.id);
       break;
     case 'order':
-      order(tx, command.id, command.items);
+      order(tx, command);
       break;
     case 'roll':
       roll(tx, command.id);
@@ -86,8 +87,8 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       stopTurns(tx);
       break;
     default:
-      // A command from the wire may name any type; a command type without a case fails to compile.
-      throw new CommandError(`Unknown command "${(command satisfies never as Command).type}".`);
+      // `parseCommand` lets only known types in; a command type without a case fails to compile.
+      throw new Error(`Unknown command "${(command satisfies never as Command).type}".`);
   }
   settle(tx);
   return tx.commit();

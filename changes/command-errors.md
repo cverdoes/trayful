@@ -1,0 +1,1 @@
+- A command an engine or a browser sends in the wrong shape, such as `ids` that are not a list, is now refused with what is wrong with it (`The "flip" command is not right: ids: expected array, received null.`) instead of `Invalid message`. A playtest log edited by hand is read the same way when it is replayed.

@@ -169,8 +169,6 @@ export function take(tx: Transaction, { id, to, face, surface }: CommandOf<'take
 }
 
 export function layout(tx: Transaction, id: string, layout: StackLayout): void {
-  if (!['pile', 'fan', 'spread'].includes(layout))
-    throw new CommandError('"layout" must be pile, fan or spread.');
   const stack = tx.stack(id);
   tx.update(stack, { layout: layout === 'pile' ? undefined : layout });
 }
@@ -180,7 +178,7 @@ export function layout(tx: Transaction, id: string, layout: StackLayout): void {
  * it does, or the cards in a hand (`hand:<player>`), left to right. `items` must hold
  * exactly the pieces there, so nothing comes or goes.
  */
-export function order(tx: Transaction, id: string, items: unknown): void {
+export function order(tx: Transaction, { id, items }: CommandOf<'order'>): void {
   const player = handTarget(id);
   if (player !== undefined) {
     const hand = handOf(tx.current(), player);
@@ -202,15 +200,14 @@ export function order(tx: Transaction, id: string, items: unknown): void {
 function requireSame(
   id: string,
   held: readonly string[],
-  items: unknown,
+  items: readonly string[],
   direction: string,
-): asserts items is string[] {
+): void {
   const set = new Set(held);
   const same =
-    Array.isArray(items) &&
     items.length === held.length &&
     new Set(items).size === items.length &&
-    items.every((item) => typeof item === 'string' && set.has(item));
+    items.every((item) => set.has(item));
   if (!same)
     throw new CommandError(
       `"items" must be the pieces in "${id}", each once, in their new order ${direction}.`,
