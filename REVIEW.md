@@ -40,6 +40,30 @@ Skip anything the linters already catch, and skip pure formatting.
 - File format changes come with schema, generated reference docs and an updated example.
 - Errors that reach a person (UI, CLI, MCP) say what went wrong and what to do about it.
 
+**Invariants in types**
+
+Assumptions the code relies on are written into types, so breaking one takes a
+deliberate edit rather than a slip. New code goes through them; a change that removes
+or weakens one is **Blocking** unless the pull request says why.
+
+- Table objects are read-only (`Piece`, `Stack`): a change is a new object, made with
+  `withChanges` or a spread, because undo compares objects by identity.
+- Where a piece is comes from `whereIs`, and code that cares switches over its answer,
+  rather than reading `parent`, `hand` and `bag` one by one.
+- Targets and references (`hand:<player>`, `surface:<id>`, `owner/target/index`, player
+  ids) are spelled and read only in `core/table/refs.ts`.
+- Point spots and area spots are different types (`PointSpot`, `AreaSpot`); code that
+  needs an area takes `AreaSpot` instead of asserting `area!`.
+- A stack's pieces come from `itemsOf`, `piecesOf` or `pieceAt`, never a cast.
+- A command function takes `CommandOf<'type'>`. JSON from outside (sockets, logs) becomes
+  a `Command` only through `parseCommand`, whose schema is checked against the type.
+- A `switch` over a union names every member; a `default` there hides the next one.
+- Prefer a new type, union or smart constructor over a comment that says "always" or
+  "never". When an invariant can only live in a comment, say why.
+
+Lint catches the mechanical part (casts to these types, hand-spelled targets, `delete` in
+core, non-exhaustive switches). The rest is for this review.
+
 **Tests**
 
 - New behaviour has a test at the lowest level that can show it: core logic in unit tests,

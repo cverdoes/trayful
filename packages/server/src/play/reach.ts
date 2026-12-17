@@ -1,6 +1,7 @@
 import {
+  handTarget,
+  snapOwner,
   CommandError,
-  HAND_PREFIX,
   HIDDEN_PREFIX,
   isHidden,
   PromptError,
@@ -59,7 +60,7 @@ function checkReference(
   value: string,
   player: string | undefined,
 ): void {
-  const id = value.split('/')[0]!;
+  const id = snapOwner(value);
   if (id.startsWith(HIDDEN_PREFIX)) {
     throw new CommandError(
       'That hidden piece is no longer where you saw it (it was shuffled or moved). Look at the table again.',
@@ -69,7 +70,7 @@ function checkReference(
   if (object?.kind === 'piece' && object.hand && object.hand !== player) {
     throw new CommandError("That piece is in another player's hand.");
   }
-  const owner = value.startsWith(HAND_PREFIX) ? value.slice(HAND_PREFIX.length) : undefined;
+  const owner = handTarget(value);
   if (owner !== undefined && players && !players.get(owner)) {
     throw new CommandError(`There is no player "${owner}".`);
   }

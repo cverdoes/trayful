@@ -1,4 +1,6 @@
 import {
+  toHand,
+  toSurface,
   accepts,
   allSpots,
   CENTRE,
@@ -13,7 +15,6 @@ import {
 import { sidesOf, valuesOf } from '@trayful/formats/browser';
 import { dropTarget, facePiece, pieceSize, type Types } from '../render/geometry';
 import { onGrid } from './softGrid';
-import { toSurface } from './surfaces';
 
 export type Vec = [number, number];
 
@@ -107,7 +108,7 @@ export interface Move {
  */
 export function moveCommands(table: TableContents, types: Types, move: Move): Command[] {
   const ordered = move.moved.toSorted((a, b) => table.objects[a]!.z - table.objects[b]!.z);
-  if (move.hand) return [{ type: 'move', ids: ordered, to: `hand:${move.hand}` }];
+  if (move.hand) return [{ type: 'move', ids: ordered, to: toHand(move.hand) }];
   const { onto } = move;
   if (onto && !onto.point) return [{ type: 'move', ids: ordered, to: toSurface(onto.surface) }];
   const lead = table.objects[move.lead]!;
@@ -156,7 +157,7 @@ export function drawCommands(
     piece === stack.items.at(-1) && !stack.layout
       ? { type: 'draw', from: stack.id, ...landing(to, surface) }
       : { type: 'take', id: piece, ...landing(to, surface) };
-  if (hand) return { commands: [take(`hand:${hand}`)] };
+  if (hand) return { commands: [take(toHand(hand))] };
   if (onto && !onto.point) return { commands: [take(toSurface(surface))] };
   const point = onto?.point ?? fromStack(stack, local);
   const target = dropTarget(table, types, { dragged: [stack.id], point, surface });

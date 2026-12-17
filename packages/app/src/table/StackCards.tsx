@@ -1,4 +1,4 @@
-import type { Piece, Stack, TableContents } from '@trayful/core';
+import { pieceAt, type Piece, type Stack, type TableContents } from '@trayful/core';
 import { drawingOf, type Assets } from '@trayful/formats/browser';
 import type Konva from 'konva';
 import { Group } from 'react-konva';
@@ -51,7 +51,7 @@ export function Pile({
     return <Riffle stack={stack} table={table} elapsed={shuffling} width={w} cards={cards} />;
   }
   const depth = Math.min(stack.items.length - 1, 4);
-  const second = table.objects[stack.items.at(-2) ?? ''] as Piece | undefined;
+  const second = pieceAt(table, stack.items.at(-2) ?? '');
   const secondType = second && cards.types[second.type];
   const topType = cards.types[top.type];
   // The pieces underneath peek out in the top piece's own shape and colour, so a

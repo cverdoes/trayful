@@ -1,5 +1,5 @@
 import {
-  HAND_PREFIX,
+  toHand,
   surfacesOf,
   type Command,
   type PlayerInfo,
@@ -38,7 +38,7 @@ export function dealHands(
 
 const handOf = (player: PlayerInfo): DealHand => ({
   name: player.name,
-  to: HAND_PREFIX + player.id,
+  to: toHand(player.id),
 });
 
 /**

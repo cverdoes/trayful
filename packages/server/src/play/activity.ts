@@ -1,5 +1,5 @@
 import {
-  HAND_PREFIX,
+  handTarget,
   isHidden,
   surfaceTarget,
   onTable,
@@ -25,7 +25,8 @@ export function activityText(
     `${count} ${count === 1 ? one : many}`;
   const into = (to: unknown) => {
     if (typeof to !== 'string') return '';
-    if (to.startsWith(HAND_PREFIX)) return ` into ${whose(to.slice(HAND_PREFIX.length))} hand`;
+    const player = handTarget(to);
+    if (player !== undefined) return ` into ${whose(player)} hand`;
     const surface = surfaceTarget(to);
     return surface === undefined ? '' : ` to ${surface}`;
   };
@@ -51,7 +52,7 @@ export function activityText(
     case 'shuffle':
       return 'shuffled a pile';
     case 'order':
-      return command.id.startsWith(HAND_PREFIX)
+      return handTarget(command.id) !== undefined
         ? 'put their hand in a new order'
         : 'put a pile in a new order';
     case 'roll':

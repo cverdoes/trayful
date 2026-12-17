@@ -1,12 +1,13 @@
 // The bar of piece actions: it slides out under the toolbar while pieces are
 // selected, and slides away again when nothing is, so the toolbar keeps its room
 // for the table, the players and the buttons that are always there.
+import { toSurface } from '@trayful/core';
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { selectionActions } from './actions';
 import { ArrangeMenu } from './ArrangeMenu';
 import { useStore } from '../store';
 import { selectionButtons, type ButtonProps } from './toolbarItems';
-import { sendTargets, toSurface } from '../table/surfaces';
+import { sendTargets } from '../table/surfaces';
 import { IconButton } from '../ui/Button';
 import { Icon } from '../ui/Icon';
 import { Menu } from '../ui/Menu';

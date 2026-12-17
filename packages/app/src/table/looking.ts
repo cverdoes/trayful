@@ -1,7 +1,7 @@
 // Looking through a face-down pile in private: the server sends the faces to this
 // player alone, and the others see who is looking. Taking a card or putting the pile
 // in a new order are ordinary commands.
-import { HAND_PREFIX, type Command, type ServerMessage, type TableContents } from '@trayful/core';
+import { toHand, type Command, type ServerMessage, type TableContents } from '@trayful/core';
 import { fill } from '../ui/dialogs';
 
 /** A pile one player is looking through: its id, how many off the top, and the cards bottom to top. */
@@ -54,7 +54,7 @@ async function askHowMany(count: number): Promise<number | 'all' | undefined> {
 
 /** Takes a card looked at into the player's hand. */
 export function takeCommand(card: string, player: string): Command {
-  return { type: 'take', id: card, to: HAND_PREFIX + player };
+  return { type: 'take', id: card, to: toHand(player) };
 }
 
 /**
