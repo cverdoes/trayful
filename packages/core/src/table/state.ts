@@ -13,9 +13,15 @@ import {
   type TableTurn,
   type Vec2,
 } from '@trayful/formats/browser';
+import { snapOwner } from './refs.js';
 
-export type Piece = PieceObject;
-export type Stack = StackObject;
+/**
+ * A piece on the table. Read-only: undo finds what a step changed by comparing objects
+ * by identity, so a change is always a new object (see `withChanges`), never an edit.
+ */
+export type Piece = Readonly<PieceObject>;
+/** A stack of pieces, bottom to top; read-only for the same reason as `Piece`. */
+export type Stack = Readonly<Omit<StackObject, 'items'>> & { readonly items: readonly string[] };
 export type TableObject = Piece | Stack;
 
 /**
@@ -28,9 +34,9 @@ export interface TableContents {
   /** The setup the table was made from, or `false` for none; see `TableFile`. */
   setup?: TableSetup | false;
   /** The surfaces besides the Centre, and the Centre when renamed; see `surfacesOf`. */
-  surfaces?: readonly Surface[];
+  surfaces?: readonly Readonly<Surface>[];
   /** Whose turn it is, once someone keeps turns; only a reminder, never a rule. */
-  turn?: TableTurn;
+  turn?: Readonly<TableTurn>;
   objects: Readonly<Record<string, TableObject>>;
 }
 
@@ -41,12 +47,52 @@ export interface TableState extends TableContents {
   rng: number;
 }
 
+/**
+ * Where a piece is: lying on the table, or held in a stack, a player's hand or a bag.
+ * The file keeps this as three fields, `parent`, `hand` and `bag`, of which a piece
+ * has at most one (`checkIntegrity` refuses a table where one has two); code that asks
+ * where a piece is goes through `whereIs`, so every place is handled by name.
+ */
+export type Whereabouts =
+  | { readonly in: 'table' }
+  | { readonly in: 'stack'; readonly stack: string }
+  | { readonly in: 'hand'; readonly player: string }
+  | { readonly in: 'bag'; readonly bag: string };
+
+export function whereIs(piece: Piece): Whereabouts {
+  if (piece.parent !== undefined) return { in: 'stack', stack: piece.parent };
+  if (piece.hand !== undefined) return { in: 'hand', player: piece.hand };
+  if (piece.bag !== undefined) return { in: 'bag', bag: piece.bag };
+  return { in: 'table' };
+}
+
+/** The piece with this id, or undefined when there is none or it is a stack. */
+export function pieceAt(state: Pick<TableContents, 'objects'>, id: string): Piece | undefined {
+  const object = state.objects[id];
+  return object?.kind === 'piece' ? object : undefined;
+}
+
+/**
+ * The pieces a stack holds, bottom to top. A stack lists only pieces, and
+ * `checkIntegrity` holds every table to that, so a stack that lists anything else is
+ * a bug in Trayful, not in the table, and throws.
+ */
+export function itemsOf(state: Pick<TableContents, 'objects'>, stack: Stack): Piece[] {
+  return stack.items.map((id) => {
+    const piece = pieceAt(state, id);
+    if (!piece) throw new Error(`Stack "${stack.id}" lists "${id}", which is not a piece.`);
+    return piece;
+  });
+}
+
+/** The pieces an object is made of: itself, or a stack's pieces from the bottom up. */
+export function piecesOf(state: Pick<TableContents, 'objects'>, object: TableObject): Piece[] {
+  return object.kind === 'stack' ? itemsOf(state, object) : [object];
+}
+
 /** Whether an object lies directly on the table: not inside a stack, a player's hand or a bag. */
 export function onTable(object: TableObject): boolean {
-  return !(
-    object.kind === 'piece' &&
-    (object.parent !== undefined || object.hand !== undefined || object.bag !== undefined)
-  );
+  return object.kind === 'stack' || whereIs(object).in === 'table';
 }
 
 /** How many pieces each bag holds, by the bag's `owner/target`. */
@@ -75,15 +121,6 @@ export function handCounts(state: TableContents): Record<string, number> {
   return counts;
 }
 
-/** `hand:<player>` names a player's private hand as a target. */
-export const HAND_PREFIX = 'hand:';
-
-export function handTarget(target: unknown): string | undefined {
-  return typeof target === 'string' && target.startsWith(HAND_PREFIX)
-    ? target.slice(HAND_PREFIX.length)
-    : undefined;
-}
-
 /** The components the engine works with, by id. */
 export type Catalog = Readonly<Record<string, ComponentType>>;
 
@@ -106,7 +143,9 @@ export function toTableFile(state: TableState): TableFile {
     ...(state.setup === undefined ? {} : { setup: state.setup }),
     ...(state.surfaces?.length ? { surfaces: [...state.surfaces] } : {}),
     ...(state.turn ? { turn: state.turn } : {}),
-    objects: Object.values(state.objects).sort((a, b) => byCodeUnit(a.id, b.id)),
+    objects: Object.values(state.objects)
+      .sort((a, b) => byCodeUnit(a.id, b.id))
+      .map((o) => (o.kind === 'stack' ? { ...o, items: [...o.items] } : o)),
   };
 }
 
@@ -206,7 +245,7 @@ function objectSurfaceProblem(
   surfaces: ReadonlySet<string>,
 ): string | undefined {
   const lying = onTable(object);
-  const host = object.snap && lying ? state.objects[object.snap.split('/')[0]!] : undefined;
+  const host = object.snap && lying ? state.objects[snapOwner(object.snap)] : undefined;
   if (host && (host.surface ?? CENTRE) !== (object.surface ?? CENTRE))
     return `"${object.id}" sits on "${host.id}" but lies on another surface.`;
   if (object.surface === undefined) return undefined;

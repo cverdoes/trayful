@@ -228,7 +228,7 @@ export function BagBadges({ types, surface }: Readonly<{ types: Types; surface: 
   return (
     <>
       {bagsOn(table, types, surface).map((bag) => {
-        const [w, h] = bag.spot.area!;
+        const [w, h] = bag.spot.area;
         const draw = drawFromBag(bag, player);
         return (
           <Group

@@ -98,13 +98,17 @@ function renamed(state: TableState, id: string, to: string): TableState {
   };
   const objects: Record<string, TableObject> = {};
   for (const object of Object.values(state.objects)) {
+    const snap = object.snap && { snap: name(object.snap)! };
     const next: TableObject =
       object.kind === 'stack'
-        ? { ...object, items: object.items.map((i) => (i === id ? to : i)) }
-        : { ...object, id: object.id === id ? to : object.id };
-    if (object.kind === 'piece' && object.parent === id) (next as Piece).parent = to;
-    if (object.snap) next.snap = name(object.snap)!;
-    if (object.kind === 'piece' && object.bag) (next as Piece).bag = name(object.bag)!;
+        ? { ...object, items: object.items.map((i) => (i === id ? to : i)), ...snap }
+        : {
+            ...object,
+            id: object.id === id ? to : object.id,
+            ...(object.parent === id ? { parent: to } : {}),
+            ...snap,
+            ...(object.bag ? { bag: name(object.bag)! } : {}),
+          };
     objects[next.id] = next;
   }
   return { ...state, objects };

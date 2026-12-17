@@ -1,21 +1,14 @@
 // Commands that keep turns: pass the turn on, say whose it is, or stop keeping them.
-import { Slug } from '@trayful/formats/browser';
+import { isPlayerId } from '../table/refs.js';
 import { turnAfter, turnOrder, type TableTurn } from '../table/turns.js';
+import type { CommandOf } from './command.js';
 import { CommandError, type Transaction } from './transaction.js';
 
 /** The most players a turn order lists, far more than sit at any table. */
 const MAX_ORDER = 100;
 
 /** What `setTurn` can say: whose turn, the round, and who takes turns while nobody sits. */
-export interface TurnFields {
-  /** The player whose turn it is now. */
-  player?: string;
-  /** Make it everyone's turn, for a round people play at the same time. */
-  everyone?: boolean;
-  round?: number;
-  /** Who takes turns, in order, while nobody sits at a seat. */
-  order?: string[];
-}
+type TurnFields = CommandOf<'setTurn'>;
 
 /** Passes the turn on: to the next player in turn order, or for everyone's turn, the next round. */
 export function endTurn(tx: Transaction): void {
@@ -57,7 +50,7 @@ function checkTurn({ player, everyone, round, order = [] }: TurnFields): void {
   if (order.length > MAX_ORDER)
     throw new CommandError(`A turn order lists at most ${MAX_ORDER} players.`);
   for (const id of player === undefined ? order : [player, ...order])
-    if (!Slug.safeParse(id).success) throw new CommandError(`"${id}" does not name a player.`);
+    if (!isPlayerId(id)) throw new CommandError(`"${id}" does not name a player.`);
   if (round !== undefined && !(Number.isInteger(round) && round > 0))
     throw new CommandError('A round is a whole number from 1.');
 }

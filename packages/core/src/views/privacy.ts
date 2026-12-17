@@ -4,11 +4,13 @@ import {
   type Catalog,
   handCounts,
   type Piece,
-  type Stack,
   type TableObject,
   type TableContents,
   type TableState,
+  whereIs,
+  withChanges,
 } from '../table/state.js';
+import { snapOwner, withSnapOwner } from '../table/refs.js';
 import type { HistoryStep, Listener } from '../engine.js';
 
 /**
@@ -36,9 +38,28 @@ export const HIDDEN_PREFIX = 'hidden-';
 
 /** Whether a piece's identity is hidden from `viewer`. */
 export function isHidden(piece: Piece, viewer: string | undefined): boolean {
-  if (piece.bag) return true;
-  if (piece.hand) return piece.hand !== viewer;
-  return piece.face === 'down';
+  const where = whereIs(piece);
+  switch (where.in) {
+    case 'bag':
+      return true;
+    case 'hand':
+      return where.player !== viewer;
+    case 'stack':
+    case 'table':
+      return piece.face === 'down';
+  }
+}
+
+/** A piece keeps its stand-in while it lies face down where others see it: on the table or in a stack. */
+function keepsStandIn(piece: Piece): boolean {
+  const where = whereIs(piece).in;
+  return piece.face === 'down' && (where === 'table' || where === 'stack');
+}
+
+/** Whether a piece is out of a viewer's sight altogether: in a bag, or in someone else's hand. */
+function outOfSight(piece: Piece, viewer: string | undefined): boolean {
+  const where = whereIs(piece);
+  return where.in === 'bag' || (where.in === 'hand' && where.player !== viewer);
 }
 
 /**
@@ -103,19 +124,18 @@ function viewObject(
 ): TableObject | undefined {
   // Each branch names the object before its snap, so stand-in ids are handed out in a stable order.
   if (object.kind === 'stack') {
-    const stack: Stack = { ...object, items: object.items.map(name) };
-    if (object.snap) stack.snap = renameSnap(object.snap, name);
-    return stack;
+    const items = object.items.map(name);
+    return withChanges(object, { items, snap: object.snap && renameSnap(object.snap, name) });
   }
-  if (object.bag || (object.hand && object.hand !== viewer)) return undefined;
+  if (outOfSight(object, viewer)) return undefined;
   if (isHidden(object, viewer)) {
-    const hidden: Piece = { ...object, id: name(object.id) };
-    const data = buried.has(object.id) ? undefined : backData(object, catalog);
-    if (data) hidden.data = data;
-    else delete hidden.data;
-    delete hidden.marks;
-    if (object.snap) hidden.snap = renameSnap(object.snap, name);
-    return hidden;
+    const id = name(object.id);
+    return withChanges(object, {
+      id,
+      data: buried.has(object.id) ? undefined : backData(object, catalog),
+      marks: undefined,
+      snap: object.snap && renameSnap(object.snap, name),
+    });
   }
   return object.snap ? { ...object, snap: renameSnap(object.snap, name) } : object;
 }
@@ -128,17 +148,15 @@ function counts(state: TableState, name: (id: string) => string) {
 
 /** A snap reference with its owner under the name the viewer knows it by. */
 function renameSnap(snap: string, name: (id: string) => string): string {
-  const [owner, ...rest] = snap.split('/');
-  return [name(owner!), ...rest].join('/');
+  return withSnapOwner(snap, name(snapOwner(snap)));
 }
 
 /** Swaps stand-in ids in a message from a player back to the real ids, at any depth. */
 export function resolveAliases<T>(value: T, aliases: Aliases): T {
   if (typeof value === 'string') {
     if (!value.includes(HIDDEN_PREFIX)) return value;
-    const [first, ...rest] = value.split('/');
-    const real = aliases.resolve(first!);
-    return (real ? [real, ...rest].join('/') : value) as T;
+    const real = aliases.resolve(snapOwner(value));
+    return (real ? withSnapOwner(value, real) : value) as T;
   }
   if (Array.isArray(value)) return (value as unknown[]).map((v) => resolveAliases(v, aliases)) as T;
   if (value && typeof value === 'object') {
@@ -245,7 +263,7 @@ export class AliasBook implements Aliases {
     const stale: string[] = [];
     for (const id of this.byId.keys()) {
       const piece = state.objects[id];
-      if (piece?.kind !== 'piece' || piece.hand || piece.bag || piece.face === 'up') stale.push(id);
+      if (piece?.kind !== 'piece' || !keepsStandIn(piece)) stale.push(id);
     }
     this.forget(stale);
   }
@@ -288,9 +306,7 @@ export function fullView(state: TableState): TableView {
  */
 export function withoutOtherHands(state: TableState, viewer: string | undefined): TableView {
   const objects = Object.fromEntries(
-    Object.entries(state.objects).filter(
-      ([, o]) => !(o.kind === 'piece' && (o.bag !== undefined || (o.hand && o.hand !== viewer))),
-    ),
+    Object.entries(state.objects).filter(([, o]) => !(o.kind === 'piece' && outOfSight(o, viewer))),
   );
   return { ...withoutGenerator(state), objects, ...counts(state, (id) => id) };
 }

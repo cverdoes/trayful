@@ -4,6 +4,7 @@ import {
   type DropMode,
   type Mark,
   type Vec2,
+  type FaceSide,
 } from '@trayful/formats/browser';
 import { objectSize } from '../table/layout.js';
 import { markKey, stampsFor } from '../commands/marks.js';
@@ -12,16 +13,18 @@ import { allSpots, occupants, type SnapSpot } from '../placement/snap.js';
 import {
   handCounts,
   handOf,
-  handTarget,
   onTable,
+  pieceAt,
+  piecesOf,
   bagCounts,
   type Catalog,
   type Piece,
   type TableObject,
   type TableContents,
 } from '../table/state.js';
+import { handTarget } from '../table/refs.js';
 import { surfaceOf } from '../table/surfaces.js';
-import { overviewLines, setupLines, surfaceLines, turnLines } from './overview.js';
+import { tenths, overviewLines, setupLines, surfaceLines, turnLines } from './overview.js';
 
 /**
  * Readable views of a table for agents. Face-down cards keep their secrets:
@@ -34,7 +37,7 @@ export interface PieceSummary {
   type: string;
   /** What it is: `piece`, `zone`, `die` or `counter`. */
   is: string;
-  face?: 'up' | 'down';
+  face?: FaceSide;
   /** The component's fields; left out while it lies face down, unless revealed. */
   data?: Record<string, unknown>;
   value?: number | string;
@@ -110,8 +113,7 @@ export function summarize(
   object: TableObject,
   reveal = false,
 ): ObjectSummary {
-  const pieces =
-    object.kind === 'stack' ? object.items.map((id) => state.objects[id] as Piece) : [object];
+  const pieces = piecesOf(state, object);
   const top = pieces.at(-1)!;
   const layout = object.kind === 'stack' ? object.layout : undefined;
   return {
@@ -322,7 +324,8 @@ function markLines(
 ): string[] {
   return [...byTarget(spots)].map(([key, group]) => {
     const first = group[0]!;
-    const owner = state.objects[first.owner] as Piece;
+    // Spots come from pieces lying on the table, so the owner is one.
+    const owner = pieceAt(state, first.owner)!;
     const spotWord = group.length === 1 ? 'spot' : 'spots';
     const kind =
       first.mode === 'text'
@@ -365,8 +368,8 @@ function snapTargets(state: TableContents, spots: SnapSpot[]): string[] {
       const held = occupants(state, first.ref).map((o) => o.id);
       const kind = first.mode === 'row' ? 'row, lined up left to right,' : 'free area';
       return (
-        `- ${key}${accepts}: ${kind} of ${num(first.area[0])} × ${num(first.area[1])} mm ` +
-        `centred at [${num(first.pos[0])}, ${num(first.pos[1])}]` +
+        `- ${key}${accepts}: ${kind} of ${tenths(first.area[0])} × ${tenths(first.area[1])} mm ` +
+        `centred at [${tenths(first.pos[0])}, ${tenths(first.pos[1])}]` +
         (held.length ? `, holding ${held.join(', ')}` : ', empty')
       );
     }
@@ -429,14 +432,12 @@ function matchesData(
 }
 
 function where(s: ObjectSummary): string {
-  const extras = [`at [${num(s.pos[0])}, ${num(s.pos[1])}]${s.surface ? ` on ${s.surface}` : ''}`];
+  const extras = [
+    `at [${tenths(s.pos[0])}, ${tenths(s.pos[1])}]${s.surface ? ` on ${s.surface}` : ''}`,
+  ];
   if (s.snap) extras.push(`in ${s.snap}`);
   if (s.layout) extras.push(`${s.layout === 'fan' ? 'fanned' : 'spread'} out`);
   if (s.rot) extras.push(`rotated ${s.rot}°`);
   if (s.locked) extras.push('locked');
   return ', ' + extras.join(', ');
-}
-
-function num(n: number): string {
-  return String(Math.round(n * 10) / 10);
 }

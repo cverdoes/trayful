@@ -1,20 +1,12 @@
-import { holdsMany, sidesOf, type Vec2 } from '@trayful/formats/browser';
+import { holdsMany, sidesOf, type FaceSide, type Vec2 } from '@trayful/formats/browser';
 import { boundsOf } from '../table/layout.js';
 import { roomIn, roomOn } from '../placement/room.js';
-import { rowEnd, snapOwner, type SnapSpot } from '../placement/snap.js';
-import { handTarget, sizeOf, type Piece, type TableObject } from '../table/state.js';
-import { surfaceOf, surfaceTarget } from '../table/surfaces.js';
-import { CommandError, isVec2, unique, type Target, type Transaction } from './transaction.js';
-
-/** The fields of a `move` command; see `Command` for what each does. */
-interface MoveOptions {
-  ids: string[];
-  by?: Vec2;
-  to?: Target;
-  into?: string;
-  face?: 'up' | 'down';
-  surface?: string;
-}
+import { rowEnd, type AreaSpot } from '../placement/snap.js';
+import { handTarget, isVec2, snapOwner, surfaceTarget, type Target } from '../table/refs.js';
+import { sizeOf, type Piece, type TableObject } from '../table/state.js';
+import { surfaceOf } from '../table/surfaces.js';
+import type { CommandOf } from './command.js';
+import { CommandError, unique, type Transaction } from './transaction.js';
 
 /** The objects a move carries, apart from those that ride along on another one. */
 interface Group {
@@ -41,13 +33,13 @@ export function arrange(tx: Transaction, ids: unknown, at: unknown): void {
 }
 
 /** Moves objects by an offset, to a position or snap target, or into or out of a hand. */
-export function move(tx: Transaction, options: MoveOptions): void {
+export function move(tx: Transaction, options: CommandOf<'move'>): void {
   const { ids, by, to, into, face, surface } = options;
   if ((by === undefined) === (to === undefined))
     throw new CommandError('Give exactly one of "by" or "to".');
   if (surface !== undefined && (by !== undefined || typeof to === 'string'))
     throw new CommandError('Give "surface" only with a position in "to".');
-  const given = unique(ids).map((id) => tx.topLevel(id));
+  const given = unique(ids).map((id) => tx.inHandOrOnTable(id));
   const locked = given.find((o) => o.locked);
   if (locked) throw new CommandError(`"${locked.id}" is locked.`);
   const player = handTarget(to);
@@ -188,7 +180,7 @@ function intoSpot(tx: Transaction, group: Group, into: string): string {
  * How far to shift a group so it lands in a free area while keeping its shape:
  * in the middle, or in the clear room nearest it.
  */
-function areaOffset(tx: Transaction, area: SnapSpot, group: Group): Vec2 {
+function areaOffset(tx: Transaction, area: AreaSpot, group: Group): Vec2 {
   const box = boundsOf(tx.current(), tx.catalog, group.objects);
   const centre: Vec2 = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
   const size: Vec2 = [box.x1 - box.x0, box.y1 - box.y0];
@@ -200,7 +192,7 @@ function areaOffset(tx: Transaction, area: SnapSpot, group: Group): Vec2 {
 function playFromHand(
   tx: Transaction,
   pieces: Piece[],
-  { to, face, surface }: { to: Target; face: 'up' | 'down'; surface?: string },
+  { to, face, surface }: { to: Target; face: FaceSide; surface?: string },
 ): void {
   const place = tx.place(to, pieces, surface);
   if (place.hand !== undefined) {

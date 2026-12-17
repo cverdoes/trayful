@@ -7,16 +7,6 @@ export { CENTRE };
 /** The Centre as a table has it before anyone renames it. */
 const DEFAULT_CENTRE: Surface = { id: CENTRE, name: 'Centre' };
 
-/** `surface:<id>` names somewhere free on a surface as a target. */
-export const SURFACE_PREFIX = 'surface:';
-
-/** The surface a `surface:<id>` target names, or undefined for any other target. */
-export function surfaceTarget(target: unknown): string | undefined {
-  return typeof target === 'string' && target.startsWith(SURFACE_PREFIX)
-    ? target.slice(SURFACE_PREFIX.length)
-    : undefined;
-}
-
 /** The surface an object lies on; pieces in a stack, a hand or a bag are on none. */
 export function surfaceOf(object: TableObject): string {
   return object.surface ?? CENTRE;

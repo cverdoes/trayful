@@ -1,5 +1,5 @@
 // The opening lines of a table description: its surfaces, and how much lies where.
-import { boundsOf } from '../table/layout.js';
+import { boundsOf, toTenth } from '../table/layout.js';
 import type { Catalog, TableContents } from '../table/state.js';
 import { CENTRE, objectsOn, surfacesOf } from '../table/surfaces.js';
 import { turnOrder } from '../table/turns.js';
@@ -72,9 +72,9 @@ export function overviewLines(
   if (only === undefined && surfacesOf(state).length === 1) {
     const { x0, y0, x1, y1 } = box(summaries);
     return [
-      `Table "${state.table}": ${summaries.length} objects, covering x ${num(x0)} to ${num(x1)} ` +
-        `and y ${num(y0)} to ${num(y1)} mm. Positions are centres in mm; y grows downwards.`,
-      `Free space: anywhere below y ${num(y1)} or right of x ${num(x1)}.`,
+      `Table "${state.table}": ${summaries.length} objects, covering x ${tenths(x0)} to ${tenths(x1)} ` +
+        `and y ${tenths(y0)} to ${tenths(y1)} mm. Positions are centres in mm; y grows downwards.`,
+      `Free space: anywhere below y ${tenths(y1)} or right of x ${tenths(x1)}.`,
       '',
     ];
   }
@@ -85,13 +85,14 @@ export function overviewLines(
     const on = summaries.filter((s) => (s.surface ?? CENTRE) === id);
     const { x0, y0, x1, y1 } = box(on);
     lines.push(
-      `On ${id}: ${on.length} objects covering x ${num(x0)} to ${num(x1)} and y ${num(y0)} to ${num(y1)}; ` +
-        `free space anywhere below y ${num(y1)} or right of x ${num(x1)}.`,
+      `On ${id}: ${on.length} objects covering x ${tenths(x0)} to ${tenths(x1)} and y ${tenths(y0)} to ${tenths(y1)}; ` +
+        `free space anywhere below y ${tenths(y1)} or right of x ${tenths(x1)}.`,
     );
   }
   return [...lines, ''];
 }
 
-function num(n: number): string {
-  return String(Math.round(n * 10) / 10);
+/** A length in millimetres as text, to a tenth. */
+export function tenths(n: number): string {
+  return String(toTenth(n));
 }

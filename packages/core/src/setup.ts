@@ -10,6 +10,7 @@ import {
   type PlanOptions,
   type Problem,
   type SetupSurface,
+  type FaceSide,
 } from '@trayful/formats/browser';
 import type { ResolvedProject } from '@trayful/formats';
 import {
@@ -28,10 +29,11 @@ import { boundsOf, objectSize } from './table/layout.js';
 import { pileId, pileUp } from './table/piles.js';
 import { seedState } from './table/rng.js';
 import { resolveSpots, SnapError } from './placement/snap.js';
-import { CENTRE, surfaceOf, surfacesOf, surfaceTarget } from './table/surfaces.js';
+import { handTarget, surfaceTarget } from './table/refs.js';
+import { CENTRE, surfaceOf, surfacesOf } from './table/surfaces.js';
 import {
-  handTarget,
   onTable,
+  piecesOf,
   withChanges,
   type Catalog,
   type Piece,
@@ -272,11 +274,11 @@ class SetupRunner {
   }
 
   run(step: PlannedStep): void {
-    const before = this.topLevel();
+    const before = this.idsOnTable();
     if ('place' in step) this.place(step);
     else if ('deal' in step) this.deal(step.deal);
     else this.command({ type: 'shuffle', id: this.deckId(step.shuffle) });
-    for (const id of this.topLevel()) if (!before.has(id)) this.used.add(id);
+    for (const id of this.idsOnTable()) if (!before.has(id)) this.used.add(id);
   }
 
   private deal({
@@ -348,7 +350,7 @@ class SetupRunner {
     this.state = { ...this.state, objects: { ...this.state.objects, [id]: next } };
   }
 
-  private topLevel(): Set<string> {
+  private idsOnTable(): Set<string> {
     return new Set(
       Object.values(this.state.objects)
         .filter(onTable)
@@ -397,16 +399,14 @@ class SetupRunner {
     return found.map((o) => o.id);
   }
 
-  private setFace(object: TableObject, face: 'up' | 'down'): void {
-    const pieces = object.kind === 'stack' ? object.items : [object.id];
-    for (const id of pieces) {
-      const piece = this.state.objects[id] as Piece;
+  private setFace(object: TableObject, face: FaceSide): void {
+    for (const piece of piecesOf(this.state, object)) {
       if (piece.face === face) continue;
       const type = this.catalog[piece.type];
       if (!type || sidesOf(type) !== 2) {
         throw new SetupError(`"${piece.id}" has only one side.`);
       }
-      this.edit(id, { face });
+      this.edit(piece.id, { face });
     }
   }
 }
@@ -450,9 +450,7 @@ function tidyLeftovers(
   const origin: [number, number] = box ? [box.x0, box.y1 + MARGIN] : [0, 0];
   const width = box ? Math.max(BOX_WIDTH, box.x1 - box.x0) : BOX_WIDTH;
   for (const [id, pos] of groupedRows(byKit(sized, kitsOf(project)), origin, width)) {
-    const next = { ...objects[id]!, pos };
-    delete next.snap;
-    objects[id] = next;
+    objects[id] = withChanges(objects[id]!, { pos, snap: undefined });
   }
   return tidied;
 }

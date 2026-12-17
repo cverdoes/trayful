@@ -1,5 +1,11 @@
 // Taking components out of the box: new pieces and decks, laid out in rows.
-import { sidesOf, startValue, type ComponentType, type Vec2 } from '@trayful/formats/browser';
+import {
+  sidesOf,
+  startValue,
+  type ComponentType,
+  type FaceSide,
+  type Vec2,
+} from '@trayful/formats/browser';
 import type { ComponentSpec } from '@trayful/formats';
 import type { Piece, Stack } from './state.js';
 
@@ -19,16 +25,22 @@ export interface Sized {
 export function newPiece(
   { id, data }: ComponentSpec,
   type: ComponentType,
-  face: 'up' | 'down',
+  face: FaceSide,
   parent?: string,
 ): Piece {
-  const piece: Piece = { kind: 'piece', id, type: type.id, data, pos: [0, 0], rot: 0, face, z: 0 };
-  if (Object.keys(data).length === 0) delete piece.data;
-  if (parent) piece.parent = parent;
   const value = startValue(type);
-  if (value !== undefined) piece.value = value;
-  if (sidesOf(type) === 1) piece.face = 'up';
-  return piece;
+  return {
+    kind: 'piece',
+    id,
+    type: type.id,
+    ...(Object.keys(data).length === 0 ? {} : { data }),
+    pos: [0, 0],
+    rot: 0,
+    face: sidesOf(type) === 1 ? 'up' : face,
+    z: 0,
+    ...(parent ? { parent } : {}),
+    ...(value === undefined ? {} : { value }),
+  };
 }
 
 /** The stack id a deck gets on the table. */

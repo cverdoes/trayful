@@ -8,6 +8,7 @@ import {
 } from '@trayful/formats/browser';
 import { spotsOf, type SnapSpot } from '../placement/snap.js';
 import { sizeOf, type Catalog, type Piece } from '../table/state.js';
+import type { CommandOf } from './command.js';
 import { CommandError, type Transaction } from './transaction.js';
 
 /** The longest text a text spot holds. */
@@ -62,18 +63,11 @@ function boxFor(stamps: ComponentType[]): Vec2 {
 }
 
 /** Presses a stamp onto a stamp spot, or writes text on a text spot, replacing what was there. */
-export function mark(tx: Transaction, { at, stamp, text }: MarkRequest): void {
+export function mark(tx: Transaction, { at, stamp, text }: CommandOf<'mark'>): void {
   const { spot, owner } = markSpot(tx, at);
   const next =
     spot.mode === 'text' ? textMark(spot, stamp, text) : stampMark(tx, spot, stamp, text);
   tx.update(owner, { marks: { ...owner.marks, [markKey(spot)]: next } });
-}
-
-/** Where to mark, and with what: a stamp's id or some text. */
-export interface MarkRequest {
-  at: string;
-  stamp?: string;
-  text?: string;
 }
 
 /** Takes the stamp or text off a spot. */
@@ -93,7 +87,7 @@ function markSpot(tx: Transaction, at: string): { spot: SnapSpot; owner: Piece }
     throw new CommandError(`"${spot.owner}/${spot.target}" is not a stamp or text spot.`);
   if (spots.length > 1 || spot.index === undefined)
     throw new CommandError(`Name one spot, such as "${spot.ref}".`);
-  return { spot, owner: tx.piece(spot.owner) };
+  return { spot, owner: tx.pieceOnTable(spot.owner) };
 }
 
 function textMark(spot: SnapSpot, stamp: unknown, text: unknown): Mark {

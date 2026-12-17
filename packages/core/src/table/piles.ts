@@ -1,7 +1,7 @@
 // Copies of a stackable component outside any deck come out of the box in one stack.
 import { isStackable } from '@trayful/formats/browser';
 import type { ComponentSpec, ResolvedProject } from '@trayful/formats';
-import { onTable, type Piece, type Stack, type TableObject } from './state.js';
+import { onTable, withChanges, type Piece, type Stack, type TableObject } from './state.js';
 
 /** The unnamed stack loose copies of a component pile up in: one for each player's kit. */
 export function pileId({ type, kit }: Pick<ComponentSpec, 'type' | 'kit'>): string {
@@ -65,13 +65,10 @@ function loosePiles(
 
 /** A pile lying where its first piece lay, on the same surface. */
 function newPile(id: string, first: Piece, items: string[]): Stack {
-  const stack: Stack = { kind: 'stack', id, pos: first.pos, rot: first.rot, z: first.z, items };
-  if (first.surface !== undefined) stack.surface = first.surface;
-  return stack;
+  const { pos, rot, z, surface } = first;
+  return { kind: 'stack', id, pos, rot, z, items, ...(surface === undefined ? {} : { surface }) };
 }
 
 function withoutSnap(piece: Piece): Piece {
-  const next = { ...piece };
-  delete next.snap;
-  return next;
+  return withChanges(piece, { snap: undefined });
 }

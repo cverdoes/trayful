@@ -2,22 +2,17 @@ import { seatHand, Slug, SurfaceColor, type Surface, type Vec2 } from '@trayful/
 import { boundsOf } from '../table/layout.js';
 import { roomOn } from '../placement/room.js';
 import { ridersOf } from '../placement/snap.js';
-import { handOf } from '../table/state.js';
+import { isPlayerId } from '../table/refs.js';
+import { handOf, withChanges } from '../table/state.js';
 import { CENTRE, objectsOn, surfacesOf } from '../table/surfaces.js';
+import type { CommandOf } from './command.js';
 import { CommandError, type Transaction } from './transaction.js';
 
 /**
  * What a surface can be told: its name, whether it is a seat, its colour, and where
  * its tile goes.
  */
-interface SurfaceFields {
-  name?: string;
-  seat?: boolean;
-  /** A colour name from the project or a CSS colour; `""` takes the colour off. */
-  color?: string;
-  /** The surface whose tile it follows; `centre` puts it first after the Centre. */
-  after?: string;
-}
+type SurfaceFields = Omit<CommandOf<'addSurface' | 'editSurface'>, 'id'>;
 
 /** Adds a surface, after the last one or after `after`. */
 export function addSurface(tx: Transaction, id: string, fields: SurfaceFields): void {
@@ -39,19 +34,11 @@ export function editSurface(tx: Transaction, id: string, fields: SurfaceFields):
   const old = find(tx, id);
   if (id === CENTRE && (fields.seat !== undefined || fields.after !== undefined))
     throw new CommandError('The Centre can only be renamed or coloured.');
-  const next: Surface = {
-    ...old,
+  const next = withChanges(old, {
     ...(fields.name === undefined ? {} : { name: nameOf(fields.name) }),
-  };
-  if (fields.seat === false) {
-    delete next.seat;
-    delete next.player;
-  } else if (fields.seat) next.seat = true;
-  if (fields.color !== undefined) {
-    const color = colorOf(fields.color);
-    if (color) next.color = color;
-    else delete next.color;
-  }
+    ...seatChanges(fields.seat),
+    ...(fields.color === undefined ? {} : { color: colorOf(fields.color) }),
+  });
   const rest = tx.surfaces.filter((s) => s.id !== id);
   if (id === CENTRE) tx.surfaces = [next, ...rest];
   else if (fields.after === undefined)
@@ -84,13 +71,11 @@ export function removeSurface(tx: Transaction, id: string, to: string | undefine
 export function sit(tx: Transaction, id: string, player: string | undefined): void {
   const seat = find(tx, id);
   if (!seat.seat) throw new CommandError(`"${id}" is not a seat.`);
-  if (player !== undefined && !Slug.safeParse(player).success)
+  if (player !== undefined && !isPlayerId(player))
     throw new CommandError(`"${player}" does not name a player.`);
   if (player !== undefined && seat.player !== undefined && seat.player !== player)
     throw new CommandError(`"${seat.player}" already sits at "${id}".`);
-  const next: Surface = { ...seat };
-  if (player === undefined) delete next.player;
-  else next.player = player;
+  const next = withChanges(seat, { player });
   tx.surfaces = tx.surfaces.map((s) => (s.id === id ? next : s));
   // Cards a setup dealt to the seat before anyone sat there go to whoever sits down.
   if (player !== undefined) tx.toHand(handOf(tx.current(), seatHand(id)), player);
@@ -103,6 +88,12 @@ function find(tx: Transaction, id: string): Surface {
 }
 
 /** A colour as given, trimmed, or nothing for an empty one. */
+/** A surface that stops being a seat loses whoever sat there. */
+function seatChanges(seat: boolean | undefined): Partial<Surface> {
+  if (seat === undefined) return {};
+  return seat ? { seat: true } : { seat: undefined, player: undefined };
+}
+
 function colorOf(color: string | undefined): string | undefined {
   const clean = color?.trim();
   if (!clean) return undefined;

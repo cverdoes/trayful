@@ -1,5 +1,5 @@
 import type { StackObject, Vec2 } from '@trayful/formats/browser';
-import { sizeOf, type Catalog, type Piece, type TableObject, type TableContents } from './state.js';
+import { pieceAt, sizeOf, type Catalog, type TableObject, type TableContents } from './state.js';
 
 export type StackLayout = NonNullable<StackObject['layout']>;
 
@@ -34,8 +34,8 @@ export function stackSize(layout: StackLayout | undefined, count: number, size: 
 
 /** Width and height of an object on the table, before rotation, including a stack's fan or spread. */
 export function objectSize(state: TableContents, catalog: Catalog, object: TableObject): Vec2 {
-  const top =
-    object.kind === 'stack' ? (state.objects[object.items.at(-1)!] as Piece | undefined) : object;
+  // Drawing asks too, so a stack whose top is missing gets a stand-in size rather than an error.
+  const top = object.kind === 'stack' ? pieceAt(state, object.items.at(-1)!) : object;
   const type = top && catalog[top.type];
   const size = type ? sizeOf(type) : ([20, 20] as Vec2);
   return object.kind === 'stack' ? stackSize(object.layout, object.items.length, size) : size;
@@ -57,4 +57,12 @@ export function boundsOf(state: TableContents, catalog: Catalog, objects: TableO
     [x1, y1] = [Math.max(x1, o.pos[0] + w / 2), Math.max(y1, o.pos[1] + h / 2)];
   }
   return { x0, y0, x1, y1 };
+}
+
+/**
+ * A length in millimetres to a tenth of a millimetre: how positions are kept, so
+ * things that have settled stay put and files and descriptions stay readable.
+ */
+export function toTenth(n: number): number {
+  return Math.round(n * 10) / 10;
 }

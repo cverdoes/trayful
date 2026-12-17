@@ -1,7 +1,7 @@
 // Where something can go in a free area without covering what already lies there.
 import type { Vec2 } from '@trayful/formats/browser';
-import { boundsOf, type Bounds } from '../table/layout.js';
-import { occupants, toLocal, toTable, type SnapSpot } from './snap.js';
+import { boundsOf, toTenth, type Bounds } from '../table/layout.js';
+import { occupants, toLocal, toTable, type AreaSpot } from './snap.js';
 import type { Catalog, TableContents } from '../table/state.js';
 import { objectsOn } from '../table/surfaces.js';
 
@@ -23,10 +23,10 @@ export interface Newcomer {
 export function roomIn(
   state: TableContents,
   catalog: Catalog,
-  area: SnapSpot,
+  area: AreaSpot,
   { size, ignore }: Newcomer,
 ): Vec2 {
-  const areaSize = area.area!;
+  const areaSize = area.area;
   const taken = occupants(state, area.ref)
     .filter((o) => !ignore.has(o.id))
     .map((o) => boundsOf(state, catalog, [o]));
@@ -107,5 +107,5 @@ function overlaps(a: Bounds, b: Bounds): boolean {
 
 /** A position to a tenth of a millimetre, so things that have settled stay put. */
 export function roundPos([x, y]: Vec2): Vec2 {
-  return [Math.round(x * 10) / 10, Math.round(y * 10) / 10];
+  return [toTenth(x), toTenth(y)];
 }
