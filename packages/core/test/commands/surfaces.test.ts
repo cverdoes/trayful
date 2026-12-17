@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, type Command } from '../../src/commands/index.js';
 import { TableEngine } from '../../src/engine.js';
 import { snapFor } from '../../src/placement/snap.js';
-import { createTable } from '../../src/setup.js';
+import { createTable } from '../../src/setup/index.js';
 import {
   checkIntegrity,
   fromTableFile,

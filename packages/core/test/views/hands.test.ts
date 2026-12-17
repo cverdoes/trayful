@@ -9,7 +9,7 @@ import {
   viewFor,
   withoutOtherHands,
 } from '../../src/views/privacy.js';
-import { createTable } from '../../src/setup.js';
+import { createTable } from '../../src/setup/index.js';
 import {
   checkIntegrity,
   handCounts,

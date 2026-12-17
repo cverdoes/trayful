@@ -6,8 +6,8 @@ import {
   type Vec2,
   type FaceSide,
 } from '@trayful/formats/browser';
-import { toTenth } from './table/layout.js';
-import { CENTRE, surfacesOf } from './table/surfaces.js';
+import { toTenth } from '../table/layout.js';
+import { CENTRE, surfacesOf } from '../table/surfaces.js';
 import {
   itemsOf,
   onTable,
@@ -15,7 +15,7 @@ import {
   type Piece,
   type TableObject,
   type TableContents,
-} from './table/state.js';
+} from '../table/state.js';
 
 /** A table written down as a setup, and what a setup cannot say about it. */
 export interface SavedSetup {
