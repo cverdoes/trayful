@@ -30,7 +30,7 @@ export function PromptPlaces({ surface }: Readonly<{ surface: string }>) {
           const [w, h] = spot.area ?? spot.cell ?? [POINT_SPOT, POINT_SPOT];
           const chosen = picked.includes(place);
           // Only places the player may pick take clicks; the rest only glow.
-          const pickable = prompt.kind === 'place' && prompt.candidates?.includes(place);
+          const pickable = prompt.kind === 'place' && prompt.candidates.includes(place);
           return (
             <Group key={`${place}:${spot.ref}`} x={spot.pos[0]} y={spot.pos[1]} rotation={spot.rot}>
               <Rect
