@@ -71,6 +71,17 @@ describe('player prompts', () => {
     expect(() => checkAnswer(asked({ min: 1, max: 2 }), [])).toThrow('between 1 and 2');
   });
 
+  it('keeps only the fields a prompt of its kind has', () => {
+    const asked = {
+      kind: 'confirm',
+      text: 'Sure?',
+      title: 'End turn',
+      secret: 'x',
+    } as PromptFields;
+    expect(promptRequestOf(asked)).toEqual({ kind: 'confirm', text: 'Sure?', title: 'End turn' });
+    expect(promptRequestOf(choice({ min: 1 }))).toEqual({ ...choice(), min: 1 });
+  });
+
   it('picks pieces and places from candidates', () => {
     const pick: PromptRequest = {
       kind: 'pick',

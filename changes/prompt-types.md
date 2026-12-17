@@ -1,0 +1,1 @@
+- For engine authors: `trayful/engine`'s `PromptRequest` and `PlayerPrompt` are now a union by `kind`, so a `choice` needs its `options` and a `pick` or `place` its `candidates`, and the compiler says so. The messages on the wire are unchanged. Fields a prompt's kind does not use are no longer passed on to players.

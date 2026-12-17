@@ -131,7 +131,8 @@ export function choicesOf(prompt: PromptRequest): string[] | undefined {
 export function promptRequestOf(fields: PromptFields): PromptRequest {
   if (!fields.text.trim()) throw new PromptError('A prompt needs some text to show.');
   checkFields(fields);
-  const { kind, options, candidates, min, max, ...base } = fields;
+  const { kind, options, candidates, min, max } = fields;
+  const base = baseOf(fields);
   switch (kind) {
     case 'message':
     case 'confirm':
@@ -152,6 +153,16 @@ export function promptRequestOf(fields: PromptFields): PromptRequest {
       return request;
     }
   }
+}
+
+/** The fields every prompt has, and nothing else that came with it. */
+function baseOf({ title, text, anchor, highlight }: PromptFields): PromptBase {
+  return {
+    text,
+    ...(title === undefined ? {} : { title }),
+    ...(anchor === undefined ? {} : { anchor }),
+    ...(highlight === undefined ? {} : { highlight }),
+  };
 }
 
 /** `min` and `max` as given, leaving out the ones that were not. */
