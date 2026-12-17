@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto';
 import {
   checkAnswer,
-  checkPrompt,
+  promptRequestOf,
   PromptError,
   type PlayerPrompt,
   type PromptAnswer,
+  type PromptFields,
   type PromptRequest,
 } from '@trayful/core';
 import type { EventFeed } from './feed.js';
@@ -62,12 +63,12 @@ export class PromptBoard {
 
   /** Asks players something. `from` is the name shown as asking. */
   ask(
-    request: PromptRequest,
+    asked: PromptFields,
     to: readonly string[],
     from: string,
     options: AskOptions = {},
   ): PromptStatus {
-    checkPrompt(request);
+    const request = promptRequestOf(asked);
     if (to.length === 0) throw new PromptError('Say which players the prompt is for.');
     if (options.expires !== undefined && (Number.isNaN(options.expires) || options.expires <= 0)) {
       throw new PromptError('A prompt expires a number of seconds from now, more than 0.');
