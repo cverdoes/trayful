@@ -174,32 +174,62 @@ export type Command =
 
 export type PromptKind = 'message' | 'confirm' | 'choice' | 'pick' | 'place' | 'number' | 'text';
 
-/** What to ask players. Which fields apply depends on `kind`. */
-export interface PromptRequest {
-  kind: PromptKind;
+/** What every prompt has, whatever it asks. */
+interface PromptBase {
   title?: string;
   text: string;
-  /** For `choice`: at least two. */
-  options?: { id: string; label: string }[];
-  /** For `pick`: piece or stack ids. For `place`: drop areas or spots, such as `board/market/2`. */
-  candidates?: string[];
-  /** For `choice`, `pick` and `place`: how many to pick (default 1). For `number`: the range. */
-  min?: number;
-  max?: number;
   /** A piece or place to show the prompt next to, as a bubble. */
   anchor?: string;
   /** Pieces or places to light up while the prompt is open. */
   highlight?: string[];
 }
 
+/** How many to pick in a choice, pick or place (default 1). */
+interface PickCount {
+  min?: number;
+  max?: number;
+}
+
+/** What to ask players, by kind: each kind has the fields that mean something for it. */
+export type PromptRequest =
+  | (PromptBase & {
+      kind: 'message' | 'confirm' | 'text';
+      options?: undefined;
+      candidates?: undefined;
+      min?: undefined;
+      max?: undefined;
+    })
+  | (PromptBase &
+      PickCount & {
+        kind: 'choice';
+        /** At least two. */
+        options: { id: string; label: string }[];
+        candidates?: undefined;
+      })
+  | (PromptBase &
+      PickCount & {
+        kind: 'pick' | 'place';
+        /** For `pick`: piece or stack ids. For `place`: drop areas or spots, such as `board/market/2`. */
+        candidates: string[];
+        options?: undefined;
+      })
+  | (PromptBase & {
+      kind: 'number';
+      /** The lowest and highest number the player may give. */
+      min?: number;
+      max?: number;
+      options?: undefined;
+      candidates?: undefined;
+    });
+
 /** A prompt as its players see it. */
-export interface PlayerPrompt extends PromptRequest {
+export type PlayerPrompt = PromptRequest & {
   id: string;
   /** Who asks, by name. */
   from: string;
   /** When it closes by itself, as an ISO date. */
   expires?: string;
-}
+};
 
 /** `true` for a message, yes or no for a confirm, the ids picked, or what was typed. */
 export type PromptAnswer = boolean | string[] | number | string;

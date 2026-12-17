@@ -3,7 +3,7 @@ import type { Command } from '../commands/index.js';
 import type { TableView } from './privacy.js';
 import type { Piece } from '../table/state.js';
 import type { TableEvent } from './events.js';
-import type { PlayerPrompt, PromptAnswer, PromptRequest } from './prompts.js';
+import type { PlayerPrompt, PromptAnswer, PromptFields } from './prompts.js';
 import type { SetupSummary } from '../setup/summaries.js';
 
 /**
@@ -46,7 +46,7 @@ export type ClientMessage =
   | {
       type: 'ask';
       to: string[] | 'everyone';
-      prompt: PromptRequest;
+      prompt: PromptFields;
       /** `all` (default) waits for everyone it is for; `first` closes on the first answer. */
       until?: 'all' | 'first';
       /** Seconds until it closes by itself. */

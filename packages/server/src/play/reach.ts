@@ -130,7 +130,7 @@ export function checkPromptReach(
     if (name.includes('/')) checkPlace(state, catalog, name);
     else for (const player of to) checkPiece(state, name, player);
   }
-  if (request.kind === 'place' && request.candidates?.some((c) => !c.includes('/'))) {
+  if (request.kind === 'place' && request.candidates.some((c) => !c.includes('/'))) {
     throw new PromptError('A place prompt picks drop areas or spots, such as `board/market/2`.');
   }
 }
@@ -168,10 +168,10 @@ export function promptAsSeenBy(
     const object = state.objects[name];
     return object?.kind === 'piece' && isHidden(object, viewer) ? aliases.alias(name) : name;
   };
-  return {
+  const seen: PlayerPrompt = {
     ...prompt,
-    ...(prompt.candidates ? { candidates: prompt.candidates.map(own) } : {}),
     ...(prompt.anchor ? { anchor: own(prompt.anchor) } : {}),
     ...(prompt.highlight ? { highlight: prompt.highlight.map(own) } : {}),
   };
+  return seen.candidates ? { ...seen, candidates: seen.candidates.map(own) } : seen;
 }
