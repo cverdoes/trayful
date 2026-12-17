@@ -1,19 +1,25 @@
 import { loadProject, type ResolvedProject } from '@trayful/formats';
 import type { SetupStep, SetupSurface } from '@trayful/formats/browser';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { createTable, keepSeats, SetupError, setupToRepeat, startOver } from '../src/setup.js';
-import { TableEngine } from '../src/engine.js';
+import {
+  createTable,
+  keepSeats,
+  SetupError,
+  setupToRepeat,
+  startOver,
+} from '../../src/setup/index.js';
+import { TableEngine } from '../../src/engine.js';
 import {
   checkIntegrity,
   handOf,
   type Piece,
   type Stack,
   type TableState,
-} from '../src/table/state.js';
-import { describeTable } from '../src/views/describe.js';
-import { viewFor } from '../src/views/privacy.js';
-import { CENTRE, surfacesOf } from '../src/table/surfaces.js';
-import { examplePath } from './paths.js';
+} from '../../src/table/state.js';
+import { describeTable } from '../../src/views/describe.js';
+import { viewFor } from '../../src/views/privacy.js';
+import { CENTRE, surfacesOf } from '../../src/table/surfaces.js';
+import { examplePath } from '../paths.js';
 
 const example = examplePath('harvest-moon');
 

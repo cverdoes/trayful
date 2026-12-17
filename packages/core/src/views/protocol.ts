@@ -4,6 +4,7 @@ import type { TableView } from './privacy.js';
 import type { Piece } from '../table/state.js';
 import type { TableEvent } from './events.js';
 import type { PlayerPrompt, PromptAnswer, PromptRequest } from './prompts.js';
+import type { SetupSummary } from '../setup/summaries.js';
 
 /**
  * Messages between a Trayful server and its clients (the browser table today,
@@ -207,16 +208,6 @@ export interface ProjectView {
   setup?: string;
   /** The rules and player aids, as Markdown, for everyone at the table. */
   rules: RulesDoc[];
-}
-
-/** A setup as the New table dialog offers it. */
-export interface SetupSummary {
-  /** File name without `.yaml`, as tables and commands name it. */
-  id: string;
-  /** Display name: the setup's `name`, else its id. */
-  name: string;
-  /** How many players it is for, when it takes a count. */
-  players?: { min: number; max: number };
 }
 
 /** A player looking through a pile in private, as everyone at the table hears of it. */

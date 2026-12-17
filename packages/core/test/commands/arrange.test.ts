@@ -1,7 +1,7 @@
 import { loadProject, type ResolvedProject, type Vec2 } from '@trayful/formats';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, type Command } from '../../src/commands/index.js';
-import { createTable } from '../../src/setup.js';
+import { createTable } from '../../src/setup/index.js';
 import { checkIntegrity, type TableState } from '../../src/table/state.js';
 import { examplePath } from '../paths.js';
 

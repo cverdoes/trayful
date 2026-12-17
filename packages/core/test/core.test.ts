@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, CommandError } from '../src/commands/index.js';
 import { TableEngine } from '../src/engine.js';
 import { shuffled } from '../src/table/rng.js';
-import { createTable } from '../src/setup.js';
+import { createTable } from '../src/setup/index.js';
 import {
   checkIntegrity,
   fromTableFile,

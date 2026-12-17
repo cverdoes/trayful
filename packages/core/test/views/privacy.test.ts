@@ -2,7 +2,7 @@ import { loadProject, type ResolvedProject } from '@trayful/formats';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, type Command } from '../../src/commands/index.js';
 import { AliasBook, viewFor } from '../../src/views/privacy.js';
-import { createTable } from '../../src/setup.js';
+import { createTable } from '../../src/setup/index.js';
 import { handOf, type TableState } from '../../src/table/state.js';
 import { examplePath } from '../paths.js';
 
