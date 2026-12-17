@@ -9,6 +9,7 @@ import {
 import { spotsOf, type SnapSpot } from '../placement/snap.js';
 import { sizeOf, type Catalog, type Piece } from '../table/state.js';
 import type { CommandOf } from './command.js';
+import { spotsNamed } from './places.js';
 import { CommandError, type Transaction } from './transaction.js';
 
 /** The longest text a text spot holds. */
@@ -81,7 +82,7 @@ export function erase(tx: Transaction, at: string): void {
 
 /** One stamp or text spot, on a piece lying on the table. */
 function markSpot(tx: Transaction, at: string): { spot: SnapSpot; owner: Piece } {
-  const spots = tx.resolve(at);
+  const spots = spotsNamed(tx, at);
   const spot = spots[0]!;
   if (!takesMarks(spot.mode))
     throw new CommandError(`"${spot.owner}/${spot.target}" is not a stamp or text spot.`);
