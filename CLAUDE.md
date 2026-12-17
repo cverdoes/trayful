@@ -46,6 +46,7 @@ This local review is the only review Claude does.
 
 ## Conventions that are easy to miss
 
+- **Invariants live in types.** Read-only table objects, `whereIs`, `table/refs.ts`, `CommandOf` and `parseCommand` encode what core relies on; REVIEW.md lists them. Use them in new code, and keep them in a refactor: removing or weakening one needs a reason in the pull request.
 - **Local use stays as it is.** Features for a Trayful on a server (owner mode, git-backed projects, extensions) are opt-in. Without their flag or extension, `trayful play` on a designer's computer behaves exactly as before.
 - **Docs.** `docs/` is for game designers: the user guide in `docs/guide/`, the HOWTO guides and the format reference. It ships in the npm package and agents read it over MCP. `architecture/` is for contributors and does not ship. Put each change in the half its reader uses.
 - **Images for the README and guides** go in `.github/readme/`, never in `docs/`, because everything in `docs/` ships in the npm package.

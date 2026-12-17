@@ -40,7 +40,12 @@ export function isVec2(value: unknown): value is Vec2 {
 }
 
 /** `hand:<player>` names a player's private hand as a target. */
-export const HAND_PREFIX = 'hand:';
+const HAND_PREFIX = 'hand:';
+
+/** The target for a player's private hand: `hand:<player>`. */
+export function toHand(player: string): string {
+  return HAND_PREFIX + player;
+}
 
 /** The player a `hand:<player>` target names, or undefined for any other target. */
 export function handTarget(target: unknown): string | undefined {
@@ -50,7 +55,12 @@ export function handTarget(target: unknown): string | undefined {
 }
 
 /** `surface:<id>` names somewhere free on a surface as a target. */
-export const SURFACE_PREFIX = 'surface:';
+const SURFACE_PREFIX = 'surface:';
+
+/** The target for free room on a surface: `surface:<id>`. */
+export function toSurface(surface: string): string {
+  return SURFACE_PREFIX + surface;
+}
 
 /** The surface a `surface:<id>` target names, or undefined for any other target. */
 export function surfaceTarget(target: unknown): string | undefined {

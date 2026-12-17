@@ -1,6 +1,6 @@
 // Drawing from a pile: one card beside it, or with Shift held, as many as asked,
 // from the top or the bottom, beside the pile or into the player's hand.
-import { HAND_PREFIX, type Command } from '@trayful/core';
+import { toHand, type Command } from '@trayful/core';
 import { fill } from '../ui/dialogs';
 import { useStore } from '../store';
 
@@ -20,7 +20,7 @@ const MOST = 20;
 /** The draw for an answer, from the one-card draw beside the pile. */
 export function drawFor(beside: Draw, answer: DrawAnswer, player: string | undefined): Draw {
   const { surface, ...rest } = beside;
-  const where = answer.hand && player ? { to: HAND_PREFIX + player } : { surface };
+  const where = answer.hand && player ? { to: toHand(player) } : { surface };
   return { ...rest, ...where, count: answer.count, ...(answer.bottom ? { bottom: true } : {}) };
 }
 

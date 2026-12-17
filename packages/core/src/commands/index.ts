@@ -88,7 +88,7 @@ export function applyCommand(state: TableState, command: Command, catalog: Catal
       break;
     default:
       // `parseCommand` lets only known types in; a command type without a case fails to compile.
-      throw new Error(`Unknown command "${(command satisfies never as Command).type}".`);
+      throw new Error(`Unknown command "${(command satisfies never as { type: string }).type}".`);
   }
   settle(tx);
   return tx.commit();

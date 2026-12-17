@@ -1,4 +1,4 @@
-import { CENTRE, CommandError, handOf, type Command } from '@trayful/core';
+import { toSurface, CENTRE, CommandError, handOf, type Command } from '@trayful/core';
 import type { Player } from './players.js';
 import type { TableSession } from './session.js';
 
@@ -15,7 +15,7 @@ export function emptyHand(session: TableSession, host: string, player: Player): 
   }
   const ids = handOf(session.engine.state, player.id).map((piece) => piece.id);
   if (!ids.length) throw new CommandError(`${name} holds nothing.`);
-  const command: Command = { type: 'move', ids, to: `surface:${CENTRE}`, face: 'down' };
+  const command: Command = { type: 'move', ids, to: toSurface(CENTRE), face: 'down' };
   session.as(
     host,
     `put ${name}'s hand on the table`,
