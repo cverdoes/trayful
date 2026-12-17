@@ -2,7 +2,7 @@ import { holdsMany, sidesOf, type FaceSide, type Vec2 } from '@trayful/formats/b
 import { boundsOf } from '../table/layout.js';
 import { roomIn, roomOn } from '../placement/room.js';
 import { rowEnd, type AreaSpot } from '../placement/snap.js';
-import { handTarget, isVec2, snapOwner, surfaceTarget, type Target } from '../table/refs.js';
+import { handTarget, snapOwner, surfaceTarget, type Target } from '../table/refs.js';
 import { sizeOf, type Piece, type TableObject } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
 import type { CommandOf } from './command.js';
@@ -19,16 +19,13 @@ interface Group {
 }
 
 /** Moves each object on the table to its own position, in one step. */
-export function arrange(tx: Transaction, ids: unknown, at: unknown): void {
-  if (!Array.isArray(ids) || !Array.isArray(at) || ids.length !== at.length)
+export function arrange(tx: Transaction, { ids, at }: CommandOf<'arrange'>): void {
+  if (ids.length !== at.length)
     throw new CommandError('Give a position in "at" for each id in "ids".');
   if (new Set(ids).size !== ids.length) throw new CommandError('Name each object once.');
-  ids.forEach((id: unknown, i) => {
-    const to: unknown = at[i];
-    if (typeof id !== 'string') throw new CommandError('"ids" are object ids.');
-    if (!isVec2(to)) throw new CommandError('A position must be an [x, y] pair.');
+  ids.forEach((id, i) => {
     tx.onTable(id);
-    move(tx, { ids: [id], to });
+    move(tx, { ids: [id], to: at[i] });
   });
 }
 

@@ -28,7 +28,7 @@ const table: TableState = {
   ],
   objects: {},
 };
-const check = (command: object, by: string | undefined) => () =>
+const check = (command: { surface: string; player?: string }, by: string | undefined) => () =>
   checkSeating(table, players, { type: 'sit', ...command }, by);
 
 describe('who may seat whom', () => {
@@ -56,7 +56,7 @@ describe('who may seat whom', () => {
 
 describe('whose turn it can be', () => {
   it('names only players this Trayful knows', () => {
-    const turn = (command: object) => () =>
+    const turn = (command: { player?: string; order?: string[] }) => () =>
       checkTurnPlayers(players, { type: 'setTurn', ...command });
     expect(turn({ player: 'bo', order: ['ann', 'claude'] })).not.toThrow();
     expect(turn({ player: 'zed' })).toThrow('no player "zed"');

@@ -9,6 +9,7 @@ import {
   surfacesOf,
   type Aliases,
   type Catalog,
+  type Command,
   type PlayerPrompt,
   type PromptRequest,
   type TableState,
@@ -22,7 +23,7 @@ import type { PlayerDirectory } from './players.js';
 export function checkCommand(
   state: TableState,
   players: PlayerDirectory | undefined,
-  command: unknown,
+  command: Command,
   player: string | undefined,
 ): void {
   checkReach(state, players, command, player);
@@ -81,11 +82,10 @@ function checkReference(
 export function checkSeating(
   state: TableState,
   players: PlayerDirectory | undefined,
-  value: unknown,
+  command: Command,
   player: string | undefined,
 ): void {
-  if (!isSit(value)) return;
-  const command = value;
+  if (command.type !== 'sit') return;
   if (command.player !== undefined && players && !players.get(command.player))
     throw new CommandError(`There is no player "${command.player}".`);
   const role = player === undefined ? 'host' : players?.get(player)?.role;
@@ -97,22 +97,12 @@ export function checkSeating(
 }
 
 /** Throws when a `setTurn` command names someone who is not a player here. */
-export function checkTurnPlayers(players: PlayerDirectory | undefined, value: unknown): void {
-  if (!players || !isCommand(value, 'setTurn')) return;
-  const { player, order } = value as { player?: unknown; order?: unknown };
-  const named: unknown[] = [player, ...(Array.isArray(order) ? (order as unknown[]) : [])];
-  for (const id of named) {
-    if (typeof id === 'string' && !players.get(id))
-      throw new CommandError(`There is no player "${id}".`);
+export function checkTurnPlayers(players: PlayerDirectory | undefined, command: Command): void {
+  if (!players || command.type !== 'setTurn') return;
+  const { player, order = [] } = command;
+  for (const id of player === undefined ? order : [player, ...order]) {
+    if (!players.get(id)) throw new CommandError(`There is no player "${id}".`);
   }
-}
-
-function isCommand(value: unknown, type: string): boolean {
-  return !!value && typeof value === 'object' && (value as { type?: unknown }).type === type;
-}
-
-function isSit(value: unknown): value is { type: 'sit'; surface: string; player?: string } {
-  return isCommand(value, 'sit');
 }
 
 /** Every piece or place a prompt names: what may be picked, what it points at, what glows. */

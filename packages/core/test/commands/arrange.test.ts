@@ -1,4 +1,4 @@
-import { loadProject, type ResolvedProject } from '@trayful/formats';
+import { loadProject, type ResolvedProject, type Vec2 } from '@trayful/formats';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, type Command } from '../../src/commands/index.js';
 import { createTable } from '../../src/setup.js';
@@ -30,7 +30,7 @@ describe('arranging pieces', () => {
     expect(checkIntegrity(after)).toEqual([]);
   });
 
-  it.each<[string, unknown, unknown, string]>([
+  it.each<[string, string[], Vec2[], string]>([
     ['fewer positions than ids', ['coins', 'worker.red.1'], [[0, 0]], 'for each id'],
     [
       'an id twice',
@@ -41,11 +41,9 @@ describe('arranging pieces', () => {
       ],
       'once',
     ],
-    ['a bad position', ['coins'], [[0, 0, 0]], '[x, y] pair'],
     ['a locked board', ['main-board'], [[0, 0]], 'is locked'],
   ])('refuses %s', (_, ids, at, message) => {
-    const command = { type: 'arrange', ids, at } as Command;
-    expect(() => run(setUp, command)).toThrow(message);
+    expect(() => run(setUp, { type: 'arrange', ids, at })).toThrow(message);
   });
 
   it('refuses a card in a pile', () => {

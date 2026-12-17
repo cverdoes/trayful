@@ -51,13 +51,13 @@ Each entry is a short decision record: what was decided, why, what it costs, and
 
 ## 5. Every change to a table is a command
 
-**Decision.** A move, a flip, a draw, a shuffle or a mark is a [[core:Command]] applied by [[core:applyCommand]] to an immutable [[core:TableState]]. The browser, MCP tools, setups and engines all send commands; nothing changes a table any other way.
+**Decision.** A move, a flip, a draw, a shuffle or a mark is a [[core:Command]] applied by [[core:applyCommand]] to an immutable [[core:TableState]]. The browser, MCP tools, setups and engines all send commands; nothing changes a table any other way. A command that arrives as JSON, from a socket or a playtest log, is read by [[core:parseCommand]] first, so the code that carries it out can trust its shape.
 
 **Why.** One place validates, one place records history, and undo, multiplayer and agents work for every action without extra code. A new action is a new command, not a special case.
 
 **Cost.** Every new gesture needs a command and its tests in [[core]] before it can appear in the app.
 
-**Where.** [[core:TableEngine]], [[concept:drag-onto-a-row]], [[concept:undo]].
+**Where.** [[core:TableEngine]], [[core:parseCommand]], [[concept:drag-onto-a-row]], [[concept:undo]].
 
 ## 6. The core is pure and deterministic
 

@@ -8,7 +8,8 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@trayful/formats": "workspace:*"
+    "@trayful/formats": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "fast-check": "^4.11.0"

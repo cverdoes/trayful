@@ -10,6 +10,7 @@ import {
   type Command,
   type PlayerInfo,
   hasSurface,
+  parseCommand,
   startOver,
   type NewTableOptions,
   syncTable,
@@ -305,7 +306,7 @@ export class TableSession {
   }
 
   /** Throws when a command names a piece out of the player's reach, or an unknown player. */
-  checkReach(command: unknown, player: string | undefined): void {
+  checkReach(command: Command, player: string | undefined): void {
     checkCommand(this.engine.state, this.players, command, player);
     this.playtests.checkTurns(command, this.engine.state);
   }
@@ -372,7 +373,8 @@ export class TableSession {
     try {
       switch (message.type) {
         case 'command':
-          this.act(player, message.command);
+          // The socket only casts its JSON to a message, so the command is read here.
+          this.act(player, parseCommand(message.command));
           return message.requestId ? { type: 'done', requestId: message.requestId } : undefined;
         case 'undo':
           this.as(player, 'undid their last change', () => this.engine.undo(player));

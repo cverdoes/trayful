@@ -126,7 +126,7 @@ describe('server', () => {
     a.send({ type: 'command', command: { type: 'flip', ids: null } });
     expect(await a.next()).toMatchObject({
       type: 'error',
-      message: expect.stringContaining('Invalid message'),
+      message: 'The "flip" command is not right: ids: expected array, received null.',
     });
     a.socket.close();
   });
