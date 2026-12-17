@@ -1,5 +1,5 @@
 import { holdsMany, sidesOf, type FaceSide, type Vec2 } from '@trayful/formats/browser';
-import { boundsOf } from '../table/layout.js';
+import { boundsOf, centreOf, extentOf } from '../table/layout.js';
 import { roomIn, roomOn } from '../placement/room.js';
 import { rowEnd, type AreaSpot } from '../placement/snap.js';
 import { handTarget, snapOwner, surfaceTarget, type Target } from '../table/refs.js';
@@ -152,12 +152,21 @@ function kept(object: TableObject, group: Group): string | undefined {
   return object.snap && group.moving.has(snapOwner(object.snap)) ? object.snap : undefined;
 }
 
+/**
+ * Moves objects on the table, and what rides on them, to free room on a surface,
+ * keeping their shape: for a `surface:<id>` target, and for what lies on a surface
+ * that is removed.
+ */
+export function moveAllToSurface(tx: Transaction, objects: TableObject[], surface: string): void {
+  moveToSurface(tx, groupOf(tx, objects), surface);
+}
+
 /** Moves a group to free room on a surface, keeping its shape. */
 function moveToSurface(tx: Transaction, group: Group, surface: string): void {
   const box = boundsOf(tx.current(), tx.catalog, group.objects);
-  const size: Vec2 = [box.x1 - box.x0, box.y1 - box.y0];
+  const size = extentOf(box);
   const target = roomOn(tx.current(), tx.catalog, surface, { size, ignore: group.moving });
-  const offset: Vec2 = [target[0] - (box.x0 + box.x1) / 2, target[1] - (box.y0 + box.y1) / 2];
+  const offset = subtract(target, centreOf(box));
   for (const object of group.byZ)
     tx.relocate(object, add(object.pos, offset), object.rot, {
       snap: kept(object, group),
@@ -179,10 +188,11 @@ function intoSpot(tx: Transaction, group: Group, into: string): string {
  */
 function areaOffset(tx: Transaction, area: AreaSpot, group: Group): Vec2 {
   const box = boundsOf(tx.current(), tx.catalog, group.objects);
-  const centre: Vec2 = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
-  const size: Vec2 = [box.x1 - box.x0, box.y1 - box.y0];
-  const target = roomIn(tx.current(), tx.catalog, area, { size, ignore: group.moving });
-  return [target[0] - centre[0], target[1] - centre[1]];
+  const target = roomIn(tx.current(), tx.catalog, area, {
+    size: extentOf(box),
+    ignore: group.moving,
+  });
+  return subtract(target, centreOf(box));
 }
 
 /** Lays pieces from a hand on the table side by side, the first at `to`. */
@@ -217,9 +227,13 @@ function playFromHand(
 
 /** The offset that brings `object` to the position `to`. */
 function offsetTo(to: Vec2, object: TableObject): Vec2 {
-  return [to[0] - object.pos[0], to[1] - object.pos[1]];
+  return subtract(to, object.pos);
 }
 
 function add(a: Vec2, b: Vec2): Vec2 {
   return [a[0] + b[0], a[1] + b[1]];
+}
+
+function subtract(a: Vec2, b: Vec2): Vec2 {
+  return [a[0] - b[0], a[1] - b[1]];
 }

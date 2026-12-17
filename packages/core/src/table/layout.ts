@@ -49,6 +49,16 @@ export interface Bounds {
   y1: number;
 }
 
+/** The middle of a box. */
+export function centreOf(box: Bounds): Vec2 {
+  return [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
+}
+
+/** A box's width and height. */
+export function extentOf(box: Bounds): Vec2 {
+  return [box.x1 - box.x0, box.y1 - box.y0];
+}
+
 export function boundsOf(state: TableContents, catalog: Catalog, objects: TableObject[]): Bounds {
   let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
   for (const o of objects) {
