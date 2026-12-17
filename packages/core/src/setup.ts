@@ -25,7 +25,7 @@ import {
 } from './table/box.js';
 import { applyCommand, CommandError, type Command } from './commands/index.js';
 import type { SetupSummary } from './views/protocol.js';
-import { boundsOf, objectSize } from './table/layout.js';
+import { boundsOf, extentOf, objectSize } from './table/layout.js';
 import { pileId, pileUp } from './table/piles.js';
 import { seedState } from './table/rng.js';
 import { resolveSpots, SnapError } from './placement/snap.js';
@@ -448,7 +448,7 @@ function tidyLeftovers(
   }));
   const box = placed.length ? boundsOf(state, project.types, placed) : undefined;
   const origin: [number, number] = box ? [box.x0, box.y1 + MARGIN] : [0, 0];
-  const width = box ? Math.max(BOX_WIDTH, box.x1 - box.x0) : BOX_WIDTH;
+  const width = box ? Math.max(BOX_WIDTH, extentOf(box)[0]) : BOX_WIDTH;
   for (const [id, pos] of groupedRows(byKit(sized, kitsOf(project)), origin, width)) {
     objects[id] = withChanges(objects[id]!, { pos, snap: undefined });
   }

@@ -1,6 +1,6 @@
 // Where something can go in a free area without covering what already lies there.
 import type { Vec2 } from '@trayful/formats/browser';
-import { boundsOf, toTenth, type Bounds } from '../table/layout.js';
+import { boundsOf, centreOf, toTenth, type Bounds } from '../table/layout.js';
 import { occupants, toLocal, toTable, type AreaSpot } from './snap.js';
 import type { Catalog, TableContents } from '../table/state.js';
 import { objectsOn } from '../table/surfaces.js';
@@ -55,7 +55,7 @@ const EPSILON = 0.01;
 
 /** The places just left of, right of, above and below a box, a gap away and centred on it. */
 function besideBox(box: Bounds, [w, h]: Vec2): Vec2[] {
-  const [cx, cy] = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
+  const [cx, cy] = centreOf(box);
   return [
     [box.x0 - GAP - w / 2, cy],
     [box.x1 + GAP + w / 2, cy],
