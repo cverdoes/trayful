@@ -1,5 +1,5 @@
 // Which of a table's surfaces this viewer shows as tiles, and where each tile goes.
-import { CENTRE, surfaceOf, surfacesOf, SURFACE_PREFIX, type TableContents } from '@trayful/core';
+import { CENTRE, surfaceOf, surfacesOf, type TableContents } from '@trayful/core';
 import type { Surface } from '@trayful/formats/browser';
 
 /** The views a viewer can pick from the chip row's menu. */
@@ -37,11 +37,6 @@ export interface Tile {
   box: Box;
   /** The part of the canvas nothing covers, which fitting fills. */
   clear: Box;
-}
-
-/** The target that sends pieces to free room on a surface. */
-export function toSurface(surface: string): string {
-  return `${SURFACE_PREFIX}${surface}`;
 }
 
 /**

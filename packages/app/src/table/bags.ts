@@ -1,5 +1,6 @@
 // Bags on the table: what they hold, as far as anyone may know, and drawing out of them.
 import {
+  toHand,
   allSpots,
   surfaceOf,
   type Command,
@@ -46,7 +47,7 @@ export function drawFromBag(bag: Bag, player: string | undefined): Command | und
   return {
     type: 'draw',
     from: bag.spot.ref,
-    ...landing(player ? `hand:${player}` : beside, bag.surface),
+    ...landing(player ? toHand(player) : beside, bag.surface),
   };
 }
 

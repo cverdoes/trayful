@@ -1,5 +1,5 @@
 // Putting the cards in your hand in the order you want: drag one onto another, or sort.
-import { HAND_PREFIX, type Command } from '@trayful/core';
+import { toHand, type Command } from '@trayful/core';
 
 /**
  * The hand's cards with `moving` taken out and put back just before `before`, or
@@ -29,5 +29,5 @@ export function sortedHand(ids: readonly string[]): string[] | undefined {
 
 /** The command that puts a player's hand in this order, left to right. */
 export function orderHand(player: string, items: string[]): Command {
-  return { type: 'order', id: HAND_PREFIX + player, items };
+  return { type: 'order', id: toHand(player), items };
 }

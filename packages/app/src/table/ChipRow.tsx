@@ -1,4 +1,4 @@
-import { surfacesOf } from '@trayful/core';
+import { toSurface, surfacesOf } from '@trayful/core';
 import { seatHand, type Surface } from '@trayful/formats/browser';
 import { useEffect, useState } from 'react';
 import { shownNow, useStore } from '../store';
@@ -6,7 +6,7 @@ import { ask, confirm } from '../ui/dialogs';
 import { Menu } from '../ui/Menu';
 import { HAND_DRAG } from './hand';
 import { addItems, surfaceItems, type MenuContext } from './surfaceMenu';
-import { defaultChoice, seatsOf, surfaceColor, toSurface, type Preset } from './surfaces';
+import { defaultChoice, seatsOf, surfaceColor, type Preset } from './surfaces';
 import { choosePreset, toggleSurface } from './tiles';
 
 /** How long a chip pulses after something changed on its hidden surface, in milliseconds. */
