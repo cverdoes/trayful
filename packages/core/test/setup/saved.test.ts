@@ -1,10 +1,10 @@
 import { loadProject, type ResolvedProject } from '@trayful/formats';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { applyCommand } from '../src/commands/index.js';
-import { setupOf } from '../src/savedSetup.js';
-import { createTable } from '../src/setup.js';
-import type { TableState } from '../src/table/state.js';
-import { examplePath } from './paths.js';
+import { applyCommand } from '../../src/commands/index.js';
+import { setupOf } from '../../src/setup/saved.js';
+import { createTable } from '../../src/setup/create.js';
+import type { TableState } from '../../src/table/state.js';
+import { examplePath } from '../paths.js';
 
 let project: ResolvedProject;
 let table: TableState;

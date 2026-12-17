@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkAnswer,
-  checkPrompt,
+  promptRequestOf,
   picks,
   PromptError,
   rangeText,
+  type PromptFields,
   type PromptRequest,
 } from '../../src/index.js';
 
-const choice = (extra: Partial<PromptRequest> = {}): PromptRequest => ({
+const choice = (extra: Partial<PromptFields> = {}): PromptFields => ({
   kind: 'choice',
   text: 'Take what?',
   options: [
@@ -19,23 +20,26 @@ const choice = (extra: Partial<PromptRequest> = {}): PromptRequest => ({
   ...extra,
 });
 
+/** A choice as Trayful holds it once asked. */
+const asked = (extra: Partial<PromptFields> = {}): PromptRequest => promptRequestOf(choice(extra));
+
 describe('player prompts', () => {
   it('accepts messages, confirms and choices that can be shown', () => {
-    expect(() => checkPrompt({ kind: 'message', text: 'Welcome' })).not.toThrow();
-    expect(() => checkPrompt({ kind: 'confirm', text: 'End your turn?' })).not.toThrow();
-    expect(() => checkPrompt(choice({ min: 0, max: 2 }))).not.toThrow();
+    expect(() => promptRequestOf({ kind: 'message', text: 'Welcome' })).not.toThrow();
+    expect(() => promptRequestOf({ kind: 'confirm', text: 'End your turn?' })).not.toThrow();
+    expect(() => promptRequestOf(choice({ min: 0, max: 2 }))).not.toThrow();
   });
 
   it('refuses prompts that cannot be answered as asked', () => {
-    expect(() => checkPrompt({ kind: 'message', text: '  ' })).toThrow(PromptError);
-    expect(() => checkPrompt({ kind: 'confirm', text: 'Sure?', options: [] })).toThrow(
+    expect(() => promptRequestOf({ kind: 'message', text: '  ' })).toThrow(PromptError);
+    expect(() => promptRequestOf({ kind: 'confirm', text: 'Sure?', options: [] })).toThrow(
       'Only a choice',
     );
-    expect(() => checkPrompt(choice({ options: [{ id: 'a', label: 'A' }] }))).toThrow(
+    expect(() => promptRequestOf(choice({ options: [{ id: 'a', label: 'A' }] }))).toThrow(
       'at least two',
     );
     expect(() =>
-      checkPrompt(
+      promptRequestOf(
         choice({
           options: [
             { id: 'a', label: 'A' },
@@ -44,14 +48,14 @@ describe('player prompts', () => {
         }),
       ),
     ).toThrow('options must be different');
-    expect(() => checkPrompt(choice({ min: 2, max: 1 }))).toThrow('min no more than max');
-    expect(() => checkPrompt(choice({ max: 4 }))).toThrow('only 3 options to pick from');
+    expect(() => promptRequestOf(choice({ min: 2, max: 1 }))).toThrow('min no more than max');
+    expect(() => promptRequestOf(choice({ max: 4 }))).toThrow('only 3 options to pick from');
   });
 
   it('picks one option unless told otherwise, and as many as min when only min is given', () => {
-    expect(picks(choice())).toEqual({ min: 1, max: 1 });
-    expect(picks(choice({ min: 2 }))).toEqual({ min: 2, max: 2 });
-    expect(picks(choice({ min: 0 }))).toEqual({ min: 0, max: 1 });
+    expect(picks(asked())).toEqual({ min: 1, max: 1 });
+    expect(picks(asked({ min: 2 }))).toEqual({ min: 2, max: 2 });
+    expect(picks(asked({ min: 0 }))).toEqual({ min: 0, max: 1 });
   });
 
   it('takes only answers that fit the prompt', () => {
@@ -59,12 +63,23 @@ describe('player prompts', () => {
     expect(() => checkAnswer({ kind: 'message', text: 'Hi' }, false)).toThrow(PromptError);
     expect(() => checkAnswer({ kind: 'confirm', text: 'Sure?' }, false)).not.toThrow();
     expect(() => checkAnswer({ kind: 'confirm', text: 'Sure?' }, ['yes'])).toThrow('yes or no');
-    expect(() => checkAnswer(choice(), ['card'])).not.toThrow();
-    expect(() => checkAnswer(choice(), true)).toThrow('ids you picked');
-    expect(() => checkAnswer(choice(), ['gold'])).toThrow('"gold" is not one you could pick');
-    expect(() => checkAnswer(choice({ max: 2 }), ['card', 'card'])).toThrow('each one once');
-    expect(() => checkAnswer(choice(), ['card', 'coins'])).toThrow('Pick 1.');
-    expect(() => checkAnswer(choice({ min: 1, max: 2 }), [])).toThrow('between 1 and 2');
+    expect(() => checkAnswer(asked(), ['card'])).not.toThrow();
+    expect(() => checkAnswer(asked(), true)).toThrow('ids you picked');
+    expect(() => checkAnswer(asked(), ['gold'])).toThrow('"gold" is not one you could pick');
+    expect(() => checkAnswer(asked({ max: 2 }), ['card', 'card'])).toThrow('each one once');
+    expect(() => checkAnswer(asked(), ['card', 'coins'])).toThrow('Pick 1.');
+    expect(() => checkAnswer(asked({ min: 1, max: 2 }), [])).toThrow('between 1 and 2');
+  });
+
+  it('keeps only the fields a prompt of its kind has', () => {
+    const asked = {
+      kind: 'confirm',
+      text: 'Sure?',
+      title: 'End turn',
+      secret: 'x',
+    } as PromptFields;
+    expect(promptRequestOf(asked)).toEqual({ kind: 'confirm', text: 'Sure?', title: 'End turn' });
+    expect(promptRequestOf(choice({ min: 1 }))).toEqual({ ...choice(), min: 1 });
   });
 
   it('picks pieces and places from candidates', () => {
@@ -74,30 +89,30 @@ describe('player prompts', () => {
       candidates: ['a', 'b', 'c'],
       min: 2,
     };
-    expect(() => checkPrompt(pick)).not.toThrow();
+    expect(() => promptRequestOf(pick)).not.toThrow();
     expect(() => checkAnswer(pick, ['a', 'c'])).not.toThrow();
     expect(() => checkAnswer(pick, ['a'])).toThrow('Pick 2.');
-    expect(() => checkPrompt({ kind: 'pick', text: 'Pick', candidates: [] })).toThrow(
+    expect(() => promptRequestOf({ kind: 'pick', text: 'Pick', candidates: [] })).toThrow(
       'at least one candidate',
     );
     const place: PromptRequest = { kind: 'place', text: 'Where?', candidates: ['board/market/1'] };
     expect(() => checkAnswer(place, ['board/market/1'])).not.toThrow();
-    expect(() => checkPrompt({ kind: 'confirm', text: 'Sure?', candidates: ['a'] })).toThrow(
+    expect(() => promptRequestOf({ kind: 'confirm', text: 'Sure?', candidates: ['a'] })).toThrow(
       'Only a pick or a place prompt has candidates',
     );
   });
 
   it('asks for whole numbers within a range, and for some text', () => {
     const number: PromptRequest = { kind: 'number', text: 'How many?', min: 1, max: 6 };
-    expect(() => checkPrompt(number)).not.toThrow();
+    expect(() => promptRequestOf(number)).not.toThrow();
     expect(() => checkAnswer(number, 3)).not.toThrow();
     expect(() => checkAnswer(number, 7)).toThrow('Give a number from 1 to 6.');
     expect(() => checkAnswer(number, 2.5)).toThrow('whole number');
     expect(() => checkAnswer(number, '3')).toThrow('whole number');
-    expect(() => checkPrompt({ kind: 'number', text: 'n', min: 3, max: 1 })).toThrow(
+    expect(() => promptRequestOf({ kind: 'number', text: 'n', min: 3, max: 1 })).toThrow(
       'min must be no more than max',
     );
-    expect(() => checkPrompt({ kind: 'text', text: 'Name it', min: 1 })).toThrow(
+    expect(() => promptRequestOf({ kind: 'text', text: 'Name it', min: 1 })).toThrow(
       'Only a choice, pick, place or number prompt has min and max',
     );
     expect(() => checkAnswer({ kind: 'text', text: 'Name it' }, 'Oakvale')).not.toThrow();

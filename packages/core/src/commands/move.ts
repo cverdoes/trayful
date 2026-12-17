@@ -1,11 +1,12 @@
 import { holdsMany, sidesOf, type FaceSide, type Vec2 } from '@trayful/formats/browser';
-import { boundsOf } from '../table/layout.js';
+import { boundsOf, centreOf, extentOf } from '../table/layout.js';
 import { roomIn, roomOn } from '../placement/room.js';
 import { rowEnd, type AreaSpot } from '../placement/snap.js';
 import { handTarget, snapOwner, surfaceTarget, type Target } from '../table/refs.js';
 import { sizeOf, type Piece, type TableObject } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
 import type { CommandOf } from './command.js';
+import { isFree, placeFor, targetSpots } from './places.js';
 import { CommandError, unique, type Transaction } from './transaction.js';
 
 /** The objects a move carries, apart from those that ride along on another one. */
@@ -93,7 +94,7 @@ function groupOf(tx: Transaction, given: TableObject[]): Group {
  * together into a free area or a bag, or one after another onto the end of a row.
  */
 function moveToTarget(tx: Transaction, group: Group, to: string): void {
-  const spots = tx.spots(to, group.objects, group.moving);
+  const spots = targetSpots(tx, to, group.objects, group.moving);
   const first = spots[0]!;
   const surface = surfaceOf(tx.get(first.owner));
   if (first.mode === 'row') {
@@ -110,7 +111,7 @@ function moveToTarget(tx: Transaction, group: Group, to: string): void {
     return;
   }
   const oneEach = spots.length > 1 && !holdsMany(first.mode);
-  const places = oneEach ? spots.filter((s) => tx.isFree(s.ref, group.moving)) : spots;
+  const places = oneEach ? spots.filter((s) => isFree(tx, s.ref, group.moving)) : spots;
   const count = group.objects.length;
   if (oneEach && places.length < count) {
     throw new CommandError(
@@ -152,12 +153,21 @@ function kept(object: TableObject, group: Group): string | undefined {
   return object.snap && group.moving.has(snapOwner(object.snap)) ? object.snap : undefined;
 }
 
+/**
+ * Moves objects on the table, and what rides on them, to free room on a surface,
+ * keeping their shape: for a `surface:<id>` target, and for what lies on a surface
+ * that is removed.
+ */
+export function moveAllToSurface(tx: Transaction, objects: TableObject[], surface: string): void {
+  moveToSurface(tx, groupOf(tx, objects), surface);
+}
+
 /** Moves a group to free room on a surface, keeping its shape. */
 function moveToSurface(tx: Transaction, group: Group, surface: string): void {
   const box = boundsOf(tx.current(), tx.catalog, group.objects);
-  const size: Vec2 = [box.x1 - box.x0, box.y1 - box.y0];
+  const size = extentOf(box);
   const target = roomOn(tx.current(), tx.catalog, surface, { size, ignore: group.moving });
-  const offset: Vec2 = [target[0] - (box.x0 + box.x1) / 2, target[1] - (box.y0 + box.y1) / 2];
+  const offset = subtract(target, centreOf(box));
   for (const object of group.byZ)
     tx.relocate(object, add(object.pos, offset), object.rot, {
       snap: kept(object, group),
@@ -166,7 +176,7 @@ function moveToSurface(tx: Transaction, group: Group, surface: string): void {
 }
 
 function intoSpot(tx: Transaction, group: Group, into: string): string {
-  const spots = tx.spots(into, group.objects, group.moving);
+  const spots = targetSpots(tx, into, group.objects, group.moving);
   if (spots.length !== 1) {
     throw new CommandError(`"into" needs one spot or area, such as "${spots[0]!.ref}".`);
   }
@@ -179,10 +189,11 @@ function intoSpot(tx: Transaction, group: Group, into: string): string {
  */
 function areaOffset(tx: Transaction, area: AreaSpot, group: Group): Vec2 {
   const box = boundsOf(tx.current(), tx.catalog, group.objects);
-  const centre: Vec2 = [(box.x0 + box.x1) / 2, (box.y0 + box.y1) / 2];
-  const size: Vec2 = [box.x1 - box.x0, box.y1 - box.y0];
-  const target = roomIn(tx.current(), tx.catalog, area, { size, ignore: group.moving });
-  return [target[0] - centre[0], target[1] - centre[1]];
+  const target = roomIn(tx.current(), tx.catalog, area, {
+    size: extentOf(box),
+    ignore: group.moving,
+  });
+  return subtract(target, centreOf(box));
 }
 
 /** Lays pieces from a hand on the table side by side, the first at `to`. */
@@ -191,7 +202,7 @@ function playFromHand(
   pieces: Piece[],
   { to, face, surface }: { to: Target; face: FaceSide; surface?: string },
 ): void {
-  const place = tx.place(to, pieces, surface);
+  const place = placeFor(tx, to, pieces, surface);
   if (place.hand !== undefined) {
     tx.toHand(pieces, place.hand);
     return;
@@ -217,9 +228,13 @@ function playFromHand(
 
 /** The offset that brings `object` to the position `to`. */
 function offsetTo(to: Vec2, object: TableObject): Vec2 {
-  return [to[0] - object.pos[0], to[1] - object.pos[1]];
+  return subtract(to, object.pos);
 }
 
 function add(a: Vec2, b: Vec2): Vec2 {
   return [a[0] + b[0], a[1] + b[1]];
+}
+
+function subtract(a: Vec2, b: Vec2): Vec2 {
+  return [a[0] - b[0], a[1] - b[1]];
 }

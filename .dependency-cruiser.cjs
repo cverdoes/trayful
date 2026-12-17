@@ -85,7 +85,7 @@ module.exports = {
       to: { path: '^packages/formats/src/loading/', reachable: true },
     },
     ...foldersPointDown('formats', ['schemas', 'components', 'project', 'loading']),
-    ...foldersPointDown('core', ['table', 'placement', 'commands', 'views']),
+    ...foldersPointDown('core', ['table', 'placement', 'commands', 'setup', 'views']),
     ...foldersPointDown('server', ['play', 'shipped', 'projects', 'git', 'mcp', 'routes']),
     {
       name: 'src-never-imports-tests',

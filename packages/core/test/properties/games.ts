@@ -17,7 +17,7 @@ import type { Command } from '../../src/commands/index.js';
 import type { Target } from '../../src/table/refs.js';
 import { markBoxes } from '../../src/commands/marks.js';
 import { allSpots } from '../../src/placement/snap.js';
-import { createTable, SetupError } from '../../src/setup.js';
+import { createTable, SetupError } from '../../src/setup/index.js';
 import { CENTRE, surfacesOf } from '../../src/table/surfaces.js';
 import {
   bagCounts,

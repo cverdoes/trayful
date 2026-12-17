@@ -6,7 +6,10 @@ import { asksFor, clickForPrompt, promptMarks } from '../../src/table/promptTarg
 const initial = useStore.getState();
 let sent: ClientMessage[];
 
-const pick = (extra: Partial<PlayerPrompt> = {}): PlayerPrompt => ({
+/** A pick prompt, with some of its fields changed. */
+const pick = (
+  extra: Partial<Pick<PlayerPrompt, 'id' | 'anchor' | 'highlight' | 'min' | 'max'>> = {},
+): PlayerPrompt => ({
   id: 'p1',
   from: 'Claude',
   kind: 'pick',

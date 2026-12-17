@@ -16,39 +16,82 @@ export interface PromptOption {
   label: string;
 }
 
-/** A prompt as it is asked, before Trayful gives it an id. */
-export interface PromptRequest {
-  kind: PromptKind;
+/** What every prompt has, whatever it asks. */
+interface PromptBase {
   /** A few words above the text, such as "Your turn". */
   title?: string;
   text: string;
-  /** For `choice`: what the player picks from. */
-  options?: PromptOption[];
-  /**
-   * For `pick`: the pieces or stacks the player may pick, by id. For `place`: the drop
-   * areas (`board/target`) or spots (`board/target/2`) they may pick.
-   */
-  candidates?: string[];
-  /**
-   * For `choice`, `pick` and `place`: how many to pick, both 1 unless given. For
-   * `number`: the lowest and highest number the player may give.
-   */
-  min?: number;
-  max?: number;
   /** A piece or place to show the prompt next to, as a bubble, instead of above the hand. */
   anchor?: string;
   /** Pieces or places to light up while the prompt is open, such as a tutorial's subject. */
   highlight?: string[];
 }
 
+/** How many to pick in a choice, pick or place, both 1 unless given; see `picks`. */
+interface PickCount {
+  min?: number;
+  max?: number;
+}
+
+/**
+ * A prompt that `promptRequestOf` has checked, by kind: each kind has the fields that
+ * mean something for it, and no others. Fields a kind does not have are `undefined`,
+ * so code can still ask any prompt for, say, its candidates.
+ */
+export type PromptRequest =
+  | (PromptBase & {
+      kind: 'message' | 'confirm' | 'text';
+      options?: undefined;
+      candidates?: undefined;
+      min?: undefined;
+      max?: undefined;
+    })
+  | (PromptBase &
+      PickCount & {
+        kind: 'choice';
+        /** What the player picks from. */
+        options: PromptOption[];
+        candidates?: undefined;
+      })
+  | (PromptBase &
+      PickCount & {
+        kind: 'pick' | 'place';
+        /**
+         * For `pick`: the pieces or stacks the player may pick, by id. For `place`: the
+         * drop areas (`board/target`) or spots (`board/target/2`) they may pick.
+         */
+        candidates: string[];
+        options?: undefined;
+      })
+  | (PromptBase & {
+      kind: 'number';
+      /** The lowest number the player may give. */
+      min?: number;
+      /** The highest number the player may give. */
+      max?: number;
+      options?: undefined;
+      candidates?: undefined;
+    });
+
+/**
+ * A prompt as it is asked, by an engine over the socket or an agent over MCP, before
+ * it is checked: every field any kind has, all in one shape. `promptRequestOf` turns
+ * it into a `PromptRequest`.
+ */
+export interface PromptFields extends PromptBase, PickCount {
+  kind: PromptKind;
+  options?: PromptOption[];
+  candidates?: string[];
+}
+
 /** A prompt as the players it is for see it. */
-export interface PlayerPrompt extends PromptRequest {
+export type PlayerPrompt = PromptRequest & {
   id: string;
   /** Who asks, by name, such as "Claude". */
   from: string;
   /** When the prompt closes by itself if it is still open, as an ISO date. */
   expires?: string;
-}
+};
 
 /**
  * A player's answer: `true` to dismiss a message, yes or no to a confirm, the ids or
@@ -67,36 +110,84 @@ const PICKING = { choice: 'options', pick: 'candidates', place: 'candidates' } a
 
 /** What the player picks from in a choice, pick or place, by id; nothing for other kinds. */
 export function choicesOf(prompt: PromptRequest): string[] | undefined {
-  if (prompt.kind === 'choice') return prompt.options?.map((o) => o.id) ?? [];
-  if (prompt.kind === 'pick' || prompt.kind === 'place') return prompt.candidates ?? [];
-  return undefined;
+  switch (prompt.kind) {
+    case 'choice':
+      return prompt.options.map((o) => o.id);
+    case 'pick':
+    case 'place':
+      return prompt.candidates;
+    case 'message':
+    case 'confirm':
+    case 'number':
+    case 'text':
+      return undefined;
+  }
 }
 
-/** Throws when a prompt cannot be shown as asked, such as a choice with nothing to pick. */
-export function checkPrompt(request: PromptRequest): void {
-  if (!request.text.trim()) throw new PromptError('A prompt needs some text to show.');
-  checkFields(request);
-  const choices = choicesOf(request);
-  if (choices) checkChoices(request, choices);
-  else if (request.kind === 'number') checkRange(request);
+/**
+ * Checks a prompt as it was asked and returns it by kind, or throws a `PromptError`
+ * that says why it cannot be shown, such as a choice with nothing to pick.
+ */
+export function promptRequestOf(fields: PromptFields): PromptRequest {
+  if (!fields.text.trim()) throw new PromptError('A prompt needs some text to show.');
+  checkFields(fields);
+  const { kind, options, candidates, min, max } = fields;
+  const base = baseOf(fields);
+  switch (kind) {
+    case 'message':
+    case 'confirm':
+    case 'text':
+      return { ...base, kind };
+    case 'number':
+      checkRange(fields);
+      return { ...base, kind, ...bounds(min, max) };
+    case 'choice': {
+      const request = { ...base, kind, options: options ?? [], ...bounds(min, max) };
+      checkChoices(request);
+      return request;
+    }
+    case 'pick':
+    case 'place': {
+      const request = { ...base, kind, candidates: candidates ?? [], ...bounds(min, max) };
+      checkChoices(request);
+      return request;
+    }
+  }
+}
+
+/** The fields every prompt has, and nothing else that came with it. */
+function baseOf({ title, text, anchor, highlight }: PromptFields): PromptBase {
+  return {
+    text,
+    ...(title === undefined ? {} : { title }),
+    ...(anchor === undefined ? {} : { anchor }),
+    ...(highlight === undefined ? {} : { highlight }),
+  };
+}
+
+/** `min` and `max` as given, leaving out the ones that were not. */
+function bounds(min: number | undefined, max: number | undefined): PickCount {
+  return { ...(min === undefined ? {} : { min }), ...(max === undefined ? {} : { max }) };
 }
 
 /** Each kind takes only the fields that mean something for it. */
-function checkFields(request: PromptRequest): void {
+function checkFields(request: PromptFields): void {
   if (request.options && request.kind !== 'choice') {
     throw new PromptError('Only a choice has options.');
   }
   if (request.candidates && request.kind !== 'pick' && request.kind !== 'place') {
     throw new PromptError('Only a pick or a place prompt has candidates.');
   }
-  const bounded = choicesOf(request) !== undefined || request.kind === 'number';
+  const bounded =
+    request.kind !== 'message' && request.kind !== 'confirm' && request.kind !== 'text';
   if (!bounded && (request.min !== undefined || request.max !== undefined)) {
     throw new PromptError('Only a choice, pick, place or number prompt has min and max.');
   }
 }
 
-function checkChoices(request: PromptRequest, choices: string[]): void {
-  const kind = request.kind as keyof typeof PICKING;
+function checkChoices(request: Extract<PromptRequest, { kind: keyof typeof PICKING }>): void {
+  const { kind } = request;
+  const choices = choicesOf(request) ?? [];
   const fewest = kind === 'choice' ? 2 : 1;
   if (choices.length < fewest) {
     throw new PromptError(
@@ -117,7 +208,7 @@ function checkChoices(request: PromptRequest, choices: string[]): void {
   }
 }
 
-function checkRange({ min, max }: PromptRequest): void {
+function checkRange({ min, max }: PromptFields): void {
   if ([min, max].some((n) => n !== undefined && !Number.isInteger(n))) {
     throw new PromptError('A number prompt asks for whole numbers, so min and max are too.');
   }

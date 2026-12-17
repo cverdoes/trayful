@@ -2,7 +2,7 @@ import { loadProject, type ResolvedProject } from '@trayful/formats';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, type Command } from '../../src/commands/index.js';
 import { TableEngine } from '../../src/engine.js';
-import { createTable } from '../../src/setup.js';
+import { createTable } from '../../src/setup/index.js';
 import { fromTableFile, toTableFile, type TableState } from '../../src/table/state.js';
 import { turnAfter, turnOrder } from '../../src/table/turns.js';
 import { describeTable } from '../../src/views/describe.js';
