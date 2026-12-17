@@ -9,7 +9,8 @@ import { shuffled } from '../table/rng.js';
 import { handTarget, isVec2, spotParts, type Target } from '../table/refs.js';
 import { handOf, type Stack, type TableObject } from '../table/state.js';
 import type { CommandOf } from './command.js';
-import { CommandError, unique, type Place, type Transaction } from './transaction.js';
+import { placeFor, placesFor, targetSpots, type Place } from './places.js';
+import { CommandError, unique, type Transaction } from './transaction.js';
 
 /** Puts objects on top of a piece or stack, in the order given (last ends on top). */
 export function stack(tx: Transaction, ids: string[], ontoId: string): void {
@@ -91,7 +92,8 @@ export function draw(tx: Transaction, options: DrawOptions): void {
   const drawn = bottom
     ? source.items.slice(0, count)
     : source.items.slice(source.items.length - count).reverse();
-  const place = tx.place(
+  const place = placeFor(
+    tx,
     to,
     drawn.map((id) => tx.pieceInStack(id)),
     surface,
@@ -110,7 +112,7 @@ function drawFromBag(
     surface,
   }: Required<Pick<DrawOptions, 'from' | 'count' | 'to'>> & Pick<DrawOptions, 'face' | 'surface'>,
 ): void {
-  const [bag] = tx.spots(from, [], new Set());
+  const [bag] = targetSpots(tx, from, [], new Set());
   if (bag?.mode !== 'bag') throw new CommandError(`"${from}" is not a bag.`);
   const inside = tx.bagged(bag.ref);
   if (count > inside.length) {
@@ -120,7 +122,7 @@ function drawFromBag(
     .random((rng) => shuffled(inside, rng))
     .slice(0, count)
     .map((piece) => tx.update(piece, { bag: undefined }));
-  land(tx, 0, [{ ids: drawn.map((p) => p.id), place: tx.place(to, drawn, surface) }], face);
+  land(tx, 0, [{ ids: drawn.map((p) => p.id), place: placeFor(tx, to, drawn, surface) }], face);
 }
 
 /**
@@ -137,7 +139,7 @@ export function deal(
   if (targets.length === 0) throw new CommandError('Give at least one place to deal to.');
   const cards = tx.piecesOf(source);
   const places = targets.flatMap((t) =>
-    tx.places(t, cards, typeof t === 'string' ? undefined : surface),
+    placesFor(tx, t, cards, typeof t === 'string' ? undefined : surface),
   );
   const total = count * places.length;
   if (total > source.items.length) {
@@ -164,7 +166,7 @@ export function take(tx: Transaction, { id, to, face, surface }: CommandOf<'take
   if (piece.kind !== 'piece') throw new CommandError(`"${id}" is a stack; use draw or move.`);
   if (!piece.parent) throw new CommandError(`"${id}" is not in a stack; use move.`);
   const source = tx.stack(piece.parent);
-  const place = tx.place(to, [piece], surface);
+  const place = placeFor(tx, to, [piece], surface);
   takeOff(tx, source, [{ ids: [id], place }], face);
 }
 

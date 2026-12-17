@@ -6,6 +6,7 @@ import { handTarget, snapOwner, surfaceTarget, type Target } from '../table/refs
 import { sizeOf, type Piece, type TableObject } from '../table/state.js';
 import { surfaceOf } from '../table/surfaces.js';
 import type { CommandOf } from './command.js';
+import { isFree, placeFor, targetSpots } from './places.js';
 import { CommandError, unique, type Transaction } from './transaction.js';
 
 /** The objects a move carries, apart from those that ride along on another one. */
@@ -93,7 +94,7 @@ function groupOf(tx: Transaction, given: TableObject[]): Group {
  * together into a free area or a bag, or one after another onto the end of a row.
  */
 function moveToTarget(tx: Transaction, group: Group, to: string): void {
-  const spots = tx.spots(to, group.objects, group.moving);
+  const spots = targetSpots(tx, to, group.objects, group.moving);
   const first = spots[0]!;
   const surface = surfaceOf(tx.get(first.owner));
   if (first.mode === 'row') {
@@ -110,7 +111,7 @@ function moveToTarget(tx: Transaction, group: Group, to: string): void {
     return;
   }
   const oneEach = spots.length > 1 && !holdsMany(first.mode);
-  const places = oneEach ? spots.filter((s) => tx.isFree(s.ref, group.moving)) : spots;
+  const places = oneEach ? spots.filter((s) => isFree(tx, s.ref, group.moving)) : spots;
   const count = group.objects.length;
   if (oneEach && places.length < count) {
     throw new CommandError(
@@ -175,7 +176,7 @@ function moveToSurface(tx: Transaction, group: Group, surface: string): void {
 }
 
 function intoSpot(tx: Transaction, group: Group, into: string): string {
-  const spots = tx.spots(into, group.objects, group.moving);
+  const spots = targetSpots(tx, into, group.objects, group.moving);
   if (spots.length !== 1) {
     throw new CommandError(`"into" needs one spot or area, such as "${spots[0]!.ref}".`);
   }
@@ -201,7 +202,7 @@ function playFromHand(
   pieces: Piece[],
   { to, face, surface }: { to: Target; face: FaceSide; surface?: string },
 ): void {
-  const place = tx.place(to, pieces, surface);
+  const place = placeFor(tx, to, pieces, surface);
   if (place.hand !== undefined) {
     tx.toHand(pieces, place.hand);
     return;

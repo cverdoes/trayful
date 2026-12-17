@@ -1,28 +1,9 @@
-import {
-  holdsMany,
-  seatOfHand,
-  takesMarks,
-  type Surface,
-  type TableTurn,
-  type Vec2,
-} from '@trayful/formats/browser';
-import { roomIn, roomOn } from '../placement/room.js';
-import {
-  accepts,
-  occupants,
-  resolveSpots,
-  ridersOf,
-  rowEnd,
-  SnapError,
-  toLocal,
-  toTable,
-  type SnapSpot,
-} from '../placement/snap.js';
-import { isPlayerId, parseTarget, snapOwner, type Target } from '../table/refs.js';
+import { seatOfHand, type Surface, type TableTurn, type Vec2 } from '@trayful/formats/browser';
+import { ridersOf, toLocal, toTable } from '../placement/snap.js';
+import { isPlayerId, snapOwner } from '../table/refs.js';
 import {
   onTable,
   removeObject,
-  sizeOf,
   type Catalog,
   type Piece,
   type Stack,
@@ -34,18 +15,6 @@ import {
 import { CENTRE, hasSurface, surfaceOf } from '../table/surfaces.js';
 
 export class CommandError extends Error {}
-
-/** Where pieces land: a table position (with a spot's rotation and reference), or a hand. */
-export interface Place {
-  pos: Vec2;
-  /** The surface `pos` is on. */
-  surface: string;
-  rot?: number;
-  snap?: string;
-  hand?: string;
-  /** A pile or group spot, which takes more pieces when something already lies there. */
-  shared?: boolean;
-}
 
 /**
  * Copy-on-write view of a table while a command runs: touched objects are
@@ -317,112 +286,6 @@ export class Transaction {
       this.update(piece, { hand: player, parent: undefined, snap: undefined, z: z++ });
     }
   }
-
-  // Places -------------------------------------------------------------------
-
-  /**
-   * Resolves a snap target, checking that every given object may go there and
-   * that nothing is being put onto itself.
-   */
-  spots(ref: string, objects: TableObject[], moving: ReadonlySet<string>): SnapSpot[] {
-    const spots = this.resolve(ref);
-    const first = spots[0]!;
-    if (moving.has(first.owner)) throw new CommandError(`Cannot put "${first.owner}" onto itself.`);
-    if (takesMarks(first.mode)) {
-      throw new CommandError(
-        `"${first.owner}/${first.target}" takes ${first.mode === 'stamp' ? 'stamps' : 'text'}, not pieces; use "mark".`,
-      );
-    }
-    for (const piece of objects.flatMap((o) => this.piecesOf(o))) {
-      const type = this.typeOf(piece);
-      if (!accepts(first, type)) {
-        throw new CommandError(
-          `"${first.owner}/${first.target}" only accepts ${first.accepts!.join(', ')}, not ${type.id} ("${piece.id}").`,
-        );
-      }
-    }
-    return spots;
-  }
-
-  /** The spots a snap target names, as `resolveSpots` finds them, failing as a command. */
-  resolve(ref: string): SnapSpot[] {
-    try {
-      return resolveSpots(this.current(), this.catalog, ref);
-    } catch (error) {
-      if (error instanceof SnapError) throw new CommandError(error.message);
-      throw error;
-    }
-  }
-
-  isFree(ref: string, ignore: ReadonlySet<string> = new Set()): boolean {
-    return occupants(this.current(), ref).every((o) => ignore.has(o.id));
-  }
-
-  /**
-   * The places a target names, for pieces about to land there: a position, one
-   * spot, or every spot of a snap target (its centre, for a free area).
-   */
-  places(target: Target, pieces: Piece[], surface?: string): Place[] {
-    const parsed = parseTarget(target);
-    if (!parsed) throw new CommandError('A position must be an [x, y] pair.');
-    if (typeof target === 'string' && surface !== undefined) {
-      throw new CommandError(
-        `"${target}" already says where things go; give "surface" only with a position.`,
-      );
-    }
-    switch (parsed.kind) {
-      case 'position':
-        return [{ pos: parsed.pos, surface: this.surface(surface ?? CENTRE) }];
-      case 'hand':
-        return [{ pos: [0, 0], surface: CENTRE, hand: checkPlayer(parsed.player) }];
-      case 'surface':
-        return [{ pos: this.roomOn(parsed.surface, pieces), surface: parsed.surface }];
-      case 'spot':
-        return this.spots(parsed.ref, pieces, new Set()).map((s) => ({
-          pos: this.landing(s, pieces),
-          surface: surfaceOf(this.get(s.owner)),
-          rot: s.area ? undefined : s.rot,
-          snap: s.ref,
-          shared: holdsMany(s.mode),
-        }));
-    }
-  }
-
-  /** Free room on a surface for pieces about to land there together. */
-  private roomOn(surface: string, pieces: Piece[]): Vec2 {
-    return roomOn(this.current(), this.catalog, this.surface(surface), {
-      size: this.sizeOf(pieces),
-      ignore: new Set(pieces.map((p) => p.id)),
-    });
-  }
-
-  /** Where pieces land in a spot: after the end of a row, in free room in an area, or on the spot. */
-  private landing(spot: SnapSpot, pieces: Piece[]): Vec2 {
-    if (spot.mode === 'row') return rowEnd(spot);
-    if (spot.mode !== 'free') return spot.pos;
-    return roomIn(this.current(), this.catalog, spot, {
-      size: this.sizeOf(pieces),
-      ignore: new Set(pieces.map((p) => p.id)),
-    });
-  }
-
-  /** The room the largest of some pieces needs. */
-  private sizeOf(pieces: Piece[]): Vec2 {
-    const sizes = pieces.map((p) => sizeOf(this.typeOf(p)));
-    return [Math.max(0, ...sizes.map((s) => s[0])), Math.max(0, ...sizes.map((s) => s[1]))];
-  }
-
-  /**
-   * One place for pieces that land together: a position, a spot, or a snap
-   * target's first free spot (or its first pile or group, when every spot is taken).
-   */
-  place(target: Target, pieces: Piece[], surface?: string): Place {
-    const places = this.places(target, pieces, surface);
-    if (places.length === 1) return places[0]!;
-    const free = places.find((p) => p.snap && (this.isFree(p.snap) || p.shared));
-    if (!free) throw new CommandError(`Every spot of "${target as string}" is taken.`);
-    return free;
-  }
 }
 
 /** The ids without repeats; a command needs at least one. */
@@ -432,7 +295,7 @@ export function unique(ids: string[]): string[] {
 }
 
 /** A player's id, or a seat's hand that waits for whoever sits there, such as `seat:red`. */
-function checkPlayer(player: string): string {
+export function checkPlayer(player: string): string {
   if (!isPlayerId(seatOfHand(player) ?? player)) {
     throw new CommandError(`"hand:${player}" does not name a player.`);
   }
