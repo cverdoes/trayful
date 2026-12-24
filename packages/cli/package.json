@@ -14,7 +14,7 @@
     "@trayful/owner": "workspace:*",
     "@trayful/server": "workspace:*",
     "open": "^11.0.4",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "bin": {
     "trayful": "bin/trayful.js"
