@@ -11,7 +11,7 @@
   "dependencies": {
     "@fastify/static": "^11.0.0",
     "@fastify/websocket": "^11.3.8",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@trayful/core": "workspace:*",
     "@trayful/formats": "workspace:*",
     "fastify": "^5.12.10",
@@ -21,6 +21,6 @@
   "devDependencies": {
     "@types/ws": "^8.18.2",
     "fast-check": "^4.11.0",
-    "ws": "^8.23.3"
+    "ws": "^8.23.4"
   }
 }
