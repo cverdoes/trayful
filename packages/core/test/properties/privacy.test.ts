@@ -1,7 +1,7 @@
 // The privacy property, checked on random games: two tables that differ only in what
 // a player may not see look the same to that player. So no view can give away another
 // hand, a bag's contents, the face of a face-down piece, or the next shuffle.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand } from '../../src/commands/index.js';
 import {
@@ -117,8 +117,8 @@ function renamed(state: TableState, id: string, to: string): TableState {
 const viewerArb = fc.constantFrom(undefined, ...PLAYERS);
 
 describe('what a player sees', () => {
-  it('is the same for tables that differ only in what is hidden from them', () => {
-    fc.assert(
+  it('is the same for tables that differ only in what is hidden from them', async () => {
+    await fc.assert(
       fc.property(
         gameArb,
         viewerArb,
@@ -133,8 +133,8 @@ describe('what a player sees', () => {
     );
   });
 
-  it('never gives away the id of a piece hidden from them', () => {
-    fc.assert(
+  it('never gives away the id of a piece hidden from them', async () => {
+    await fc.assert(
       fc.property(gameArb, viewerArb, fc.nat(), (game, viewer, pick) => {
         const { types } = examples[game.example];
         const state = play(game);
@@ -149,8 +149,8 @@ describe('what a player sees', () => {
     );
   });
 
-  it('never includes the random generator, which predicts the next shuffle', () => {
-    fc.assert(
+  it('never includes the random generator, which predicts the next shuffle', async () => {
+    await fc.assert(
       fc.property(gameArb, viewerArb, (game, viewer) => {
         const { types } = examples[game.example];
         const state = play(game);

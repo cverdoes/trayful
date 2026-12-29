@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { csvTable, csvText, type CsvTable } from '../../src/loading/csv.js';
 
@@ -17,8 +17,8 @@ const tableArb: fc.Arbitrary<CsvTable> = fc.integer({ min: 1, max: 5 }).chain((w
 );
 
 describe('CSV data files', () => {
-  it('read back every cell as it was written', () => {
-    fc.assert(
+  it('read back every cell as it was written', async () => {
+    await fc.assert(
       fc.property(tableArb, (table) => {
         expect(csvTable(csvText(table))).toEqual(table);
       }),
@@ -26,8 +26,8 @@ describe('CSV data files', () => {
     );
   });
 
-  it('change nothing more when written again', () => {
-    fc.assert(
+  it('change nothing more when written again', async () => {
+    await fc.assert(
       fc.property(fc.string({ maxLength: 60 }), (text) => {
         let table: CsvTable;
         try {

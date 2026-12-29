@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { Owner, type OAuthClient } from '../../src/owner.js';
 
@@ -77,8 +77,8 @@ function edited(credential: string, edit: Edit): string {
 }
 
 describe('owner credentials', () => {
-  it('work only for what they were made for', () => {
-    fc.assert(
+  it('work only for what they were made for', async () => {
+    await fc.assert(
       fc.property(secretArb, clientArb, (secret, client) => {
         const { owner } = ownerAt(secret);
         const { clientId, web, access, refresh } = credentials(owner, client);
@@ -97,8 +97,8 @@ describe('owner credentials', () => {
     );
   });
 
-  it('stop working when anything in them changes', () => {
-    fc.assert(
+  it('stop working when anything in them changes', async () => {
+    await fc.assert(
       fc.property(secretArb, clientArb, editArb, (secret, client, edit) => {
         const { owner } = ownerAt(secret);
         const { clientId, web, access, refresh } = credentials(owner, client);
@@ -122,8 +122,8 @@ describe('owner credentials', () => {
     );
   });
 
-  it('mean nothing to a server with another secret', () => {
-    fc.assert(
+  it('mean nothing to a server with another secret', async () => {
+    await fc.assert(
       fc.property(secretArb, secretArb, clientArb, (secret, other, client) => {
         fc.pre(secret !== other);
         const { clientId, web, access, refresh } = credentials(ownerAt(secret).owner, client);
@@ -137,8 +137,8 @@ describe('owner credentials', () => {
     );
   });
 
-  it('run out when their time is up, and not before', () => {
-    fc.assert(
+  it('run out when their time is up, and not before', async () => {
+    await fc.assert(
       fc.property(
         secretArb,
         clientArb,
@@ -156,8 +156,8 @@ describe('owner credentials', () => {
     );
   });
 
-  it('trade a code for tokens once, and only with everything right', () => {
-    fc.assert(
+  it('trade a code for tokens once, and only with everything right', async () => {
+    await fc.assert(
       fc.property(
         secretArb,
         clientArb,
