@@ -2,7 +2,7 @@
 // the table exactly as it was after every change while it was played, undo and redo
 // and starting over included.
 import { toTableFile, type TableState } from '@trayful/core';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { PlaytestReplays } from '../../src/play/playtestReplay.js';
 import { gameArb, HIDING_EXAMPLES, messageFor, moverOf, scratch, type Scratch } from './tables.js';
@@ -21,7 +21,7 @@ const replays = new PlaytestReplays();
 describe('replaying a playtest', () => {
   it('shows the table as it was after each change, at every step', async () => {
     await fc.assert(
-      fc.asyncProperty(gameArb, fc.constantFrom(...HIDING_EXAMPLES), async (game, example) => {
+      fc.property(gameArb, fc.constantFrom(...HIDING_EXAMPLES), async (game, example) => {
         const { workspace, dir, anna, bo } = scratches.get(example)!;
         const players = [anna, bo];
         const table = await workspace.table(workspace.active.projectId, `replay-${++tables}`, {

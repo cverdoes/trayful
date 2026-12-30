@@ -4,7 +4,7 @@
 // comment the author wrote.
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { parseYaml, patchNode, yamlText } from '../../src/projects/yaml-patch.js';
 import { examples } from '../paths.js';
@@ -149,8 +149,8 @@ describe('editing a YAML file', () => {
     for (const [name, text] of files) expect(patched(text, read(text)), name).toBe(text);
   });
 
-  it('leaves the file holding exactly what the edits meant', () => {
-    fc.assert(
+  it('leaves the file holding exactly what the edits meant', async () => {
+    await fc.assert(
       fc.property(fileArb, fc.array(editArb, { minLength: 1, maxLength: 3 }), (pick, edits) => {
         const [name, text] = files[pick % files.length]!;
         const value = edits.reduce(edited, read(text));
@@ -159,9 +159,9 @@ describe('editing a YAML file', () => {
     );
   });
 
-  it('keeps every comment when the edits only change values', () => {
+  it('keeps every comment when the edits only change values', async () => {
     const changes = fc.array(fc.tuple(fc.nat(), scalarArb), { minLength: 1, maxLength: 4 });
-    fc.assert(
+    await fc.assert(
       fc.property(fileArb, changes, (pick, picks) => {
         const [name, text] = files[pick % files.length]!;
         const original = read(text);

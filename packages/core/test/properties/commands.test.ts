@@ -1,7 +1,7 @@
 // Properties every command keeps, checked on random games: a refused command changes
 // nothing, an accepted one leaves a consistent table that loses or gains no piece,
 // the same moves give the same table, and every table saves and loads unchanged.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyCommand, CommandError } from '../../src/commands/index.js';
 import { SnapError } from '../../src/placement/snap.js';
@@ -48,8 +48,8 @@ function play(
 }
 
 describe('every command, on any table', () => {
-  it('is either refused with a reason for the player, changing nothing, or leaves a consistent table', () => {
-    fc.assert(
+  it('is either refused with a reason for the player, changing nothing, or leaves a consistent table', async () => {
+    await fc.assert(
       fc.property(gameArb, (game) => {
         play(game, (before, after) => {
           const copy = structuredClone(before);
@@ -69,8 +69,8 @@ describe('every command, on any table', () => {
     );
   });
 
-  it('never makes or loses a piece', () => {
-    fc.assert(
+  it('never makes or loses a piece', async () => {
+    await fc.assert(
       fc.property(gameArb, (game) => {
         const project = examples[game.example];
         const pieces = pieceIds(startOf(game, project));
@@ -79,16 +79,16 @@ describe('every command, on any table', () => {
     );
   });
 
-  it('gives the same table for the same seed and the same moves', () => {
-    fc.assert(
+  it('gives the same table for the same seed and the same moves', async () => {
+    await fc.assert(
       fc.property(gameArb, (game) => {
         expect(play(game)).toEqual(play(game));
       }),
     );
   });
 
-  it('leaves a table that saves to its file and loads back the same', () => {
-    fc.assert(
+  it('leaves a table that saves to its file and loads back the same', async () => {
+    await fc.assert(
       fc.property(gameArb, (game) => {
         const state = play(game);
         expect(fromTableFile(JSON.parse(JSON.stringify(toTableFile(state))))).toEqual(state);

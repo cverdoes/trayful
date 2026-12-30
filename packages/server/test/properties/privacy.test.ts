@@ -14,7 +14,7 @@ import {
   type TableState,
   type TableView,
 } from '@trayful/core';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { TableSession } from '../../src/play/session.js';
 import {
@@ -208,7 +208,7 @@ let tables = 0;
 describe('everything the server sends a player', () => {
   it('stays the same when only what is hidden from them is different', async () => {
     await fc.assert(
-      fc.asyncProperty(
+      fc.property(
         gameArb,
         fc.constantFrom(...HIDING_EXAMPLES),
         fc.nat(),

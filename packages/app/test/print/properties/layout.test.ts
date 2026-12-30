@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   backsFor,
@@ -70,8 +70,8 @@ const cellOf = (p: Placed<number>, bleed: number) => ({
 });
 
 describe('laying components out on sheets', () => {
-  it('prints everything once, in order, at its real size when it fits', () => {
-    fc.assert(
+  it('prints everything once, in order, at its real size when it fits', async () => {
+    await fc.assert(
       fc.property(printablesArb, sheetArb, (printables, sheet) => {
         fc.pre(usable(sheet));
         const pages = layOut(printables, sheet);
@@ -93,8 +93,8 @@ describe('laying components out on sheets', () => {
     );
   });
 
-  it('keeps every picture, bleed and all, inside the margins and off the others', () => {
-    fc.assert(
+  it('keeps every picture, bleed and all, inside the margins and off the others', async () => {
+    await fc.assert(
       fc.property(printablesArb, sheetArb, (printables, sheet) => {
         fc.pre(usable(sheet));
         for (const page of layOut(printables, sheet)) {
@@ -121,8 +121,8 @@ describe('laying components out on sheets', () => {
     );
   });
 
-  it('draws crop marks on the paper, clear of every picture', () => {
-    fc.assert(
+  it('draws crop marks on the paper, clear of every picture', async () => {
+    await fc.assert(
       fc.property(printablesArb, sheetArb, (printables, sheet) => {
         fc.pre(usable(sheet));
         for (const page of layOut(printables, { ...sheet, marks: true })) {
@@ -150,8 +150,8 @@ describe('laying components out on sheets', () => {
     );
   });
 
-  it('puts each back behind its front, for either way of turning the paper', () => {
-    fc.assert(
+  it('puts each back behind its front, for either way of turning the paper', async () => {
+    await fc.assert(
       fc.property(
         printablesArb,
         sheetArb,

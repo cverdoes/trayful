@@ -1,6 +1,6 @@
 // Properties of undo and redo, checked on random games where two players and the
 // table take turns making changes and taking them back, in any order.
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CommandError } from '../../src/commands/index.js';
 import { TableEngine } from '../../src/engine.js';
@@ -17,8 +17,8 @@ beforeAll(async () => {
 const refused = (err: unknown) => err instanceof CommandError || err instanceof SnapError;
 
 describe('undo and redo, in any order between players', () => {
-  it('leave a consistent table, and redo brings back exactly what undo took away', () => {
-    fc.assert(
+  it('leave a consistent table, and redo brings back exactly what undo took away', async () => {
+    await fc.assert(
       fc.property(gameArb, (game) => {
         const project = examples[game.example];
         const engine = new TableEngine(startOf(game, project), project.types);
@@ -51,8 +51,8 @@ describe('undo and redo, in any order between players', () => {
     );
   });
 
-  it('take a player back to the table they started from when they undo all their changes', () => {
-    fc.assert(
+  it('take a player back to the table they started from when they undo all their changes', async () => {
+    await fc.assert(
       fc.property(gameArb, (game) => {
         const project = examples[game.example];
         const start = startOf(game, project);

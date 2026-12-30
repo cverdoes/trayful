@@ -12,7 +12,7 @@ import {
   type ComponentType,
   type ResolvedProject,
 } from '@trayful/formats';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import type { Command } from '../../src/commands/index.js';
 import type { Target } from '../../src/table/refs.js';
 import { markBoxes } from '../../src/commands/marks.js';

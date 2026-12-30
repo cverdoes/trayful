@@ -1,4 +1,4 @@
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { AssetCollector, typesByBase, upgradeType } from '../../src/loading/upgrade.js';
 import {
@@ -158,8 +158,8 @@ const dataArb: fc.Arbitrary<Data> = fc.record(
 );
 
 describe('upgrading old types', () => {
-  it('keeps how every side looks, for any data', () => {
-    fc.assert(
+  it('keeps how every side looks, for any data', async () => {
+    await fc.assert(
       fc.property(
         fc.array(typeArb, { minLength: 1, maxLength: 4 }),
         fc.array(dataArb, { minLength: 1, maxLength: 3 }),
@@ -174,8 +174,8 @@ describe('upgrading old types', () => {
     );
   });
 
-  it('gives components the current format accepts', () => {
-    fc.assert(
+  it('gives components the current format accepts', async () => {
+    await fc.assert(
       fc.property(fc.array(typeArb, { minLength: 1, maxLength: 4 }), (drafts) => {
         const types = drafts.map((draft, i) =>
           LegacyComponentType.parse({ id: `t${i}`, ...draft }),

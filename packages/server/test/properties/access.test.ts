@@ -4,7 +4,7 @@
 // host; a page from another website never is; and nobody can choose the address the
 // server counts them by.
 import type { FastifyRequest } from 'fastify';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import {
   clientAddress,
@@ -97,8 +97,8 @@ const toLoopbackName = (shape: Shape) =>
   ['localhost', '127.0.0.1', '[::1]'].includes(hostName(shape.host) ?? '');
 
 describe('who counts as the host', () => {
-  it('is only a request from this computer, to a loopback name, through no proxy', () => {
-    fc.assert(
+  it('is only a request from this computer, to a loopback name, through no proxy', async () => {
+    await fc.assert(
       fc.property(requestArb, (shape) => {
         const host = access.fromHostComputer(request(shape));
         expect(host).toBe(fromHere(shape.address) && toLoopbackName(shape) && !proxied(shape));
@@ -107,8 +107,8 @@ describe('who counts as the host', () => {
     );
   });
 
-  it('never includes a page from another website, or another port on this computer', () => {
-    fc.assert(
+  it('never includes a page from another website, or another port on this computer', async () => {
+    await fc.assert(
       fc.property(requestArb, (shape) => {
         fc.pre(shape.origin !== undefined);
         let sameOrigin = false;
@@ -125,8 +125,8 @@ describe('who counts as the host', () => {
     );
   });
 
-  it('counts a guest by an address they cannot choose', () => {
-    fc.assert(
+  it('counts a guest by an address they cannot choose', async () => {
+    await fc.assert(
       fc.property(requestArb, (shape) => {
         const address = clientAddress(request(shape));
         const socket = shape.address.replace(/^::ffff:/, '');
@@ -142,8 +142,8 @@ describe('who counts as the host', () => {
     );
   });
 
-  it('trusts a page from another website only when it is the address the guest used', () => {
-    fc.assert(
+  it('trusts a page from another website only when it is the address the guest used', async () => {
+    await fc.assert(
       fc.property(requestArb, fc.array(fc.webUrl(), { maxLength: 2 }), (shape, shared) => {
         fc.pre(shape.origin !== undefined);
         const trusted = isTrustedOrigin(request(shape), shared);
